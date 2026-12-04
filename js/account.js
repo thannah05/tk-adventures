@@ -454,7 +454,12 @@
     var p = (id && id !== loadedFor) || !id ? loadAccountData() : Promise.resolve();
     p.catch(function (e) { console.error(e); }).then(function () {
       refreshHeaderButton();
-      if (overlay && !overlay.hidden) render();
+      /* Don't rebuild an in-progress sign-in form when the initial session
+         arrives; testers may already be typing. Rebuild when signed in (to
+         show account data) or when the sign-in fields are not on screen. */
+      if (overlay && !overlay.hidden) {
+        if (uid() || !panel.querySelector("#acct-user")) render();
+      }
     });
   }
 
