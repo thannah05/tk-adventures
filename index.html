@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TK Adventures — outdoors trip planner</title>
+  <meta name="description" content="TK Adventures is a destination-driven outdoors trip planner. Search a place, pick trails, parks, and lakes, build an itinerary, and export a GPX." />
+  <link rel="canonical" href="https://thannah05.github.io/tk-adventures/" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" href="assets/favicon.ico" sizes="48x48 32x32 16x16" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#1e3228" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://thannah05.github.io/tk-adventures/" />
+  <meta property="og:title" content="TK Adventures — outdoors trip planner" />
+  <meta property="og:description" content="Search a place, pick trails, parks, and lakes, build an itinerary, and export a GPX." />
+  <meta property="og:image" content="https://thannah05.github.io/tk-adventures/assets/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="American flag and Engineer Mountain at Engineer Pass, Colorado" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TK Adventures — outdoors trip planner" />
+  <meta name="twitter:description" content="Search a place, pick trails, parks, and lakes, build an itinerary, and export a GPX." />
+  <meta name="twitter:image" content="https://thannah05.github.io/tk-adventures/assets/og-image.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/account.css" />
+  <link rel="stylesheet" href="css/home.css" />
+  <script>
+    /* Send leftover planner deep links (hashes and ?dest=) to planner.html. */
+    (function () {
+      var hashes = {
+        "top-plan": 1, "map-panel": 1, "weather-outlook": 1, "guide-card": 1,
+        "plan-card": 1, "clubs-card": 1, "import-panel": 1, "gpx-panel": 1,
+        "trails-card": 1, "overland-card": 1, "eat-card": 1, "wx-now-card": 1,
+        "stay-card": 1, "brew-card": 1, "offroad-card": 1, "stateparks-card": 1,
+        "natparks-card": 1, "lakes-card": 1, "hiking-card": 1
+      };
+      var hash = (location.hash || "").replace(/^#/, "");
+      var dest = false;
+      try { dest = new URLSearchParams(location.search).has("dest"); } catch (e) {}
+      if (dest || hashes[hash]) {
+        location.replace("planner.html" + location.search + location.hash);
+      }
+    })();
+  </script>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-photo" aria-hidden="true">
+      <picture>
+        <source type="image/webp"
+          srcset="assets/engineer-pass-900.webp 900w, assets/engineer-pass-1920.webp 1920w"
+          sizes="100vw" />
+        <img
+          src="assets/engineer-pass-1920.jpg"
+          srcset="assets/engineer-pass-900.jpg 900w, assets/engineer-pass-1920.jpg 1920w"
+          sizes="100vw"
+          alt=""
+          width="1920"
+          height="1080"
+        />
+      </picture>
+    </div>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="top-bar">
+      <a class="brand" href="./" aria-label="TK Adventures home">
+        <img
+          class="brand-logo"
+          src="assets/logo.png"
+          srcset="assets/logo.png 256w, assets/logo-512.png 512w"
+          sizes="(max-width: 560px) 48px, 56px"
+          width="56"
+          height="56"
+          alt=""
+        />
+        <span class="brand-name">TK Adventures</span>
+      </a>
+      <nav class="nav" aria-label="Site">
+        <a class="active" href="./">Home</a>
+        <a href="planner.html">Plan</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="head-right">
+        <span class="beta-chip">Beta</span>
+        <button type="button" class="acct-btn" id="acct-btn" aria-haspopup="dialog" aria-controls="acct-panel" aria-label="Log in">
+          <span class="acct-btn-av" aria-hidden="true"></span>
+          <span class="acct-btn-txt">Log in</span>
+        </button>
+      </div>
+    </div>
+    <div class="hero-copy">
+      <div class="kicker">Outdoors trip planner</div>
+      <h1>Plan the trip. Share the trail.</h1>
+      <p class="hero-lead">Search a city, a pin, or a trailhead. TK Adventures builds a weekend or a week around parks, lakes, hiking, and off-road routes — then exports a GPX you can take with you.</p>
+      <div class="hero-cta">
+        <a class="btn gold" href="planner.html">Start planning</a>
+        <button type="button" class="btn ghost" data-acct-open>Create an account</button>
+      </div>
+      <div class="pills">
+        <span class="pill">Off-road</span>
+        <span class="pill">Overland</span>
+        <span class="pill">Hiking</span>
+        <span class="pill">Camping</span>
+        <span class="pill">Club events</span>
+      </div>
+    </div>
+    <p class="hero-credit">
+      Photo: <a href="https://commons.wikimedia.org/wiki/File:Engineer_Mountain,_Pass.jpg">Engineer Pass</a>
+      by Larry Lamsa,
+      <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.
+      Cropped and resized.
+    </p>
+  </header>
+
+  <div class="wrap hero-ad">
+    <aside class="sponsored sponsored-solid" aria-label="Sponsored hero banner">
+      <div class="partner-logo">Partner logo<small>Placeholder</small></div>
+      <div>
+        <span class="sp-badge">Sponsored</span>
+        <h3>A partner banner lives here</h3>
+        <p>Trail apps, gear shops, or destination partners can sponsor this homepage slot. Creative and a link would be provided by the partner.</p>
+      </div>
+      <a class="btn alt" href="#contact">Become a partner</a>
+    </aside>
+  </div>
+
+  <section class="home-section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="kicker">How it works</div>
+          <h2>From a destination to a day-by-day plan</h2>
+        </div>
+      </div>
+      <div class="features">
+        <article class="card feature">
+          <div class="ico pine" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.2" fill="currentColor" stroke="none"/></svg>
+          </div>
+          <h3>Search a place</h3>
+          <p>City, city and state, coordinates, or a dropped pin. The planner retargets every section to that destination.</p>
+        </article>
+        <article class="card feature">
+          <div class="ico" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19c4-8 12-8 16 0"/><path d="M8 19l2-9 2 4 2-7 2 12"/></svg>
+          </div>
+          <h3>Pick the trails</h3>
+          <p>Off-road, overland, hiking, parks, and lakes. Your rig and activity type decide which trails stay on the list.</p>
+        </article>
+        <article class="card feature">
+          <div class="ico pine" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 11h16"/></svg>
+          </div>
+          <h3>Build the itinerary</h3>
+          <p>Stack lodging, fuel, trails, and meals into a weekend or a week. Export a GPX from your stay through each selected trail.</p>
+        </article>
+        <article class="card feature">
+          <div class="ico" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V8"/><path d="M7 12l5-5 5 5"/><path d="M5 20h14"/></svg>
+          </div>
+          <h3>Check in after</h3>
+          <p>Post a trail report with conditions, a rating, and photos so the next person knows what they are driving or hiking into.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="wrap split">
+      <div>
+        <div class="section-head">
+          <div>
+            <div class="kicker">Destinations</div>
+            <h2>A look at the planner</h2>
+            <p class="lede">Four researched areas already in the planner. Open one to start a trip around that destination.</p>
+          </div>
+        </div>
+        <div class="dest-grid">
+          <a class="card dest-card" href="planner.html?dest=ouray">
+            <img class="scene" src="assets/scene-pass.svg" alt="" />
+            <div class="body">
+              <h3>Ouray, Colorado</h3>
+              <p>Alpine Loop · Engineer Pass · Cinnamon Pass</p>
+            </div>
+          </a>
+          <a class="card dest-card" href="planner.html?dest=moab">
+            <img class="scene" src="assets/scene-desert.svg" alt="" />
+            <div class="body">
+              <h3>Moab, Utah</h3>
+              <p>Gemini Bridges · Poison Spider · Shafer Trail</p>
+            </div>
+          </a>
+          <a class="card dest-card" href="planner.html?dest=paloduro">
+            <img class="scene" src="assets/scene-canyon.svg" alt="" />
+            <div class="body">
+              <h3>Palo Duro, Texas</h3>
+              <p>Canyon rims · state park hiking · Amarillo stays</p>
+            </div>
+          </a>
+          <a class="card dest-card" href="planner.html?dest=hotsprings">
+            <img class="scene" src="assets/scene-lake.svg" alt="" />
+            <div class="body">
+              <h3>Hot Springs, Arkansas</h3>
+              <p>Lakes · fishing · nearby trails and camping</p>
+            </div>
+          </a>
+        </div>
+
+        <article class="feed-ad" aria-label="Sponsored in-feed card">
+          <div class="partner-logo">Partner logo<small>Placeholder</small></div>
+          <div>
+            <span class="sp-badge">Sponsored</span>
+            <h3>In-feed partner card</h3>
+            <p>A sponsored card can sit between destination cards. It stays clearly labeled, never mixed in as a trip or a report.</p>
+          </div>
+        </article>
+      </div>
+      <aside class="side-ads" aria-label="Sponsored sidebar">
+        <div class="sponsored">
+          <span class="sp-badge">Sponsored</span>
+          <div class="partner-logo">Partner logo<small>Sidebar slot</small></div>
+          <p>A narrow partner placement beside the destination grid.</p>
+        </div>
+        <div class="sponsored">
+          <span class="sp-badge">Sponsored</span>
+          <div class="partner-logo">Partner logo<small>Sidebar slot</small></div>
+          <p>Second sidebar unit for a rotating partner.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="home-section" id="about">
+    <div class="wrap about-grid">
+      <div class="card about-card shadow">
+        <div class="kicker">About us</div>
+        <h2 class="display">Built for the trip you actually take</h2>
+        <p>TK Adventures is a destination-driven outdoors planner created by Tyler Hannah. It started as a way to line up real off-road and overland days — and grew into a tool for state and national parks, lakes, hiking, and the clubs that gather around them.</p>
+        <p>The planner searches a place, pulls nearby trails and services, and exports a GPX. This site is the public face of that planner, with room for partners, and a path toward trail reports and a light social layer built around shared trips — not a full social network.</p>
+        <p>We keep itineraries honest, research the clubs we list, and leave space for people to report what is actually on the trail.</p>
+      </div>
+      <div class="card contact-card shadow" id="contact">
+        <div class="kicker">Contact us</div>
+        <h2 class="display">Say hello</h2>
+        <p>Questions about the planner, a partnership, or something you spotted on the site? We would like to hear from you.</p>
+        <p class="contact-soon">Contact form coming soon. A contact email will be added here once we have one ready to publish.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="home-foot">
+    <div class="foot-row">
+      <p><strong>TK Adventures</strong> is a beta outdoors trip planner. Listings are a starting point, not recommendations. Sponsored slots are placeholders until a partner is in place.</p>
+      <p>Photo: <a href="https://commons.wikimedia.org/wiki/File:Engineer_Mountain,_Pass.jpg">Engineer Pass</a> by Larry Lamsa, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. Cropped and resized.</p>
+    </div>
+    <p class="foot-meta" style="margin-top:14px"><a href="planner.html">Open the planner</a> &middot; <a href="https://github.com/thannah05/tk-adventures">GitHub repository</a> &middot; &copy; 2026 TK Adventures</p>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/account.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

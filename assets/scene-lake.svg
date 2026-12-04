@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Example lake photo">
+  <defs>
+    <linearGradient id="lsky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9eb8c8"/>
+      <stop offset="100%" stop-color="#d9e4dc"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6a8ea0"/>
+      <stop offset="100%" stop-color="#3e5c62"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#lsky)"/>
+  <path d="M0 240 L120 160 L200 200 L320 120 L480 210 L620 140 L800 230 V280 H0 Z" fill="#4a5c4c"/>
+  <path d="M80 210 L160 150 L230 200" fill="#6d7a6a"/>
+  <rect y="270" width="800" height="180" fill="url(#water)"/>
+  <path d="M0 270 C200 250 400 290 800 260 V300 C500 310 200 280 0 300 Z" fill="#5a7a80" opacity=".5"/>
+  <path d="M0 390 C180 370 400 410 800 380 V450 H0 Z" fill="#2f4a3a"/>
+</svg>

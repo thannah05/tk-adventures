@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Example desert canyon photo">
+  <defs>
+    <linearGradient id="dsky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3c98a"/>
+      <stop offset="100%" stop-color="#f6e4c0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#dsky)"/>
+  <circle cx="140" cy="80" r="40" fill="#f7e2a8"/>
+  <path d="M40 300 L180 140 L250 220 L360 100 L520 260 L800 180 V450 H0 Z" fill="#c45c32"/>
+  <path d="M0 320 L160 200 L260 280 L400 160 L580 300 L800 220 V450 H0 Z" fill="#a44a28"/>
+  <path d="M0 380 C220 340 480 400 800 350 V450 H0 Z" fill="#8c3d1d"/>
+  <path d="M0 410 C300 380 500 420 800 390 V450 H0 Z" fill="#6e3018"/>
+</svg>

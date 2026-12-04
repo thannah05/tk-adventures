@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Example canyon rim photo">
+  <defs>
+    <linearGradient id="csky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fb4d4"/>
+      <stop offset="100%" stop-color="#f0d8b0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#csky)"/>
+  <circle cx="640" cy="70" r="34" fill="#f7e6b4"/>
+  <path d="M0 200 H800 V450 H0 Z" fill="#c46a3a"/>
+  <path d="M0 250 H180 L220 210 H420 L480 260 H800 V450 H0 Z" fill="#a8522c"/>
+  <path d="M0 310 H260 L300 280 H520 L580 330 H800 V450 H0 Z" fill="#8c3d1d"/>
+  <path d="M0 380 H800 V450 H0 Z" fill="#6e3018"/>
+  <path d="M0 200 H800" stroke="#d4a07a" stroke-width="6"/>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Example alpine pass photo">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7ea4c4"/>
+      <stop offset="1" stop-color="#d6c4a0"/>
+    </linearGradient>
+    <linearGradient id="peak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f1ea"/>
+      <stop offset="45%" stop-color="#6d7a6a"/>
+      <stop offset="100%" stop-color="#3d4a3c"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#sky)"/>
+  <circle cx="620" cy="90" r="36" fill="#f3e0b0" opacity=".85"/>
+  <path d="M0 280 L140 160 L220 220 L340 90 L470 230 L560 150 L800 300 V450 H0 Z" fill="url(#peak)"/>
+  <path d="M300 130 L340 90 L390 150 L350 155 Z" fill="#f7f3ea"/>
+  <path d="M0 330 C180 300 320 340 800 320 V450 H0 Z" fill="#2f4a3a"/>
+  <path d="M0 370 C200 350 400 390 800 360 V450 H0 Z" fill="#24382d"/>
+  <path d="M0 250 C80 240 120 255 200 248 C280 260 300 230 400 255" fill="none" stroke="#c4a882" stroke-width="5" stroke-linecap="round"/>
+</svg>
