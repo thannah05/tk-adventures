@@ -1,12 +1,15 @@
 /* TK Adventures beta app. Static, no backend. Sample data for Ouray, CO. */
 (function () {
   "use strict";
-  var D = window.TT_DATA, G = window.TT_GPX;
+  var D = window.TT_DATA, G = window.TT_GPX, GEO = window.TT_TRAILS || {};
   var $ = function (id) { return document.getElementById(id); };
   function setSum(id, text) { var n = $(id); if (n) n.textContent = text; }
   function nameList(arr, n) {
     var names = arr.slice(0, n).map(function (x) { return x.name.split("&")[0].trim(); });
     return names.join(", ") + (arr.length > n ? "…" : "");
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
   var MODES = {
@@ -21,6 +24,27 @@
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var ACT_LABEL = {};
   D.ACTIVITIES.forEach(function (a) { ACT_LABEL[a.id] = a.label; });
+  var TRAIL_COLOR = {
+    poughkeepsie: "#c45c26",
+    blackbear: "#8b1e3f",
+    engineer: "#2f6a9a",
+    cinnamon: "#c47f17",
+    imogene: "#2f6a3a"
+  };
+
+  var PICKS_KEY = "trailtrip.picks.v1";
+  var TRIP_KEY = "trailtrip.trip.v1";
+  function loadArr(key) {
+    try {
+      var raw = window.localStorage.getItem(key);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.filter(function (x) { return typeof x === "string"; }) : [];
+    } catch (err) { return []; }
+  }
+  function saveArr(key, arr) {
+    try { window.localStorage.setItem(key, JSON.stringify(arr)); return true; }
+    catch (err) { return false; }
+  }
 
   var state = {
     dest: "Ouray, CO",
@@ -28,8 +52,103 @@
     length: "weekend",
     mode: "jeep",
     fileMode: "single",
-    start: "auto"
+    start: "auto",
+    picks: loadArr(PICKS_KEY),
+    tripStops: loadArr(TRIP_KEY)
   };
+  function persistPicks() {
+    saveArr(PICKS_KEY, state.picks);
+    saveArr(TRIP_KEY, state.tripStops);
+  }
+
+  /* ---------- catalog of selectable stops ---------- */
+  var CATALOG = {};
+  function addStop(key, rec) { rec.key = key; CATALOG[key] = rec; }
+  D.RESTAURANTS.forEach(function (r) {
+    addStop("eat:" + r.id, { id: r.id, act: "dining", title: r.name, desc: r.kind + ". " + r.note + ".", lat: r.lat, lon: r.lon, kind: "restaurant" });
+  });
+  D.BREWERIES.forEach(function (b) {
+    addStop("brew:" + b.id, { id: b.id, act: "dining", title: b.name, desc: b.town + ". " + b.note + ".", lat: b.lat, lon: b.lon, kind: "brewery" });
+  });
+  D.LODGING.forEach(function (l) {
+    addStop("stay:" + l.id, { id: l.id, act: "stay", title: l.name, desc: l.area + " · " + l.price + ". Sample lodging, not a recommendation.", lat: l.lat, lon: l.lon, kind: "stay" });
+  });
+  D.CAMPS.forEach(function (c) {
+    addStop("camp:" + c.id, { id: c.id, act: "stay", title: c.name, desc: c.note + ". Sample site, not a recommendation.", lat: c.lat, lon: c.lon, kind: "camp" });
+  });
+  D.ITEMS.forEach(function (it) {
+    addStop("item:" + it.id, { id: it.id, act: it.act, title: it.title, desc: it.desc, lat: it.lat, lon: it.lon, trail: it.trail, kind: "activity" });
+  });
+  D.TRAILS.forEach(function (t) {
+    addStop("trail:" + t.id, { id: t.id, act: "offroad", title: t.name, desc: t.note + ". " + t.diff + " · " + t.elev + ".", lat: t.lat, lon: t.lon, trail: t.id, kind: "trail" });
+  });
+  D.QUICKSTOPS.forEach(function (q) {
+    addStop("poi:" + q.id, { id: q.id, act: "overland", title: q.name, desc: D.TYPE_LABEL[q.type] + ". " + q.note + ".", lat: q.lat, lon: q.lon, kind: "poi", poiType: q.type });
+  });
+  function getStop(key) {
+    var s = CATALOG[key];
+    if (!s) return null;
+    return { key: s.key, id: s.id, act: s.act, title: s.title, desc: s.desc, lat: s.lat, lon: s.lon, trail: s.trail, kind: s.kind, poiType: s.poiType };
+  }
+  function aliases(key) {
+    var a = [key];
+    if (key.indexOf("trail:") === 0) a.push("item:t-" + key.slice(6));
+    if (key.indexOf("item:t-") === 0) a.push("trail:" + key.slice(7));
+    return a;
+  }
+  function pickIndex(key) { return state.picks.indexOf(key); }
+  function inTrip(key) {
+    return aliases(key).some(function (k) { return state.tripStops.indexOf(k) >= 0; });
+  }
+  function isPicked(key) { return pickIndex(key) >= 0; }
+  function pickBtn(key) {
+    var i = pickIndex(key);
+    var on = i >= 0;
+    var trip = inTrip(key);
+    var label = on ? ("Selected, stop " + (i + 1) + ". Remove from selection.") : (trip ? "Already on your trip. Select it again to restage." : "Select this stop");
+    return '<button type="button" class="pick' + (on ? " on" : "") + (trip && !on ? " trip" : "") + '" data-pick="' + escapeHtml(key) + '" aria-pressed="' + on + '" aria-label="' + escapeHtml(label) + '">' +
+      (on ? '<span class="pick-n">' + (i + 1) + "</span>" : '<span class="pick-plus" aria-hidden="true">+</span>') +
+      "</button>";
+  }
+  function togglePick(key) {
+    if (!CATALOG[key]) return;
+    var i = state.picks.indexOf(key);
+    if (i >= 0) state.picks.splice(i, 1);
+    else state.picks.push(key);
+    persistPicks();
+    renderAll();
+  }
+  function addPicksToTrip() {
+    state.picks.forEach(function (k) {
+      if (state.tripStops.indexOf(k) < 0) state.tripStops.push(k);
+    });
+    state.picks = [];
+    persistPicks();
+    var card = $("plan-card");
+    if (card) card.open = true;
+    renderAll();
+    if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function clearPicks() {
+    state.picks = [];
+    persistPicks();
+    renderAll();
+  }
+  function moveTrip(key, dir) {
+    var i = state.tripStops.indexOf(key);
+    var j = i + dir;
+    if (i < 0 || j < 0 || j >= state.tripStops.length) return;
+    var tmp = state.tripStops[j];
+    state.tripStops[j] = state.tripStops[i];
+    state.tripStops[i] = tmp;
+    persistPicks();
+    renderAll();
+  }
+  function removeTrip(key) {
+    state.tripStops = state.tripStops.filter(function (k) { return k !== key; });
+    persistPicks();
+    renderAll();
+  }
 
   /* ---------- derived data ---------- */
   function enabledActs() { return D.ACTIVITIES.filter(function (a) { return state.acts[a.id]; }).map(function (a) { return a.id; }); }
@@ -54,6 +173,10 @@
 
   function inSeason(item, month) { return month >= item.months[0] && month <= item.months[1]; }
 
+  function fromItem(it) {
+    return { key: "item:" + it.id, id: it.id, act: it.act, title: it.title, desc: it.desc, lat: it.lat, lon: it.lon, trail: it.trail, kind: "activity" };
+  }
+
   function buildPlan() {
     var acts = enabledActs();
     var len = LENGTHS[state.length];
@@ -65,6 +188,7 @@
       for (var tries = 0; tries < acts.length; tries++) {
         var a = acts[(rot + tries) % acts.length];
         var pool = pools[a];
+        if (!pool || !pool.length) continue;
         for (var k = 0; k < pool.length; k++) {
           var it = pool[(ptr[a] + k) % pool.length];
           if (!month || inSeason(it, month)) {
@@ -83,26 +207,66 @@
         var m = d + 1;
         for (var s = 0; s < 2; s++) {
           var it = pick(m);
-          if (it) day.slots.push({ when: "Highlight " + (s + 1), item: it });
+          if (it) day.slots.push({ when: "Highlight " + (s + 1), item: fromItem(it) });
         }
-        if (!day.slots.length) day.closed = acts.length ? "Nothing on your list is in season this month. Most high passes close Oct to Jun." : "";
+        if (!day.slots.length) day.closed = acts.length ? "Nothing on your list is in season this month. Most high passes close from October to June." : "Add stops to your trip to fill this month.";
       } else {
         day.label = state.length === "weekend" ? (d === 0 ? "Day 1 · Sat" : "Day 2 · Sun") : "Day " + (d + 1);
         var m1 = pick(8), m2 = pick(8);
-        if (m1) day.slots.push({ when: "Morning", item: m1 });
-        if (m2) day.slots.push({ when: "Afternoon", item: m2 });
+        if (m1) day.slots.push({ when: "Morning", item: fromItem(m1) });
+        if (m2) day.slots.push({ when: "Afternoon", item: fromItem(m2) });
         var evenDay = d % 2 === 0;
         var idx = Math.floor(d / 2);
         if (evenDay) {
           var r = D.RESTAURANTS[idx % D.RESTAURANTS.length];
-          day.slots.push({ when: "Dinner", item: { id: r.id, act: "dining", title: r.name, desc: r.kind + ". " + r.note + ".", lat: r.lat, lon: r.lon } });
+          day.slots.push({ when: "Dinner", item: getStop("eat:" + r.id) });
         } else {
           var b = D.BREWERIES[idx % D.BREWERIES.length];
-          day.slots.push({ when: "Brewery stop", item: { id: b.id, act: "dining", title: b.name, desc: b.town + ". " + b.note + ".", lat: b.lat, lon: b.lon } });
+          day.slots.push({ when: "Brewery stop", item: getStop("brew:" + b.id) });
         }
       }
       days.push(day);
     }
+    return applyTripStops(days);
+  }
+
+  function maxUserPerDay() { return state.length === "year" ? 3 : 5; }
+
+  function applyTripStops(days) {
+    var used = {};
+    function mark(key) { aliases(key).forEach(function (k) { used[k] = 1; }); }
+    days.forEach(function (d) {
+      d.slots.forEach(function (s) {
+        if (s.item && s.item.key) {
+          var onTrip = aliases(s.item.key).some(function (k) { return state.tripStops.indexOf(k) >= 0; });
+          if (onTrip) s.fromTrip = true;
+          mark(s.item.key);
+        }
+      });
+    });
+    var max = maxUserPerDay();
+    state.tripStops.forEach(function (key) {
+      if (used[key]) return;
+      var stop = getStop(key);
+      if (!stop) return;
+      var placed = false;
+      for (var i = 0; i < days.length; i++) {
+        var userCount = days[i].slots.filter(function (s) { return s.user; }).length;
+        if (days[i].slots.length < max) {
+          days[i].slots.push({ when: "Your stop", item: stop, user: true });
+          days[i].closed = "";
+          mark(key);
+          placed = true;
+          break;
+        }
+        if (userCount >= max) continue;
+      }
+      if (!placed) {
+        days[days.length - 1].slots.push({ when: "Your stop", item: stop, user: true });
+        days[days.length - 1].closed = "";
+        mark(key);
+      }
+    });
     return days;
   }
 
@@ -133,15 +297,18 @@
     var h = acts.map(function (a) { return '<span class="pill">' + ACT_LABEL[a] + "</span>"; }).join("");
     h += '<span class="pill mode">' + MODES[state.mode].label + "</span>";
     $("hero-pills").innerHTML = h;
-    $("hero-title").textContent = (state.length === "weekend" ? "A weekend" : state.length === "week" ? "A week" : "A year") + " in Ouray";
+    var span = state.length === "weekend" ? "A weekend" : state.length === "week" ? "A week" : "A year";
+    $("hero-title").textContent = span + " in Ouray";
   }
 
   function renderDining() {
     $("restaurants").innerHTML = D.RESTAURANTS.map(function (r, i) {
-      return '<div class="row"><span class="num">' + (i + 1) + '</span><div><div class="place">' + r.name + '</div><div class="meta">' + r.kind + " &middot; " + r.note + '</div></div><span class="score">&#9733; ' + r.rating.toFixed(1) + "</span></div>";
+      var key = "eat:" + r.id;
+      return '<div class="row' + (isPicked(key) ? " is-picked" : "") + '">' + pickBtn(key) + '<span class="num">' + (i + 1) + '</span><div><div class="place">' + escapeHtml(r.name) + '</div><div class="meta">' + escapeHtml(r.kind) + " &middot; " + escapeHtml(r.note) + '</div></div><span class="score">&#9733; ' + r.rating.toFixed(1) + "</span></div>";
     }).join("");
     $("breweries").innerHTML = D.BREWERIES.map(function (b, i) {
-      return '<div class="row"><span class="num">' + (i + 1) + '</span><div><div class="place">' + b.name + '</div><div class="meta">' + b.town + " &middot; " + b.note + '</div></div><span class="score">&#9733; ' + b.rating.toFixed(1) + "</span></div>";
+      var key = "brew:" + b.id;
+      return '<div class="row' + (isPicked(key) ? " is-picked" : "") + '">' + pickBtn(key) + '<span class="num">' + (i + 1) + '</span><div><div class="place">' + escapeHtml(b.name) + '</div><div class="meta">' + escapeHtml(b.town) + " &middot; " + escapeHtml(b.note) + '</div></div><span class="score">&#9733; ' + b.rating.toFixed(1) + "</span></div>";
     }).join("");
     setSum("eat-sum", "Top " + D.RESTAURANTS.length + " · " + nameList(D.RESTAURANTS, 2));
     setSum("brew-sum", D.BREWERIES.length + " picks · " + nameList(D.BREWERIES, 2));
@@ -155,21 +322,25 @@
   function renderStay(ranked) {
     var acts = enabledActs();
     var best = ranked[0] && ranked[0].l ? ranked[0].l.name.split("&")[0].trim() : "your stay";
-    setSum("stay-sum", acts.length ? "Best fit · " + best : "Pick activities to rank stays");
+    setSum("stay-sum", acts.length ? "Best fit · " + best : "Pick activities to rank stays, or select a place for your trip");
     var show = ranked.slice(0, 4);
     $("stay").innerHTML = show.map(function (r, i) {
       var l = r.l;
-      var tags = l.tags.map(function (t) { return '<span class="' + tagClass(t) + '">' + t + "</span>"; }).join("");
+      var key = "stay:" + l.id;
+      var tags = l.tags.map(function (t) { return '<span class="' + tagClass(t) + '">' + escapeHtml(t) + "</span>"; }).join("");
       var matches = r.matches.map(function (a) { return '<span class="tag match">Fits ' + ACT_LABEL[a] + "</span>"; }).join("");
       var why = acts.length ? "" : "No activities selected, showing default order.";
-      return '<div class="lodge' + (i === 0 ? " best" : "") + '" data-lodge="' + l.id + '"><div class="top-row"><div class="place">' + l.name + '</div><span class="rank">' + (i === 0 ? "Best fit " : "#" + (i + 1) + " ") + (acts.length ? r.pct + "%" : "") + '</span></div>' +
-        '<div class="why">' + l.area + " &middot; " + l.price + (why ? " &middot; " + why : "") + '</div><div class="tags">' + tags + matches + "</div></div>";
+      return '<div class="lodge' + (i === 0 ? " best" : "") + (isPicked(key) ? " is-picked" : "") + '" data-lodge="' + l.id + '">' + pickBtn(key) +
+        '<div><div class="top-row"><div class="place">' + escapeHtml(l.name) + '</div><span class="rank">' + (i === 0 ? "Best fit " : "#" + (i + 1) + " ") + (acts.length ? r.pct + "%" : "") + "</span></div>" +
+        '<div class="why">' + escapeHtml(l.area) + " &middot; " + escapeHtml(l.price) + (why ? " &middot; " + why : "") + '</div><div class="tags">' + tags + matches + "</div></div></div>";
     }).join("");
   }
 
   function trailRow(tr, sec) {
     var n = getComments(tr.id).length;
-    return '<div class="trail-row' + (sec ? " sec" : "") + '" tabindex="0" role="button" data-trail="' + tr.id + '" aria-label="' + tr.name + ", details and comments" + '"><div><div class="place">' + tr.name + '<span class="ccount">' + n + " comment" + (n === 1 ? "" : "s") + '</span></div><div class="meta">' + tr.note + " &middot; " + tr.elev + " &middot; " + Math.round(miFromOuray(tr)) + ' mi from Ouray</div></div><span class="diff">' + tr.diff + '</span><span class="status ' + (tr.earned ? "earned" : "open") + '">' + (tr.earned ? "Earned" : "Open") + "</span></div>";
+    var key = "trail:" + tr.id;
+    return '<div class="trail-row' + (sec ? " sec" : "") + (isPicked(key) ? " is-picked" : "") + '" tabindex="0" role="button" data-trail="' + tr.id + '" aria-label="' + escapeHtml(tr.name) + ", details and comments" + '">' + pickBtn(key) +
+      "<div><div class=\"place\">" + escapeHtml(tr.name) + '<span class="ccount">' + n + " comment" + (n === 1 ? "" : "s") + '</span></div><div class="meta">' + escapeHtml(tr.note) + " &middot; " + escapeHtml(tr.elev) + " &middot; " + Math.round(miFromOuray(tr)) + ' mi from Ouray</div></div><span class="diff">' + escapeHtml(tr.diff) + '</span><span class="status ' + (tr.earned ? "earned" : "open") + '">' + (tr.earned ? "Earned" : "Open") + "</span></div>";
   }
 
   function renderTrails() {
@@ -180,7 +351,7 @@
     $("snap-prog-text").textContent = earned + " of " + D.HEADLINE.length + " earned";
     $("snap-bar").style.width = Math.round(earned / D.HEADLINE.length * 100) + "%";
     if (!on) {
-      box.innerHTML = '<div class="empty">Turn on <b>Off-road trails</b> to see badge trails and pins on the map.</div>';
+      box.innerHTML = '<div class="empty">Turn on <b>Off-road trails</b> in the sidebar to see the headline routes, this list, and the lines on the map.</div>';
       setSum("trails-sum", "Off-road trails is off");
       return;
     }
@@ -196,8 +367,10 @@
   }
 
   function itemTag(it) {
-    if (it.act === "dining") return "Dining";
-    return ACT_LABEL[it.act];
+    if (it.act === "dining") return it.kind === "brewery" ? "Brewery" : "Dining";
+    if (it.act === "stay") return it.kind === "camp" ? "Camp" : "Stay";
+    if (it.act === "overland") return "Overland";
+    return ACT_LABEL[it.act] || "Stop";
   }
 
   function renderPlan(days) {
@@ -207,16 +380,32 @@
     setSum("plan-sum", len.label + " plan · " + len.text + " · " + stops + " stops");
     $("snap-trip").textContent = len.text;
     $("snap-stops").textContent = stops;
-    if (!enabledActs().length) {
-      $("plan").innerHTML = '<div class="empty">Turn on at least one activity on the left and your ' + len.label.toLowerCase() + " plan builds here.</div>";
+    if (!enabledActs().length && !state.tripStops.length) {
+      $("plan").innerHTML = '<div class="empty">Turn on an activity in the sidebar to build a sample plan, or select stops from the lists and choose <b>Add to trip</b>.</div>';
       return;
     }
     $("plan").innerHTML = days.map(function (d) {
       var body = d.slots.length ? d.slots.map(function (s) {
-        return '<div class="slot"><div class="when">' + s.when + "<i>" + itemTag(s.item) + "</i></div><b>" + s.item.title + "</b><p>" + s.item.desc + "</p></div>";
-      }).join("") : '<p class="closed">' + (d.closed || "") + "</p>";
-      return '<div class="day"><h3>' + d.label + "<small>" + d.slots.length + " stop" + (d.slots.length === 1 ? "" : "s") + "</small></h3>" + body + "</div>";
+        var tools = "";
+        if (s.user) {
+          tools = '<div class="slot-tools">' +
+            '<button type="button" data-move="up" data-trip="' + escapeHtml(s.item.key) + '">Move up</button>' +
+            '<button type="button" data-move="down" data-trip="' + escapeHtml(s.item.key) + '">Move down</button>' +
+            '<button type="button" class="rm" data-remove-trip="' + escapeHtml(s.item.key) + '">Remove</button></div>';
+        }
+        return '<div class="slot' + (s.user ? " user" : "") + '"><div class="when">' + escapeHtml(s.when) + "<i>" + escapeHtml(itemTag(s.item)) + "</i></div><b>" + escapeHtml(s.item.title) + "</b><p>" + escapeHtml(s.item.desc) + "</p>" + tools + "</div>";
+      }).join("") : '<p class="closed">' + escapeHtml(d.closed || "No stops on this day yet.") + "</p>";
+      return '<div class="day"><h3>' + escapeHtml(d.label) + "<small>" + d.slots.length + " stop" + (d.slots.length === 1 ? "" : "s") + "</small></h3>" + body + "</div>";
     }).join("");
+  }
+
+  function renderPickBar() {
+    var n = state.picks.length;
+    var bar = $("pick-bar");
+    document.body.classList.toggle("has-picks", n > 0);
+    if (!n) { bar.hidden = true; return; }
+    bar.hidden = false;
+    $("pick-count").textContent = n + " stop" + (n === 1 ? "" : "s") + " selected";
   }
 
   var QS_COLOR = { fuel: "#b5522a", water: "#2f7ea6", food: "#c47f17", air: "#6a5a8c", trash: "#6d6a62", camp: "#2f6a3a" };
@@ -243,23 +432,25 @@
     var h = groups.map(function (g) {
       var items = D.QUICKSTOPS.filter(function (q) { return q.type === g; });
       return '<div class="ov-group"><h3><span class="qs-sm" style="background:' + QS_COLOR[g] + '">' + qsSvg(g, 12) + "</span>" + D.TYPE_LABEL[g] + "</h3>" + items.map(function (q) {
-        return '<div class="ov-item" tabindex="0" role="button" data-poi="' + q.id + '"><div><b>' + q.name + "</b><span>" + q.note + " &middot; " + Math.round(miFromOuray(q)) + " mi from Ouray</span></div></div>";
+        var key = "poi:" + q.id;
+        return '<div class="ov-item' + (isPicked(key) ? " is-picked" : "") + '" tabindex="0" role="button" data-poi="' + q.id + '">' + pickBtn(key) + "<div><b>" + escapeHtml(q.name) + "</b><span>" + escapeHtml(q.note) + " &middot; " + Math.round(miFromOuray(q)) + " mi from Ouray</span></div></div>";
       }).join("") + "</div>";
     }).join("");
     h += '<div class="ov-group"><h3><span class="qs-sm" style="background:' + QS_COLOR.camp + '">' + qsSvg("camp", 12) + "</span>" + D.TYPE_LABEL.camp + "</h3>" + D.CAMPS.map(function (q) {
-      return '<div class="ov-item" tabindex="0" role="button" data-poi="' + q.id + '"><div><b>' + q.name + "</b><span>" + q.note + " &middot; " + Math.round(miFromOuray(q)) + " mi from Ouray</span></div></div>";
+      var key = "camp:" + q.id;
+      return '<div class="ov-item' + (isPicked(key) ? " is-picked" : "") + '" tabindex="0" role="button" data-poi="' + q.id + '">' + pickBtn(key) + "<div><b>" + escapeHtml(q.name) + "</b><span>" + escapeHtml(q.note) + " &middot; " + Math.round(miFromOuray(q)) + " mi from Ouray</span></div></div>";
     }).join("") + "</div>";
     $("overland").innerHTML = h;
   }
 
   /* ---------- map ---------- */
-  var map, layers = {}, markerById = {};
+  var map, layers = {}, markerById = {}, trailLines = {}, highlighted = null;
   function pinIcon(earned, secondary) {
     var fill = earned ? "#d4a017" : "#fffaf2";
     var stroke = earned ? "#7a5a0c" : "#b8860b";
     var inner = earned ? '<circle cx="16" cy="15" r="10" fill="#f0c44c"/><path d="M10.6 15.2l3.6 3.7 7.2-8" fill="none" stroke="#3a2c08" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
       : '<circle cx="16" cy="15" r="9" fill="none" stroke="#d4a017" stroke-width="2.2"/>';
-    var w = secondary ? 22 : 32, h = secondary ? 29 : 42;
+    var w = secondary ? 22 : 28, h = secondary ? 29 : 36;
     var svg = '<svg class="pin" width="' + w + '" height="' + h + '" viewBox="0 0 32 42" style="' + (secondary ? "opacity:.78" : "") + '"><path d="M16 40C16 40 30 24 30 14.5A14 14 0 1 0 2 14.5C2 24 16 40 16 40Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (earned ? 1.5 : 2.6) + '"/>' + inner + "</svg>";
     return L.divIcon({ html: svg, className: "", iconSize: [w, h], iconAnchor: [w / 2, h - 2], popupAnchor: [0, -(h - 6)] });
   }
@@ -270,27 +461,77 @@
   function baseIcon() {
     return L.divIcon({ html: '<div class="qs" style="width:30px;height:30px;background:#1e3228;border-radius:8px"><svg width="18" height="18" viewBox="0 0 16 16"><path d="M2.4 8.4 8 3.2l5.6 5.2M4.2 8v5.2h7.6V8" stroke="#f0c44c" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>', className: "", iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -16] });
   }
+  function endIcon(color, start) {
+    var s = start ? 14 : 11;
+    return L.divIcon({ html: '<div class="end-dot" style="width:' + s + "px;height:" + s + "px;background:" + color + '"></div>', className: "", iconSize: [s, s], iconAnchor: [s / 2, s / 2], popupAnchor: [0, -8] });
+  }
 
+  function trailMiles(t) {
+    var g = GEO[t.id];
+    return g && g.miles ? g.miles + " mi (approx.)" : Math.round(miFromOuray(t)) + " mi from Ouray";
+  }
   function trailPopup(t) {
     var n = getComments(t.id).length;
-    return '<div class="pop"><h3>' + t.name + '</h3><div class="sub">' + t.elev + " &middot; " + t.diff + (t.headline ? "" : " &middot; secondary trail") + '</div><span class="st ' + (t.earned ? "earned" : "open") + '">' + (t.earned ? "Badge earned" : "Not yet earned") + "</span><p>" + t.note + "." + (t.earned ? " Earned " + t.earnedOn + " (sample)." : "") + (t.noCell ? " No cell service on much of this route." : "") + '</p><p><i>Approximate location, sample data.</i></p><button type="button" class="btn" data-open-trail="' + t.id + '">Details &amp; comments (' + n + ")</button></div>";
+    return '<div class="pop"><h3>' + escapeHtml(t.name) + '</h3><div class="sub">' + escapeHtml(t.elev) + " &middot; " + escapeHtml(t.diff) + " &middot; " + trailMiles(t) + (t.headline ? "" : " &middot; secondary trail") + '</div><span class="st ' + (t.earned ? "earned" : "open") + '">' + (t.earned ? "Badge earned" : "Not yet earned") + "</span><p>" + escapeHtml(t.note) + "." + (t.earned ? " Earned " + escapeHtml(t.earnedOn) + " (sample)." : "") + (t.noCell ? " No cell service on much of this route." : "") + '</p><p><i>Approximate route from OpenStreetMap, simplified. Sample data.</i></p><button type="button" class="btn" data-open-trail="' + t.id + '">Details &amp; comments (' + n + ")</button></div>";
   }
   function poiPopup(q) {
-    return '<div class="pop"><h3>' + q.name + '</h3><div class="sub">' + D.TYPE_LABEL[q.type] + "</div><p>" + q.note + "</p><p><i>Sample location, not a recommendation.</i></p></div>";
+    return '<div class="pop"><h3>' + escapeHtml(q.name) + '</h3><div class="sub">' + escapeHtml(D.TYPE_LABEL[q.type]) + "</div><p>" + escapeHtml(q.note) + "</p><p><i>Sample location, not a recommendation.</i></p></div>";
+  }
+
+  function highlightTrail(id, on) {
+    Object.keys(trailLines).forEach(function (tid) {
+      var line = trailLines[tid];
+      var hi = on && tid === id;
+      line.setStyle({ weight: hi ? 8 : 5, opacity: hi ? 1 : 0.92 });
+      if (hi) line.bringToFront();
+    });
+    document.querySelectorAll(".trail-leg").forEach(function (b) {
+      b.classList.toggle("is-on", on && b.getAttribute("data-zoom-trail") === id);
+    });
+    highlighted = on ? id : null;
+  }
+
+  function zoomTrail(id) {
+    $("map-panel").scrollIntoView({ behavior: "smooth", block: "center" });
+    var line = trailLines[id];
+    if (line) {
+      map.fitBounds(line.getBounds(), { padding: [36, 36], maxZoom: 13 });
+      highlightTrail(id, true);
+      line.openPopup();
+    } else {
+      focusPoi("trail-" + id);
+    }
   }
 
   function initMap() {
     map = L.map("map", { scrollWheelZoom: false, zoomControl: true }).setView([D.OURAY.lat, D.OURAY.lon], 11);
     var osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' });
-    var topo = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", { maxZoom: 17, subdomains: "abc", attribution: 'Map data &copy; OpenStreetMap contributors, SRTM | Style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' });
+    var topo = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", { maxZoom: 17, subdomains: "abc", attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' });
     osm.addTo(map);
     L.control.layers({ "Street (OpenStreetMap)": osm, "Topo (OpenTopoMap)": topo }, null, { position: "topright" }).addTo(map);
     map.on("click", function () { map.scrollWheelZoom.enable(); });
     map.on("mouseout", function () { map.scrollWheelZoom.disable(); });
 
+    layers.lines = L.layerGroup();
     layers.badges = L.layerGroup();
     D.TRAILS.forEach(function (t) {
-      var m = L.marker([t.lat, t.lon], { icon: pinIcon(t.earned, !t.headline), title: t.name + (t.earned ? " (earned)" : " (not yet earned)"), alt: t.name, zIndexOffset: t.headline ? 500 : 0 }).bindPopup(trailPopup(t));
+      var color = TRAIL_COLOR[t.id] || "#7a5a2a";
+      var geo = GEO[t.id];
+      if (t.headline && geo && geo.pts && geo.pts.length > 1) {
+        var line = L.polyline(geo.pts, { color: color, weight: 5, opacity: 0.92, lineJoin: "round", lineCap: "round" }).bindPopup(trailPopup(t));
+        line.trailId = t.id;
+        line.on("mouseover", function () { highlightTrail(t.id, true); });
+        line.on("mouseout", function () { highlightTrail(t.id, false); });
+        line.on("click", function () { highlightTrail(t.id, true); });
+        layers.lines.addLayer(line);
+        trailLines[t.id] = line;
+        var start = geo.pts[0], end = geo.pts[geo.pts.length - 1];
+        var sMark = L.marker(start, { icon: endIcon(color, true), title: "Start of " + t.name, zIndexOffset: 200 }).bindPopup('<div class="pop"><h3>Start · ' + escapeHtml(t.name) + '</h3><p>Approximate start of the mapped road, closer to the usual approach. Sample geometry.</p><button type="button" class="btn" data-open-trail="' + t.id + '">Details &amp; comments</button></div>');
+        var eMark = L.marker(end, { icon: endIcon(color, false), title: "End of " + t.name, zIndexOffset: 200 }).bindPopup('<div class="pop"><h3>End · ' + escapeHtml(t.name) + '</h3><p>Approximate end of the mapped road. Sample geometry.</p><button type="button" class="btn" data-open-trail="' + t.id + '">Details &amp; comments</button></div>');
+        layers.lines.addLayer(sMark);
+        layers.lines.addLayer(eMark);
+      }
+      var m = L.marker([t.lat, t.lon], { icon: pinIcon(t.earned, !t.headline), title: t.name + (t.earned ? " (earned)" : " (not yet earned)"), alt: t.name, zIndexOffset: t.headline ? 400 : 0 }).bindPopup(trailPopup(t));
       m.trailId = t.id;
       markerById["trail-" + t.id] = m;
       layers.badges.addLayer(m);
@@ -307,9 +548,23 @@
     });
     layers.route = L.layerGroup().addTo(map);
 
-    var b = L.latLngBounds(D.HEADLINE.map(function (t) { return [t.lat, t.lon]; }));
-    b.extend([D.OURAY.lat, D.OURAY.lon]);
+    var b = L.latLngBounds([[D.OURAY.lat, D.OURAY.lon]]);
+    D.HEADLINE.forEach(function (t) {
+      if (trailLines[t.id]) b.extend(trailLines[t.id].getBounds());
+      else b.extend([t.lat, t.lon]);
+    });
     map.fitBounds(b, { padding: [40, 40] });
+    renderTrailLegs();
+  }
+
+  function renderTrailLegs() {
+    var box = $("trail-legs");
+    if (!box) return;
+    box.innerHTML = D.HEADLINE.map(function (t) {
+      var col = TRAIL_COLOR[t.id] || "#888";
+      var earned = t.earned ? '<span class="earned-mini" title="Badge earned (sample)" aria-label="Badge earned">✓</span>' : "";
+      return '<button type="button" class="trail-leg" data-zoom-trail="' + t.id + '"><i style="background:' + col + '" aria-hidden="true"></i>' + escapeHtml(t.name) + earned + "</button>";
+    }).join("");
   }
 
   function setLayer(g, on) {
@@ -318,12 +573,9 @@
   }
 
   function renderLegend() {
-    var pin = function (earned) {
-      return earned ? '<svg width="14" height="18" viewBox="0 0 32 42"><path d="M16 40C16 40 30 24 30 14.5A14 14 0 1 0 2 14.5C2 24 16 40 16 40Z" fill="#d4a017"/><path d="M10.6 15.2l3.6 3.7 7.2-8" fill="none" stroke="#3a2c08" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-        : '<svg width="14" height="18" viewBox="0 0 32 42"><path d="M16 40C16 40 30 24 30 14.5A14 14 0 1 0 2 14.5C2 24 16 40 16 40Z" fill="#fffaf2" stroke="#d4a017" stroke-width="3.4"/></svg>';
-    };
-    var h = '<span class="leg">' + pin(true) + "Earned</span><span class=\"leg\">" + pin(false) + "Open, not yet earned</span>";
-    h += '<span class="leg" style="opacity:.85">Smaller pins: other nearby trails</span>';
+    var h = '<span class="leg">Colored lines: headline trails</span>';
+    h += '<span class="leg">Dots: start and end</span>';
+    h += '<span class="leg">Gold pin: badge earned (sample)</span>';
     h += '<span class="leg"><svg width="22" height="6"><path d="M0 3h22" stroke="#e0793e" stroke-width="3" stroke-dasharray="5 4"/></svg>Planned route</span>';
     if (state.mode === "overland") {
       ["fuel", "water", "food", "air", "trash", "camp"].forEach(function (g) {
@@ -341,32 +593,34 @@
   }
 
   function renderMapState(days, base) {
-    setLayer(layers.badges, state.acts.offroad);
+    setLayer(layers.lines, state.acts.offroad);
+    setLayer(layers.badges, true);
     setLayer(layers.quick, state.mode === "overland");
     setLayer(layers.camps, state.mode === "overland");
+    var legs = $("trail-legs");
+    if (legs) legs.hidden = !state.acts.offroad;
     var note = $("map-note");
-    if (!state.acts.offroad) { note.hidden = false; note.textContent = "Off-road trails is off, so badge pins are hidden."; } else { note.hidden = true; }
+    if (!state.acts.offroad) { note.hidden = false; note.textContent = "Off-road trails is off, so the headline routes are hidden. Secondary trail pins remain."; }
+    else { note.hidden = true; }
     layers.route.clearLayers();
-    var all = [];
     days.forEach(function (d) {
       var pts = dayPoints(d, base);
       if (pts.length < 2) return;
       var tr = G.trackThrough(pts);
-      all = all.concat(tr);
       L.polyline(tr.map(function (p) { return [p.lat, p.lon]; }), { color: "#e0793e", weight: 3, opacity: 0.85, dashArray: "7 6" }).addTo(layers.route);
     });
-    L.marker([base.lat, base.lon], { icon: baseIcon(), title: "Start: " + base.name }).bindPopup('<div class="pop"><h3>' + base.name + '</h3><div class="sub">Route start (sample)</div></div>').addTo(layers.route);
+    L.marker([base.lat, base.lon], { icon: baseIcon(), title: "Start: " + base.name }).bindPopup('<div class="pop"><h3>' + escapeHtml(base.name) + '</h3><div class="sub">Route start (sample)</div></div>').addTo(layers.route);
   }
 
   /* ---------- GPX composition ---------- */
   function poiNear(points, radiusKm) {
     var out = [];
-    D.QUICKSTOPS.concat(D.CAMPS).forEach(function (q) {
+    var all = D.QUICKSTOPS.concat(D.CAMPS);
+    all.forEach(function (q) {
       var min = Infinity;
       points.forEach(function (p) { min = Math.min(min, G.distKm(p, q)); });
       q._d = min;
     });
-    var all = D.QUICKSTOPS.concat(D.CAMPS);
     all.forEach(function (q) { if (q._d <= radiusKm) out.push(q); });
     ["camp", "fuel", "water"].forEach(function (t) {
       if (!out.some(function (q) { return q.type === t; })) {
@@ -377,7 +631,7 @@
     });
     return out;
   }
-  var SYM = { fuel: "Gas Station", water: "Drinking Water", food: "Restaurant", air: "Flag, Blue", trash: "Flag, Red", camp: "Campground" };
+  var SYM = { fuel: "Gas Station", water: "Drinking Water", food: "Restaurant", air: "Flag, Blue", trash: "Flag, Red", camp: "Campground", stay: "Lodging", dining: "Restaurant" };
 
   function composeDayData(day, dayIdx, base, prefix) {
     var pts = dayPoints(day, base);
@@ -389,7 +643,9 @@
       var tr = it.trail ? D.TRAILS.filter(function (t) { return t.id === it.trail; })[0] : null;
       var desc = it.desc + " (sample, approximate)";
       if (state.mode === "jeep" && tr && tr.noCell) desc = "NO CELL SERVICE likely. Carry offline maps. " + desc;
-      wpts.push({ lat: it.lat, lon: it.lon, name: prefix + s.when + ": " + it.title, desc: desc, sym: it.act === "dining" ? "Restaurant" : it.act === "offroad" ? "Summit" : "Scenic Area", type: it.act === "dining" ? "Dining" : "Trailhead" });
+      var sym = it.act === "dining" ? "Restaurant" : it.act === "offroad" ? "Summit" : it.act === "stay" ? (it.kind === "camp" ? "Campground" : "Lodging") : it.act === "overland" ? (SYM[it.poiType] || "Flag, Blue") : "Scenic Area";
+      var typ = it.act === "dining" ? "Dining" : it.act === "stay" ? "Stay" : it.act === "overland" ? "Quick stop" : "Trailhead";
+      wpts.push({ lat: it.lat, lon: it.lon, name: prefix + s.when + ": " + it.title, desc: desc, sym: sym, type: typ });
     });
     var track = G.trackThrough(pts);
     if (state.mode === "jeep" && pts.length > 1) {
@@ -443,8 +699,7 @@
 
   function renderGpx(days, base) {
     $("gpx-mode-label").textContent = MODES[state.mode].label;
-    $("gpx-explain").textContent = MODES[state.mode].note + " Change mode in the sidebar.";
-    // start select
+    $("gpx-explain").textContent = MODES[state.mode].note + " Change mode in the sidebar. Waypoints follow your itinerary, including stops you added to the trip.";
     var sel = $("start-sel");
     var opts = '<option value="auto">Auto: best-fit stay (' + escapeHtml(rankLodging()[0].l.name) + ")</option><optgroup label=\"Lodging\">" +
       D.LODGING.map(function (l) { return '<option value="' + l.id + '">' + escapeHtml(l.name) + "</option>"; }).join("") + "</optgroup><optgroup label=\"Camp\">" +
@@ -456,17 +711,16 @@
     var totalW = 0, totalKm = 0;
     c.files.forEach(function (f) { totalW += f.wpts; totalKm += f.km; });
     $("gpx-stats").innerHTML = '<span class="stat-chip">' + c.files.length + (c.files.length === 1 ? " file" : " files") + '</span><span class="stat-chip">' + totalW + ' waypoints</span><span class="stat-chip">~' + Math.round(totalKm * 0.621371) + ' mi sample track</span><span class="stat-chip">GPX 1.1</span>';
-    var enabled = enabledActs().length > 0;
+    var enabled = enabledActs().length > 0 || state.tripStops.length > 0;
     var act = $("gpx-actions");
-    if (!enabled) { act.innerHTML = '<div class="empty">Turn on an activity to build a route.</div>'; return; }
+    if (!enabled) { act.innerHTML = '<div class="empty">Turn on an activity or add stops to your trip to build a sample route.</div>'; return; }
     if (state.fileMode === "single") {
-      act.innerHTML = '<button type="button" class="btn gold" data-dl="single">Download GPX (' + c.files[0].label.toLowerCase() + ")</button>";
+      act.innerHTML = '<button type="button" class="btn gold" data-dl="single">Download GPX (' + escapeHtml(c.files[0].label.toLowerCase()) + ")</button>";
     } else {
       act.innerHTML = '<button type="button" class="btn gold" data-dl="zip">Download all ' + c.files.length + " as ZIP</button>" +
         c.files.map(function (f, i) { return '<button type="button" class="btn alt" data-dl="' + i + '">' + escapeHtml(f.label) + " .gpx</button>"; }).join("");
     }
   }
-  function escapeHtml(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   function onDownload(which) {
     var files = current.files;
@@ -489,6 +743,64 @@
     }
   }
 
+  /* ---------- weather ---------- */
+  function wxStat(k, v, s) {
+    return '<div class="wx-stat"><div class="k">' + escapeHtml(k) + '</div><div class="v">' + escapeHtml(v) + "</div>" + (s ? '<div class="s">' + escapeHtml(s) + "</div>" : "") + "</div>";
+  }
+  function wxCompact(days) {
+    return '<div class="wx-days-list"><h3>Seven-day detail</h3>' + days.map(function (d) {
+      var temps = [d.high != null ? "High " + d.high + "°" : "", d.low != null ? "Low " + d.low + "°" : ""].filter(Boolean).join(" / ");
+      var pop = d.pop != null ? " · " + d.pop + "% chance of precipitation" : "";
+      var wind = d.wind ? " · Wind " + (d.windDir ? d.windDir + " " : "") + d.wind : "";
+      return '<div class="wx-li"><b>' + escapeHtml(d.name) + "</b><span>" + escapeHtml(d.short) + pop + wind + '</span><span class="temps">' + escapeHtml(temps || "—") + "</span></div>";
+    }).join("") + "</div>";
+  }
+  function renderWeather(data) {
+    var week = $("wx-week"), updated = $("wx-updated"), foot = $("wx-foot"), now = $("wx-now"), sum = $("wx-now-sum");
+    if (!week) return;
+    var href = (window.TT_WEATHER && TT_WEATHER.page) || "https://forecast.weather.gov/MapClick.php?lat=38.0228&lon=-107.6714";
+    var link = '<a href="' + href + '" rel="noopener noreferrer" target="_blank">National Weather Service forecast for Ouray</a>';
+    if (!data || data.status === "loading") {
+      week.innerHTML = '<div class="wx-fallback">Loading the Ouray forecast&hellip;</div>';
+      if (sum) sum.textContent = "Loading Ouray conditions";
+      return;
+    }
+    if (data.status === "error") {
+      week.innerHTML = '<div class="wx-fallback">We couldn&rsquo;t load the National Weather Service forecast just now. Try ' + link + ", or check back in a bit.</div>";
+      if (foot) foot.innerHTML = "";
+      if (updated) updated.textContent = "";
+      if (now) now.innerHTML = '<p class="wx-fallback">Current conditions are unavailable. ' + link + ".</p>";
+      if (sum) sum.textContent = "Conditions unavailable";
+      return;
+    }
+    week.innerHTML = data.days.map(function (d) {
+      var hi = d.high != null ? d.high + "°" : "—";
+      var lo = d.low != null ? d.low + "°" : "—";
+      var pop = d.pop != null ? '<div class="d-pop">' + d.pop + "% precip</div>" : "";
+      var img = d.icon ? '<img src="' + escapeHtml(d.icon) + '" alt="" width="42" height="42">' : "";
+      return '<div class="wx-day"><div class="d-name">' + escapeHtml(d.name) + "</div>" + img +
+        '<div class="d-short">' + escapeHtml(d.short) + '</div><div class="d-temp">' + hi + " <span>/ " + lo + "</span></div>" + pop + "</div>";
+    }).join("");
+    if (updated) updated.textContent = data.updated && window.TT_WEATHER ? "Updated " + TT_WEATHER.fmtTime(data.updated) : "";
+    if (foot) foot.innerHTML = "Source: " + link + ".";
+    var c = data.current;
+    if (!c) {
+      if (now) now.innerHTML = '<p class="wx-fallback">No current observation, and the hourly forecast was also unavailable.</p>' + wxCompact(data.days);
+      if (sum) sum.textContent = "Conditions unavailable";
+      return;
+    }
+    var wind = c.windText ? c.windText : (c.windMph != null ? c.windMph + " mph" : "—");
+    var srcNote = c.source === "hourly" ? "From the hourly forecast (no observation available)." : (c.station ? "Observation from station " + c.station + "." : "Latest NWS observation.");
+    if (now) {
+      now.innerHTML = '<div class="wx-now-grid">' +
+        wxStat("Temperature", c.tempF != null ? c.tempF + "°F" : "—", c.text) +
+        wxStat("Conditions", c.text, srcNote) +
+        wxStat("Wind", wind, "") +
+        wxStat("Humidity", c.humidity != null ? c.humidity + "%" : "—", c.time && window.TT_WEATHER ? "As of " + TT_WEATHER.fmtTime(c.time) : "") +
+        "</div>" + wxCompact(data.days);
+    }
+    if (sum) sum.textContent = (c.tempF != null ? c.tempF + "°F" : "—") + " · " + c.text;
+  }
 
   /* ---------- trail detail modal + comments ---------- */
   var STORE_KEY = "trailtrip.comments.v1";
@@ -553,7 +865,7 @@
     $("m-kicker").textContent = t.headline ? "Headline Badge of Honor trail" : "Nearby trail (secondary)";
     $("m-title").textContent = t.name;
     $("m-blurb").textContent = t.blurb + " (Sample description, approximate.)";
-    $("m-chips").innerHTML = '<span class="m-chip ' + (t.earned ? "earned" : "open") + '">' + (t.earned ? "Badge earned " + t.earnedOn + " (sample)" : "Not yet earned") + '</span><span class="m-chip">' + t.elev + '</span><span class="m-chip">' + t.diff + '</span><span class="m-chip">Season: ' + t.season + '</span><span class="m-chip">' + (t.noCell ? "No cell service" : "Some cell service") + '</span><span class="m-chip">' + Math.round(miFromOuray(t)) + " mi from Ouray</span>";
+    $("m-chips").innerHTML = '<span class="m-chip ' + (t.earned ? "earned" : "open") + '">' + (t.earned ? "Badge earned " + t.earnedOn + " (sample)" : "Not yet earned") + '</span><span class="m-chip">' + escapeHtml(t.elev) + '</span><span class="m-chip">' + escapeHtml(t.diff) + '</span><span class="m-chip">Season: ' + escapeHtml(t.season) + '</span><span class="m-chip">' + (t.noCell ? "No cell service" : "Some cell service") + '</span><span class="m-chip">' + trailMiles(t) + "</span>";
     var skillSel = $("c-skill");
     skillSel.innerHTML = '<option value="">Skill level (optional)</option>' + D.SKILLS.map(function (s) { return '<option value="' + s + '">' + s + "</option>"; }).join("");
     $("c-form").reset();
@@ -593,7 +905,7 @@
     $("m-show-map").addEventListener("click", function () {
       var id = modalState.trail && modalState.trail.id;
       closeTrail();
-      if (id) focusPoi("trail-" + id);
+      if (id) zoomTrail(id);
     });
     $("c-filter").addEventListener("change", function (e) { modalState.filter = e.target.value; renderComments(); });
     $("c-list").addEventListener("click", function (e) {
@@ -620,18 +932,19 @@
   }
 
   /* ---------- main render ---------- */
-  function renderAll(opts) {
-    opts = opts || {};
+  function renderAll() {
     var ranked = rankLodging();
     var days = buildPlan();
     var base = startPoint(ranked);
     $("snap-stay").textContent = enabledActs().length ? ranked[0].l.name.split(" & ")[0] : "-";
     renderPills();
+    renderDining();
     renderStay(ranked);
     renderTrails();
     renderAlert();
     renderPlan(days);
     renderOverland();
+    renderPickBar();
     renderLegend();
     $("mode-note").textContent = MODES[state.mode].note;
     renderMapState(days, base);
@@ -650,13 +963,12 @@
     m.openPopup();
   }
 
-  /* ---------- events ---------- */
   function checkDest() {
     var v = $("dest").value.trim();
     var ok = /ouray/i.test(v) || v === "";
     var note = $("dest-note");
     if (ok) { note.hidden = true; note.textContent = ""; }
-    else { note.hidden = false; note.textContent = "Beta: sample data for Ouray only. “" + v + "” isn’t in the beta yet, so you’re still seeing Ouray, CO results."; }
+    else { note.hidden = false; note.textContent = "Beta: sample data is for Ouray only. “" + v + "” isn’t in the beta yet, so you’re still seeing Ouray, CO results."; }
     state.dest = v;
   }
 
@@ -686,32 +998,60 @@
       var b = e.target.closest("[data-dl]"); if (!b) return;
       onDownload(b.getAttribute("data-dl"));
     });
+    document.addEventListener("click", function (e) {
+      var pb = e.target.closest("[data-pick]");
+      if (pb) { e.preventDefault(); e.stopPropagation(); togglePick(pb.getAttribute("data-pick")); return; }
+    }, true);
     $("trails").addEventListener("click", function (e) {
+      if (e.target.closest("[data-pick]")) return;
       var r = e.target.closest("[data-trail]"); if (r) openTrail(r.getAttribute("data-trail"), r);
     });
     $("trails").addEventListener("keydown", function (e) {
       if (e.key !== "Enter" && e.key !== " ") return;
+      if (e.target.closest("[data-pick]")) return;
       var r = e.target.closest("[data-trail]"); if (r) { e.preventDefault(); openTrail(r.getAttribute("data-trail"), r); }
     });
     $("map").addEventListener("click", function (e) {
       var b = e.target.closest("[data-open-trail]"); if (b) openTrail(b.getAttribute("data-open-trail"), b);
     });
+    $("trail-legs").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-zoom-trail]"); if (b) zoomTrail(b.getAttribute("data-zoom-trail"));
+    });
+    $("plan").addEventListener("click", function (e) {
+      var up = e.target.closest("[data-move]");
+      if (up) { moveTrip(up.getAttribute("data-trip"), up.getAttribute("data-move") === "up" ? -1 : 1); return; }
+      var rm = e.target.closest("[data-remove-trip]");
+      if (rm) removeTrip(rm.getAttribute("data-remove-trip"));
+    });
+    $("pick-add").addEventListener("click", addPicksToTrip);
+    $("pick-clear").addEventListener("click", clearPicks);
     bindModal();
     $("overland").addEventListener("click", function (e) {
+      if (e.target.closest("[data-pick]")) return;
       var r = e.target.closest("[data-poi]"); if (r) focusPoi(r.getAttribute("data-poi"));
     });
     $("overland").addEventListener("keydown", function (e) {
       if (e.key !== "Enter" && e.key !== " ") return;
+      if (e.target.closest("[data-pick]")) return;
       var r = e.target.closest("[data-poi]"); if (r) { e.preventDefault(); focusPoi(r.getAttribute("data-poi")); }
+    });
+    document.querySelectorAll(".nav a").forEach(function (a) {
+      a.addEventListener("click", function () {
+        document.querySelectorAll(".nav a").forEach(function (x) { x.classList.remove("active"); });
+        a.classList.add("active");
+      });
     });
   }
 
   function init() {
     renderSwitches();
-    renderDining();
     initMap();
     bind();
     renderAll();
+    if (window.TT_WEATHER) {
+      TT_WEATHER.onChange(renderWeather);
+      TT_WEATHER.start();
+    }
     window.TrailTrip = { state: state, openTrail: openTrail };
   }
   init();
