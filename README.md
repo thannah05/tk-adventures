@@ -11,7 +11,7 @@ An off-road trip planner for **Ouray, Colorado**. This is a static website: plai
 - **Result cards:** Restaurants (top 5), Breweries, Stay (re-ranked by your toggles), Activities (day-by-day plan) and Trails & Badges.
 - **Trail pages and comments:** click a trail card or map pin to open a detail panel with comments. Comments have a name, text, date and an optional skill level (Newbie, Novice, Intermediate, Experienced) you can filter by. Seeded comments are marked *Sample*. New comments are saved in your browser's `localStorage`, so they stay **on this device only**.
 - **Overland mode:** adds a layer of quick stops (fuel, water, food, air-up, trash) and dispersed camping spots, on the map and in a card.
-- **GPX export:** real GPX 1.1 files built in the browser. Choose one multi-day file or one file per day (as separate downloads or a ZIP), and Jeep offline routing or Overland mode.
+- **GPX export:** real GPX 1.1 files built in the browser. Choose one multi-day file or one file per day (as separate downloads or a ZIP), and Trails and Crawling or Overland mode.
 
 > Safety: sample routes are approximate and **not for navigation**.
 

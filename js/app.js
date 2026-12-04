@@ -5,8 +5,8 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var MODES = {
-    jeep: { label: "Jeep offline routing", note: "Builds a route from your hotel or camp to the trailheads, for areas with no cell service such as Engineer Pass and Cinnamon Pass." },
-    overland: { label: "Overland", note: "Adds quick stops (fuel, water, food, air-up, trash) and dispersed camping spots along the route, on the map and in your GPX." }
+    jeep: { label: "Trails and Crawling", fileSlug: "trails-and-crawling", note: "Builds a route from your hotel or camp to the trailheads, for areas with no cell service such as Engineer Pass and Cinnamon Pass." },
+    overland: { label: "Overland", fileSlug: "overland", note: "Adds quick stops (fuel, water, food, air-up, trash) and dispersed camping spots along the route, on the map and in your GPX." }
   };
   var LENGTHS = {
     weekend: { label: "Weekend", unit: "Day", count: 2, text: "2 days" },
@@ -397,7 +397,7 @@
   }
 
   function composeFiles(days, base) {
-    var slug = "tk-adventures-ouray-" + state.length + "-" + state.mode;
+    var slug = "tk-adventures-ouray-" + state.length + "-" + (MODES[state.mode].fileSlug || state.mode);
     var modeDesc = MODES[state.mode].label + ". Start: " + base.name + ".";
     var parts = days.map(function (d, i) { return composeDayData(d, i, base, state.fileMode === "single" ? "D" + (i + 1) + " " : ""); });
     var files = [];
