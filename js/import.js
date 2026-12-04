@@ -90,10 +90,9 @@
     return "(around:" + CORRIDOR_M + "," + s.map(function (p) { return p.lat.toFixed(5) + "," + p.lon.toFixed(5); }).join(",") + ")";
   }
   function queryFuel(pts) { return '[out:json][timeout:45];nwr["amenity"="fuel"]' + around(pts) + ";out center tags 300;"; }
-  function queryStops(pts) {
-    var a = around(pts);
-    return '[out:json][timeout:55];(nwr["highway"="trailhead"]' + a + ';nwr["tourism"~"^(camp_site|caravan_site)$"]' + a + ");out center tags 400;";
-  }
+  function queryTrail(pts) { return '[out:json][timeout:40];node["highway"="trailhead"]' + around(pts) + ";out body 300;"; }
+  function queryCamp(pts) { return '[out:json][timeout:40];nwr["tourism"~"^(camp_site|caravan_site)$"]' + around(pts) + ";out center tags 300;"; }
+  function queryStops(pts) { return queryTrail(pts); }
   function query(pts) { return queryFuel(pts); }
   function elPt(e) { return e.type === "node" ? { lat: e.lat, lon: e.lon } : (e.center ? { lat: e.center.lat, lon: e.center.lon } : null); }
   /* position along the track (miles from start) of the closest point, and the closest distance */
@@ -231,12 +230,19 @@
       imp.status = "done";
       imp.stopsPending = true; imp.stopsFailed = false; imp.note = "";
       renderPanel(); drawMap(false); api.rerender();
-      return fetchOverpass(queryStops(m.pts)).then(function (j2) {
-        var c2 = classify(j2, m.pts);
-        imp.found.trail = c2.found.trail; imp.found.camp = c2.found.camp;
-      }).catch(function () {
-        imp.note = "Fuel was checked, but trailheads and campgrounds could not be loaded this time (OpenStreetMap servers were busy). Press Try again to retry.";
-        imp.stopsFailed = true;
+      var failed = 0;
+      function part(q, key) {
+        return fetchOverpass(q(m.pts)).then(function (j2) {
+          imp.found[key] = classify(j2, m.pts).found[key];
+          if (key === "camp" && imp.found.camp.length > 15) { imp.include.camp = false; imp.note = "Campgrounds are off by default because OpenStreetMap lists " + imp.found.camp.length + " camp sites along this route (many are single dispersed sites). Turn them on if you want them as waypoints."; }
+          renderPanel(); drawMap(false); api.rerender();
+        }).catch(function () { failed++; });
+      }
+      return part(queryCamp, "camp").then(function () { return part(queryTrail, "trail"); }).then(function () {
+        if (failed) {
+          imp.note = "Fuel was checked, but " + (failed === 2 ? "trailheads and campgrounds" : "one of trailheads or campgrounds") + " could not be loaded this time (OpenStreetMap servers were busy). Press Try again to retry.";
+          imp.stopsFailed = true;
+        }
       });
     }).catch(function (err) {
       imp.status = "error"; imp.error = "Could not reach OpenStreetMap to look up fuel and stops (" + (err && err.message ? err.message : "network error") + ").";
@@ -311,5 +317,5 @@
     },
     gpx: gpxPart
   });
-  X.importer = { parse: parseGpx, classify: classify, gaps: gaps, query: query, queryStops: queryStops };
+  X.importer = { parse: parseGpx, classify: classify, gaps: gaps, query: query, queryTrail: queryTrail, queryCamp: queryCamp };
 })();
