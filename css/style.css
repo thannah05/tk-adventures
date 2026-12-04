@@ -408,3 +408,7 @@ a,button,input,select,textarea,summary{scrollbar-gutter:stable}
   .dest-actions{flex-direction:column}
   .acc-tools{flex-direction:column;align-items:stretch}
 }
+
+.text-link{display:inline;margin:0;padding:0;border:0;background:none;color:var(--pine-mid);font:inherit;font-weight:600;font-size:inherit;cursor:pointer;text-decoration:underline}
+.text-link:hover,.text-link:focus-visible{color:var(--pine)}
+.radius-label{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}

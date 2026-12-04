@@ -1,10 +1,10 @@
-/* Pack registry: curated Ouray, Moab, and Palo Duro catalogs, plus match-by-alias or distance. */
+/* Pack registry: curated Ouray, Moab, Palo Duro, and Hot Springs catalogs, plus match-by-alias or distance. */
 window.TT_PACKS = (function () {
   "use strict";
-  var DEFAULT = { name: "Ouray", state: "CO", lat: 38.0228, lon: -107.6714, source: "pack", packId: "ouray", display: "Ouray, CO" };
+  var DEFAULT = { name: "Ouray", state: "CO", lat: 38.0228, lon: -107.6714, source: "pack", packId: "ouray", display: "Ouray, CO", radiusMi: 50 };
 
   function list() {
-    return [window.TT_PACK_OURAY, window.TT_PACK_MOAB, window.TT_PACK_PALODURO].filter(Boolean);
+    return [window.TT_PACK_OURAY, window.TT_PACK_MOAB, window.TT_PACK_PALODURO, window.TT_PACK_HOTSPRINGS].filter(Boolean);
   }
 
   function attachGeo(pack) {
@@ -56,7 +56,7 @@ window.TT_PACKS = (function () {
     for (var i = 0; i < packs.length; i++) {
       var p = packs[i];
       var mi = distMi(dest, p.center);
-      var radius = p.radiusMi || 80;
+      var radius = (window.TT_RADIUS && TT_RADIUS.of(dest)) || 50;
       if (mi <= radius && mi < bestMi) { best = p; bestMi = mi; }
     }
     return attachGeo(best);
@@ -70,7 +70,8 @@ window.TT_PACKS = (function () {
       lon: pack.center.lon,
       source: source || "pack",
       packId: pack.id,
-      display: pack.name + (pack.state ? ", " + pack.state : "")
+      display: pack.name + (pack.state ? ", " + pack.state : ""),
+      radiusMi: (window.TT_RADIUS && TT_RADIUS.SEARCH_MI) || 50
     };
   }
 

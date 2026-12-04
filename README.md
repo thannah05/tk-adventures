@@ -1,12 +1,12 @@
 # TK Adventures (beta)
 
-A static, in-browser trip planner for off-road travel. There is no backend. Search a city or landmark, paste coordinates, or drop a pin on the map. Ouray, Colorado; Moab, Utah; and Palo Duro Canyon (near Amarillo and Canyon, Texas) use researched public listings checked on December 4, 2026. Other destinations load nearby places from OpenStreetMap. Listings are a starting point, not recommendations, and routes are not for navigation.
+A static, in-browser trip planner for off-road travel. There is no backend. Search a city or landmark, paste coordinates, or drop a pin on the map. Ouray, Colorado; Moab, Utah; Palo Duro Canyon (near Amarillo and Canyon, Texas); and Hot Springs, Arkansas use researched public listings checked on December 4, 2026. Other destinations load nearby places from OpenStreetMap. Listings are a starting point, not recommendations, and routes are not for navigation.
 
 Live site: [https://thannah05.github.io/tk-adventures/](https://thannah05.github.io/tk-adventures/)
 
 ## What it does
 
-- **Destination search:** type a place name (“Ouray”, “Moab Utah”, “Palo Duro Canyon”), a city and state, decimal or DMS coordinates, or use **Drop a pin** and click, tap, or long-press the map. The last destination is remembered in this browser. **Reset to Ouray** restores the default.
+- **Destination search:** type a place name (“Ouray”, “Moab Utah”, “Palo Duro Canyon”, “Hot Springs, Arkansas”), a city and state, decimal or DMS coordinates, or use **Drop a pin** and click, tap, or long-press the map. Typed searches, pins, and coordinates show places within **50 miles**. **Use my current location** (also called Reset to current location) asks the browser for your position and uses a **75-mile** radius. The last destination is remembered in this browser. A small **Ouray, CO demo** link restores the default Ouray pack.
 - **Trip controls:** activity toggles, trip length (weekend, week, or year), and trip mode (Trails and Crawling or Overland).
 - **Selectable stops:** tap the + on restaurants, breweries, stays, trails, activities, and Overland stops. A sticky bar keeps the selection, then **Add to trip** places those stops on the Activities itinerary in the same order used for GPX waypoints. Selections are saved in this browser only.
 - **Trails map:** a Leaflet map of researched or OpenStreetMap trails, with coordinates, popups, and a list that zooms to a trail. Ouray includes simplified OpenStreetMap geometry for the five Jeep Badge of Honor routes. Badge labels are used only where that program is real; elsewhere the list shows difficulty and source.
@@ -45,6 +45,8 @@ js/data.js           shared activity list and a mutable catalog
 js/data-ouray.js     curated Ouray, CO listings
 js/data-moab.js      curated Moab, UT listings
 js/data-paloduro.js  curated Palo Duro Canyon / Amarillo listings
+js/data-hotsprings.js  curated Hot Springs, AR listings
+js/radius.js           50-mile search and 75-mile current-location radiuses
 js/packs.js          pack registry and destination matching
 js/dest.js           coordinate parser and Nominatim search / reverse geocode
 js/overpass.js       live OpenStreetMap lookup for other destinations

@@ -94,9 +94,9 @@
         </div>
         <div class="dest-actions">
           <button type="button" class="btn dest-btn" id="dest-pin" aria-pressed="false">Drop a pin</button>
-          <button type="button" class="btn dest-btn alt" id="dest-reset">Reset to Ouray</button>
+          <button type="button" class="btn dest-btn alt" id="dest-geo" aria-label="Use my current location, also called Reset to current location">Use my current location</button>
         </div>
-        <p class="dest-help" id="dest-help">Search a place name or paste coordinates. Map search by Nominatim, © OpenStreetMap contributors.</p>
+        <p class="dest-help" id="dest-help">Search a place name or paste coordinates. Typed searches, pins, and coordinates use a 50-mile radius; current location uses 75 miles. Map search by Nominatim, © OpenStreetMap contributors. <button type="button" class="text-link" id="dest-ouray-demo">Ouray, CO demo</button></p>
         <p class="dest-note" id="dest-note" role="status" hidden></p>
 
         <div class="block">
@@ -139,6 +139,7 @@
       <div class="hero-row">
         <div>
           <div class="crumb">Trip plan &middot; Ouray County, Colorado</div>
+          <p class="radius-label" id="radius-label">Within 50 mi of Ouray</p>
           <h1 id="hero-title">A weekend in Ouray</h1>
           <p class="hero-lead" id="hero-lead">Build a plan around trails and places near Ouray, pick the stops you want, and export a GPX to refine later.</p>
           <div class="pills" id="hero-pills"></div>
@@ -326,10 +327,12 @@
 
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="vendor/jszip.min.js"></script>
+  <script src="js/radius.js"></script>
   <script src="js/data.js"></script>
   <script src="js/data-ouray.js"></script>
   <script src="js/data-moab.js"></script>
   <script src="js/data-paloduro.js"></script>
+  <script src="js/data-hotsprings.js"></script>
   <script src="js/trails-geo.js"></script>
   <script src="js/packs.js"></script>
   <script src="js/dest.js"></script>

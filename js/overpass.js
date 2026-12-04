@@ -19,7 +19,7 @@ window.TT_OVERPASS = (function () {
   function save() {
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(mem)); } catch (e) { /* ignore */ }
   }
-  function keyFor(lat, lon) { return lat.toFixed(2) + "," + lon.toFixed(2); }
+  function keyFor(lat, lon, mi) { return lat.toFixed(2) + "," + lon.toFixed(2) + ":" + Math.round(mi || 50); }
   function centerOf(el) {
     if (el.lat != null) return { lat: el.lat, lon: el.lon };
     if (el.center) return { lat: el.center.lat, lon: el.center.lon };
@@ -28,19 +28,20 @@ window.TT_OVERPASS = (function () {
   function tags(el) { return el.tags || {}; }
   function named(el) { return !!(tags(el).name); }
 
-  function queryBody(lat, lon) {
-    /* Restaurants/lodging nearby; trails out to ~75 miles (120 km). */
+  function around(meters, lat, lon) { return "(around:" + meters + "," + lat + "," + lon + ")"; }
+  function queryBody(lat, lon, meters) {
+    var a = around(meters, lat, lon);
     return '[out:json][timeout:30];(' +
-      'nwr["amenity"="restaurant"](around:25000,' + lat + ',' + lon + ');' +
-      'nwr["amenity"="pub"]["brewery"="yes"](around:80000,' + lat + ',' + lon + ');' +
-      'nwr["craft"="brewery"](around:80000,' + lat + ',' + lon + ');' +
-      'nwr["microbrewery"="yes"](around:80000,' + lat + ',' + lon + ');' +
-      'nwr["tourism"~"hotel|motel|guest_house|chalet|camp_site|hostel|apartment"](around:25000,' + lat + ',' + lon + ');' +
-      'way["highway"="track"]["4wd_only"="yes"](around:120000,' + lat + ',' + lon + ');' +
-      'way["highway"="track"]["4wd"~"yes|designated"](around:120000,' + lat + ',' + lon + ');' +
-      'way["highway"="path"]["sac_scale"](around:40000,' + lat + ',' + lon + ');' +
-      'relation["route"="hiking"](around:80000,' + lat + ',' + lon + ');' +
-      'nwr["tourism"="attraction"]["name"](around:20000,' + lat + ',' + lon + ');' +
+      'nwr["amenity"="restaurant"]' + a + ';' +
+      'nwr["amenity"="pub"]["brewery"="yes"]' + a + ';' +
+      'nwr["craft"="brewery"]' + a + ';' +
+      'nwr["microbrewery"="yes"]' + a + ';' +
+      'nwr["tourism"~"hotel|motel|guest_house|chalet|camp_site|hostel|apartment"]' + a + ';' +
+      'way["highway"="track"]["4wd_only"="yes"]' + a + ';' +
+      'way["highway"="track"]["4wd"~"yes|designated"]' + a + ';' +
+      'way["highway"="path"]["sac_scale"]' + a + ';' +
+      'relation["route"="hiking"]' + a + ';' +
+      'nwr["tourism"="attraction"]["name"]' + a + ';' +
       ');out center tags 80;';
   }
 
@@ -55,12 +56,13 @@ window.TT_OVERPASS = (function () {
     });
   }
 
-  function lightBody(lat, lon) {
+  function lightBody(lat, lon, meters) {
+    var a = around(meters, lat, lon);
     return '[out:json][timeout:20];(' +
-      'nwr["amenity"="restaurant"](around:15000,' + lat + ',' + lon + ');' +
-      'nwr["craft"="brewery"](around:50000,' + lat + ',' + lon + ');' +
-      'nwr["tourism"~"hotel|motel|camp_site"](around:15000,' + lat + ',' + lon + ');' +
-      'nwr["tourism"="attraction"]["name"](around:15000,' + lat + ',' + lon + ');' +
+      'nwr["amenity"="restaurant"]' + a + ';' +
+      'nwr["craft"="brewery"]' + a + ';' +
+      'nwr["tourism"~"hotel|motel|camp_site"]' + a + ';' +
+      'nwr["tourism"="attraction"]["name"]' + a + ';' +
       ');out center tags 50;';
   }
   function fetchAny(body) {
@@ -70,15 +72,17 @@ window.TT_OVERPASS = (function () {
     });
     return p;
   }
-  function run(lat, lon) {
-    var k = keyFor(lat, lon);
+  function run(lat, lon, radiusMi) {
+    var mi = (radiusMi != null ? Number(radiusMi) : ((window.TT_RADIUS && TT_RADIUS.SEARCH_MI) || 50));
+    var meters = (window.TT_RADIUS && TT_RADIUS.meters) ? TT_RADIUS.meters(mi) : Math.round(mi * 1609.344);
+    var k = keyFor(lat, lon, mi);
     if (mem[k] && mem[k].expires > Date.now()) return Promise.resolve(mem[k].data);
     var wait = Math.max(0, MIN_INTERVAL - (Date.now() - lastAt));
     return new Promise(function (resolve) { setTimeout(resolve, wait); }).then(function () {
       lastAt = Date.now();
-      return fetchAny(queryBody(lat, lon)).catch(function () { return fetchAny(lightBody(lat, lon)); });
+      return fetchAny(queryBody(lat, lon, meters)).catch(function () { return fetchAny(lightBody(lat, lon, meters)); });
     }).then(function (json) {
-      var cat = buildCatalog(json, lat, lon);
+      var cat = buildCatalog(json, lat, lon, mi);
       mem[k] = { data: cat, expires: Date.now() + 1000 * 60 * 60 * 12 };
       save();
       return cat;
@@ -91,7 +95,7 @@ window.TT_OVERPASS = (function () {
     return namedEls.concat(rest).slice(0, max);
   }
 
-  function buildCatalog(json, lat, lon) {
+  function buildCatalog(json, lat, lon, radiusMi) {
     var els = (json && json.elements) || [];
     var rests = [], brews = [], stays = [], trails = [], acts = [];
     var seen = {};
@@ -171,6 +175,18 @@ window.TT_OVERPASS = (function () {
     var camps = lodging.filter(function (s) { return /camp/i.test(s.area + s.name); }).map(function (s) {
       return { id: s.id.replace("osm-s-", "osm-c-"), type: "camp", name: s.name, note: "Camp site listed in OpenStreetMap", lat: s.lat, lon: s.lon };
     });
+    var radius = radiusMi != null ? Number(radiusMi) : 50;
+    function within(rec) {
+      if (rec.lat == null || rec.lon == null) return false;
+      if (window.TT_PACKS && TT_PACKS.distMi) return TT_PACKS.distMi({ lat: lat, lon: lon }, rec) <= radius + 0.05;
+      return true;
+    }
+    restaurants = restaurants.filter(within);
+    breweries = breweries.filter(within);
+    lodging = lodging.filter(within);
+    TRAILS = TRAILS.filter(within);
+    ITEMS = ITEMS.filter(within);
+    camps = camps.filter(within);
     return {
       curated: false,
       sourceLabel: "OpenStreetMap",
