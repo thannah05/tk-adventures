@@ -1,4 +1,4 @@
-/* TrailTrip beta app. Static, no backend. Sample data for Ouray, CO. */
+/* TK Adventures beta app. Static, no backend. Sample data for Ouray, CO. */
 (function () {
   "use strict";
   var D = window.TT_DATA, G = window.TT_GPX;
@@ -397,7 +397,7 @@
   }
 
   function composeFiles(days, base) {
-    var slug = "trailtrip-ouray-" + state.length + "-" + state.mode;
+    var slug = "tk-adventures-ouray-" + state.length + "-" + state.mode;
     var modeDesc = MODES[state.mode].label + ". Start: " + base.name + ".";
     var parts = days.map(function (d, i) { return composeDayData(d, i, base, state.fileMode === "single" ? "D" + (i + 1) + " " : ""); });
     var files = [];
@@ -408,13 +408,13 @@
         wpts = wpts.concat(p.wpts); routes = routes.concat(p.routes); tracks = tracks.concat(p.tracks); km += p.km;
         p.extra.forEach(function (q) { if (!seen[q.id]) { seen[q.id] = 1; wpts.push(poiWpt(q, "")); } });
       });
-      files.push({ filename: slug + ".gpx", label: "All " + days.length + " " + (state.length === "year" ? "months" : "days"), wpts: wpts.length, km: km, xml: G.build({ name: "TrailTrip " + LENGTHS[state.length].label + ", Ouray CO", desc: modeDesc + " Sample data.", wpts: wpts, routes: routes, tracks: tracks }) });
+      files.push({ filename: slug + ".gpx", label: "All " + days.length + " " + (state.length === "year" ? "months" : "days"), wpts: wpts.length, km: km, xml: G.build({ name: "TK Adventures " + LENGTHS[state.length].label + ", Ouray CO", desc: modeDesc + " Sample data.", wpts: wpts, routes: routes, tracks: tracks }) });
     } else {
       parts.forEach(function (p, i) {
         var w = p.wpts.slice();
         p.extra.forEach(function (q) { w.push(poiWpt(q, "")); });
         var tag = state.length === "year" ? MONTHS[i].toLowerCase() : "day" + (i + 1);
-        files.push({ filename: slug + "-" + tag + ".gpx", label: days[i].label, wpts: w.length, km: p.km, xml: G.build({ name: "TrailTrip " + days[i].label + ", Ouray CO", desc: modeDesc + " Sample data.", wpts: w, routes: p.routes, tracks: p.tracks }) });
+        files.push({ filename: slug + "-" + tag + ".gpx", label: days[i].label, wpts: w.length, km: p.km, xml: G.build({ name: "TK Adventures " + days[i].label + ", Ouray CO", desc: modeDesc + " Sample data.", wpts: w, routes: p.routes, tracks: p.tracks }) });
       });
     }
     return { files: files, slug: slug };

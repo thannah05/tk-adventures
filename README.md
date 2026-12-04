@@ -1,4 +1,4 @@
-# TrailTrip (beta)
+# TK Adventures (beta)
 
 An off-road trip planner for **Ouray, Colorado**. This is a static website: plain HTML, CSS and JavaScript, with no build step and no backend. **All data is sample data.**
 

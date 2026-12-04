@@ -1,4 +1,4 @@
-/* TrailTrip beta: SAMPLE DATA for Ouray, Colorado.
+/* TK Adventures beta: SAMPLE DATA for Ouray, Colorado.
    Coordinates are approximate. Names of businesses are sample data, not recommendations. */
 window.TT_DATA = (function () {
   var OURAY = { lat: 38.0228, lon: -107.6714 };

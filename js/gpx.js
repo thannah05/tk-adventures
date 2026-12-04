@@ -45,7 +45,7 @@ window.TT_GPX = (function () {
   function build(spec) {
     var x = [];
     x.push('<?xml version="1.0" encoding="UTF-8"?>');
-    x.push('<gpx version="1.1" creator="TrailTrip Beta (sample data)" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">');
+    x.push('<gpx version="1.1" creator="TK Adventures Beta (sample data)" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">');
     x.push("  <metadata>");
     x.push("    <name>" + esc(spec.name) + "</name>");
     x.push("    <desc>" + esc((spec.desc ? spec.desc + " " : "") + SAFETY) + "</desc>");
