@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TrailTrip (beta): off-road trip planner, Ouray CO</title>
+  <meta name="description" content="TrailTrip beta: plan an off-road trip to Ouray, Colorado with a Badge of Honor map, lodging matched to your activities and GPX export. Sample data only." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%232a4234'/%3E%3Cpath d='M4 26 L12 14 L17 21 L22 11 L32 26 Z' fill='%23c9a27a'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./">
+      <svg class="mark" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="8" fill="#2a4234"/>
+        <path d="M4 26 L12 14 L17 21 L22 11 L32 26 Z" fill="#c9a27a"/>
+        <path d="M4 26 L12 14 L15.5 19 L10 26 Z" fill="#f0c44c"/>
+        <path d="M4 26 H32 L22 26 L18.5 28.5 L14 26 Z" fill="#1e3228"/>
+        <circle cx="25.5" cy="11" r="2.1" fill="#f7f1e6"/>
+      </svg>
+      <span>
+        <span class="brand-name">Trail<em>Trip</em></span>
+        <span class="brand-tag">Plan the dirt roads</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a class="active" href="#top-plan">Plan</a>
+      <a href="#map-panel">Badges</a>
+      <a href="#plan-card">Itinerary</a>
+      <a href="#gpx-panel">GPX</a>
+    </nav>
+    <div class="head-right">
+      <span class="beta-chip">Beta</span>
+      <span class="badge-chip"><span class="dot">&#10003;</span><span id="chip-earned">3 of 5 badges earned</span></span>
+    </div>
+  </header>
+  <div class="range" aria-hidden="true">
+    <svg viewBox="0 0 1440 72" preserveAspectRatio="none">
+      <path d="M0 40 L80 28 L150 44 L230 16 L310 38 L390 10 L470 34 L560 8 L650 32 L740 4 L830 30 L920 14 L1010 36 L1100 12 L1200 34 L1280 18 L1360 30 L1440 16 L1440 72 L0 72 Z" fill="#3d2a1c" opacity="0.35"/>
+      <path d="M0 48 L90 34 L170 50 L260 24 L350 46 L450 20 L540 42 L650 18 L760 44 L860 22 L960 46 L1060 26 L1160 44 L1260 28 L1360 42 L1440 30 L1440 72 L0 72 Z" fill="#2a4234"/>
+      <path d="M0 58 L120 46 L220 58 L340 40 L470 56 L600 38 L730 58 L850 42 L980 58 L1110 44 L1240 58 L1360 48 L1440 54 L1440 72 L0 72 Z" fill="#e8dfd0"/>
+    </svg>
+  </div>
+
+  <div class="shell" id="top-plan">
+    <aside class="side">
+      <div class="side-card">
+        <div class="kicker">Your trip</div>
+        <h2 class="side-title">Shape the plan</h2>
+
+        <label class="field-label" for="dest">Destination</label>
+        <div class="dest">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.2" fill="currentColor" stroke="none"/></svg>
+          <input id="dest" type="text" value="Ouray, CO" autocomplete="off" spellcheck="false" aria-describedby="dest-note" />
+        </div>
+        <p class="dest-note" id="dest-note" role="status" hidden></p>
+
+        <div class="block">
+          <span class="field-label" id="act-label">What do you want to do?</span>
+          <div class="switches" role="group" aria-labelledby="act-label" id="switches"></div>
+        </div>
+
+        <div class="block">
+          <span class="field-label" id="len-label">Trip length</span>
+          <div class="seg" role="group" aria-labelledby="len-label" id="seg-length">
+            <button type="button" data-len="weekend" class="on" aria-pressed="true">Weekend</button>
+            <button type="button" data-len="week" aria-pressed="false">Week</button>
+            <button type="button" data-len="year" aria-pressed="false">Year</button>
+          </div>
+        </div>
+
+        <div class="block">
+          <span class="field-label" id="mode-label">Trip mode</span>
+          <div class="seg two" role="group" aria-labelledby="mode-label" id="seg-mode">
+            <button type="button" data-mode="jeep" class="on" aria-pressed="true">Jeep offline</button>
+            <button type="button" data-mode="overland" aria-pressed="false">Overland</button>
+          </div>
+          <p class="mode-note" id="mode-note"></p>
+        </div>
+      </div>
+
+      <div class="snap">
+        <div class="kicker">Snapshot</div>
+        <div class="stat"><span>Town elevation</span><b>7,792 ft</b></div>
+        <div class="stat"><span>Trip</span><b id="snap-trip">2 days</b></div>
+        <div class="stat"><span>Stops planned</span><b id="snap-stops">0</b></div>
+        <div class="stat"><span>Best-fit stay</span><b id="snap-stay">-</b></div>
+        <div class="prog-label">Badges <span id="snap-prog-text">3 of 5 earned</span></div>
+        <div class="bar" aria-hidden="true"><i id="snap-bar"></i></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="hero-row">
+        <div>
+          <div class="crumb">Trip plan &middot; Ouray County, CO</div>
+          <h1 id="hero-title">A weekend in Ouray</h1>
+          <div class="pills" id="hero-pills"></div>
+        </div>
+        <div class="alert" id="alert"><span class="star">&#10003;</span><span id="alert-text">3 unearned badges within 20 mi</span></div>
+      </div>
+
+      <section class="map-panel" id="map-panel" aria-label="Badge of Honor map">
+        <div class="map-head">
+          <div>
+            <h2>Badge of Honor map</h2>
+            <div class="sub">The five headline Badge of Honor trails out of Ouray &middot; sample progress &middot; click a pin for details &amp; comments</div>
+          </div>
+          <div class="legend" id="legend"></div>
+        </div>
+        <div class="map-wrap">
+          <div id="map" role="application" aria-label="Interactive map of the Ouray area"></div>
+          <div class="map-note" id="map-note" hidden></div>
+        </div>
+      </section>
+
+      <div class="grid">
+        <article class="card" id="eat-card">
+          <div class="card-head"><h2><span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M5 1.5v7M5 8.5c0 1.2-.8 2-2 2-1 0-1.5.6-1.5 1.5v2.5M5 1.5c.8 1.2.8 2.4 0 3.6M10 1.5v9c0 1.2.7 2 2 2h.5v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>Restaurants</h2><span class="more">Top 5</span></div>
+          <div class="list" id="restaurants"></div>
+        </article>
+
+        <article class="card" id="brew-card">
+          <div class="card-head"><h2><span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3.5 5h7v7.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5V5ZM10.5 6.5h1.2a1.3 1.3 0 0 1 1.3 1.3v1.4a1.3 1.3 0 0 1-1.3 1.3h-1.2M3.5 5c0-1.4 1-2.2 2-2.2.5-.8 2-.8 2.5 0 1 0 2.5.8 2.5 2.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Breweries</h2><span class="more">Top picks</span></div>
+          <div class="list" id="breweries"></div>
+        </article>
+
+        <article class="card" id="stay-card">
+          <div class="card-head"><h2><span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.4 8.4 8 3.2l5.6 5.2M4.2 8v5.2h7.6V8M7 13.2v-3.1h2v3.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Stay</h2><span class="more" id="stay-sub">Matched to your activities</span></div>
+          <div class="stay" id="stay"></div>
+        </article>
+
+        <article class="card" id="trails-card">
+          <div class="card-head"><h2><span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6.6" r="4.6" stroke="currentColor" stroke-width="1.5"/><path d="m6.2 6.7 1.3 1.4 2.6-2.8M5.8 10.8l-1 3.4L8 12.8l3.2 1.4-1-3.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Trails &amp; Badges</h2><span class="more" id="trails-sub">Headline five</span></div>
+          <div class="list" id="trails"></div>
+        </article>
+      </div>
+
+      <article class="card wide" id="plan-card">
+        <div class="card-head"><h2><span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 12.5 6.2 6.8l2.4 3.3 2.6-4.9L14 12.5H2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>Activities &middot; <span id="plan-title">Weekend plan</span></h2><span class="more" id="plan-sub">2 days</span></div>
+        <div class="plan" id="plan"></div>
+      </article>
+
+      <article class="card wide overland" id="overland-card" hidden>
+        <div class="card-head"><h2><span class="ico ico-camp" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M1.5 13.5 8 3l6.5 10.5H1.5ZM8 3v10.5M5.5 13.5 8 9.5l2.5 4" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>Overland layer &middot; quick stops &amp; camps</h2><span class="more">Shown on the map</span></div>
+        <div class="ov-grid" id="overland"></div>
+      </article>
+
+      <section class="card wide gpx" id="gpx-panel" aria-label="GPX export">
+        <div class="card-head"><h2><span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M4.8 7.2 8 10.4l3.2-3.2M2.5 13h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>GPX export</h2><span class="more" id="gpx-mode-label">Jeep offline routing</span></div>
+        <div class="gpx-body">
+          <div class="gpx-opts">
+            <div>
+              <span class="field-label" id="file-label">File layout</span>
+              <div class="seg two" role="group" aria-labelledby="file-label" id="seg-file">
+                <button type="button" data-file="single" class="on" aria-pressed="true">One multi-day file</button>
+                <button type="button" data-file="perday" aria-pressed="false">One file per day</button>
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="start-sel">Start from</label>
+              <select id="start-sel" class="select"></select>
+            </div>
+            <p class="gpx-explain" id="gpx-explain"></p>
+          </div>
+          <div class="gpx-out">
+            <div class="gpx-stats" id="gpx-stats"></div>
+            <div class="gpx-actions" id="gpx-actions"></div>
+            <p class="gpx-status" id="gpx-status" role="status"></p>
+            <p class="safety"><strong>Safety:</strong> sample routes are approximate and not for navigation. Always check road status, closures and weather, and carry an offline map you trust.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="foot">
+    <span><strong>Beta, sample data</strong> &middot; names, ratings and coordinates are illustrative, not real recommendations.</span>
+    <span>Map &copy; OpenStreetMap contributors &middot; OpenTopoMap (CC-BY-SA) &middot; Leaflet</span>
+  </footer>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-close="1"></div>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="m-title" tabindex="-1">
+      <button type="button" class="modal-x" id="m-close" aria-label="Close trail details">&times;</button>
+      <div class="m-head">
+        <div class="kicker" id="m-kicker">Badge of Honor trail</div>
+        <h2 id="m-title">Trail</h2>
+        <div class="m-chips" id="m-chips"></div>
+        <p class="m-blurb" id="m-blurb"></p>
+        <div class="m-actions"><button type="button" class="btn alt" id="m-show-map">Show on map</button></div>
+      </div>
+      <section class="comments" aria-labelledby="c-title">
+        <div class="c-head">
+          <h3 id="c-title">Trail comments</h3>
+          <label class="c-filter"><span>Filter by skill</span>
+            <select id="c-filter" class="select"></select>
+          </label>
+        </div>
+        <p class="c-note"><strong>Beta:</strong> seeded comments are <em>sample</em> text. New comments are saved in this browser (localStorage), so they stay on this device only and aren&rsquo;t shared with anyone.</p>
+        <div class="c-list" id="c-list" aria-live="polite"></div>
+        <form class="c-form" id="c-form" autocomplete="off">
+          <h4>Add a comment</h4>
+          <div class="c-row">
+            <label>Name<input id="c-name" type="text" maxlength="40" required placeholder="Your name" /></label>
+            <label>Skill level <small>(optional)</small>
+              <select id="c-skill" class="select"></select>
+            </label>
+          </div>
+          <label>Comment<textarea id="c-text" rows="3" maxlength="600" required placeholder="Conditions, tips, what you'd tell the next person"></textarea></label>
+          <div class="c-foot">
+            <span class="c-hint" id="c-hint">Stored on this device only. Date is added automatically.</span>
+            <button type="submit" class="btn">Post comment</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="vendor/jszip.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/gpx.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

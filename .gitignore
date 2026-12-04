@@ -1,0 +1,15 @@
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Node (only if you add tooling later)
+node_modules/
+npm-debug.log*
+
+# Local deploy state
+.netlify/
+.surge/
+.env
