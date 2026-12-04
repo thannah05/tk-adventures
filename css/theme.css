@@ -69,3 +69,17 @@ body{background-color:var(--bg);background-image:var(--t-grain-light),linear-gra
 /* map legend stays readable on both light and dark */
 .act-legend{background:var(--paper)}
 .leaflet-container a{color:var(--t-link)}
+
+/* ---------- Homepage destination cards: charcoal, grain, gray scene with dark overlay, red accents ---------- */
+.dest-card{padding:0 !important;scrollbar-gutter:auto;background-color:var(--t-char);background-image:var(--t-grain-dark);border:1px solid var(--t-char-2);color:var(--t-on-dark);border-radius:14px;position:relative;transition:border-color .15s,transform .15s,box-shadow .15s}
+.dest-card::before{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--t-red);transform:scaleX(.18);transform-origin:left;transition:transform .2s;z-index:2}
+.dest-card:hover,.dest-card:focus-visible{color:var(--t-on-dark);border-color:var(--t-red);box-shadow:0 10px 26px rgba(0,0,0,.35);transform:translateY(-2px)}
+.dest-card:hover::before,.dest-card:focus-visible::before{transform:scaleX(1)}
+.dest-card:focus-visible{outline:2px solid var(--t-red-light);outline-offset:2px}
+.dest-media{position:relative;height:140px;overflow:hidden;background:var(--t-black)}
+.dest-media img,.dest-card .dest-media .scene{height:100%;width:100%;object-fit:cover;display:block;filter:grayscale(1) contrast(1.15) brightness(.8)}
+.dest-media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,8,.15) 0%,rgba(8,8,8,.35) 45%,rgba(8,8,8,.85) 100%),var(--t-grain-dark);pointer-events:none}
+.dest-media h3{position:absolute;left:14px;right:14px;bottom:10px;z-index:1;margin:0;color:#fff;font-family:var(--display);font-size:19px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.dest-card .body{padding:11px 14px 15px}
+.dest-card .body p{font-size:12.5px;color:var(--t-on-dark-soft)}
+.dest-go{display:inline-block;margin-top:7px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--t-red-light)}
