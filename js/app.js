@@ -1343,9 +1343,10 @@
     m.openPopup();
   }
 
-  var suggestTimer = null, suggestItems = [], suggestIndex = -1;
+  var suggestTimer = null, suggestItems = [], suggestIndex = -1, suggestGen = 0;
 
   function hideSuggest() {
+    suggestGen += 1;
     var box = $("dest-suggest");
     if (box) { box.hidden = true; box.innerHTML = ""; }
     var wrap = document.querySelector(".dest");
@@ -1395,7 +1396,9 @@
       return;
     }
     if (!window.TT_DEST) { renderSuggest(packs); return; }
+    var gen = suggestGen;
     TT_DEST.search(q, 6).then(function (hits) {
+      if (gen !== suggestGen) return;
       if ($("dest").value.trim() !== q) return;
       var seen = {};
       var merged = packs.concat(hits).filter(function (d) {
@@ -1409,6 +1412,7 @@
   }
 
   function resolveAndApply(raw) {
+    hideSuggest();
     var q = (raw || "").trim();
     if (!q) { setDestNote("Enter a place name or coordinates, or drop a pin on the map.", "err"); return; }
     if (!window.TT_DEST) return;
@@ -1428,6 +1432,8 @@
     p.then(function (d) {
       if (!d) { setDestNote("We couldn’t find that place. Try a city and state, or coordinates.", "err"); return; }
       if (d.error) { setDestNote(d.error, "err"); return; }
+      var input = $("dest");
+      if (input) input.blur();
       applyDestination(d);
     }).catch(function () {
       setDestNote("The place search failed just now. Check your connection and try again.", "err");
