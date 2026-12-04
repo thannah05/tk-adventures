@@ -114,7 +114,7 @@ window.TT_ACT = (function () {
       var p = ptOf(e); if (!p) return;
       var t = e.tags || {};
       var kind = kindOf(t, e); if (!kind) return;
-      var name = t.name || t.ref || "";
+      var name = t.name || t.ref || (t.amenity === "fuel" && t.brand) || "";
       if (!name && !opts.keepUnnamed) return;
       var mi = distMi(center, p);
       if (opts.maxMi && mi > opts.maxMi + 0.05) return;
@@ -258,7 +258,7 @@ window.TT_ACT = (function () {
       h += '<section class="card act-group" id="grp-' + grp.key + '"><div class="card-head"><h2>' + esc(grp.label) + "</h2>";
       if (r && r.items) {
         var vis = visible(grp.key, r.items);
-        h += '<span class="act-mini">' + vis.length + (vis.length !== r.items.length ? " of " + r.items.length : "") + " within " + (r.within || S.radius) + " mi</span>";
+        h += '<span class="act-mini">' + (r.countLabel ? esc(r.countLabel) : vis.length + (vis.length !== r.items.length ? " of " + r.items.length : "") + " within " + (r.within || S.radius) + " mi") + "</span>";
       }
       h += "</div>";
       if (grp.note) h += '<p class="act-note">' + grp.note + "</p>";

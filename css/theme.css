@@ -38,6 +38,8 @@ body{background-color:var(--bg);background-image:var(--t-grain-light),linear-gra
 /* primary buttons are red with white text */
 .btn.gold,a.btn.gold,.acct-btn:not(.in){background:linear-gradient(180deg,var(--t-red-hi),var(--t-red));color:#fff;border-color:var(--t-red-dark)}
 .btn.gold:hover,a.btn.gold:hover,.acct-btn:not(.in):hover{color:#fff;filter:brightness(1.08)}
+.acct-overlay button.btn[type="submit"]:not(.alt),#act-form button.btn[type="submit"]:not(.alt){background:linear-gradient(180deg,var(--t-red-hi),var(--t-red));color:#fff;border-color:var(--t-red-dark)}
+.acct-overlay button.btn[type="submit"]:not(.alt):hover,#act-form button.btn[type="submit"]:not(.alt):hover{filter:brightness(1.08)}
 .btn{background:linear-gradient(180deg,var(--t-char-3),var(--t-char));color:#fff}
 .btn.alt{background:var(--paper-2);color:var(--ink);border:1px solid var(--line-strong)}
 .btn.alt:hover{border-color:var(--t-red);color:var(--t-red-text);filter:none}

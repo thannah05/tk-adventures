@@ -25,7 +25,8 @@
     empty: "No verified clubs",
     load: function (c, r) {
       var items = C.list.map(function (cl) { return clubItem(cl, c); }).sort(function (a, b) { return a.mi - b.mi; });
-      return { items: items, within: r };
+      var near = items.filter(function (i) { return i.mi <= r; }).length;
+      return { items: items, within: r, countLabel: near + " within " + r + " mi, " + items.length + " listed" };
     },
     info: function (it) { return [it.mi > A.state.radius ? "Outside your " + A.state.radius + " mi radius" : ""]; },
     extra: extra, links: links
