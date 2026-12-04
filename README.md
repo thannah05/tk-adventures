@@ -1,19 +1,20 @@
 # TK Adventures (beta)
 
-A static, in-browser trip planner for a sample off-road trip to **Ouray, Colorado**. There is no backend. Names, ratings, comments, and coordinates are sample data, not recommendations.
+A static, in-browser trip planner for off-road travel. There is no backend. Search a city or landmark, paste coordinates, or drop a pin on the map. Ouray, Colorado; Moab, Utah; and Palo Duro Canyon (near Amarillo and Canyon, Texas) use researched public listings checked on December 4, 2026. Other destinations load nearby places from OpenStreetMap. Listings are a starting point, not recommendations, and routes are not for navigation.
 
 Live site: [https://thannah05.github.io/tk-adventures/](https://thannah05.github.io/tk-adventures/)
 
 ## What it does
 
-- **Trip controls:** destination (Ouray only in this beta), activity toggles, trip length (weekend, week, or year), and trip mode.
-- **Selectable stops:** tap the + on restaurants, breweries, stays, trails, activities, and Overland stops. A sticky bar keeps the selection, then **Add to trip** places those stops on the Activities itinerary. The same order is used for GPX waypoints. Selections are saved in this browser only.
-- **Ouray trails map:** Leaflet map of the five headline Badge of Honor trails as colored lines, with start and end markers, popups, and a list that zooms to a trail. Approximate geometry is simplified from OpenStreetMap roads.
-- **Weather:** a 7-day National Weather Service outlook is always visible, with a Current Weather accordion underneath (latest observation, or the hourly forecast if the observation is missing).
-- **Results cards:** restaurants, breweries, lodging matched to your activities, a day-by-day plan, trails with a comments panel, and an Overland quick-stops card in Overland mode.
-- **GPX export:** GPX 1.1 files built in the browser. Choose one multi-day file or one file per day (separate downloads or a ZIP), and Trails and Crawling or Overland mode.
+- **Destination search:** type a place name (“Ouray”, “Moab Utah”, “Palo Duro Canyon”), a city and state, decimal or DMS coordinates, or use **Drop a pin** and click, tap, or long-press the map. The last destination is remembered in this browser. **Reset to Ouray** restores the default.
+- **Trip controls:** activity toggles, trip length (weekend, week, or year), and trip mode (Trails and Crawling or Overland).
+- **Selectable stops:** tap the + on restaurants, breweries, stays, trails, activities, and Overland stops. A sticky bar keeps the selection, then **Add to trip** places those stops on the Activities itinerary in the same order used for GPX waypoints. Selections are saved in this browser only.
+- **Trails map:** a Leaflet map of researched or OpenStreetMap trails, with coordinates, popups, and a list that zooms to a trail. Ouray includes simplified OpenStreetMap geometry for the five Jeep Badge of Honor routes. Badge labels are used only where that program is real; elsewhere the list shows difficulty and source.
+- **Weather:** a 7-day National Weather Service outlook for the chosen point, with a Current Weather accordion underneath (latest observation, or the hourly forecast if the observation is missing). NWS coverage is for the United States.
+- **Results cards:** restaurants (a 3.5-star-or-higher researched pool, with five shown at random and a Shuffle control; OpenStreetMap results are labeled unrated), breweries, lodging, a day-by-day plan, trails with a comments panel, and Overland quick stops in Overland mode. Each card includes a “Data checked” date. Comments are stored on this device only and are not pre-seeded.
+- **GPX export:** GPX 1.1 files built in the browser. Choose one multi-day file or one file per day (separate downloads or a ZIP).
 
-> Safety: sample routes are approximate and **not for navigation**.
+> Safety: routes are approximate and **not for navigation**. Verify roads, closures, weather, and land-use rules before you go.
 
 ## Run it locally
 
@@ -23,7 +24,7 @@ Any static file server works. For example:
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000/. (Opening `index.html` straight from disk mostly works too, but a local server is more reliable for maps and weather.)
+Then open http://localhost:8000/. (Opening `index.html` straight from disk mostly works too, but a local server is more reliable for maps, geocoding, and weather.)
 
 ## Put it on GitHub Pages
 
@@ -37,24 +38,32 @@ All paths in the site are relative, so it works under that sub-path without chan
 ## Project layout
 
 ```
-index.html        page markup
-404.html          simple not-found page for GitHub Pages
-css/style.css     styles
-js/data.js        sample data (trails, lodging, restaurants, comments, quick stops)
-js/trails-geo.js  simplified OpenStreetMap geometry for the five headline trails
-js/gpx.js         GPX 1.1 builder
-js/weather.js     National Weather Service fetch shared by the outlook and current card
-js/app.js         app logic, map, selections, itinerary and comments
-assets/           logo, favicon, apple-touch icon, Open Graph image, Engineer Pass header photos
-vendor/           Leaflet 1.9.4 and JSZip 3.10.1 (bundled, no CDN needed)
+index.html           page markup
+404.html             simple not-found page for GitHub Pages
+css/style.css        styles
+js/data.js           shared activity list and a mutable catalog
+js/data-ouray.js     curated Ouray, CO listings
+js/data-moab.js      curated Moab, UT listings
+js/data-paloduro.js  curated Palo Duro Canyon / Amarillo listings
+js/packs.js          pack registry and destination matching
+js/dest.js           coordinate parser and Nominatim search / reverse geocode
+js/overpass.js       live OpenStreetMap lookup for other destinations
+js/trails-geo.js     simplified OpenStreetMap geometry for Ouray Badge of Honor trails
+js/gpx.js            GPX 1.1 builder
+js/weather.js        National Weather Service fetch shared by the outlook and current card
+js/app.js            app logic, map, selections, itinerary and comments
+assets/              logo, favicon, apple-touch icon, Open Graph image, Engineer Pass header photos
+vendor/              Leaflet 1.9.4 and JSZip 3.10.1 (bundled, no CDN needed)
 ```
 
 The header uses a photograph of Engineer Pass behind the circular TK Adventures badge. White corners outside the logo circle are transparent so it sits cleanly on the photo.
 
+Restaurant records include a hidden `featured` flag reserved for a future paid-placement model. The site does not show sponsored placement yet.
+
 ## Credits and licenses
 
 - Header photograph: [American Flag and Engineer Mountain at Engineer Pass](https://commons.wikimedia.org/wiki/File:Engineer_Mountain,_Pass.jpg) by Larry Lamsa, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Cropped and resized from the original.
-- Trail lines and map data: (c) [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL).
+- Trail lines, map data, Nominatim, and Overpass: (c) [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL).
 - Map tiles: OpenStreetMap; [OpenTopoMap](https://opentopomap.org) (CC BY-SA). Please follow the tile usage policies if you put this on a busy site.
 - Weather: [National Weather Service](https://www.weather.gov/) public API.
 - [Leaflet](https://leafletjs.com/) (BSD-2-Clause) and JSZip (MIT or GPLv3) are bundled under `vendor/`.

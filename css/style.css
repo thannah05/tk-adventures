@@ -383,3 +383,28 @@ body.has-picks{padding-bottom:96px}
 .end-dot{width:12px;height:12px;border-radius:50%;border:2px solid #fffaf2;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 
 a,button,input,select,textarea,summary{scrollbar-gutter:stable}
+
+.dest-wrap{position:relative}
+.dest-suggest{list-style:none;margin:6px 0 0;padding:6px 0;position:absolute;left:0;right:0;z-index:40;background:var(--paper);border:1px solid var(--line-strong);border-radius:10px;box-shadow:var(--shadow);max-height:240px;overflow:auto}
+.dest-suggest li{padding:8px 12px;cursor:pointer;font-size:14px;font-weight:500}
+.dest-suggest li:hover,.dest-suggest li.on{background:var(--sage-soft)}
+.dest-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.dest-btn{flex:1;min-width:0;font-size:13px;padding:8px 10px}
+.dest-btn.on,.dest-btn[aria-pressed=true]{background:var(--pine);color:#fffaf2;border-color:var(--pine)}
+.dest-help{margin:8px 0 0;font-size:11px;line-height:1.4;color:var(--ink-mute)}
+.dest-note.info{color:#2a4a38;background:#eef5ef;border-color:#b7d0be}
+.dest-note.err{color:#6a2a12;background:#fbece6;border-color:#e0a090}
+.src{margin-top:3px;font-size:11px;line-height:1.35;color:var(--ink-mute)}
+.src a{color:var(--pine-mid)}
+.src-note{margin:0;flex:1;font-size:12px;color:var(--ink-soft);line-height:1.35}
+.acc-tools{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding-bottom:8px;border-bottom:1px dashed #e0d5c3}
+.btn.sm{font-size:12px;padding:6px 10px;width:auto}
+.score.unrated{font-size:11px;font-weight:600;color:var(--ink-mute);white-space:normal;text-align:right;max-width:8.5rem}
+.status.badge{background:#f3e3b0;color:#5a4308;border:1px solid #d4a017}
+#map.pin-mode,#map.pin-mode .leaflet-container,#map.leaflet-container.pin-mode{cursor:crosshair}
+.dest-pin{width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));line-height:1}
+.leaflet-container.pin-mode{cursor:crosshair}
+@media (max-width:390px){
+  .dest-actions{flex-direction:column}
+  .acc-tools{flex-direction:column;align-items:stretch}
+}

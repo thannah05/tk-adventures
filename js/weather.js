@@ -1,10 +1,12 @@
-/* Shared National Weather Service fetch for the Ouray outlook and Current Weather card. */
+/* Shared National Weather Service fetch for the outlook and Current Weather card. */
 window.TT_WEATHER = (function () {
   "use strict";
-  var POINTS = "https://api.weather.gov/points/38.0228,-107.6714";
-  var NWS_PAGE = "https://forecast.weather.gov/MapClick.php?lat=38.0228&lon=-107.6714";
+  var lat0 = 38.0228, lon0 = -107.6714, place0 = "Ouray";
+  var tz = "America/Denver";
   var listeners = [];
-  var cache = { status: "loading", error: null, days: [], current: null, updated: null, src: null };
+  var cache = { status: "loading", error: null, days: [], current: null, updated: null, src: null, place: place0 };
+  function pointsUrl() { return "https://api.weather.gov/points/" + lat0.toFixed(4) + "," + lon0.toFixed(4); }
+  function nwsPage() { return "https://forecast.weather.gov/MapClick.php?lat=" + lat0.toFixed(4) + "&lon=" + lon0.toFixed(4); }
 
   function notify() { listeners.forEach(function (fn) { try { fn(cache); } catch (e) { /* ignore */ } }); }
 
@@ -30,7 +32,7 @@ window.TT_WEATHER = (function () {
     var d = new Date(iso);
     if (isNaN(d.getTime())) return "";
     try {
-      return d.toLocaleString("en-US", { timeZone: "America/Denver", weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+      return d.toLocaleString("en-US", { timeZone: tz, weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
     } catch (e) {
       return d.toLocaleString();
     }
@@ -115,7 +117,9 @@ window.TT_WEATHER = (function () {
   function load() {
     cache.status = "loading";
     notify();
-    return wxFetch(POINTS).then(function (pts) {
+    return wxFetch(pointsUrl()).then(function (pts) {
+      if (pts && pts.properties && pts.properties.timeZone) tz = pts.properties.timeZone;
+
       var props = pts.properties || {};
       var forecastUrl = props.forecast;
       var hourlyUrl = props.forecastHourly;
@@ -141,17 +145,28 @@ window.TT_WEATHER = (function () {
         days: parsed.days,
         current: current,
         updated: parsed.updated,
-        src: NWS_PAGE
+        src: nwsPage(), place: place0
       };
       notify();
     }).catch(function (err) {
-      cache = { status: "error", error: String(err && err.message || err), days: [], current: null, updated: null, src: NWS_PAGE };
+      cache = { status: "error", error: String(err && err.message || err), days: [], current: null, updated: null, src: nwsPage(), place: place0 };
       notify();
     });
   }
 
   function onChange(fn) { listeners.push(fn); if (cache.status !== "loading") fn(cache); }
-  function start() { load(); }
+  function start(lat, lon, place) {
+    if (lat != null && lon != null) { lat0 = Number(lat); lon0 = Number(lon); }
+    if (place) place0 = place;
+    load();
+  }
 
-  return { start: start, onChange: onChange, get: function () { return cache; }, page: NWS_PAGE, fmtTime: fmtTime };
+  return {
+    start: start,
+    onChange: onChange,
+    get: function () { return cache; },
+    get page() { return nwsPage(); },
+    fmtTime: fmtTime,
+    place: function () { return place0; }
+  };
 })();

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TK Adventures (beta): off-road trip planner, Ouray CO</title>
-  <meta name="description" content="TK Adventures beta: sketch a sample off-road trip to Ouray, Colorado. Interactive trails map, seven-day forecast, lodging matched to your activities, and GPX export. Sample data only." />
+  <title>TK Adventures (beta): off-road trip planner</title>
+  <meta name="description" content="TK Adventures beta: sketch an off-road trip from a city, landmark, or map pin. Interactive trails map, seven-day forecast, researched places for Ouray, Moab, and Palo Duro Canyon, and GPX export." />
   <link rel="canonical" href="https://thannah05.github.io/tk-adventures/" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
   <link rel="icon" href="assets/favicon.ico" sizes="48x48 32x32 16x16" />
@@ -12,15 +12,15 @@
   <meta name="theme-color" content="#1e3228" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://thannah05.github.io/tk-adventures/" />
-  <meta property="og:title" content="TK Adventures (beta): off-road trip planner, Ouray CO" />
-  <meta property="og:description" content="Sketch a sample off-road trip to Ouray, Colorado. Trails map, seven-day forecast, and GPX export. Sample data only." />
+  <meta property="og:title" content="TK Adventures (beta): off-road trip planner" />
+  <meta property="og:description" content="Sketch an off-road trip from a city, landmark, or map pin. Trails map, seven-day forecast, and GPX export." />
   <meta property="og:image" content="https://thannah05.github.io/tk-adventures/assets/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="American flag and Engineer Mountain at Engineer Pass, Colorado" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="TK Adventures (beta): off-road trip planner, Ouray CO" />
-  <meta name="twitter:description" content="Sketch a sample off-road trip to Ouray, Colorado. Trails map, seven-day forecast, and GPX export. Sample data only." />
+  <meta name="twitter:title" content="TK Adventures (beta): off-road trip planner" />
+  <meta name="twitter:description" content="Sketch an off-road trip from a city, landmark, or map pin. Trails map, seven-day forecast, and GPX export." />
   <meta name="twitter:image" content="https://thannah05.github.io/tk-adventures/assets/og-image.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -67,7 +67,7 @@
       </nav>
       <div class="head-right">
         <span class="beta-chip">Beta</span>
-        <span class="badge-chip"><span class="dot">&#10003;</span><span id="chip-earned">3 of 5 badges earned</span></span>
+        <span class="badge-chip"><span class="dot">&#9733;</span><span id="chip-earned">Trails nearby</span></span>
       </div>
     </div>
     <p class="hero-credit">
@@ -85,10 +85,18 @@
         <h2 class="side-title">Shape the plan</h2>
 
         <label class="field-label" for="dest">Destination</label>
-        <div class="dest">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.2" fill="currentColor" stroke="none"/></svg>
-          <input id="dest" type="text" value="Ouray, CO" autocomplete="off" spellcheck="false" aria-describedby="dest-note" />
+        <div class="dest-wrap">
+          <div class="dest" role="combobox" aria-expanded="false" aria-owns="dest-suggest" aria-haspopup="listbox">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.2" fill="currentColor" stroke="none"/></svg>
+            <input id="dest" type="text" value="Ouray, CO" autocomplete="off" spellcheck="false" placeholder="City, city and state, or coordinates" aria-autocomplete="list" aria-controls="dest-suggest" aria-describedby="dest-help dest-note" />
+          </div>
+          <ul id="dest-suggest" class="dest-suggest" role="listbox" hidden></ul>
         </div>
+        <div class="dest-actions">
+          <button type="button" class="btn dest-btn" id="dest-pin" aria-pressed="false">Drop a pin</button>
+          <button type="button" class="btn dest-btn alt" id="dest-reset">Reset to Ouray</button>
+        </div>
+        <p class="dest-help" id="dest-help">Search a place name or paste coordinates. Map search by Nominatim, © OpenStreetMap contributors.</p>
         <p class="dest-note" id="dest-note" role="status" hidden></p>
 
         <div class="block">
@@ -117,11 +125,12 @@
 
       <div class="snap">
         <div class="kicker">Snapshot</div>
-        <div class="stat"><span>Town elevation</span><b>7,792 ft</b></div>
+        <div class="stat"><span>Destination</span><b id="snap-dest">Ouray, CO</b></div>
+        <div class="stat" id="snap-elev-wrap"><span>Town elevation</span><b>7,792 ft</b></div>
         <div class="stat"><span>Trip</span><b id="snap-trip">2 days</b></div>
         <div class="stat"><span>Stops planned</span><b id="snap-stops">0</b></div>
         <div class="stat"><span>Best-fit stay</span><b id="snap-stay">-</b></div>
-        <div class="prog-label">Badges <span id="snap-prog-text">3 of 5 earned</span></div>
+        <div class="prog-label">Trails <span id="snap-prog-text">Ouray trails</span></div>
         <div class="bar" aria-hidden="true"><i id="snap-bar"></i></div>
       </div>
     </aside>
@@ -131,13 +140,13 @@
         <div>
           <div class="crumb">Trip plan &middot; Ouray County, Colorado</div>
           <h1 id="hero-title">A weekend in Ouray</h1>
-          <p class="hero-lead" id="hero-lead">Build a sample plan around the high passes, pick the stops you want, and export a GPX to refine later.</p>
+          <p class="hero-lead" id="hero-lead">Build a plan around trails and places near Ouray, pick the stops you want, and export a GPX to refine later.</p>
           <div class="pills" id="hero-pills"></div>
         </div>
-        <div class="alert" id="alert"><span class="star">&#10003;</span><span id="alert-text">3 unearned badges within 20 mi</span></div>
+        <div class="alert" id="alert"><span class="star">&#9733;</span><span id="alert-text">Trails near Ouray</span></div>
       </div>
 
-      <section class="map-panel" id="map-panel" aria-label="Ouray trails map">
+      <section class="map-panel" id="map-panel" aria-label="Destination trails map">
         <div class="map-head">
           <div>
             <h2>Ouray trails map</h2>
@@ -146,7 +155,7 @@
         </div>
         <div class="trail-legs" id="trail-legs" role="list" aria-label="Headline trails"></div>
         <div class="map-wrap">
-          <div id="map" role="application" aria-label="Interactive map of the Ouray area trails"></div>
+          <div id="map" role="application" aria-label="Interactive map of trails near the destination"></div>
           <div class="map-note" id="map-note" hidden></div>
         </div>
         <div class="legend" id="legend"></div>
@@ -156,12 +165,12 @@
         <div class="wx-head">
           <div>
             <h2 id="wx-title">7-day outlook</h2>
-            <p class="wx-intro">National Weather Service forecast for Ouray. The high country is often colder, windier, and quicker to change.</p>
+            <p class="wx-intro">National Weather Service forecast for Ouray. The surrounding country is often colder, windier, and quicker to change.</p>
           </div>
           <p class="wx-updated" id="wx-updated"></p>
         </div>
         <div class="wx-week" id="wx-week">
-          <div class="wx-fallback">Loading the Ouray forecast&hellip;</div>
+          <div class="wx-fallback">Loading the forecast&hellip;</div>
         </div>
         <p class="wx-foot" id="wx-foot"></p>
       </section>
@@ -170,7 +179,7 @@
         <details class="acc" id="wx-now-card">
           <summary class="acc-head">
             <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3.2" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.6v1.6M8 12.8v1.6M1.6 8h1.6M12.8 8h1.6M3.3 3.3l1.1 1.1M11.6 11.6l1.1 1.1M3.3 12.7l1.1-1.1M11.6 4.4l1.1-1.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
-            <span class="acc-titles"><span class="acc-title">Current Weather</span><span class="acc-sum" id="wx-now-sum">Loading Ouray conditions</span></span>
+            <span class="acc-titles"><span class="acc-title">Current Weather</span><span class="acc-sum" id="wx-now-sum">Loading current conditions</span></span>
             <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </summary>
           <div class="acc-body wx-now" id="wx-now">
@@ -254,7 +263,7 @@
             <div class="gpx-stats" id="gpx-stats"></div>
             <div class="gpx-actions" id="gpx-actions"></div>
             <p class="gpx-status" id="gpx-status" role="status"></p>
-            <p class="safety"><strong>Safety:</strong> sample routes are approximate and not for navigation. Always check road status, closures and weather, and carry an offline map you trust.</p>
+            <p class="safety"><strong>Safety:</strong> routes are approximate and not for navigation. Always check road status, closures and weather, and carry an offline map you trust.</p>
           </div>
         </div>
       </section>
@@ -262,10 +271,10 @@
   </div>
 
   <footer class="foot">
-    <p class="foot-about">TK Adventures is a beta trip planner for off-road travel around Ouray, Colorado. Use it to sketch a sample itinerary, browse the headline trails, and export a GPX file as a starting point.</p>
+    <p class="foot-about">TK Adventures is a beta trip planner for off-road travel. Search a city or landmark, or drop a pin, to load trails and places for that area. Ouray, Moab, and Palo Duro Canyon use researched public listings; other places use OpenStreetMap. Listings are a starting point, not recommendations.</p>
     <p><strong>Beta, sample data.</strong> Names, ratings, comments, and coordinates are illustrative. They are not recommendations, and they are not a complete catalog of the area.</p>
     <p class="foot-safety"><strong>Navigation:</strong> Exported routes are approximate and not for navigation. Verify roads, closures, weather, and land-use rules before you go, and carry an offline map you trust. High passes are often closed from fall through early summer.</p>
-    <p class="foot-credits">Header photo: <a href="https://commons.wikimedia.org/wiki/File:Engineer_Mountain,_Pass.jpg">American Flag and Engineer Mountain at Engineer Pass</a> by Larry Lamsa, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. Cropped and resized from the original. Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Map style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA). Weather from the <a href="https://www.weather.gov/">National Weather Service</a>. Maps by <a href="https://leafletjs.com/">Leaflet</a>.</p>
+    <p class="foot-credits">Header photo: <a href="https://commons.wikimedia.org/wiki/File:Engineer_Mountain,_Pass.jpg">American Flag and Engineer Mountain at Engineer Pass</a> by Larry Lamsa, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. Cropped and resized from the original. Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Map style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA). Place search by <a href="https://nominatim.org/">Nominatim</a>. Extra places from the <a href="https://www.openstreetmap.org/copyright">Overpass API / OpenStreetMap</a>. Weather from the <a href="https://www.weather.gov/">National Weather Service</a>. Maps by <a href="https://leafletjs.com/">Leaflet</a>.</p>
     <p class="foot-meta"><a href="https://github.com/thannah05/tk-adventures">GitHub repository</a> &middot; &copy; 2026 TK Adventures</p>
   </footer>
 
@@ -318,7 +327,13 @@
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="vendor/jszip.min.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/data-ouray.js"></script>
+  <script src="js/data-moab.js"></script>
+  <script src="js/data-paloduro.js"></script>
   <script src="js/trails-geo.js"></script>
+  <script src="js/packs.js"></script>
+  <script src="js/dest.js"></script>
+  <script src="js/overpass.js"></script>
   <script src="js/gpx.js"></script>
   <script src="js/weather.js"></script>
   <script src="js/app.js"></script>
