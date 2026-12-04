@@ -239,7 +239,29 @@
   function saveDest(d) {
     try { localStorage.setItem(DEST_KEY, JSON.stringify(d)); } catch (e) { /* ignore */ }
   }
+  /* Homepage destination cards (and old deep links) use ?dest=ouray|moab|paloduro|hotsprings. */
+  function destFromQuery() {
+    try {
+      var params = new URLSearchParams(location.search);
+      if (!params.has("dest")) return null;
+      var q = params.get("dest") || "";
+      params.delete("dest");
+      var search = params.toString();
+      if (history.replaceState) {
+        history.replaceState(null, "", location.pathname + (search ? "?" + search : "") + location.hash);
+      }
+      if (!q || !window.TT_PACKS || !TT_PACKS.fromQuery) return null;
+      var pack = TT_PACKS.fromQuery(q);
+      if (!pack || !TT_PACKS.destFromPack) return null;
+      return TT_PACKS.destFromPack(pack, "search");
+    } catch (e) { return null; }
+  }
   function loadDest() {
+    var fromQuery = destFromQuery();
+    if (fromQuery) {
+      saveDest(fromQuery);
+      return fromQuery;
+    }
     try {
       var raw = localStorage.getItem(DEST_KEY);
       var d = raw ? JSON.parse(raw) : null;

@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>TK Adventures (beta): outdoors trip planner</title>
   <meta name="description" content="TK Adventures beta: plan an outdoors trip from a city, landmark, or map pin. Off-road trails, parks, lakes, hiking areas, a seven-day forecast, researched places for Ouray, Moab, Palo Duro Canyon, and Hot Springs, and GPX export." />
-  <link rel="canonical" href="https://thannah05.github.io/tk-adventures/" />
+  <link rel="canonical" href="https://thannah05.github.io/tk-adventures/planner.html" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
   <link rel="icon" href="assets/favicon.ico" sizes="48x48 32x32 16x16" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
   <meta name="theme-color" content="#1e3228" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://thannah05.github.io/tk-adventures/" />
+  <meta property="og:url" content="https://thannah05.github.io/tk-adventures/planner.html" />
   <meta property="og:title" content="TK Adventures (beta): outdoors trip planner" />
   <meta property="og:description" content="Plan an outdoors trip from a city, landmark, or map pin. Trails, parks, lakes, a seven-day forecast, and GPX export." />
   <meta property="og:image" content="https://thannah05.github.io/tk-adventures/assets/og-image.jpg" />
@@ -48,7 +48,7 @@
     </div>
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="top-bar">
-      <a class="brand" href="./">
+      <a class="brand" href="./" aria-label="TK Adventures home">
         <img
           class="brand-logo"
           src="assets/logo.png"
@@ -60,6 +60,7 @@
         />
       </a>
       <nav class="nav" aria-label="Sections">
+        <a href="./">Home</a>
         <a class="active" href="#top-plan">Plan</a>
         <a href="#map-panel">Trails</a>
         <a href="#weather-outlook">Weather</a>
@@ -71,6 +72,10 @@
       </nav>
       <div class="head-right">
         <span class="beta-chip">Beta</span>
+        <button type="button" class="acct-btn" id="acct-btn" aria-haspopup="dialog" aria-controls="acct-panel" aria-label="Log in">
+          <span class="acct-btn-av" aria-hidden="true"></span>
+          <span class="acct-btn-txt">Log in</span>
+        </button>
         <span class="badge-chip"><span class="dot">&#9733;</span><span id="chip-earned">Trails nearby</span></span>
       </div>
     </div>

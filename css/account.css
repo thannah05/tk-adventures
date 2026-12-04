@@ -1,8 +1,11 @@
 /* TK Adventures accounts. Only used when Supabase keys are set in js/config.js. */
-.acct-btn{display:inline-flex;align-items:center;gap:8px;max-width:190px;cursor:pointer;border:1px solid rgba(255,250,240,.38);background:rgba(255,250,240,.1);color:#fff8ea;font:600 12.5px var(--font);padding:5px 12px 5px 6px;border-radius:999px}
+.acct-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:190px;cursor:pointer;border:1px solid rgba(255,250,240,.38);background:rgba(255,250,240,.1);color:#fff8ea;font:600 13px var(--font);padding:8px 14px 8px 8px;border-radius:999px;min-height:40px;-webkit-tap-highlight-color:transparent}
 .acct-btn:hover{background:rgba(255,250,240,.2)}
 .acct-btn:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px}
 .acct-btn:disabled{opacity:.6;cursor:default}
+.acct-btn:not(.in){background:linear-gradient(180deg,#f6d56a,#d4a017);color:#3a2c08;border-color:#c49212;max-width:none;padding:8px 16px;font-weight:700}
+.acct-btn:not(.in):hover{filter:brightness(1.05);background:linear-gradient(180deg,#f6d56a,#d4a017)}
+.acct-btn:not(.in) .acct-btn-av{display:none}
 .acct-btn-av{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;background:rgba(255,250,240,.18);font-size:11px;font-weight:700}
 .acct-btn.in .acct-btn-av{background:var(--gold-bright);color:#3a2c08}
 .acct-btn-av img{width:100%;height:100%;object-fit:cover;display:block}
@@ -54,8 +57,9 @@ body.acct-open{overflow:hidden}
 .acct-item .btn.danger.armed{background:#a3321b;color:#fff;border-color:#a3321b}
 .acct-foot{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;display:flex;justify-content:flex-end}
 @media (max-width:560px){
-  .acct-btn-txt{display:none}
-  .acct-btn{padding:5px}
+  .acct-btn{padding:8px 14px;min-height:40px;min-width:44px}
+  .acct-btn:not(.in){padding:8px 14px}
+  .acct-btn-txt{display:inline}
   .acct-grid{grid-template-columns:1fr}
   .acct-overlay{padding:0}
   .acct-panel{border-radius:0;min-height:100%}

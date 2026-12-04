@@ -55,11 +55,21 @@
 
   /* ---------- header button ---------- */
   function mountHeaderButton() {
+    var existing = document.getElementById("acct-btn");
+    if (existing) {
+      headBtn = existing;
+      if (!headBtn.getAttribute("type")) headBtn.setAttribute("type", "button");
+      headBtn.setAttribute("aria-haspopup", "dialog");
+      if (!headBtn.querySelector(".acct-btn-av")) headBtn.insertBefore(h("span", { class: "acct-btn-av", "aria-hidden": "true" }), headBtn.firstChild);
+      if (!headBtn.querySelector(".acct-btn-txt")) headBtn.appendChild(h("span", { class: "acct-btn-txt", text: "Log in" }));
+      headBtn.addEventListener("click", openPanel);
+      return;
+    }
     var host = document.querySelector(".head-right");
     if (!host) return;
     headBtn = h("button", { type: "button", class: "acct-btn", id: "acct-btn", "aria-haspopup": "dialog", onclick: openPanel }, [
       h("span", { class: "acct-btn-av", "aria-hidden": "true" }),
-      h("span", { class: "acct-btn-txt", text: "Sign in" })
+      h("span", { class: "acct-btn-txt", text: "Log in" })
     ]);
     host.insertBefore(headBtn, host.firstChild);
   }
@@ -73,10 +83,12 @@
       var name = (data.profile && data.profile.display_name) || userLabel(user);
       txt.textContent = name;
       headBtn.classList.add("in");
+      headBtn.setAttribute("aria-label", name ? "Account, " + name : "Your account");
       if (data.avatarUrl) av.appendChild(h("img", { src: data.avatarUrl, alt: "" }));
       else av.textContent = (name || "?").charAt(0).toUpperCase();
     } else {
-      txt.textContent = "Sign in";
+      txt.textContent = "Log in";
+      headBtn.setAttribute("aria-label", "Log in");
       headBtn.classList.remove("in");
     }
   }
@@ -471,6 +483,7 @@
       if (headBtn) { headBtn.querySelector(".acct-btn-txt").textContent = "Accounts unavailable"; headBtn.disabled = true; }
     });
   }
+  window.TT_ACCOUNT = { open: openPanel, close: closePanel };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();
