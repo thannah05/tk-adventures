@@ -28,12 +28,26 @@ body{background-color:var(--bg);background-image:var(--t-grain-light),linear-gra
 .m-head{position:relative}
 .m-head>*{position:relative;z-index:2}
 .top .top-bar,.hero .top-bar,.hero .hero-copy,.top .hero-credit,.hero .hero-credit{z-index:3}
-/* header photo (Tyler Hannah): gray with the red fuel can kept, framed on the Jeep and the peak */
-.hero-photo img{filter:none;object-position:62% 70%}
-.hero .hero-photo img{object-position:58% 8%}
-@media (max-width:700px){.hero-photo img{object-position:70% 66%}.hero .hero-photo img{object-position:62% 62%}}
+/* header photo (Tyler Hannah): gray with the red fuel can kept.
+   Desktop homepage hero is 16:9 to match the wide crop so the whole Jeep (top, fuel can, bumper) and the peak stay visible.
+   If the window is shorter than 16:9, max-height:90vh kicks in and the image is contained on the right rather than cropped.
+   Activity-page strips (.top) are a short cover crop aimed at the Jeep and fuel can. */
+.top{height:280px}
+.hero-photo img{filter:none;object-position:82% 72%}
+@media (min-width:701px){
+  .hero{aspect-ratio:16/9;max-height:100vh;min-height:560px;width:100%}
+  .hero .hero-photo{background:var(--t-black)}
+  /* Height-fill, sit on the right. When the hero is wider than 16:9 (short window),
+     the left is charcoal and a soft shadow hides the photo edge. */
+  .hero .hero-photo img{inset:auto 0 0 auto;width:auto;height:100%;max-width:none;object-fit:contain;object-position:right center;box-shadow:-140px 0 90px 50px #0e0e0e}
+}
+@media (max-width:700px){
+  .top{height:210px}
+  .hero-photo img{object-position:72% 64%}
+  .hero .hero-photo img{object-fit:cover;object-position:62% 62%}
+}
 .hero-shade{background:linear-gradient(180deg,rgba(8,8,8,.86) 0%,rgba(8,8,8,.42) 48%,rgba(8,8,8,.84) 100%)}
-.hero .hero-shade{background:linear-gradient(90deg,rgba(8,8,8,.62) 0%,rgba(8,8,8,.3) 55%,rgba(8,8,8,.08) 100%),linear-gradient(180deg,rgba(8,8,8,.38) 0%,rgba(8,8,8,.05) 30%,rgba(8,8,8,.25) 60%,rgba(8,8,8,.85) 100%)}
+.hero .hero-shade{background:linear-gradient(90deg,rgba(14,14,14,.82) 0%,rgba(14,14,14,.55) 24%,rgba(14,14,14,.22) 48%,rgba(14,14,14,.08) 70%,rgba(14,14,14,.04) 100%),linear-gradient(180deg,rgba(8,8,8,.4) 0%,rgba(8,8,8,.06) 28%,rgba(8,8,8,.18) 68%,rgba(8,8,8,.82) 100%)}
 .brand-logo{box-shadow:0 0 0 1.5px rgba(255,255,255,.45),0 1px 6px rgba(0,0,0,.5)}
 /* primary buttons are red with white text */
 .btn.gold,a.btn.gold,.acct-btn:not(.in){background:linear-gradient(180deg,var(--t-red-hi),var(--t-red));color:#fff;border-color:var(--t-red-dark)}
