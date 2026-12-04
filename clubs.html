@@ -71,8 +71,8 @@
     <section class="card act-hero">
       <div class="kicker">Clubs</div>
       <h1>Club events near <span id="act-where">your search</span></h1>
-      <p class="lede">Verified off-road and outdoors clubs near the researched areas, with dated upcoming events.</p>
-      <p class="act-placeholder"><b>Placeholder page.</b> Club Events is waiting on direction from Tyler. Until then it shows the verified clubs list below. Search a place to sort clubs by distance, or leave it empty to see every verified club.</p>
+      <p class="lede">Club-planned activities, plus verified off-road and outdoors clubs near the researched areas.</p>
+      <p class="lede-2">Clubs on TK Adventures plan their own activities here. Presidents and sponsors log in, schedule an outing, and it appears below. The verified clubs list stays underneath, with dates checked against each club's own site.</p>
       <form id="act-form" class="act-search" role="search" autocomplete="off">
         <label class="sr-only" for="act-q">Destination</label>
         <div class="dest">
@@ -92,8 +92,10 @@
       <p class="act-examples">Try <button type="button" class="text-link" data-example="Roanoke, Texas">Roanoke, Texas</button><button type="button" class="text-link" data-example="Ouray, CO">Ouray, CO</button><button type="button" class="text-link" data-example="Moab, UT">Moab, UT</button><button type="button" class="text-link" data-example="Hot Springs, AR">Hot Springs, AR</button></p>
       <p class="act-alts" id="act-alts" hidden></p>
       <p class="act-status" id="act-status" role="status" aria-live="polite" hidden></p>
-      <p class="act-honest">This page is a placeholder while the Club Events design is decided. It lists the clubs and event organizers we verified for Ouray, Moab, Palo Duro and Amarillo, and Hot Springs, each with a source for its dates.</p>
+      <p class="act-honest">Search a place to sort the verified clubs by distance, or leave it empty to see every verified club. Club-planned activities below come from the clubs themselves; the verified list was checked against each club's own site or an organizer schedule.</p>
     </section>
+
+    <div id="club-live" class="club-live"></div>
 
     <div class="act-top">
       <div class="card act-map-card">
@@ -129,5 +131,6 @@
   <script src="js/page-clubs.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/account.js"></script>
+  <script src="js/club-live.js"></script>
 </body>
 </html>

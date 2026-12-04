@@ -88,3 +88,8 @@
   .act-list{grid-template-columns:1fr}
   .act-foot-wrap{padding:16px 12px 26px}
 }
+
+/* club-planned activities (clubs.html) */
+.act-hero .lede-2{margin-top:8px;color:var(--ink-soft);font-size:13.5px;max-width:60rem}
+.club-live{margin-bottom:14px}
+.tag.sample{background:#fff3cd;color:#664d03;border-color:#e6c86a}

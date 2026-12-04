@@ -64,3 +64,30 @@ body.acct-open{overflow:hidden}
   .acct-overlay{padding:0}
   .acct-panel{border-radius:0;min-height:100%}
 }
+
+/* club management inside the account portal */
+.club-cards{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.club-card{background:var(--paper-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.club-card-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.club-card-head b{font-size:15px}
+.acct-chiplet{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:#ececec;color:#2a2a2a;border:1px solid #cfcfcf}
+.acct-chiplet.officer{background:var(--t-red-tint,#fbecee);color:var(--t-red-text,#8f0b20);border-color:var(--t-red-line,#e3a1aa)}
+.acct-chiplet.sample{background:#fff3cd;color:#664d03;border-color:#e6c86a}
+.acct-chiplet.draft{background:#e9e9e9;color:#333}
+.acct-chiplet.past{background:#f1f1f1;color:#666}
+.club-manage{margin-top:10px}
+.club-manage>summary{cursor:pointer;font-weight:600;font-size:13.5px;padding:6px 0;color:var(--t-link,#b00d28)}
+.club-body h4,.club-form h4,.club-roster h4{font-size:13px;font-weight:700;margin:12px 0 4px}
+.club-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.club-tags:empty{display:none}
+.club-form-box{margin-top:10px}
+.club-form{border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px;background:#fff}
+.club-form-btns{display:flex;gap:8px;margin-top:12px}
+.club-form-btns .btn{width:auto}
+.acct-select{width:100%;font:500 14px var(--font);background:var(--paper-2);border:1.5px solid var(--line-strong);border-radius:9px;padding:9px 11px}
+.acct-panel label.club-pub{display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--ink)}
+.club-add-row{display:flex;gap:8px;flex-wrap:wrap}
+.club-add-row input{flex:1 1 140px}
+.club-add-row select{flex:1 1 140px;width:auto}
+.club-add-row .btn{width:auto}
+.acct-panel input[type=date],.acct-panel input[type=time]{width:100%;font:500 14px var(--font);color:var(--ink);background:var(--paper-2);border:1.5px solid var(--line-strong);border-radius:9px;padding:9px 11px;outline:none}

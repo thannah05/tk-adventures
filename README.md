@@ -131,6 +131,15 @@ Use the username or the email, either works (case and spaces are ignored; a user
 
 Password for all of them: `password1` (test only, see the warning above). There is no public sign-up form yet; add real people in **Authentication > Users** (or build sign-up once the test round is done). If you later turn on **Confirm email** and want real addresses, replace the synthetic `@tkadventures.test` emails first.
 
+## Club logins (Supabase)
+
+A login is personal, and a person can also hold a role in a club. A club **president** or **sponsor** plans and schedules that club's activities from the account portal (Log in, then **Your clubs**). Published activities appear at the top of `clubs.html`; the verified clubs list stays below them. Members can see their clubs and upcoming activities but cannot plan anything. The president can also add members by username and make someone a sponsor.
+
+- `supabase/clubs.sql` creates `clubs`, `club_members` (roles president, sponsor, member) and `club_activities` (title, date, start time, meeting point, destination, trail, difficulty, description, published or draft), with RLS: published activities are public, drafts and all writes are limited to that club's officers, and membership changes go through president-only functions. Run it after `schema.sql` (it is idempotent).
+- `supabase/seed_sample_club.sql` creates one **TEST-ONLY sample club**, "TK Test Jeep Club", with sample activities clearly marked as sample data: Tyler Jeep is president, Darin B is sponsor, Kim Ugh is a member. Delete it before real clubs go live: `delete from public.clubs where is_sample;`.
+- New real clubs are created by the site owner in SQL (insert into `clubs`, then `club_members` for the president), so every club can be verified first. There is no public "create a club" form yet.
+- Files: `js/club-manage.js` (account portal section), `js/club-live.js` (clubs page list), styles in `css/account.css` and `css/activity.css`.
+
 ## Optional Google restaurant ratings
 
 The site can show Google ratings for restaurants when you add a Maps JavaScript API key. Leave the key empty to keep using researched ratings on curated destinations, or unrated OpenStreetMap listings elsewhere. The site never invents star ratings.

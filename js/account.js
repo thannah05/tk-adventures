@@ -27,6 +27,7 @@
   var overlay = null, panel = null, lastFocus = null, headBtn = null;
   var data = { profile: null, rig: null, prefs: [], itins: [], avatarUrl: "" };
   var loadedFor = null;
+  var extraSections = [];
 
   /* ---------- tiny DOM helper ---------- */
   function h(tag, attrs, kids) {
@@ -177,6 +178,9 @@
     body.appendChild(rigSection());
     body.appendChild(prefsSection());
     body.appendChild(itinerarySection());
+    extraSections.forEach(function (fn) {
+      try { var el = fn(user); if (el) body.appendChild(el); } catch (e) { console.error("account section failed", e); }
+    });
     body.appendChild(h("div", { class: "acct-foot" }, [
       h("button", { type: "button", class: "btn alt", text: "Sign out", onclick: function () {
         A.signOut().catch(function (e) { alert(errMsg(e)); });
@@ -483,7 +487,21 @@
       if (headBtn) { headBtn.querySelector(".acct-btn-txt").textContent = "Accounts unavailable"; headBtn.disabled = true; }
     });
   }
-  window.TT_ACCOUNT = { open: openPanel, close: closePanel };
+  /* Extra account sections (club management lives in js/club-manage.js). */
+  function loadExtra(src) {
+    var sc = document.createElement("script");
+    sc.src = src; sc.async = true;
+    document.head.appendChild(sc);
+  }
+  window.TT_ACCOUNT = {
+    open: openPanel, close: closePanel,
+    h: h, db: db, uid: uid, section: section, setStatus: setStatus, errMsg: errMsg,
+    registerSection: function (fn) {
+      extraSections.push(fn);
+      if (overlay && !overlay.hidden && A.user()) render();
+    }
+  };
+  loadExtra("js/club-manage.js");
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();
