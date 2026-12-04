@@ -42,8 +42,11 @@ css/style.css     styles
 js/data.js        sample data (trails, lodging, restaurants, comments, quick stops)
 js/gpx.js         GPX 1.1 builder
 js/app.js         app logic, Leaflet map, trail panels and comments
+assets/           logo, favicon, apple-touch icon and Open Graph image
 vendor/           Leaflet 1.9.4 and JSZip 3.10.1 (bundled, no CDN needed)
 ```
+
+The header uses the circular TK Adventures badge on its own (the logo already includes the name). White corners outside the circle are transparent so it sits cleanly on the dark header.
 
 ## Credits and licenses
 
