@@ -66,4 +66,4 @@ if [[ "${SKIP_SEED:-0}" != "1" ]]; then
   run_file seed_test_users.sql
 fi
 
-echo "Done. Test users (password1, TEST ONLY): kimugh, krysoverland, brianguitar, tylerjeep"
+echo "Done. Test users (password1, TEST ONLY): kimugh, krysoverland, brianguitar, tylerjeep, darinb, keilab"

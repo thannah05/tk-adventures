@@ -77,7 +77,7 @@ Restaurant records include a hidden `featured` flag reserved for a future paid-p
 
 Accounts are optional. With `SUPABASE_URL` and `SUPABASE_ANON_KEY` empty in `js/config.js` (the default), the site shows no account button and loads no Supabase code. Fill them in and a **Log in** button appears in the header. Signed-in people get an account panel with a profile picture, display name, rig profile (make, model, year, lift, tire size, winch, lockers, skids, notes), activity preferences (off-road, overland, hiking, camping) and saved itineraries (save the current destination and selected stops, then load, rename or delete them).
 
-> **TEST-ONLY PASSWORD.** The four seeded test accounts all share the password `password1`. That is a shared, guessable, publicly documented password. **Change it or delete the accounts before real users join.** Delete them with `delete from auth.users where email like '%@tkadventures.test';` (their profile, rig, preferences and itineraries go with them), or set a new password for each in the Supabase dashboard (Authentication > Users).
+> **TEST-ONLY PASSWORD.** The seeded test accounts all share the password `password1`. That is a shared, guessable, publicly documented password. **Change it or delete the accounts before real users join.** Delete them with `delete from auth.users where email like '%@tkadventures.test';` (their profile, rig, preferences and itineraries go with them), or set a new password for each in the Supabase dashboard (Authentication > Users).
 
 ### 1. Create the Supabase project (about 5 minutes, free plan is fine)
 
@@ -126,8 +126,10 @@ Use the username or the email, either works (case and spaces are ignored; a user
 | Krys Overland | `Krys Overland` or `krysoverland` | krysoverland@tkadventures.test |
 | Brian Guitar | `Brian Guitar` or `brianguitar` | brianguitar@tkadventures.test |
 | Tyler Jeep | `Tyler Jeep` or `tylerjeep` | tylerjeep@tkadventures.test |
+| Darin B | `Darin B` or `darinb` | darinb@tkadventures.test |
+| Keila B | `Keila B` or `keilab` | keilab@tkadventures.test |
 
-Password for all four: `password1` (test only, see the warning above). There is no public sign-up form yet; add real people in **Authentication > Users** (or build sign-up once the test round is done). If you later turn on **Confirm email** and want real addresses, replace the synthetic `@tkadventures.test` emails first.
+Password for all of them: `password1` (test only, see the warning above). There is no public sign-up form yet; add real people in **Authentication > Users** (or build sign-up once the test round is done). If you later turn on **Confirm email** and want real addresses, replace the synthetic `@tkadventures.test` emails first.
 
 ## Optional Google restaurant ratings
 

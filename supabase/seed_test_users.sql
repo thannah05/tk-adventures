@@ -1,11 +1,13 @@
--- TK Adventures: four TEST-ONLY accounts for friends-and-family testing.
+-- TK Adventures: TEST-ONLY accounts for friends-and-family testing.
 --
 --   Kim Ugh        kimugh@tkadventures.test
 --   Krys Overland  krysoverland@tkadventures.test
 --   Brian Guitar   brianguitar@tkadventures.test
 --   Tyler Jeep     tylerjeep@tkadventures.test
+--   Darin B        darinb@tkadventures.test
+--   Keila B        keilab@tkadventures.test
 --
--- !!  All four share the password "password1". That is a TEST-ONLY password.
+-- !!  These accounts share the password "password1". That is a TEST-ONLY password.
 -- !!  Change it or delete these users before real people sign up
 -- !!  (see "Retiring the test users" at the bottom of this file).
 --
@@ -26,7 +28,9 @@ begin
       ('a1b2c3d4-0001-4a00-8000-000000000001'::uuid, 'kimugh',        'Kim Ugh',        'kimugh@tkadventures.test'),
       ('a1b2c3d4-0002-4a00-8000-000000000002'::uuid, 'krysoverland',  'Krys Overland',  'krysoverland@tkadventures.test'),
       ('a1b2c3d4-0003-4a00-8000-000000000003'::uuid, 'brianguitar',   'Brian Guitar',   'brianguitar@tkadventures.test'),
-      ('a1b2c3d4-0004-4a00-8000-000000000004'::uuid, 'tylerjeep',     'Tyler Jeep',     'tylerjeep@tkadventures.test')
+      ('a1b2c3d4-0004-4a00-8000-000000000004'::uuid, 'tylerjeep',     'Tyler Jeep',     'tylerjeep@tkadventures.test'),
+      ('a1b2c3d4-0005-4a00-8000-000000000005'::uuid, 'darinb',        'Darin B',        'darinb@tkadventures.test'),
+      ('a1b2c3d4-0006-4a00-8000-000000000006'::uuid, 'keilab',        'Keila B',        'keilab@tkadventures.test')
     ) as t(id, username, display_name, email)
   loop
     select id into v_id from auth.users where email = u.email;
@@ -72,6 +76,20 @@ begin
       set username = excluded.username,
           display_name = excluded.display_name;
   end loop;
+
+  -- Modest sample rigs and preferences for Darin B and Keila B.
+  -- insert ... on conflict do nothing, so a later re-run will not overwrite edits.
+  insert into public.rigs (user_id, make, model, year, lift, tire_size, notes)
+  values
+    ('a1b2c3d4-0005-4a00-8000-000000000005'::uuid, 'Toyota', 'Tacoma', 2019, '2 in', '33s', 'Sample test data for Darin B.'),
+    ('a1b2c3d4-0006-4a00-8000-000000000006'::uuid, 'Subaru', 'Outback', 2021, null, 'All-terrain', 'Sample test data for Keila B.')
+  on conflict (user_id) do nothing;
+
+  insert into public.preferences (user_id, activities)
+  values
+    ('a1b2c3d4-0005-4a00-8000-000000000005'::uuid, array['offroad', 'camping']::text[]),
+    ('a1b2c3d4-0006-4a00-8000-000000000006'::uuid, array['overland', 'hiking', 'camping']::text[])
+  on conflict (user_id) do nothing;
 end;
 $$;
 
