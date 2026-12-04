@@ -275,6 +275,7 @@ window.TT_ACT = (function () {
           h += '<div class="act-list">' + list.slice(0, limit).map(function (it) { return itemHtml(it, grp); }).join("") + "</div>";
           if (list.length > limit) h += '<button type="button" class="btn sm alt act-more" data-more="' + grp.key + '">Show all ' + list.length + "</button>";
         }
+        if (r.partial) h += '<p class="act-err">' + esc(r.partial) + ' <button type="button" class="btn sm alt" data-grp-retry="' + grp.key + '">Retry</button></p>';
         if (grp.after) h += grp.after(r);
       }
       h += "</section>";
@@ -305,12 +306,12 @@ window.TT_ACT = (function () {
     S.results = {}; S.ess = {};
     renderAll();
     setStatus('<span class="act-spin" aria-hidden="true"></span>Loading results near <b>' + esc(S.dest.display) + "</b> (" + S.radius + " mi)…", "busy");
-    /* groups first (sequential keeps Overpass mirrors happy), essentials after */
+    /* groups and essentials load in parallel; each Overpass call is hedged across mirrors */
     var p = Promise.all(S.page.groups.map(function (g) { return loadGroup(g, run, fresh); }));
     var e = loadEss(run, fresh);
     return Promise.all([p, e]).then(function () {
       if (run !== S.run) return;
-      var failed = S.page.groups.filter(function (g) { return S.results[g.key] && S.results[g.key].error; }).length + (S.ess.fuel && S.ess.fuel.error ? 1 : 0);
+      var failed = S.page.groups.filter(function (g) { return S.results[g.key] && (S.results[g.key].error || S.results[g.key].partial); }).length + (S.ess.fuel && S.ess.fuel.error ? 1 : 0);
       setStatus(failed ? "Showing results near <b>" + esc(S.dest.display) + "</b>. " + failed + " lookup" + (failed > 1 ? "s" : "") + ' failed; use Retry on that section or <button type="button" class="text-link" data-retry-all="1">retry everything</button>.' : "Showing results near <b>" + esc(S.dest.display) + "</b> within " + S.radius + " mi. Data from OpenStreetMap" + (S.page.curatedNote ? " and " + S.page.curatedNote : "") + ".", failed ? "warn" : "ok");
     });
   }

@@ -64,6 +64,21 @@ window.TT_ACT_PAGES = (function () {
     return ctx.overpass("[out:json][timeout:" + (timeout || 40) + "]" + ctx.bbox(mi, c) + ";(" + filters.map(function (f) { return f + ";"; }).join("") + ");out center tags " + (limit || 300) + ";", { fresh: ctx.fresh, ms: 40000 });
   }
 
+  /* Run filter sets as separate parallel queries; keep whatever answers.
+     Fails only if every part fails; otherwise marks the result partial. */
+  function splitQuery(ctx, parts, c, mi, limit) {
+    var bad = 0, firstErr = null;
+    return Promise.all(parts.map(function (p) {
+      return osmQuery(ctx, p, c, mi, limit).then(function (j) { return j.elements || []; }, function (e) { bad++; firstErr = firstErr || e; return []; });
+    })).then(function (lists) {
+      if (bad === parts.length) throw firstErr;
+      var out = [].concat.apply([], lists);
+      out.partialFail = bad;
+      return out;
+    });
+  }
+  function partialMsg(n, total) { return n ? n + " of " + total + " OpenStreetMap lookups for this section did not answer, so some places may be missing." : ""; }
+
   /* ============ OFF-ROAD ============ */
   var OFF_RE = "ATV|OHV|ORV|Off[- ]?Road|Offroad|Off-Highway|Motocross|(^| )MX( |$)|4x4|UTV|Dirt Bike|Riding Area|SVRA";
   var OFF_PARK_FILT = [
@@ -116,11 +131,13 @@ window.TT_ACT_PAGES = (function () {
         note: "Places tagged in OpenStreetMap as motocross, ATV, 4x4, or off-road tracks and parks, or named as OHV or off-road parks. Fees, hours, and rules are not checked.",
         empty: "No off-road or ATV parks are mapped in OpenStreetMap", loadingText: "Looking up off-road and ATV parks in OpenStreetMap…",
         load: function (c, r, ctx) {
+          var parts = [OFF_PARK_FILT.slice(0, 2), OFF_PARK_FILT.slice(2, 4), OFF_PARK_FILT.slice(4)], miss = 0;
           return stepped(c, r, [25], 3, function (mi) {
-            return osmQuery(ctx, OFF_PARK_FILT, c, mi, 200).then(function (j) {
-              return ctx.toItems(j.elements, c, function (t) { return (t.highway && !t.leisure) || /bmx|karting|motor$/.test(t.sport || "") && !/motocross|atv|4x4|offroad/.test(t.sport || "") ? null : offParkKind(t); }, { maxMi: mi });
+            return splitQuery(ctx, parts, c, mi, 200).then(function (els) {
+              miss = els.partialFail;
+              return ctx.toItems(els, c, function (t) { return (t.highway && !t.leisure) || /bmx|karting|motor$/.test(t.sport || "") && !/motocross|atv|4x4|offroad/.test(t.sport || "") ? null : offParkKind(t); }, { maxMi: mi });
             });
-          });
+          }).then(function (res) { res.partial = partialMsg(miss, parts.length); return res; });
         },
         info: function (it) { return osmInfo(it, [["operator", "Operator"], ["opening_hours", "Hours (OSM)"], ["fee", "Fee"], ["access", "Access"], ["sport", "Sport"]]); },
         links: function (it) { return commonLinks(it, { onx: true, to: true }); }
