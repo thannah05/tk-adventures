@@ -1347,6 +1347,7 @@
 
   function hideSuggest() {
     suggestGen += 1;
+    clearTimeout(suggestTimer);
     var box = $("dest-suggest");
     if (box) { box.hidden = true; box.innerHTML = ""; }
     var wrap = document.querySelector(".dest");
