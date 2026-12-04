@@ -1,0 +1,83 @@
+-- TK Adventures: four TEST-ONLY accounts for friends-and-family testing.
+--
+--   Kim Ugh        kimugh@tkadventures.test
+--   Krys Overland  krysoverland@tkadventures.test
+--   Brian Guitar   brianguitar@tkadventures.test
+--   Tyler Jeep     tylerjeep@tkadventures.test
+--
+-- !!  All four share the password "password1". That is a TEST-ONLY password.
+-- !!  Change it or delete these users before real people sign up
+-- !!  (see "Retiring the test users" at the bottom of this file).
+--
+-- Run schema.sql first. Idempotent: running again resets the password, re-confirms
+-- the email and refreshes the profile name, without creating duplicates.
+-- Follows the current Supabase guidance for SQL seeding: instance_id is the zero UUID,
+-- aud/role are 'authenticated', every token column is '' (never NULL, or GoTrue fails
+-- with "converting NULL to string"), and each user gets a matching email row in
+-- auth.identities with provider_id = the user id as text.
+
+do $$
+declare
+  u record;
+  v_id uuid;
+begin
+  for u in
+    select * from (values
+      ('a1b2c3d4-0001-4a00-8000-000000000001'::uuid, 'kimugh',        'Kim Ugh',        'kimugh@tkadventures.test'),
+      ('a1b2c3d4-0002-4a00-8000-000000000002'::uuid, 'krysoverland',  'Krys Overland',  'krysoverland@tkadventures.test'),
+      ('a1b2c3d4-0003-4a00-8000-000000000003'::uuid, 'brianguitar',   'Brian Guitar',   'brianguitar@tkadventures.test'),
+      ('a1b2c3d4-0004-4a00-8000-000000000004'::uuid, 'tylerjeep',     'Tyler Jeep',     'tylerjeep@tkadventures.test')
+    ) as t(id, username, display_name, email)
+  loop
+    select id into v_id from auth.users where email = u.email;
+
+    if v_id is null then
+      v_id := u.id;
+      insert into auth.users (
+        instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+        raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+        confirmation_token, recovery_token, email_change_token_new, email_change,
+        email_change_token_current, phone_change, phone_change_token, reauthentication_token
+      ) values (
+        '00000000-0000-0000-0000-000000000000', v_id, 'authenticated', 'authenticated', u.email,
+        extensions.crypt('password1', extensions.gen_salt('bf')), now(),
+        '{"provider":"email","providers":["email"]}'::jsonb,
+        jsonb_build_object('username', u.username, 'display_name', u.display_name, 'email_verified', true),
+        now(), now(),
+        '', '', '', '', '', '', '', ''
+      );
+    else
+      update auth.users
+         set encrypted_password = extensions.crypt('password1', extensions.gen_salt('bf')),
+             email_confirmed_at = coalesce(email_confirmed_at, now()),
+             raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb)
+               || jsonb_build_object('username', u.username, 'display_name', u.display_name),
+             updated_at = now()
+       where id = v_id;
+    end if;
+
+    if not exists (select 1 from auth.identities where user_id = v_id and provider = 'email') then
+      insert into auth.identities (
+        id, user_id, provider, provider_id, identity_data, last_sign_in_at, created_at, updated_at
+      ) values (
+        gen_random_uuid(), v_id, 'email', v_id::text,
+        jsonb_build_object('sub', v_id::text, 'email', u.email, 'email_verified', true, 'phone_verified', false),
+        now(), now(), now()
+      );
+    end if;
+
+    insert into public.profiles (id, username, display_name)
+    values (v_id, u.username, u.display_name)
+    on conflict (id) do update
+      set username = excluded.username,
+          display_name = excluded.display_name;
+  end loop;
+end;
+$$;
+
+-- ---------------------------------------------------------------- retiring the test users
+-- Delete them (profiles, rigs, preferences and itineraries go with them):
+--   delete from auth.users where email like '%@tkadventures.test';
+-- Or give one a new password:
+--   update auth.users set encrypted_password = extensions.crypt('a-strong-new-password', extensions.gen_salt('bf'))
+--    where email = 'kimugh@tkadventures.test';

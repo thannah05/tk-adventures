@@ -1799,7 +1799,7 @@
       TT_WEATHER.start(state.dest.lat, state.dest.lon, destShort(state.dest));
     }
     if (!pack) applyDestination(state.dest, { silentRender: true });
-    window.TrailTrip = { state: state, openTrail: openTrail };
+    window.TrailTrip = { state: state, openTrail: openTrail, applyDestination: applyDestination, renderAll: renderAll, persistPicks: persistPicks, syncSwitches: syncSwitches, getCatalog: function () { return CATALOG; } };
   }
   init();
 })();

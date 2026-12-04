@@ -5,3 +5,13 @@
 var GOOGLE_MAPS_KEY = "";
 window.TT_CONFIG = window.TT_CONFIG || {};
 window.TT_CONFIG.GOOGLE_MAPS_KEY = GOOGLE_MAPS_KEY;
+
+/* Supabase accounts (optional). Leave both empty to keep accounts switched off:
+   the live site then shows no account button and loads no Supabase code.
+   Fill in from Supabase > Project Settings > API (the anon / publishable key is safe
+   to publish; never put the service_role key or the database password here).
+   See the README section "Setting up accounts (Supabase)". */
+var SUPABASE_URL = "";
+var SUPABASE_ANON_KEY = "";
+window.TT_CONFIG.SUPABASE_URL = SUPABASE_URL;
+window.TT_CONFIG.SUPABASE_ANON_KEY = SUPABASE_ANON_KEY;

@@ -48,7 +48,11 @@ js/data-paloduro.js  curated Palo Duro Canyon / Amarillo listings
 js/data-hotsprings.js  curated Hot Springs, AR listings
 js/radius.js           50-mile search and 75-mile current-location radiuses
 js/packs.js          pack registry and destination matching
-js/config.js         optional GOOGLE_MAPS_KEY for restaurant ratings (leave empty by default)
+js/config.js         optional GOOGLE_MAPS_KEY and Supabase URL / anon key (leave empty by default)
+js/auth.js           Supabase sign-in wrapper (loads supabase-js only when keys are set)
+js/account.js        account panel: profile, rig, preferences, saved itineraries
+css/account.css      account panel styles
+supabase/            schema.sql, seed_test_users.sql, apply.sh
 js/dest.js           coordinate parser and Nominatim search / reverse geocode
 js/wiki.js           Wikipedia and Wikidata fallback for parks, lakes, and named places
 js/overpass.js       live OpenStreetMap lookup for other destinations (small per-section queries, several global mirrors)
@@ -65,6 +69,62 @@ The header uses a photograph of Engineer Pass behind the circular TK Adventures 
 
 Restaurant records include a hidden `featured` flag reserved for a future paid-placement model. The site does not show sponsored placement yet.
 
+
+## Setting up accounts (Supabase)
+
+Accounts are optional. With `SUPABASE_URL` and `SUPABASE_ANON_KEY` empty in `js/config.js` (the default), the site shows no account button and loads no Supabase code. Fill them in and a **Sign in** button appears in the header. Signed-in people get an account panel with a profile picture, display name, rig profile (make, model, year, lift, tire size, winch, lockers, skids, notes), activity preferences (off-road, overland, hiking, camping) and saved itineraries (save the current destination and selected stops, then load, rename or delete them).
+
+> **TEST-ONLY PASSWORD.** The four seeded test accounts all share the password `password1`. That is a shared, guessable, publicly documented password. **Change it or delete the accounts before real users join.** Delete them with `delete from auth.users where email like '%@tkadventures.test';` (their profile, rig, preferences and itineraries go with them), or set a new password for each in the Supabase dashboard (Authentication > Users).
+
+### 1. Create the Supabase project (about 5 minutes, free plan is fine)
+
+1. Sign up at [supabase.com](https://supabase.com) and click **New project**.
+2. Name it `tk-adventures`, pick the region closest to you, and set a **database password**. Save that password somewhere safe. Supabase will not show it again.
+3. Wait about two minutes for the project to finish starting.
+4. Go to **Project Settings > API** and copy two values:
+   - **Project URL**, like `https://abcdxyz.supabase.co`
+   - **anon public** key (labelled *Publishable* on newer projects). This key is designed to be public.
+5. Note the **project ref**: the `abcdxyz` part of the URL (also under Project Settings > General).
+6. Open **Connect > Session pooler** and note the host, like `aws-1-us-east-2.pooler.supabase.com`.
+
+Do **not** use the `service_role` key anywhere in this site, and never commit the database password.
+
+### 2. Put the keys in `js/config.js`
+
+```js
+var SUPABASE_URL = "https://abcdxyz.supabase.co";
+var SUPABASE_ANON_KEY = "your anon / publishable key";
+```
+
+Commit and push; GitHub Pages redeploys in a minute or so.
+
+### 3. Create the tables, storage bucket and test users
+
+```bash
+export SUPABASE_DB_PASSWORD='your database password'
+./supabase/apply.sh <project-ref> [pooler-host]
+# example: ./supabase/apply.sh abcdxyz aws-1-us-east-2.pooler.supabase.com
+```
+
+`apply.sh` runs `supabase/schema.sql` then `supabase/seed_test_users.sql` with `psql` through the Supabase **session pooler** (port 5432, IPv4 friendly), so it works from IPv4-only networks. Supabase says the pooler host cannot be built from a region, so pass it as the second argument (or `SUPABASE_POOLER_HOST`). If you leave it out, the script probes the known pooler hosts until one accepts your project. Set `SKIP_SEED=1` to apply only the schema. Both files are idempotent, so you can run them again safely. You can also paste them into the Supabase **SQL Editor** instead.
+
+What the files do:
+
+- `supabase/schema.sql` creates `profiles`, `rigs`, `preferences` and `itineraries`, turns on row level security (every policy limits a user to their own rows, and signed-out visitors get no table access), and creates a private `avatars` storage bucket (2 MB limit, JPG/PNG/WebP, files at `{user_id}/...`) with owner-only policies.
+- `supabase/seed_test_users.sql` creates the four test users directly in `auth.users` and `auth.identities` (bcrypt password, email pre-confirmed) plus their profile rows.
+
+### 4. Sign in
+
+Use the username or the email, either works (case and spaces are ignored; a username maps to `<letters and digits>@tkadventures.test`):
+
+| Person | Username | Email |
+| --- | --- | --- |
+| Kim Ugh | `Kim Ugh` or `kimugh` | kimugh@tkadventures.test |
+| Krys Overland | `Krys Overland` or `krysoverland` | krysoverland@tkadventures.test |
+| Brian Guitar | `Brian Guitar` or `brianguitar` | brianguitar@tkadventures.test |
+| Tyler Jeep | `Tyler Jeep` or `tylerjeep` | tylerjeep@tkadventures.test |
+
+Password for all four: `password1` (test only, see the warning above). There is no public sign-up form yet; add real people in **Authentication > Users** (or build sign-up once the test round is done). If you later turn on **Confirm email** and want real addresses, replace the synthetic `@tkadventures.test` emails first.
 
 ## Optional Google restaurant ratings
 

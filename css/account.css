@@ -1,0 +1,62 @@
+/* TK Adventures accounts. Only used when Supabase keys are set in js/config.js. */
+.acct-btn{display:inline-flex;align-items:center;gap:8px;max-width:190px;cursor:pointer;border:1px solid rgba(255,250,240,.38);background:rgba(255,250,240,.1);color:#fff8ea;font:600 12.5px var(--font);padding:5px 12px 5px 6px;border-radius:999px}
+.acct-btn:hover{background:rgba(255,250,240,.2)}
+.acct-btn:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px}
+.acct-btn:disabled{opacity:.6;cursor:default}
+.acct-btn-av{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;background:rgba(255,250,240,.18);font-size:11px;font-weight:700}
+.acct-btn.in .acct-btn-av{background:var(--gold-bright);color:#3a2c08}
+.acct-btn-av img{width:100%;height:100%;object-fit:cover;display:block}
+.acct-btn-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+body.acct-open{overflow:hidden}
+.acct-overlay{position:fixed;inset:0;z-index:5000;background:rgba(18,26,22,.62);display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow-y:auto}
+.acct-panel{width:min(560px,100%);background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);color:var(--ink);padding:20px 20px 22px;outline:none}
+.acct-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.acct-head h2{font-family:var(--display);font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.acct-sub{font-size:12.5px;color:var(--ink-soft);margin-top:3px;word-break:break-all}
+.acct-x{appearance:none;border:0;background:transparent;font-size:28px;line-height:1;color:var(--ink-soft);cursor:pointer;padding:0 6px;border-radius:8px}
+.acct-x:hover{color:var(--ink)}
+.acct-x:focus-visible{outline:2px solid var(--pine-mid);outline-offset:1px}
+.acct-panel label{display:block;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin:12px 0 5px}
+.acct-panel input[type=text],.acct-panel input[type=password],.acct-panel input[type=number],.acct-panel textarea{width:100%;font:500 14px var(--font);color:var(--ink);background:var(--paper-2);border:1.5px solid var(--line-strong);border-radius:9px;padding:9px 11px;outline:none}
+.acct-panel textarea{resize:vertical}
+.acct-panel input:focus,.acct-panel textarea:focus{border-color:var(--rust);box-shadow:0 0 0 3px rgba(181,82,42,.16)}
+.acct-form .btn{margin-top:14px;width:100%}
+.acct-sec{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+.acct-sec h3{font-family:var(--display);font-size:18px;font-weight:600}
+.acct-hint,.acct-fine{font-size:12px;color:var(--ink-mute);margin-top:2px}
+.acct-fine{margin-top:12px}
+.acct-sec>.btn{margin-top:12px}
+.acct-row{display:flex;align-items:center;gap:14px;margin-top:10px}
+.acct-col{display:flex;flex-direction:column;gap:6px}
+.acct-avatar{width:72px;height:72px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;background:var(--sage-soft);border:1.5px solid var(--line-strong);font:600 28px var(--display);color:var(--pine-mid)}
+.acct-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.acct-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.acct-file:focus-visible+*,.acct-filebtn:focus-within{outline:2px solid var(--pine-mid)}
+.acct-filebtn{display:inline-block;margin:0!important;text-transform:none!important;letter-spacing:0!important;color:var(--pine)!important;font-size:12.5px!important;cursor:pointer;text-align:center}
+.acct-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.acct-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acct-panel label.acct-chip{display:inline-flex;align-items:center;gap:7px;margin:0;padding:8px 13px;border:1.5px solid var(--line-strong);border-radius:999px;background:var(--paper-2);font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink);cursor:pointer}
+.acct-chip:has(input:checked){background:var(--sage-soft);border-color:var(--pine-mid)}
+.acct-chip:has(input:focus-visible){outline:2px solid var(--pine-mid);outline-offset:2px}
+.acct-chip input{accent-color:var(--pine-mid)}
+.acct-status{min-height:18px;font-size:12.5px;margin-top:8px;color:var(--ink-soft)}
+.acct-status.ok{color:#2a6a3a}
+.acct-status.err{color:#a3321b}
+.acct-list{list-style:none;margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.acct-empty{font-size:13px;color:var(--ink-mute);padding:6px 0}
+.acct-item{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.acct-item-main{display:flex;flex-direction:column;min-width:0;flex:1 1 180px}
+.acct-item-main b{font-size:14px;overflow-wrap:anywhere}
+.acct-item-main span{font-size:12px;color:var(--ink-soft)}
+.acct-item-btns{display:flex;gap:6px;flex-wrap:wrap}
+.acct-item .btn.sm{width:auto}
+.acct-item .btn.danger.armed{background:#a3321b;color:#fff;border-color:#a3321b}
+.acct-foot{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;display:flex;justify-content:flex-end}
+@media (max-width:560px){
+  .acct-btn-txt{display:none}
+  .acct-btn{padding:5px}
+  .acct-grid{grid-template-columns:1fr}
+  .acct-overlay{padding:0}
+  .acct-panel{border-radius:0;min-height:100%}
+}
