@@ -146,3 +146,12 @@ The Maps JavaScript API loads only when that key is not empty. The site makes on
 - Optional restaurant ratings: [Google Maps Platform / Places API (New)](https://developers.google.com/maps/documentation/javascript/place-get-started), only when a key is set in `js/config.js`.
 - Fallback place names: [Wikipedia](https://www.wikipedia.org/) and [Wikidata](https://www.wikidata.org/).
 - [Leaflet](https://leafletjs.com/) (BSD-2-Clause) and JSZip (MIT or GPLv3) are bundled under `vendor/`.
+
+## Club events, trail guide, camping, GPX import
+
+- `js/data-clubs.js` – verified off-road clubs and organizers with dated events (each with a source link). Items we could not verify are listed in `dropped` and not shown.
+- `js/data-trails.js`, `js/trail-geo.js` – Trail Selection Guide data and OpenStreetMap geometry (ODbL). Trails with only partial or point data are labeled that way.
+- `js/data-camps.js` – researched campgrounds and dispersed areas (Ouray, Silverton, Lake City). Unstated amenities show as "unknown".
+- `js/ext-core.js` – `TT_EXT` hub; `clubs.js`, `guide.js`, `camps.js`, `import.js` register on it.
+- `import.js` parses an uploaded GPX in the browser (no onX connection) and looks up fuel, trailheads and campgrounds near the track via Overpass.
+- `samples/alpine-loop-sample.gpx` – OSM-derived sample track, not an onX export.

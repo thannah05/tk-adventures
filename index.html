@@ -63,7 +63,10 @@
         <a class="active" href="#top-plan">Plan</a>
         <a href="#map-panel">Trails</a>
         <a href="#weather-outlook">Weather</a>
+        <a href="#guide-card">Trail guide</a>
         <a href="#plan-card">Itinerary</a>
+        <a href="#clubs-card">Clubs</a>
+        <a href="#import-panel">Import</a>
         <a href="#gpx-panel">GPX</a>
       </nav>
       <div class="head-right">
@@ -235,6 +238,15 @@
         </details>
 
 
+        <details class="acc" id="guide-card">
+          <summary class="acc-head">
+            <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.5 13.5 6 6l3 4 2-3 2.5 6.5H2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="3.6" r="1.3" fill="currentColor"/></svg></span>
+            <span class="acc-titles"><span class="acc-title">Trail Selection Guide</span><span class="acc-sum" id="guide-sum">Rock crawling, trail riding, overland</span></span>
+            <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="acc-body guide-body" id="guide"></div>
+        </details>
+
         <details class="acc" id="offroad-card">
           <summary class="acc-head">
             <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.5 11.5 5 6.5l2.2 3.2L9.6 5.5 13.5 11.5H2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
@@ -280,6 +292,15 @@
           <div class="acc-body list" id="hiking-areas"></div>
         </details>
 
+        <details class="acc" id="clubs-card">
+          <summary class="acc-head">
+            <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="5.5" cy="5.5" r="2.2" stroke="currentColor" stroke-width="1.4"/><circle cx="11" cy="6.2" r="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M1.8 13c.4-2.4 1.9-3.6 3.7-3.6s3.3 1.2 3.7 3.6M9.4 10c.5-.4 1-.6 1.6-.6 1.4 0 2.5.9 2.9 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+            <span class="acc-titles"><span class="acc-title">Club Events</span><span class="acc-sum" id="clubs-sum">Verified clubs and events</span></span>
+            <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="acc-body clubs-body" id="clubs"></div>
+        </details>
+
         <details class="acc overland" id="overland-card" hidden>
           <summary class="acc-head">
             <span class="ico ico-camp" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M1.5 13.5 8 3l6.5 10.5H1.5ZM8 3v10.5M5.5 13.5 8 9.5l2.5 4" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
@@ -289,6 +310,28 @@
           <div class="acc-body ov-grid" id="overland"></div>
         </details>
       </div>
+
+      <section class="card wide import" id="import-panel" aria-label="Import a route from onX Offroad">
+        <div class="card-head"><h2><span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 10V2M4.8 4.8 8 1.6l3.2 3.2M2.5 13h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Import from onX Offroad</h2></div>
+        <div class="imp-body">
+          <p class="imp-lead"><b>Export your route as GPX from onX Offroad, then upload it here.</b> TK Adventures is not connected to onX, and onX has no public API, so a GPX file is the only way in. Your file is read in your browser and is not uploaded anywhere.</p>
+          <details class="imp-how"><summary>How to export from onX Offroad</summary>
+            <ol>
+              <li>Open your saved route or track in onX Offroad (website or app).</li>
+              <li>Look for Share or Export, choose the GPX format, and save the file to your device. Menu names vary by app version.</li>
+              <li>Come back here and choose that .gpx file below.</li>
+            </ol>
+            <p>We draw the route on the map, add its waypoints to your itinerary, look up fuel, trailheads, and campgrounds within 5 miles of the route in OpenStreetMap, and flag long stretches without fuel. Your GPX export then includes the imported route plus those stops.</p>
+          </details>
+          <div class="imp-pick">
+            <label class="btn gold imp-file-btn" for="imp-file">Choose a GPX file</label>
+            <input id="imp-file" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" class="imp-file" />
+            <button type="button" class="btn alt" data-imp-sample="1">Try the sample (OpenStreetMap Alpine Loop, not an onX file)</button>
+          </div>
+          <p class="imp-status" id="imp-status" role="status"></p>
+          <div id="imp-result" aria-live="polite"></div>
+        </div>
+      </section>
 
       <section class="card wide gpx" id="gpx-panel" aria-label="GPX export">
         <div class="card-head"><h2><span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M4.8 7.2 8 10.4l3.2-3.2M2.5 13h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>GPX export</h2><span class="more" id="gpx-mode-label">Trails and Crawling</span></div>
@@ -319,7 +362,7 @@
   </div>
 
   <footer class="foot">
-    <p class="foot-about">TK Adventures is a beta outdoors trip planner with an off-road core. Search a city or landmark, or drop a pin, to load trails, parks, lakes, hiking areas, and places for that area. Ouray, Moab, Palo Duro Canyon, and Hot Springs use researched public listings; other places use OpenStreetMap, and Wikipedia or Wikidata when a list would otherwise be empty. Listings are a starting point, not recommendations.</p>
+    <p class="foot-about">TK Adventures is a beta outdoors trip planner with an off-road core. Search a city or landmark, or drop a pin, to load trails, parks, lakes, hiking areas, and places for that area. Ouray, Moab, Palo Duro Canyon, and Hot Springs use researched public listings; other places use OpenStreetMap, and Wikipedia or Wikidata when a list would otherwise be empty. Club events, the trail guide, and camping details are researched for those four areas only, with a source link on each. You can also upload a GPX file you exported from onX Offroad; nothing is sent to onX and there is no onX connection. Listings are a starting point, not recommendations.</p>
     <p class="foot-safety"><strong>Navigation:</strong> Exported routes are approximate and not for navigation. Verify roads, closures, weather, and land-use rules before you go, and carry an offline map you trust. High passes are often closed from fall through early summer.</p>
     <p class="foot-credits">Header photo: <a href="https://commons.wikimedia.org/wiki/File:Engineer_Mountain,_Pass.jpg">American Flag and Engineer Mountain at Engineer Pass</a> by Larry Lamsa, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. Cropped and resized from the original. Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Map style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA). Place search by <a href="https://nominatim.org/">Nominatim</a>. Extra places from the <a href="https://www.openstreetmap.org/copyright">Overpass API / OpenStreetMap</a>, and from <a href="https://www.wikipedia.org/">Wikipedia</a> / <a href="https://www.wikidata.org/">Wikidata</a> when needed. Optional restaurant ratings use the Google Maps Places API when a key is configured. Weather from the <a href="https://www.weather.gov/">National Weather Service</a>. Maps by <a href="https://leafletjs.com/">Leaflet</a>.</p>
     <p class="foot-meta"><a href="https://github.com/thannah05/tk-adventures">GitHub repository</a> &middot; &copy; 2026 TK Adventures</p>
@@ -387,6 +430,15 @@
   <script src="js/overpass.js"></script>
   <script src="js/ratings.js"></script>
   <script src="js/gpx.js"></script>
+  <script src="js/data-clubs.js"></script>
+  <script src="js/data-trails.js"></script>
+  <script src="js/trail-geo.js"></script>
+  <script src="js/data-camps.js"></script>
+  <script src="js/ext-core.js"></script>
+  <script src="js/clubs.js"></script>
+  <script src="js/guide.js"></script>
+  <script src="js/camps.js"></script>
+  <script src="js/import.js"></script>
   <script src="js/weather.js"></script>
   <script src="js/app.js"></script>
   <script src="js/auth.js"></script>

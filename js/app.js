@@ -15,7 +15,7 @@
 
   var MODES = {
     jeep: { label: "Trails and Crawling", fileSlug: "trails-and-crawling", note: "Builds a route from your hotel or camp to the trailheads, for areas with no cell service such as Engineer Pass and Cinnamon Pass." },
-    overland: { label: "Overland", fileSlug: "overland", note: "Adds quick stops (fuel, water, food, air-up, trash) and dispersed camping spots along the route, on the map and in your GPX." }
+    overland: { label: "Overland", fileSlug: "overland", note: "Replaces hotels with camps (RV hookup, tent, dispersed, National Forest and BLM land), with an amenity filter. Adds quick stops (fuel, water, food, air-up, trash) along the route, on the map and in your GPX." }
   };
   var LENGTHS = {
     weekend: { label: "Weekend", unit: "Day", count: 2, text: "2 days" },
@@ -60,8 +60,13 @@
     shownRests: [],
     loadingPlaces: false,
     sectionError: {},
-    googleAttr: false
+    googleAttr: false,
+    trailSel: [],
+    campKinds: [],
+    campReq: [],
+    nightCamp: {}
   };
+  var curBase = null;
   function persistPicks() {
     saveArr(PICKS_KEY, state.picks);
     saveArr(TRIP_KEY, state.tripStops);
@@ -82,7 +87,7 @@
       addStop("stay:" + l.id, { id: l.id, act: "stay", title: l.name, desc: (l.area || "") + (l.url ? "" : "") + ". Listed lodging, not a recommendation.", lat: l.lat, lon: l.lon, kind: "stay" });
     });
     (D.CAMPS || []).forEach(function (c) {
-      addStop("camp:" + c.id, { id: c.id, act: "stay", title: c.name, desc: (c.note || "") + ". Listed site, not a recommendation.", lat: c.lat, lon: c.lon, kind: "camp" });
+      addStop("camp:" + c.id, { id: c.id, act: "stay", title: c.name, desc: (c.note || "") + ". Listed site, not a recommendation.", gpxDesc: (c.kinds && window.TT_EXT && TT_EXT.camps) ? (c.note || "") + ". " + TT_EXT.camps.summary(c) : "", lat: c.lat, lon: c.lon, kind: "camp", source: c.src && c.src.label, url: c.src && c.src.url });
     });
     (D.ITEMS || []).forEach(function (it) {
       addStop("item:" + it.id, { id: it.id, act: it.act, title: it.title, desc: it.desc, lat: it.lat, lon: it.lon, trail: it.trail, kind: "activity", source: it.source, url: it.url });
@@ -209,7 +214,9 @@
     D.LODGING = filterRadius(pack.LODGING || [], dest, r);
     D.ITEMS = filterRadius(pack.ITEMS || [], dest, r);
     D.QUICKSTOPS = filterRadius(pack.QUICKSTOPS || [], dest, r);
-    D.CAMPS = filterRadius(pack.CAMPS || [], dest, r);
+    var extraCamps = filterRadius((window.TT_CAMPS && TT_CAMPS.list) || [], dest, r);
+    var extraIds = {}; extraCamps.forEach(function (c) { extraIds[c.id] = 1; });
+    D.CAMPS = filterRadius(pack.CAMPS || [], dest, r).filter(function (c) { return !extraIds[c.id]; }).concat(extraCamps);
     D.OFFROAD = filterRadius(pack.OFFROAD || [], dest, r);
     D.STATE_PARKS = filterRadius(pack.STATE_PARKS || [], dest, r);
     D.NATIONAL_PARKS = filterRadius(pack.NATIONAL_PARKS || [], dest, r);
@@ -407,7 +414,7 @@
   function getStop(key) {
     var s = CATALOG[key];
     if (!s) return null;
-    return { key: s.key, id: s.id, act: s.act, title: s.title, desc: s.desc, lat: s.lat, lon: s.lon, trail: s.trail, kind: s.kind, poiType: s.poiType, source: s.source, url: s.url };
+    return { key: s.key, id: s.id, act: s.act, title: s.title, desc: s.desc, lat: s.lat, lon: s.lon, trail: s.trail, kind: s.kind, poiType: s.poiType, source: s.source, url: s.url, gpxDesc: s.gpxDesc };
   }
   function aliases(key) {
     var a = [key];
@@ -555,6 +562,12 @@
       }
       days.push(day);
     }
+    if (state.mode === "overland" && state.length !== "year" && window.TT_EXT && TT_EXT.camps) {
+      for (var n = 0; n < days.length - 1; n++) {
+        var nc = TT_EXT.camps.nightCamp(n), ns = nc && getStop("camp:" + nc.id);
+        if (ns) days[n].slots.push({ when: "Overnight camp", item: ns, night: n, camp: nc });
+      }
+    }
     return applyTripStops(days);
   }
 
@@ -599,6 +612,13 @@
   }
 
   function startPoint(ranked) {
+    if (state.mode === "overland" && window.TT_EXT && TT_EXT.camps && (D.CAMPS || []).length) {
+      if (state.start !== "auto") {
+        for (var k = 0; k < D.CAMPS.length; k++) if (D.CAMPS[k].id === state.start) return D.CAMPS[k];
+      }
+      var ac = TT_EXT.camps.autoCamp();
+      if (ac) return ac;
+    }
     if (state.start !== "auto") {
       var all = (D.LODGING || []).concat(D.CAMPS || []);
       for (var i = 0; i < all.length; i++) if (all[i].id === state.start) return all[i];
@@ -678,6 +698,7 @@
   }
 
   function renderStay(ranked) {
+    if (state.mode === "overland" && window.TT_EXT && TT_EXT.renderCamping && TT_EXT.renderCamping(ranked)) return;
     var acts = enabledActs();
     var best = ranked[0] && ranked[0].l ? ranked[0].l.name.split("&")[0].trim() : "your stay";
     setSum("stay-sum", acts.length ? "Best fit · " + best : "Pick activities to rank stays, or select a place for your trip");
@@ -798,7 +819,7 @@
             '<button type="button" class="rm" data-remove-trip="' + escapeHtml(s.item.key) + '">Remove</button></div>';
         }
         var src = (s.item.source || s.item.url) ? '<div class="src">' + sourceMeta({ source: s.item.source, url: s.item.url, checked: D.checked }) + "</div>" : '<div class="src">' + checkedLine({}) + "</div>";
-        return '<div class="slot' + (s.user ? " user" : "") + '"><div class="when">' + escapeHtml(s.when) + "<i>" + escapeHtml(itemTag(s.item)) + "</i></div><b>" + escapeHtml(s.item.title) + "</b><p>" + escapeHtml(s.item.desc) + "</p>" + src + tools + "</div>";
+        return '<div class="slot' + (s.user ? " user" : "") + '"><div class="when">' + escapeHtml(s.when) + "<i>" + escapeHtml(itemTag(s.item)) + "</i></div><b>" + escapeHtml(s.item.title) + "</b><p>" + escapeHtml(s.item.desc) + "</p>" + src + tools + (s.night != null && window.TT_EXT ? TT_EXT.nightTools(s) : "") + "</div>";
       }).join("") : '<p class="closed">' + escapeHtml(d.closed || "No stops on this day yet.") + "</p>";
       return '<div class="day"><h3>' + escapeHtml(d.label) + "<small>" + d.slots.length + " stop" + (d.slots.length === 1 ? "" : "s") + "</small></h3>" + body + "</div>";
     }).join("");
@@ -831,7 +852,8 @@
     var on = state.mode === "overland";
     card.hidden = !on;
     if (!on) return;
-    var nStops = D.QUICKSTOPS.length + D.CAMPS.length;
+    var campsInStay = D.CAMPS.some(function (c) { return c.kinds; });
+    var nStops = D.QUICKSTOPS.length + (campsInStay ? 0 : D.CAMPS.length);
     if (!nStops) {
       setSum("overland-sum", "None listed");
       $("overland").innerHTML = '<div class="empty">No overland quick stops are listed for this destination yet.</div>';
@@ -846,7 +868,8 @@
         return '<div class="ov-item' + (isPicked(key) ? " is-picked" : "") + '" tabindex="0" role="button" data-poi="' + q.id + '">' + pickBtn(key) + "<div><b>" + escapeHtml(q.name) + "</b><span>" + escapeHtml(q.note) + " &middot; " + Math.round(miFromDest(q)) + " mi from " + escapeHtml(destShort(state.dest)) + "</span></div></div>";
       }).join("") + "</div>";
     }).join("");
-    h += '<div class="ov-group"><h3><span class="qs-sm" style="background:' + QS_COLOR.camp + '">' + qsSvg("camp", 12) + "</span>" + D.TYPE_LABEL.camp + "</h3>" + D.CAMPS.map(function (q) {
+    if (campsInStay) h += '<p class="ov-camp-note">Camps are in the Camping section above, with type and amenity filters.</p>';
+    else h += '<div class="ov-group"><h3><span class="qs-sm" style="background:' + QS_COLOR.camp + '">' + qsSvg("camp", 12) + "</span>" + D.TYPE_LABEL.camp + "</h3>" + D.CAMPS.map(function (q) {
       var key = "camp:" + q.id;
       return '<div class="ov-item' + (isPicked(key) ? " is-picked" : "") + '" tabindex="0" role="button" data-poi="' + q.id + '">' + pickBtn(key) + "<div><b>" + escapeHtml(q.name) + "</b><span>" + escapeHtml(q.note) + " &middot; " + Math.round(miFromDest(q)) + " mi from " + escapeHtml(destShort(state.dest)) + "</span></div></div>";
     }).join("") + "</div>";
@@ -1172,11 +1195,11 @@
     var pts = dayPoints(day, base);
     var wpts = [], routes = [], tracks = [];
     var label = day.label;
-    wpts.push({ lat: base.lat, lon: base.lon, name: prefix + "Start: " + base.name, desc: "Start point (sample). " + (state.mode === "jeep" ? "Save offline maps before leaving cell service." : ""), sym: "Lodging", type: "Start" });
+    wpts.push({ lat: base.lat, lon: base.lon, name: prefix + "Start: " + base.name, desc: "Start point (sample). " + (base.kinds && window.TT_EXT && TT_EXT.camps ? TT_EXT.camps.summary(base) + " " : "") + (state.mode === "jeep" ? "Save offline maps before leaving cell service." : ""), sym: base.kinds ? "Campground" : "Lodging", type: base.kinds ? "Camp start" : "Start" });
     day.slots.forEach(function (s) {
       var it = s.item;
       var tr = it.trail ? D.TRAILS.filter(function (t) { return t.id === it.trail; })[0] : null;
-      var desc = it.desc + " (sample, approximate)";
+      var desc = (it.gpxDesc || it.desc) + " (sample, approximate)";
       if (state.mode === "jeep" && tr && tr.noCell) desc = "NO CELL SERVICE likely. Carry offline maps. " + desc;
       var sym = it.act === "dining" ? "Restaurant" : it.act === "offroad" ? "Summit" : it.act === "stay" ? (it.kind === "camp" ? "Campground" : "Lodging") : it.act === "overland" ? (SYM[it.poiType] || "Flag, Blue") : "Scenic Area";
       var typ = it.act === "dining" ? "Dining" : it.act === "stay" ? "Stay" : it.act === "overland" ? "Quick stop" : "Trailhead";
@@ -1193,6 +1216,7 @@
   }
 
   function poiWpt(q, prefix) {
+    if (q.kinds && window.TT_EXT && TT_EXT.camps) return { lat: q.lat, lon: q.lon, name: prefix + "Camp: " + q.name, desc: (q.note || "") + ". " + TT_EXT.camps.summary(q) + " Verify before relying on it.", sym: "Campground", type: "Camp" };
     return { lat: q.lat, lon: q.lon, name: prefix + D.TYPE_LABEL[q.type] + ": " + q.name, desc: (q.note || "") + ". Verify before relying on it.", sym: SYM[q.type], type: q.type === "camp" ? "Dispersed camping" : "Quick stop" };
   }
 
@@ -1201,6 +1225,7 @@
     var modeDesc = MODES[state.mode].label + ". Start: " + base.name + ".";
     var parts = days.map(function (d, i) { return composeDayData(d, i, base, state.fileMode === "single" ? "D" + (i + 1) + " " : ""); });
     var files = [];
+    var extraParts = (window.TT_EXT ? TT_EXT.gpx({ days: days, base: base }) : []) || [];
     if (state.fileMode === "single") {
       var wpts = [], routes = [], tracks = [], seen = {};
       var km = 0;
@@ -1208,6 +1233,7 @@
         wpts = wpts.concat(p.wpts); routes = routes.concat(p.routes); tracks = tracks.concat(p.tracks); km += p.km;
         p.extra.forEach(function (q) { if (!seen[q.id]) { seen[q.id] = 1; wpts.push(poiWpt(q, "")); } });
       });
+      extraParts.forEach(function (x) { wpts = wpts.concat(x.wpts); routes = routes.concat(x.routes || []); tracks = tracks.concat(x.tracks || []); km += x.km || 0; });
       files.push({ filename: slug + ".gpx", label: "All " + days.length + " " + (state.length === "year" ? "months" : "days"), wpts: wpts.length, km: km, xml: G.build({ name: "TK Adventures " + LENGTHS[state.length].label + ", " + destLabel(state.dest), desc: modeDesc + " Approximate route, not for navigation.", wpts: wpts, routes: routes, tracks: tracks }) });
     } else {
       parts.forEach(function (p, i) {
@@ -1215,6 +1241,9 @@
         p.extra.forEach(function (q) { w.push(poiWpt(q, "")); });
         var tag = state.length === "year" ? MONTHS[i].toLowerCase() : "day" + (i + 1);
         files.push({ filename: slug + "-" + tag + ".gpx", label: days[i].label, wpts: w.length, km: p.km, xml: G.build({ name: "TK Adventures " + days[i].label + ", " + destLabel(state.dest), desc: modeDesc + " Approximate route, not for navigation.", wpts: w, routes: p.routes, tracks: p.tracks }) });
+      });
+      extraParts.forEach(function (x) {
+        files.push({ filename: slug + "-" + x.slug + ".gpx", label: x.label, wpts: x.wpts.length, km: x.km || 0, xml: G.build({ name: "TK Adventures " + x.label + ", " + destLabel(state.dest), desc: modeDesc + " " + (x.desc || "") + " Approximate route, not for navigation.", wpts: x.wpts, routes: x.routes || [], tracks: x.tracks || [] }) });
       });
     }
     return { files: files, slug: slug };
@@ -1238,17 +1267,24 @@
     var sel = $("start-sel");
     var rankedStay = rankLodging();
     var autoLabel = rankedStay[0] && rankedStay[0].l ? "Auto: best-fit stay (" + rankedStay[0].l.name + ")" : "Auto: " + destShort(state.dest);
+    if (state.mode === "overland" && (D.CAMPS || []).length && window.TT_EXT && TT_EXT.camps) {
+      var ac2 = TT_EXT.camps.autoCamp();
+      sel.innerHTML = '<option value="auto">' + escapeHtml("Auto: " + (ac2 ? ac2.name : "first matching camp")) + "</option>" + D.CAMPS.map(function (c) { return '<option value="' + c.id + '">' + escapeHtml(c.name) + "</option>"; }).join("");
+      sel.value = state.start;
+      if (sel.value !== state.start) sel.value = "auto";
+    } else {
     var opts = '<option value="auto">' + escapeHtml(autoLabel) + "</option><optgroup label=\"Lodging\">" +
       (D.LODGING || []).map(function (l) { return '<option value="' + l.id + '">' + escapeHtml(l.name) + "</option>"; }).join("") + "</optgroup><optgroup label=\"Camp\">" +
       (D.CAMPS || []).map(function (c) { return '<option value="' + c.id + '">' + escapeHtml(c.name) + "</option>"; }).join("") + "</optgroup>";
     sel.innerHTML = opts;
     sel.value = state.start;
+    }
     var c = composeFiles(days, base);
     current = c;
     var totalW = 0, totalKm = 0;
     c.files.forEach(function (f) { totalW += f.wpts; totalKm += f.km; });
     $("gpx-stats").innerHTML = '<span class="stat-chip">' + c.files.length + (c.files.length === 1 ? " file" : " files") + '</span><span class="stat-chip">' + totalW + ' waypoints</span><span class="stat-chip">~' + Math.round(totalKm * 0.621371) + ' mi sample track</span><span class="stat-chip">GPX 1.1</span>';
-    var enabled = enabledActs().length > 0 || state.tripStops.length > 0;
+    var enabled = enabledActs().length > 0 || state.tripStops.length > 0 || state.trailSel.length > 0;
     var act = $("gpx-actions");
     if (!enabled) { act.innerHTML = '<div class="empty">Turn on an activity or add stops to your trip to build a sample route.</div>'; return; }
     if (state.fileMode === "single") {
@@ -1482,7 +1518,7 @@
     var days = [];
     var base = centerPt();
     safeRender("rank", function () { ranked = rankLodging(); });
-    safeRender("plan-data", function () { days = buildPlan(); base = startPoint(ranked); });
+    safeRender("plan-data", function () { days = buildPlan(); base = startPoint(ranked); curBase = base; });
     safeRender("snap", function () {
       $("snap-stay").textContent = enabledActs().length && ranked[0] && ranked[0].l ? ranked[0].l.name.split(" & ")[0] : "-";
     });
@@ -1499,6 +1535,7 @@
     safeRender("legend", renderLegend);
     safeRender("mode-note", function () { $("mode-note").textContent = MODES[state.mode].note; });
     safeRender("map-state", function () { renderMapState(days, base); });
+    safeRender("ext", function () { if (window.TT_EXT) TT_EXT.render({ days: days, base: base }); });
     safeRender("gpx", function () { renderGpx(days, base); });
     safeRender("segs", function () {
       document.querySelectorAll("#seg-length button").forEach(function (b) { var on = b.getAttribute("data-len") === state.length; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
@@ -1791,6 +1828,11 @@
     else applyPackToD(emptyCatalog(), state.dest);
     renderSwitches();
     initMap();
+    if (window.TT_EXT) TT_EXT.init({
+      state: state, D: D, G: G, map: function () { return map; }, rerender: function () { renderAll(); },
+      center: centerPt, radiusMi: function () { return radiusMi(state.dest); }, destShort: function () { return destShort(state.dest); },
+      base: function () { return curBase; }, isPicked: isPicked, pickBtn: pickBtn, setSum: setSum
+    });
     bind();
     updateDestChrome();
     renderAll();
