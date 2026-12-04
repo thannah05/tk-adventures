@@ -306,8 +306,7 @@ window.TT_ACT = (function () {
     renderAll();
     setStatus('<span class="act-spin" aria-hidden="true"></span>Loading results near <b>' + esc(S.dest.display) + "</b> (" + S.radius + " mi)…", "busy");
     /* groups first (sequential keeps Overpass mirrors happy), essentials after */
-    var p = Promise.resolve();
-    S.page.groups.forEach(function (g) { p = p.then(function () { if (run === S.run) return loadGroup(g, run, fresh); }); });
+    var p = Promise.all(S.page.groups.map(function (g) { return loadGroup(g, run, fresh); }));
     var e = loadEss(run, fresh);
     return Promise.all([p, e]).then(function () {
       if (run !== S.run) return;

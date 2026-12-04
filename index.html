@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://thannah05.github.io/tk-adventures/assets/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="American flag and Engineer Mountain at Engineer Pass, Colorado" />
+  <meta property="og:image:alt" content="A white Jeep with a red fuel can on a gravel mountain road in the San Juan Mountains" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="TK Adventures — outdoors trip planner" />
   <meta name="twitter:description" content="Search a place, pick trails, parks, and lakes, build an itinerary, and export a GPX." />
@@ -52,17 +52,10 @@
   <header class="hero">
     <div class="hero-photo" aria-hidden="true">
       <picture>
-        <source type="image/webp"
-          srcset="assets/engineer-pass-900.webp 900w, assets/engineer-pass-1920.webp 1920w"
-          sizes="100vw" />
-        <img
-          src="assets/engineer-pass-1920.jpg"
-          srcset="assets/engineer-pass-900.jpg 900w, assets/engineer-pass-1920.jpg 1920w"
-          sizes="100vw"
-          alt=""
-          width="1920"
-          height="1080"
-        />
+        <source media="(max-width: 700px)" type="image/webp" srcset="assets/tk-header-mobile-900-red.webp" />
+        <source media="(max-width: 700px)" srcset="assets/tk-header-mobile-900-red.jpg" />
+        <source type="image/webp" srcset="assets/tk-header-1280-red.webp 1280w, assets/tk-header-1600-red.webp 1600w" sizes="100vw" />
+        <img src="assets/tk-header-1600-red.jpg" srcset="assets/tk-header-1280-red.jpg 1280w, assets/tk-header-1600-red.jpg 1600w" sizes="100vw" alt="" width="1600" height="900" />
       </picture>
     </div>
     <div class="hero-shade" aria-hidden="true"></div>
@@ -114,12 +107,7 @@
         <a class="pill" href="clubs.html">Club events</a>
       </div>
     </div>
-    <p class="hero-credit">
-      Photo: <a href="https://commons.wikimedia.org/wiki/File:Engineer_Mountain,_Pass.jpg">Engineer Pass</a>
-      by Larry Lamsa,
-      <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.
-      Cropped and resized.
-    </p>
+    <p class="hero-credit">Photo: Tyler Hannah's Jeep on a San Juan mountain road. &copy; Tyler Hannah.</p>
   </header>
 
   <div class="wrap hero-ad">
@@ -240,6 +228,24 @@
     </div>
   </section>
 
+  <section class="home-section" id="community" aria-label="Club events and trail sharing">
+    <div class="wrap">
+      <div class="teaser-row">
+        <article class="card teaser-card" id="club-events-teaser">
+          <div class="kicker">Club events</div>
+          <h2 class="display">Club events</h2>
+          <p>Verified off-road and outdoors clubs near Ouray, Moab, Palo Duro and Amarillo, and Hot Springs, with dated upcoming events and a source for every date.</p>
+          <p><a class="teaser-link" href="clubs.html">See club events &rarr;</a></p>
+        </article>
+        <article class="card teaser-card teaser-soon" id="share-trails-teaser" aria-label="Share your trails, coming soon">
+          <div class="kicker">Trail sharing</div>
+          <h2 class="display">Share your trails <span class="soon-badge">Coming soon</span></h2>
+          <p>Soon you'll be able to upload your own GPX trail files and share them with the TK Adventures community.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <section class="home-section" id="about">
     <div class="wrap about-grid">
       <div class="card about-card shadow">
@@ -261,7 +267,7 @@
   <footer class="home-foot">
     <div class="foot-row">
       <p><strong>TK Adventures</strong> is a beta outdoors trip planner. Listings are a starting point, not recommendations. Sponsored slots are placeholders until a partner is in place.</p>
-      <p>Photo: <a href="https://commons.wikimedia.org/wiki/File:Engineer_Mountain,_Pass.jpg">Engineer Pass</a> by Larry Lamsa, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. Cropped and resized.</p>
+      <p>Header photo &copy; Tyler Hannah.</p>
     </div>
     <p class="foot-meta" style="margin-top:14px"><a href="planner.html">Open the planner</a> &middot; <a href="offroad.html">Off-road</a> &middot; <a href="overland.html">Overland</a> &middot; <a href="hiking.html">Hiking</a> &middot; <a href="camping.html">Camping</a> &middot; <a href="clubs.html">Clubs</a> &middot; <a href="https://github.com/thannah05/tk-adventures">GitHub repository</a> &middot; &copy; 2026 TK Adventures</p>
   </footer>

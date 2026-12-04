@@ -69,8 +69,11 @@ window.TT_ACT_PAGES = (function () {
   var OFF_PARK_FILT = [
     'nwr["leisure"="track"]["sport"~"motocross|atv|4x4|offroad|off_road|dirt",i]',
     'nwr["sport"~"^(motocross|atv|4x4|offroad|off_road)$"]',
-    'nwr["leisure"]["name"~"' + OFF_RE + '",i]',
-    'nwr["landuse"="recreation_ground"]["name"~"' + OFF_RE + '",i]'
+    'nwr["leisure"="park"]["name"~"' + OFF_RE + '",i]',
+    'nwr["leisure"="sports_centre"]["name"~"' + OFF_RE + '",i]',
+    'nwr["leisure"="nature_reserve"]["name"~"OHV|ORV|Off-Highway|Riding Area|SVRA",i]',
+    'nwr["landuse"="recreation_ground"]["name"~"' + OFF_RE + '",i]',
+    'nwr["boundary"="protected_area"]["name"~"OHV|ORV|Off-Highway|Riding Area|SVRA",i]'
   ];
   function offParkKind(t) {
     var s = (t.sport || "").toLowerCase(), n = (t.name || "");
@@ -113,9 +116,10 @@ window.TT_ACT_PAGES = (function () {
         note: "Places tagged in OpenStreetMap as motocross, ATV, 4x4, or off-road tracks and parks, or named as OHV or off-road parks. Fees, hours, and rules are not checked.",
         empty: "No off-road or ATV parks are mapped in OpenStreetMap", loadingText: "Looking up off-road and ATV parks in OpenStreetMap…",
         load: function (c, r, ctx) {
-          return osmQuery(ctx, OFF_PARK_FILT, c, r, 200).then(function (j) {
-            var items = ctx.toItems(j.elements, c, function (t) { return (t.highway && !t.leisure) || /bmx|karting|motor$/.test(t.sport || "") && !/motocross|atv|4x4|offroad/.test(t.sport || "") ? null : offParkKind(t); }, { maxMi: r });
-            return { items: items, within: r };
+          return stepped(c, r, [25], 3, function (mi) {
+            return osmQuery(ctx, OFF_PARK_FILT, c, mi, 200).then(function (j) {
+              return ctx.toItems(j.elements, c, function (t) { return (t.highway && !t.leisure) || /bmx|karting|motor$/.test(t.sport || "") && !/motocross|atv|4x4|offroad/.test(t.sport || "") ? null : offParkKind(t); }, { maxMi: mi });
+            });
           });
         },
         info: function (it) { return osmInfo(it, [["operator", "Operator"], ["opening_hours", "Hours (OSM)"], ["fee", "Fee"], ["access", "Access"], ["sport", "Sport"]]); },

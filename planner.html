@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://thannah05.github.io/tk-adventures/assets/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="American flag and Engineer Mountain at Engineer Pass, Colorado" />
+  <meta property="og:image:alt" content="A white Jeep with a red fuel can on a gravel mountain road in the San Juan Mountains" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="TK Adventures (beta): outdoors trip planner" />
   <meta name="twitter:description" content="Plan an outdoors trip from a city, landmark, or map pin. Trails, parks, lakes, a seven-day forecast, and GPX export." />
@@ -35,17 +35,10 @@
   <header class="top">
     <div class="hero-photo" aria-hidden="true">
       <picture>
-        <source type="image/webp"
-          srcset="assets/engineer-pass-900.webp 900w, assets/engineer-pass-1920.webp 1920w"
-          sizes="100vw" />
-        <img
-          src="assets/engineer-pass-1920.jpg"
-          srcset="assets/engineer-pass-900.jpg 900w, assets/engineer-pass-1920.jpg 1920w"
-          sizes="100vw"
-          alt=""
-          width="1920"
-          height="1080"
-        />
+        <source media="(max-width: 700px)" type="image/webp" srcset="assets/tk-header-mobile-900-red.webp" />
+        <source media="(max-width: 700px)" srcset="assets/tk-header-mobile-900-red.jpg" />
+        <source type="image/webp" srcset="assets/tk-header-1280-red.webp 1280w, assets/tk-header-1600-red.webp 1600w" sizes="100vw" />
+        <img src="assets/tk-header-1600-red.jpg" srcset="assets/tk-header-1280-red.jpg 1280w, assets/tk-header-1600-red.jpg 1600w" sizes="100vw" alt="" width="1600" height="900" />
       </picture>
     </div>
     <div class="hero-shade" aria-hidden="true"></div>
@@ -81,12 +74,7 @@
         <span class="badge-chip"><span class="dot">&#9733;</span><span id="chip-earned">Trails nearby</span></span>
       </div>
     </div>
-    <p class="hero-credit">
-      Photo: <a href="https://commons.wikimedia.org/wiki/File:Engineer_Mountain,_Pass.jpg">Engineer Pass</a>
-      by Larry Lamsa,
-      <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.
-      Cropped and resized.
-    </p>
+    <p class="hero-credit">Photo: Tyler Hannah's Jeep on a San Juan mountain road. &copy; Tyler Hannah.</p>
   </header>
   <nav class="act-tabs" aria-label="Activities">
     <a href="offroad.html">Off-road</a>
@@ -379,7 +367,7 @@
   <footer class="foot">
     <p class="foot-about">TK Adventures is a beta outdoors trip planner with an off-road core. Search a city or landmark, or drop a pin, to load trails, parks, lakes, hiking areas, and places for that area. Ouray, Moab, Palo Duro Canyon, and Hot Springs use researched public listings; other places use OpenStreetMap, and Wikipedia or Wikidata when a list would otherwise be empty. Club events, the trail guide, and camping details are researched for those four areas only, with a source link on each. You can also upload a GPX file you exported from onX Offroad; nothing is sent to onX and there is no onX connection. Listings are a starting point, not recommendations.</p>
     <p class="foot-safety"><strong>Navigation:</strong> Exported routes are approximate and not for navigation. Verify roads, closures, weather, and land-use rules before you go, and carry an offline map you trust. High passes are often closed from fall through early summer.</p>
-    <p class="foot-credits">Header photo: <a href="https://commons.wikimedia.org/wiki/File:Engineer_Mountain,_Pass.jpg">American Flag and Engineer Mountain at Engineer Pass</a> by Larry Lamsa, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. Cropped and resized from the original. Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Map style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA). Place search by <a href="https://nominatim.org/">Nominatim</a>. Extra places from the <a href="https://www.openstreetmap.org/copyright">Overpass API / OpenStreetMap</a>, and from <a href="https://www.wikipedia.org/">Wikipedia</a> / <a href="https://www.wikidata.org/">Wikidata</a> when needed. Optional restaurant ratings use the Google Maps Places API when a key is configured. Weather from the <a href="https://www.weather.gov/">National Weather Service</a>. Maps by <a href="https://leafletjs.com/">Leaflet</a>.</p>
+    <p class="foot-credits">Header photo &copy; Tyler Hannah. Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Map style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA). Place search by <a href="https://nominatim.org/">Nominatim</a>. Extra places from the <a href="https://www.openstreetmap.org/copyright">Overpass API / OpenStreetMap</a>, and from <a href="https://www.wikipedia.org/">Wikipedia</a> / <a href="https://www.wikidata.org/">Wikidata</a> when needed. Optional restaurant ratings use the Google Maps Places API when a key is configured. Weather from the <a href="https://www.weather.gov/">National Weather Service</a>. Maps by <a href="https://leafletjs.com/">Leaflet</a>.</p>
     <p class="foot-meta"><a href="https://github.com/thannah05/tk-adventures">GitHub repository</a> &middot; &copy; 2026 TK Adventures</p>
   </footer>
 

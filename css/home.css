@@ -121,3 +121,16 @@ a.btn.gold:hover,.btn.gold:hover{color:var(--t-black);filter:brightness(1.05)}
   .hero-copy{padding:0 16px 108px}
 }
 .hero-copy a.pill{text-decoration:none}.hero-copy a.pill:hover,.hero-copy a.pill:focus-visible{background:rgba(200,16,46,.55);border-color:var(--t-red-light);color:#fff}
+/* Club events + Share your trails teasers: side by side on desktop, stacked on phones */
+.teaser-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.teaser-card{padding:22px 22px 20px;border-radius:16px}
+.teaser-card h2{font-family:var(--display);font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.teaser-card p{color:var(--ink-soft);font-size:14.5px;line-height:1.5}
+.teaser-card p+p{margin-top:10px}
+.teaser-link{color:var(--t-link);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.teaser-soon{background-color:var(--t-char);background-image:var(--t-grain-dark);border-color:var(--t-char-2);color:var(--t-on-dark)}
+.teaser-soon .kicker{color:var(--t-red-light)}
+.teaser-soon h2{color:#fff}
+.teaser-soon p{color:var(--t-on-dark-soft)}
+.soon-badge{font-family:var(--font);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t-red-light);border:1.5px solid var(--t-red-light);padding:3px 9px;border-radius:999px;cursor:default;user-select:none}
+@media (max-width:760px){.teaser-row{grid-template-columns:1fr}}

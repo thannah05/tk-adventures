@@ -28,9 +28,12 @@ body{background-color:var(--bg);background-image:var(--t-grain-light),linear-gra
 .m-head{position:relative}
 .m-head>*{position:relative;z-index:2}
 .top .top-bar,.hero .top-bar,.hero .hero-copy,.top .hero-credit,.hero .hero-credit{z-index:3}
-.hero-photo img{filter:grayscale(1) contrast(1.1) brightness(.82)}
+/* header photo (Tyler Hannah): gray with the red fuel can kept, framed on the Jeep and the peak */
+.hero-photo img{filter:none;object-position:62% 70%}
+.hero .hero-photo img{object-position:58% 8%}
+@media (max-width:700px){.hero-photo img{object-position:70% 66%}.hero .hero-photo img{object-position:62% 62%}}
 .hero-shade{background:linear-gradient(180deg,rgba(8,8,8,.86) 0%,rgba(8,8,8,.42) 48%,rgba(8,8,8,.84) 100%)}
-.hero .hero-shade{background:linear-gradient(180deg,rgba(8,8,8,.8) 0%,rgba(8,8,8,.34) 42%,rgba(8,8,8,.9) 100%)}
+.hero .hero-shade{background:linear-gradient(90deg,rgba(8,8,8,.62) 0%,rgba(8,8,8,.3) 55%,rgba(8,8,8,.08) 100%),linear-gradient(180deg,rgba(8,8,8,.38) 0%,rgba(8,8,8,.05) 30%,rgba(8,8,8,.25) 60%,rgba(8,8,8,.85) 100%)}
 .brand-logo{box-shadow:0 0 0 1.5px rgba(255,255,255,.45),0 1px 6px rgba(0,0,0,.5)}
 /* primary buttons are red with white text */
 .btn.gold,a.btn.gold,.acct-btn:not(.in){background:linear-gradient(180deg,var(--t-red-hi),var(--t-red));color:#fff;border-color:var(--t-red-dark)}
