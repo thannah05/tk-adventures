@@ -412,3 +412,6 @@ a,button,input,select,textarea,summary{scrollbar-gutter:stable}
 .text-link{display:inline;margin:0;padding:0;border:0;background:none;color:var(--pine-mid);font:inherit;font-weight:600;font-size:inherit;cursor:pointer;text-decoration:underline}
 .text-link:hover,.text-link:focus-visible{color:var(--pine)}
 .radius-label{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+
+.empty .text-link{display:inline;margin-left:4px;font:inherit}
+.google-attr{margin:8px 0 0;font-size:11px;color:var(--ink-mute)}

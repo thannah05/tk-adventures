@@ -54,6 +54,27 @@ window.TT_PACK_MOAB = (function () {
   var CAMPS = [
     { id: "mc-valley", type: "camp", name: "Moab Valley RV Resort & Campground", note: "Full-service RV and tent sites at the north edge of Moab", lat: 38.6085, lon: -109.5810 }
   ];
+
+  var OFFROAD = [
+    { id: "mo-sandflats", name: "Sand Flats Recreation Area", kind: "OHV area", note: "BLM and Grand County recreation area east of Moab, with jeep trails including Hell's Revenge and Fins & Things, plus the Slickrock Bike Trail. Entry fee.", lat: 38.5750, lon: -109.5230, url: "https://www.blm.gov/visit/sand-flats-recreation-area", source: "BLM Sand Flats Recreation Area", sourceUrl: "https://www.blm.gov/visit/sand-flats-recreation-area" }
+  ];
+  var STATE_PARKS = [
+    { id: "msp-deadhorse", name: "Dead Horse Point State Park", kind: "State park", note: "Utah state park with Colorado River gooseneck overlooks, about 13 miles from Moab. State park entrance fee.", lat: 38.4697, lon: -109.7412, url: "https://stateparks.utah.gov/parks/dead-horse/", source: "Utah State Parks", sourceUrl: "https://stateparks.utah.gov/parks/dead-horse/" }
+  ];
+  var NATIONAL_PARKS = [
+    { id: "mnp-arches", name: "Arches National Park", kind: "National park", note: "National park north of Moab. Entrance fee and timed entry may apply.", lat: 38.6166, lon: -109.6190, url: "https://www.nps.gov/arch/", source: "NPS Arches National Park", sourceUrl: "https://www.nps.gov/arch/" },
+    { id: "mnp-canyonlands", name: "Canyonlands National Park (Island in the Sky)", kind: "National park", note: "Island in the Sky district mesa overlooks, about 17 miles from Moab. Entrance fee may apply.", lat: 38.4590, lon: -109.8210, url: "https://www.nps.gov/cany/", source: "NPS Canyonlands National Park", sourceUrl: "https://www.nps.gov/cany/" },
+    { id: "mnp-mantilasal", name: "Manti-La Sal National Forest", kind: "National forest", note: "National forest in the La Sal Mountains east of Moab, with high-country roads and trails.", lat: 38.55, lon: -109.25, url: "https://www.fs.usda.gov/r04/mantilasal", source: "USFS Manti-La Sal National Forest", sourceUrl: "https://www.fs.usda.gov/r04/mantilasal" }
+  ];
+  var LAKES = [
+    { id: "mlk-kens", name: "Ken's Lake Recreation Site", kind: "Lake / fishing", note: "BLM reservoir about 10 miles south of Moab. Non-motorized or electric-motor boating; fishing is popular. No drinking water at the campground.", lat: 38.475098, lon: -109.426819, url: "https://www.blm.gov/visit/kens-lake-recreation-site", source: "BLM Ken's Lake Recreation Site", sourceUrl: "https://www.blm.gov/visit/kens-lake-recreation-site" }
+  ];
+  var HIKING_AREAS = [
+    { id: "mh-arches", name: "Arches National Park trails", kind: "Hiking area", note: "Official park trails to arches and viewpoints north of Moab. Timed entry may apply.", lat: 38.6166, lon: -109.6190, url: "https://www.nps.gov/arch/planyourvisit/trails.htm", source: "NPS Arches National Park", sourceUrl: "https://www.nps.gov/arch/planyourvisit/trails.htm" },
+    { id: "mh-corona", name: "Corona Arch Trail", kind: "Hiking area", note: "BLM day hike to Corona and Bowtie arches, a few miles from Moab along the Colorado River corridor.", lat: 38.5799336, lon: -109.6200602, url: "https://www.blm.gov/visit/corona-arch-trail", source: "BLM Corona Arch Trail", sourceUrl: "https://www.blm.gov/visit/corona-arch-trail" },
+    { id: "mh-slickrock", name: "Slickrock Bike Trail", kind: "Hiking area", note: "Famous slickrock loop in Sand Flats Recreation Area, used by mountain bikes and hikers.", lat: 38.5810, lon: -109.5210, url: "https://www.blm.gov/visit/sand-flats-recreation-area", source: "BLM Sand Flats Recreation Area", sourceUrl: "https://www.blm.gov/visit/sand-flats-recreation-area" },
+    { id: "mh-fisher", name: "Fisher Towers Trail", kind: "Hiking area", note: "BLM day hike to the Fisher Towers along UT 128 northeast of Moab.", lat: 38.7250, lon: -109.3080, url: "https://www.blm.gov/office/moab-field-office", source: "BLM Moab Field Office", sourceUrl: "https://www.blm.gov/office/moab-field-office" }
+  ];
   return {
     id: "moab",
     label: "Moab",
@@ -78,6 +99,11 @@ window.TT_PACK_MOAB = (function () {
     ITEMS: ITEMS,
     QUICKSTOPS: QUICKSTOPS,
     CAMPS: CAMPS,
+    OFFROAD: OFFROAD,
+    STATE_PARKS: STATE_PARKS,
+    NATIONAL_PARKS: NATIONAL_PARKS,
+    LAKES: LAKES,
+    HIKING_AREAS: HIKING_AREAS,
     COMMENTS: {},
     trailsGeo: {}
   };

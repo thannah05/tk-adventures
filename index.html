@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TK Adventures (beta): off-road trip planner</title>
-  <meta name="description" content="TK Adventures beta: sketch an off-road trip from a city, landmark, or map pin. Interactive trails map, seven-day forecast, researched places for Ouray, Moab, and Palo Duro Canyon, and GPX export." />
+  <title>TK Adventures (beta): outdoors trip planner</title>
+  <meta name="description" content="TK Adventures beta: plan an outdoors trip from a city, landmark, or map pin. Off-road trails, parks, lakes, hiking areas, a seven-day forecast, researched places for Ouray, Moab, Palo Duro Canyon, and Hot Springs, and GPX export." />
   <link rel="canonical" href="https://thannah05.github.io/tk-adventures/" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
   <link rel="icon" href="assets/favicon.ico" sizes="48x48 32x32 16x16" />
@@ -12,15 +12,15 @@
   <meta name="theme-color" content="#1e3228" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://thannah05.github.io/tk-adventures/" />
-  <meta property="og:title" content="TK Adventures (beta): off-road trip planner" />
-  <meta property="og:description" content="Sketch an off-road trip from a city, landmark, or map pin. Trails map, seven-day forecast, and GPX export." />
+  <meta property="og:title" content="TK Adventures (beta): outdoors trip planner" />
+  <meta property="og:description" content="Plan an outdoors trip from a city, landmark, or map pin. Trails, parks, lakes, a seven-day forecast, and GPX export." />
   <meta property="og:image" content="https://thannah05.github.io/tk-adventures/assets/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="American flag and Engineer Mountain at Engineer Pass, Colorado" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="TK Adventures (beta): off-road trip planner" />
-  <meta name="twitter:description" content="Sketch an off-road trip from a city, landmark, or map pin. Trails map, seven-day forecast, and GPX export." />
+  <meta name="twitter:title" content="TK Adventures (beta): outdoors trip planner" />
+  <meta name="twitter:description" content="Plan an outdoors trip from a city, landmark, or map pin. Trails, parks, lakes, a seven-day forecast, and GPX export." />
   <meta name="twitter:image" content="https://thannah05.github.io/tk-adventures/assets/og-image.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -141,7 +141,7 @@
           <div class="crumb">Trip plan &middot; Ouray County, Colorado</div>
           <p class="radius-label" id="radius-label">Within 50 mi of Ouray</p>
           <h1 id="hero-title">A weekend in Ouray</h1>
-          <p class="hero-lead" id="hero-lead">Build a plan around trails and places near Ouray, pick the stops you want, and export a GPX to refine later.</p>
+          <p class="hero-lead" id="hero-lead">Plan a trip around trails, parks, lakes, and places near Ouray. Built with off-road travel in mind. Pick the stops you want and export a GPX to refine later.</p>
           <div class="pills" id="hero-pills"></div>
         </div>
         <div class="alert" id="alert"><span class="star">&#9733;</span><span id="alert-text">Trails near Ouray</span></div>
@@ -233,6 +233,52 @@
           <div class="acc-body list" id="trails"></div>
         </details>
 
+
+        <details class="acc" id="offroad-card">
+          <summary class="acc-head">
+            <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.5 11.5 5 6.5l2.2 3.2L9.6 5.5 13.5 11.5H2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+            <span class="acc-titles"><span class="acc-title">Off-road &amp; ATV parks</span><span class="acc-sum" id="offroad-sum">Parks and OHV areas</span></span>
+            <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="acc-body list" id="offroad-parks"></div>
+        </details>
+
+        <details class="acc" id="stateparks-card">
+          <summary class="acc-head">
+            <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 12.5h10M8 3v9.5M4.5 6.5 8 4.5l3.5 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="acc-titles"><span class="acc-title">State parks</span><span class="acc-sum" id="stateparks-sum">Nearby state parks</span></span>
+            <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="acc-body list" id="state-parks"></div>
+        </details>
+
+        <details class="acc" id="natparks-card">
+          <summary class="acc-head">
+            <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.5 11.8 8 3.5l5.5 8.3H2.5ZM8 3.5v8.3" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+            <span class="acc-titles"><span class="acc-title">National parks</span><span class="acc-sum" id="natparks-sum">Parks, forests, and recreation areas</span></span>
+            <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="acc-body list" id="national-parks"></div>
+        </details>
+
+        <details class="acc" id="lakes-card">
+          <summary class="acc-head">
+            <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 10.2c1.4-1.3 2.6-1.3 4 0s2.6 1.3 4 0 2.6-1.3 4 0M2 12.6c1.4-1.3 2.6-1.3 4 0s2.6 1.3 4 0 2.6-1.3 4 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 3.2S5.5 6.4 5.5 8.2A2.5 2.5 0 0 0 8 10.6 2.5 2.5 0 0 0 10.5 8.2C10.5 6.4 8 3.2 8 3.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
+            <span class="acc-titles"><span class="acc-title">Lakes &amp; fishing spots</span><span class="acc-sum" id="lakes-sum">Lakes and reservoirs</span></span>
+            <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="acc-body list" id="lakes"></div>
+        </details>
+
+        <details class="acc" id="hiking-card">
+          <summary class="acc-head">
+            <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="3.4" r="1.3" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3.2L5.6 13M8 8.2 11 13M5.2 7.4h5.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="acc-titles"><span class="acc-title">Hiking trails &amp; areas</span><span class="acc-sum" id="hiking-sum">Trails and trailheads</span></span>
+            <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="acc-body list" id="hiking-areas"></div>
+        </details>
+
         <details class="acc overland" id="overland-card" hidden>
           <summary class="acc-head">
             <span class="ico ico-camp" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M1.5 13.5 8 3l6.5 10.5H1.5ZM8 3v10.5M5.5 13.5 8 9.5l2.5 4" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
@@ -272,10 +318,9 @@
   </div>
 
   <footer class="foot">
-    <p class="foot-about">TK Adventures is a beta trip planner for off-road travel. Search a city or landmark, or drop a pin, to load trails and places for that area. Ouray, Moab, and Palo Duro Canyon use researched public listings; other places use OpenStreetMap. Listings are a starting point, not recommendations.</p>
-    <p><strong>Beta, sample data.</strong> Names, ratings, comments, and coordinates are illustrative. They are not recommendations, and they are not a complete catalog of the area.</p>
+    <p class="foot-about">TK Adventures is a beta outdoors trip planner with an off-road core. Search a city or landmark, or drop a pin, to load trails, parks, lakes, hiking areas, and places for that area. Ouray, Moab, Palo Duro Canyon, and Hot Springs use researched public listings; other places use OpenStreetMap, and Wikipedia or Wikidata when a list would otherwise be empty. Listings are a starting point, not recommendations.</p>
     <p class="foot-safety"><strong>Navigation:</strong> Exported routes are approximate and not for navigation. Verify roads, closures, weather, and land-use rules before you go, and carry an offline map you trust. High passes are often closed from fall through early summer.</p>
-    <p class="foot-credits">Header photo: <a href="https://commons.wikimedia.org/wiki/File:Engineer_Mountain,_Pass.jpg">American Flag and Engineer Mountain at Engineer Pass</a> by Larry Lamsa, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. Cropped and resized from the original. Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Map style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA). Place search by <a href="https://nominatim.org/">Nominatim</a>. Extra places from the <a href="https://www.openstreetmap.org/copyright">Overpass API / OpenStreetMap</a>. Weather from the <a href="https://www.weather.gov/">National Weather Service</a>. Maps by <a href="https://leafletjs.com/">Leaflet</a>.</p>
+    <p class="foot-credits">Header photo: <a href="https://commons.wikimedia.org/wiki/File:Engineer_Mountain,_Pass.jpg">American Flag and Engineer Mountain at Engineer Pass</a> by Larry Lamsa, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. Cropped and resized from the original. Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Map style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA). Place search by <a href="https://nominatim.org/">Nominatim</a>. Extra places from the <a href="https://www.openstreetmap.org/copyright">Overpass API / OpenStreetMap</a>, and from <a href="https://www.wikipedia.org/">Wikipedia</a> / <a href="https://www.wikidata.org/">Wikidata</a> when needed. Optional restaurant ratings use the Google Maps Places API when a key is configured. Weather from the <a href="https://www.weather.gov/">National Weather Service</a>. Maps by <a href="https://leafletjs.com/">Leaflet</a>.</p>
     <p class="foot-meta"><a href="https://github.com/thannah05/tk-adventures">GitHub repository</a> &middot; &copy; 2026 TK Adventures</p>
   </footer>
 
@@ -305,7 +350,7 @@
             <select id="c-filter" class="select"></select>
           </label>
         </div>
-        <p class="c-note"><strong>Beta:</strong> seeded comments are <em>sample</em> text. New comments are saved in this browser (localStorage), so they stay on this device only and aren&rsquo;t shared with anyone.</p>
+        <p class="c-note">Comments are saved in this browser (localStorage), so they stay on this device only and aren&rsquo;t shared with anyone. There are no pre-seeded comments.</p>
         <div class="c-list" id="c-list" aria-live="polite"></div>
         <form class="c-form" id="c-form" autocomplete="off">
           <h4>Add a comment</h4>
@@ -328,6 +373,7 @@
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="vendor/jszip.min.js"></script>
   <script src="js/radius.js"></script>
+  <script src="js/config.js"></script>
   <script src="js/data.js"></script>
   <script src="js/data-ouray.js"></script>
   <script src="js/data-moab.js"></script>
@@ -336,7 +382,9 @@
   <script src="js/trails-geo.js"></script>
   <script src="js/packs.js"></script>
   <script src="js/dest.js"></script>
+  <script src="js/wiki.js"></script>
   <script src="js/overpass.js"></script>
+  <script src="js/ratings.js"></script>
   <script src="js/gpx.js"></script>
   <script src="js/weather.js"></script>
   <script src="js/app.js"></script>

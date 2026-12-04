@@ -58,7 +58,9 @@
     tripStops: loadArr(TRIP_KEY),
     pinMode: false,
     shownRests: [],
-    loadingPlaces: false
+    loadingPlaces: false,
+    sectionError: {},
+    googleAttr: false
   };
   function persistPicks() {
     saveArr(PICKS_KEY, state.picks);
@@ -91,6 +93,16 @@
     (D.QUICKSTOPS || []).forEach(function (q) {
       addStop("poi:" + q.id, { id: q.id, act: "overland", title: q.name, desc: (D.TYPE_LABEL[q.type] || q.type) + ". " + (q.note || "") + ".", lat: q.lat, lon: q.lon, kind: "poi", poiType: q.type });
     });
+    function addPlaces(list, prefix, act, kind) {
+      (list || []).forEach(function (pl) {
+        addStop(prefix + pl.id, { id: pl.id, act: act, title: pl.name, desc: (pl.kind ? pl.kind + ". " : "") + (pl.note || ""), lat: pl.lat, lon: pl.lon, kind: kind, source: pl.source, url: pl.url || pl.sourceUrl });
+      });
+    }
+    addPlaces(D.OFFROAD, "ohv:", "offroad", "offroadpark");
+    addPlaces(D.STATE_PARKS, "sp:", "scenic", "statepark");
+    addPlaces(D.NATIONAL_PARKS, "np:", "scenic", "natpark");
+    addPlaces(D.LAKES, "lk:", "fishing", "lake");
+    addPlaces(D.HIKING_AREAS, "hk:", "hiking", "hikearea");
     /* Drop selections that no longer exist in this catalog. */
     state.picks = state.picks.filter(function (k) { return !!CATALOG[k]; });
     state.tripStops = state.tripStops.filter(function (k) { return !!CATALOG[k]; });
@@ -122,6 +134,7 @@
     return "Data checked " + d;
   }
   function ratingHtml(obj) {
+    if (obj.hideRating || obj.ratingSource === "") return "";
     if (obj.rating == null || obj.rating === "") {
       return '<span class="score unrated">' + escapeHtml(obj.ratingSource || "unrated (OpenStreetMap)") + "</span>";
     }
@@ -152,7 +165,8 @@
       trailsTitle: "Trails nearby",
       badgeProgram: null,
       packId: null,
-      TRAILS: [], HEADLINE: [], RESTAURANTS: [], BREWERIES: [], LODGING: [], ITEMS: [], QUICKSTOPS: [], CAMPS: [], COMMENTS: {}, trailsGeo: {}
+      TRAILS: [], HEADLINE: [], RESTAURANTS: [], BREWERIES: [], LODGING: [], ITEMS: [], QUICKSTOPS: [], CAMPS: [], COMMENTS: {}, trailsGeo: {},
+      OFFROAD: [], STATE_PARKS: [], NATIONAL_PARKS: [], LAKES: [], HIKING_AREAS: []
     };
   }
 
@@ -196,7 +210,13 @@
     D.ITEMS = filterRadius(pack.ITEMS || [], dest, r);
     D.QUICKSTOPS = filterRadius(pack.QUICKSTOPS || [], dest, r);
     D.CAMPS = filterRadius(pack.CAMPS || [], dest, r);
+    D.OFFROAD = filterRadius(pack.OFFROAD || [], dest, r);
+    D.STATE_PARKS = filterRadius(pack.STATE_PARKS || [], dest, r);
+    D.NATIONAL_PARKS = filterRadius(pack.NATIONAL_PARKS || [], dest, r);
+    D.LAKES = filterRadius(pack.LAKES || [], dest, r);
+    D.HIKING_AREAS = filterRadius(pack.HIKING_AREAS || [], dest, r);
     D.COMMENTS = {};
+    D.googleAttr = !!pack.googleAttr;
     GEO = pack.trailsGeo || (pack.id === "ouray" && window.TT_TRAILS) || {};
     /* Attach per-trail pts from pack records when present (OSM ways). */
     D.TRAILS.forEach(function (tr) {
@@ -243,8 +263,8 @@
     if (crumb) crumb.innerHTML = "Trip plan &middot; " + escapeHtml(D.region || label);
     var lead = $("hero-lead");
     if (lead) lead.textContent = D.curated
-      ? "Build a plan around trails and places near " + short + ", pick the stops you want, and export a GPX to refine later."
-      : "Places near " + short + " come from OpenStreetMap when we do not have a curated pack. Coverage varies, and listings are unrated.";
+      ? "Plan a trip around trails, parks, lakes, and places near " + short + ". Built with off-road travel in mind. Pick the stops you want and export a GPX to refine later."
+      : "Plan a trip around trails, parks, lakes, and places near " + short + ". Built with off-road travel in mind. Places come from OpenStreetMap when we do not have a curated pack. Coverage varies, and restaurant listings are unrated unless a Google key is configured.";
     var mapH = document.querySelector(".map-panel h2");
     if (mapH) mapH.textContent = short + " trails map";
     var mapSub = document.querySelector(".map-panel .sub");
@@ -268,7 +288,7 @@
     if (snapDest) snapDest.textContent = label;
     var elev = $("snap-elev-wrap");
     if (elev) elev.hidden = !(d && d.packId === "ouray" || (d && /ouray/i.test(d.name || "")));
-    document.title = "TK Adventures (beta): off-road trip planner, " + label;
+    document.title = "TK Adventures (beta): outdoors trip planner, " + label;
   }
 
   function refreshWeather() {
@@ -289,13 +309,15 @@
       try { if (map) rebuildMapLayers(); } catch (e) { console.error(e); }
       if (!opts.silentRender) renderAll();
     }
+    state.sectionError = {};
+    state.googleAttr = false;
     if (pack) {
       dest.packId = pack.id;
       applyPackToD(pack, dest);
       state.loadingPlaces = false;
       setDestNote((pack.sourceNote ? pack.sourceNote + " " : "") + radiusLabel(dest) + ".", "info");
       afterChrome();
-      return Promise.resolve(dest);
+      return maybeRatings(dest, ++destApplySeq).then(function () { return dest; });
     }
     /* Live OpenStreetMap / Overpass for any other destination. */
     dest.packId = null;
@@ -307,24 +329,79 @@
     if (!window.TT_OVERPASS) {
       state.loadingPlaces = false;
       setDestNote("OpenStreetMap lookup is unavailable in this session. Weather is still shown for this point.", "err");
-      return Promise.resolve(dest);
+      return maybeRatings(dest, seq).then(function () { return dest; });
     }
-    return TT_OVERPASS.load(dest.lat, dest.lon, radiusMi(dest)).then(function (cat) {
-      if (seq !== destApplySeq) return dest;
-      if (state.dest !== dest) return dest;
-      cat.packId = null;
-      applyPackToD(cat, dest);
+    function onOsmDone(cat, failed) {
+      if (seq !== destApplySeq || state.dest !== dest) return dest;
+      if (cat) {
+        cat.packId = null;
+        applyPackToD(cat, dest);
+        state.sectionError = Object.assign({}, cat.sectionError || {});
+      }
       state.loadingPlaces = false;
-      setDestNote((cat.sourceNote || "Places near this destination come from OpenStreetMap.") + " " + radiusLabel(dest) + ".", "info");
+      if (failed || (state.sectionError && Object.keys(state.sectionError).length)) {
+        setDestNote("Some OpenStreetMap lists could not be reached. You can retry a section. Weather is still shown for this point. " + radiusLabel(dest) + ".", "err");
+      } else {
+        setDestNote((cat && cat.sourceNote ? cat.sourceNote : "Places near this destination come from OpenStreetMap.") + " " + radiusLabel(dest) + ".", "info");
+      }
       try { updateDestChrome(); if (map) rebuildMapLayers(); } catch (e) { console.error(e); }
       renderAll();
-      return dest;
+      return maybeRatings(dest, seq).then(function () { return dest; });
+    }
+    return TT_OVERPASS.load(dest.lat, dest.lon, radiusMi(dest), {
+      fresh: !!opts.fresh,
+      shouldAbort: function () { return seq !== destApplySeq || state.dest !== dest; },
+      onSection: function (name, res, cat) {
+        if (seq !== destApplySeq || state.dest !== dest) return;
+        cat.packId = null;
+        applyPackToD(cat, dest);
+        state.sectionError = Object.assign({}, cat.sectionError || {});
+        try { updateDestChrome(); if (map) rebuildMapLayers(); } catch (e) { console.error(e); }
+        renderAll();
+      }
+    }).then(function (cat) {
+      return onOsmDone(cat, false);
     }).catch(function () {
-      if (seq !== destApplySeq) return dest;
-      state.loadingPlaces = false;
-      setDestNote("We could not load OpenStreetMap places just now. Weather is still shown for this point. You can try again in a bit.", "err");
+      return onOsmDone(null, true);
+    });
+  }
+  function maybeRatings(dest, seq) {
+    if (!window.TT_RATINGS || !TT_RATINGS.enabled()) return Promise.resolve(dest);
+    return TT_RATINGS.lookup(dest.lat, dest.lon, radiusMi(dest)).then(function (res) {
+      if (seq !== destApplySeq || state.dest !== dest) return dest;
+      if (!res || !res.restaurants || !res.restaurants.length) return dest;
+      D.RESTAURANTS = filterRadius(res.restaurants, dest, radiusMi(dest));
+      D.googleAttr = true;
+      state.googleAttr = true;
+      shuffleRestaurants();
+      rebuildStops();
       renderAll();
+      try { if (map) rebuildMapLayers(); } catch (e) { console.error(e); }
       return dest;
+    }).catch(function () { return dest; });
+  }
+  function retrySection(section) {
+    var dest = state.dest;
+    if (!dest || !window.TT_OVERPASS || !section) return;
+    setDestNote("Trying OpenStreetMap again…", "info");
+    TT_OVERPASS.loadSection(section, dest.lat, dest.lon, radiusMi(dest), { fresh: true }).then(function (res) {
+      if (state.dest !== dest) return;
+      var field = TT_OVERPASS.FIELD && TT_OVERPASS.FIELD[section];
+      if (field) D[field] = res.items || [];
+      if (section === "trails") D.HEADLINE = (D.TRAILS || []).slice();
+      if (section === "lodging") {
+        D.CAMPS = (D.LODGING || []).filter(function (s) { return /camp/i.test((s.area || "") + " " + s.name); }).map(function (s) {
+          return { id: String(s.id).replace("osm-s-", "osm-c-"), type: "camp", name: s.name, note: s.note || "Camp site listed in OpenStreetMap", lat: s.lat, lon: s.lon, source: s.source, sourceUrl: s.sourceUrl };
+        });
+      }
+      if (res.error) state.sectionError[section] = true;
+      else delete state.sectionError[section];
+      if (section === "restaurants") shuffleRestaurants();
+      rebuildStops();
+      try { if (map) rebuildMapLayers(); } catch (e) { console.error(e); }
+      renderAll();
+      if (res.error) setDestNote("Still could not reach OpenStreetMap for that list. Weather is still shown. " + radiusLabel(dest) + ".", "err");
+      else setDestNote(radiusLabel(dest) + ".", "info");
     });
   }
   function getStop(key) {
@@ -558,23 +635,33 @@
     var dist = milesAway(rec);
     return '<div class="row' + (isPicked(key) ? " is-picked" : "") + '">' + pickBtn(key) + '<span class="num">' + (i + 1) + '</span><div><div class="place">' + escapeHtml(rec.name) + '</div><div class="meta">' + escapeHtml(kindBits) + (dist ? " · " + dist : "") + '</div><div class="src">' + sourceMeta(rec) + "</div></div>" + ratingHtml(rec) + "</div>";
   }
+  function emptyWithRetry(section, loadingMsg, emptyMsg) {
+    if (state.sectionError && state.sectionError[section]) {
+      return '<div class="empty">Couldn\'t reach OpenStreetMap for this list just now. <button type="button" class="text-link" data-retry-section="' + section + '">Retry</button></div>';
+    }
+    if (state.loadingPlaces) return '<div class="empty">' + loadingMsg + "</div>";
+    return '<div class="empty">' + emptyMsg + "</div>";
+  }
   function renderDining() {
     var shown = state.shownRests && state.shownRests.length ? state.shownRests : (D.RESTAURANTS || []).slice(0, 5);
     var restBox = $("restaurants");
     if (!(D.RESTAURANTS || []).length) {
-      restBox.innerHTML = '<div class="empty">' + (state.loadingPlaces ? "Looking up restaurants in OpenStreetMap…" : "No restaurants in the researched or OpenStreetMap list for this destination yet.") + "</div>";
+      restBox.innerHTML = emptyWithRetry("restaurants", "Looking up restaurants in OpenStreetMap…", "No restaurants in the researched or OpenStreetMap list for this destination yet.");
       setSum("eat-sum", "None listed");
     } else {
-      restBox.innerHTML = '<div class="acc-tools"><p class="src-note">' + (D.curated ? "A researched pool of places rated 3.5 stars or higher. Five are shown at random." : "OpenStreetMap listings are unrated and are not recommendations.") + '</p><button type="button" class="btn alt sm" id="eat-shuffle"' + (D.RESTAURANTS.length <= 5 ? " disabled" : "") + '>Shuffle</button></div>' +
+      var restNote = state.googleAttr
+        ? "Ratings from Google, 3.5 stars or higher. Five are shown at random."
+        : (D.curated ? "A researched pool of places rated 3.5 stars or higher. Five are shown at random." : "OpenStreetMap listings are unrated and are not recommendations.");
+      restBox.innerHTML = '<div class="acc-tools"><p class="src-note">' + restNote + '</p><button type="button" class="btn alt sm" id="eat-shuffle"' + (D.RESTAURANTS.length <= 5 ? " disabled" : "") + '>Shuffle</button></div>' +
         shown.map(function (r, i) {
           var key = "eat:" + r.id;
           return placeRow(r, key, i, (r.kind || "Restaurant") + (r.note ? " · " + r.note : ""));
-        }).join("");
+        }).join("") + (state.googleAttr ? '<p class="google-attr">Powered by Google</p>' : "");
       setSum("eat-sum", shown.length + " of " + D.RESTAURANTS.length + " · " + nameList(shown, 2));
     }
     var brews = D.BREWERIES || [];
     if (!brews.length) {
-      $("breweries").innerHTML = '<div class="empty">' + (state.loadingPlaces ? "Looking up breweries in OpenStreetMap…" : "No breweries in the researched or OpenStreetMap list for this destination yet.") + "</div>";
+      $("breweries").innerHTML = emptyWithRetry("breweries", "Looking up breweries in OpenStreetMap…", "No breweries in the researched or OpenStreetMap list for this destination yet.");
       setSum("brew-sum", "None listed");
     } else {
       $("breweries").innerHTML = brews.map(function (b, i) {
@@ -595,7 +682,7 @@
     var best = ranked[0] && ranked[0].l ? ranked[0].l.name.split("&")[0].trim() : "your stay";
     setSum("stay-sum", acts.length ? "Best fit · " + best : "Pick activities to rank stays, or select a place for your trip");
     if (!ranked.length) {
-      $("stay").innerHTML = '<div class="empty">' + (state.loadingPlaces ? "Looking up lodging in OpenStreetMap…" : "No lodging in the researched or OpenStreetMap list for this destination yet.") + "</div>";
+      $("stay").innerHTML = emptyWithRetry("lodging", "Looking up lodging in OpenStreetMap…", "No lodging in the researched or OpenStreetMap list for this destination yet.");
       setSum("stay-sum", "None listed");
       return;
     }
@@ -639,7 +726,7 @@
       if (bar) bar.style.width = list.length ? "100%" : "0%";
     }
     if (!list.length) {
-      box.innerHTML = '<div class="empty">' + (state.loadingPlaces ? "Looking up trails in OpenStreetMap…" : "No trails in the researched or OpenStreetMap list for this destination yet.") + "</div>";
+      box.innerHTML = emptyWithRetry("trails", "Looking up trails in OpenStreetMap…", "No trails in the researched or OpenStreetMap list for this destination yet.");
       setSum("trails-sum", "None listed");
       return;
     }
@@ -650,6 +737,29 @@
     var sec = list.filter(function (t) { return !headIds[t.id]; });
     box.innerHTML = head.map(function (t) { return trailRow(t, false); }).join("") +
       (sec.length ? '<div class="sec-h">Also nearby</div>' + sec.map(function (t) { return trailRow(t, true); }).join("") : "");
+  }
+
+  function renderOutdoorList(boxId, sumId, list, section, noun, kindDefault) {
+    var box = $(boxId);
+    if (!box) return;
+    if (!(list || []).length) {
+      box.innerHTML = emptyWithRetry(section, "Looking up " + noun + " in OpenStreetMap…", "No " + noun + " in the researched or OpenStreetMap list for this destination yet.");
+      setSum(sumId, "None listed");
+      return;
+    }
+    var prefix = { offroad: "ohv:", stateParks: "sp:", nationalParks: "np:", lakes: "lk:", hiking: "hk:" }[section];
+    box.innerHTML = list.map(function (rec, i) {
+      var row = { name: rec.name, note: rec.note, lat: rec.lat, lon: rec.lon, source: rec.source, url: rec.url || rec.sourceUrl, checked: rec.checked || D.checked, hideRating: true };
+      return placeRow(row, prefix + rec.id, i, rec.kind || kindDefault);
+    }).join("");
+    setSum(sumId, list.length + " · " + nameList(list, 2));
+  }
+  function renderOutdoors() {
+    renderOutdoorList("offroad-parks", "offroad-sum", D.OFFROAD || [], "offroad", "off-road or ATV parks", "Off-road area");
+    renderOutdoorList("state-parks", "stateparks-sum", D.STATE_PARKS || [], "stateParks", "state parks", "State park");
+    renderOutdoorList("national-parks", "natparks-sum", D.NATIONAL_PARKS || [], "nationalParks", "national parks or forests", "National park or forest");
+    renderOutdoorList("lakes", "lakes-sum", D.LAKES || [], "lakes", "lakes or fishing spots", "Lake or fishing spot");
+    renderOutdoorList("hiking-areas", "hiking-sum", D.HIKING_AREAS || [], "hiking", "hiking trails or areas", "Hiking area");
   }
 
   function renderAlert() {
@@ -830,7 +940,7 @@
   function fillMapLayers() {
     Object.keys(trailLines).forEach(function (k) { delete trailLines[k]; });
     Object.keys(markerById).forEach(function (k) { delete markerById[k]; });
-    ["lines", "badges", "quick", "camps"].forEach(function (k) {
+    ["lines", "badges", "quick", "camps", "outdoors"].forEach(function (k) {
       if (layers[k]) layers[k].clearLayers();
     });
     (D.TRAILS || []).forEach(function (t) {
@@ -863,6 +973,22 @@
       var m = L.marker([q.lat, q.lon], { icon: qsIcon("camp", 28), title: q.name }).bindPopup(poiPopup(q));
       markerById[q.id] = m; layers.camps.addLayer(m);
     });
+    function addOutdoor(list, prefix, color, kind) {
+      (list || []).forEach(function (pl) {
+        if (pl.lat == null || pl.lon == null) return;
+        var html = '<div class="dest-pin" title="' + escapeHtml(pl.name) + '"><svg width="18" height="24" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 31s10-10.4 10-18A10 10 0 1 0 2 13c0 7.6 10 18 10 18z" fill="' + color + '" stroke="#3a1e12" stroke-width="1.2"/><circle cx="12" cy="13" r="3.4" fill="#fffaf2"/></svg></div>';
+        var icon = L.divIcon({ html: html, className: "", iconSize: [18, 24], iconAnchor: [9, 24], popupAnchor: [0, -22] });
+        var rec = { name: pl.name, note: pl.note || kind, lat: pl.lat, lon: pl.lon, source: pl.source, url: pl.url || pl.sourceUrl, type: kind };
+        var m = L.marker([pl.lat, pl.lon], { icon: icon, title: pl.name }).bindPopup(poiPopup(rec));
+        markerById[prefix + pl.id] = m;
+        if (layers.outdoors) layers.outdoors.addLayer(m);
+      });
+    }
+    addOutdoor(D.OFFROAD, "ohv-", "#b5522a", "Off-road area");
+    addOutdoor(D.STATE_PARKS, "sp-", "#2f6a3a", "State park");
+    addOutdoor(D.NATIONAL_PARKS, "np-", "#1e3228", "National park or forest");
+    addOutdoor(D.LAKES, "lk-", "#2f7ea6", "Lake or fishing spot");
+    addOutdoor(D.HIKING_AREAS, "hk-", "#7a5a2a", "Hiking area");
   }
 
   function fitDestMap() {
@@ -872,6 +998,11 @@
     (D.HEADLINE.length ? D.HEADLINE : D.TRAILS).forEach(function (t) {
       if (trailLines[t.id]) b.extend(trailLines[t.id].getBounds());
       else if (t.lat != null) b.extend([t.lat, t.lon]);
+    });
+    [D.OFFROAD, D.STATE_PARKS, D.NATIONAL_PARKS, D.LAKES, D.HIKING_AREAS].forEach(function (list) {
+      (list || []).forEach(function (pl) {
+        if (pl.lat != null) b.extend([pl.lat, pl.lon]);
+      });
     });
     map.fitBounds(b, { padding: [40, 40], maxZoom: 12 });
     setDestMarker(c.lat, c.lon, state.pinMode);
@@ -952,6 +1083,7 @@
     layers.badges = L.layerGroup();
     layers.quick = L.layerGroup();
     layers.camps = L.layerGroup();
+    layers.outdoors = L.layerGroup();
     layers.route = L.layerGroup().addTo(map);
     fillMapLayers();
     setDestMarker(c.lat, c.lon, false);
@@ -976,7 +1108,7 @@
 
   function renderLegend() {
     var h = '<span class="leg">Lines: mapped trail geometry, where available</span>';
-    h += '<span class="leg">Pins: trailheads and points</span>';
+    h += '<span class="leg">Pins: trailheads, parks, lakes, and off-road areas</span>';
     if (D.badgeProgram) h += '<span class="leg">Gold pin: ' + escapeHtml(D.badgeProgram) + '</span>';
     h += '<span class="leg"><svg width="22" height="6"><path d="M0 3h22" stroke="#e0793e" stroke-width="3" stroke-dasharray="5 4"/></svg>Planned route</span>';
     if (state.mode === "overland") {
@@ -997,6 +1129,7 @@
   function renderMapState(days, base) {
     setLayer(layers.lines, state.acts.offroad);
     setLayer(layers.badges, true);
+    setLayer(layers.outdoors, true);
     setLayer(layers.quick, state.mode === "overland");
     setLayer(layers.camps, state.mode === "overland");
     var legs = $("trail-legs");
@@ -1011,7 +1144,7 @@
       var tr = G.trackThrough(pts);
       L.polyline(tr.map(function (p) { return [p.lat, p.lon]; }), { color: "#e0793e", weight: 3, opacity: 0.85, dashArray: "7 6" }).addTo(layers.route);
     });
-    L.marker([base.lat, base.lon], { icon: baseIcon(), title: "Start: " + base.name }).bindPopup('<div class="pop"><h3>' + escapeHtml(base.name) + '</h3><div class="sub">Route start (sample)</div></div>').addTo(layers.route);
+    L.marker([base.lat, base.lon], { icon: baseIcon(), title: "Start: " + base.name }).bindPopup('<div class="pop"><h3>' + escapeHtml(base.name) + '</h3><div class="sub">Route start</div></div>').addTo(layers.route);
   }
 
   /* ---------- GPX composition ---------- */
@@ -1358,6 +1491,7 @@
     safeRender("dining", renderDining);
     safeRender("stay", function () { renderStay(ranked); });
     safeRender("trails", renderTrails);
+    safeRender("outdoors", renderOutdoors);
     safeRender("alert", renderAlert);
     safeRender("plan", function () { renderPlan(days); });
     safeRender("overland", renderOverland);
@@ -1570,6 +1704,11 @@
         shuffleRestaurants();
         renderDining();
         renderPickBar();
+      }
+      var retry = e.target.closest && e.target.closest("[data-retry-section]");
+      if (retry) {
+        e.preventDefault();
+        retrySection(retry.getAttribute("data-retry-section"));
       }
     });
   }

@@ -1,14 +1,20 @@
 /* Live OpenStreetMap Overpass lookup for destinations without a curated pack.
-   Polite rate limit and local cache. No star ratings are invented. */
+   Small per-section queries, multiple global mirrors, retry with backoff,
+   nearest-first radius widening, and a 12-hour localStorage cache.
+   Do not use regional mirrors (for example overpass.osm.ch is Switzerland-only);
+   an empty 200 from a regional instance would look like "no places" in the US. */
 window.TT_OVERPASS = (function () {
   "use strict";
   var ENDPOINTS = [
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     "https://overpass-api.de/api/interpreter",
-    "https://overpass.kumi.systems/api/interpreter",
-    "https://overpass.osm.ch/api/interpreter"
+    "https://maps.vk.com/osm/tools/overpass/api/interpreter",
+    "https://lz4.overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter"
   ];
-  var CACHE_KEY = "trailtrip.osm.v1";
-  var MIN_INTERVAL = 5000;
+  var CACHE_KEY = "trailtrip.osm.v2";
+  var MIN_INTERVAL = 400;
   var lastAt = 0;
   var mem = {};
   try {
@@ -19,192 +25,388 @@ window.TT_OVERPASS = (function () {
   function save() {
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(mem)); } catch (e) { /* ignore */ }
   }
-  function keyFor(lat, lon, mi) { return lat.toFixed(2) + "," + lon.toFixed(2) + ":" + Math.round(mi || 50); }
+  function around(meters, lat, lon) { return "(around:" + meters + "," + lat + "," + lon + ")"; }
+  function metersOf(mi) {
+    if (window.TT_RADIUS && TT_RADIUS.meters) return TT_RADIUS.meters(mi);
+    return Math.round(Number(mi) * 1609.344);
+  }
+  function cacheKey(section, lat, lon, mi) {
+    return section + ":" + Number(lat).toFixed(2) + "," + Number(lon).toFixed(2) + ":" + Math.round(mi);
+  }
   function centerOf(el) {
     if (el.lat != null) return { lat: el.lat, lon: el.lon };
     if (el.center) return { lat: el.center.lat, lon: el.center.lon };
     return null;
   }
   function tags(el) { return el.tags || {}; }
-  function named(el) { return !!(tags(el).name); }
-
-  function around(meters, lat, lon) { return "(around:" + meters + "," + lat + "," + lon + ")"; }
-  function queryBody(lat, lon, meters) {
-    var a = around(meters, lat, lon);
-    return '[out:json][timeout:30];(' +
-      'nwr["amenity"="restaurant"]' + a + ';' +
-      'nwr["amenity"="pub"]["brewery"="yes"]' + a + ';' +
-      'nwr["craft"="brewery"]' + a + ';' +
-      'nwr["microbrewery"="yes"]' + a + ';' +
-      'nwr["tourism"~"hotel|motel|guest_house|chalet|camp_site|hostel|apartment"]' + a + ';' +
-      'way["highway"="track"]["4wd_only"="yes"]' + a + ';' +
-      'way["highway"="track"]["4wd"~"yes|designated"]' + a + ';' +
-      'way["highway"="path"]["sac_scale"]' + a + ';' +
-      'relation["route"="hiking"]' + a + ';' +
-      'nwr["tourism"="attraction"]["name"]' + a + ';' +
-      ');out center tags 80;';
+  function osmUrl(el) { return "https://www.openstreetmap.org/" + el.type + "/" + el.id; }
+  function waitTurn() {
+    var wait = Math.max(0, MIN_INTERVAL - (Date.now() - lastAt));
+    return new Promise(function (resolve) { setTimeout(resolve, wait); }).then(function () { lastAt = Date.now(); });
   }
 
   function fetchOnce(url, body) {
-    return fetch(url, {
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 10000);
+    var opts = {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "Accept": "application/json" },
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
       body: "data=" + encodeURIComponent(body)
-    }).then(function (r) {
+    };
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(url, opts).then(function (r) {
       if (!r.ok) throw new Error("Overpass HTTP " + r.status);
-      return r.json();
-    });
+      return r.text();
+    }).then(function (text) {
+      if (!text || /^\s*</.test(text) || /runtime error|504 Gateway|502 Bad/i.test(text)) {
+        throw new Error("Overpass error page");
+      }
+      var json = JSON.parse(text);
+      if (!json || !Array.isArray(json.elements)) throw new Error("Overpass bad JSON");
+      if (json.remark && /error/i.test(json.remark)) throw new Error(json.remark);
+      return json;
+    }).finally(function () { clearTimeout(timer); });
   }
 
-  function lightBody(lat, lon, meters) {
-    var a = around(meters, lat, lon);
-    return '[out:json][timeout:20];(' +
-      'nwr["amenity"="restaurant"]' + a + ';' +
-      'nwr["craft"="brewery"]' + a + ';' +
-      'nwr["tourism"~"hotel|motel|camp_site"]' + a + ';' +
-      'nwr["tourism"="attraction"]["name"]' + a + ';' +
-      ');out center tags 50;';
+  var preferred = null;
+  function endpointList() {
+    var urls = ENDPOINTS.slice();
+    if (preferred) urls = [preferred].concat(urls.filter(function (u) { return u !== preferred; }));
+    return urls.slice(0, 3);
   }
   function fetchAny(body) {
-    var p = Promise.reject(new Error("no endpoint"));
-    ENDPOINTS.forEach(function (url) {
-      p = p.catch(function () { return fetchOnce(url, body); });
-    });
-    return p;
-  }
-  function run(lat, lon, radiusMi) {
-    var mi = (radiusMi != null ? Number(radiusMi) : ((window.TT_RADIUS && TT_RADIUS.SEARCH_MI) || 50));
-    var meters = (window.TT_RADIUS && TT_RADIUS.meters) ? TT_RADIUS.meters(mi) : Math.round(mi * 1609.344);
-    var k = keyFor(lat, lon, mi);
-    if (mem[k] && mem[k].expires > Date.now()) return Promise.resolve(mem[k].data);
-    var wait = Math.max(0, MIN_INTERVAL - (Date.now() - lastAt));
-    return new Promise(function (resolve) { setTimeout(resolve, wait); }).then(function () {
-      lastAt = Date.now();
-      return fetchAny(queryBody(lat, lon, meters)).catch(function () { return fetchAny(lightBody(lat, lon, meters)); });
-    }).then(function (json) {
-      var cat = buildCatalog(json, lat, lon, mi);
-      mem[k] = { data: cat, expires: Date.now() + 1000 * 60 * 60 * 12 };
-      save();
-      return cat;
-    });
-  }
-
-  function pickNamed(list, max) {
-    var namedEls = list.filter(named);
-    var rest = list.filter(function (e) { return !named(e); });
-    return namedEls.concat(rest).slice(0, max);
-  }
-
-  function buildCatalog(json, lat, lon, radiusMi) {
-    var els = (json && json.elements) || [];
-    var rests = [], brews = [], stays = [], trails = [], acts = [];
-    var seen = {};
-    els.forEach(function (el) {
-      var t = tags(el), c = centerOf(el);
-      if (!c) return;
-      var name = t.name || t.ref || "";
-      var sk = (name || el.type + el.id) + ":" + c.lat.toFixed(3) + "," + c.lon.toFixed(3);
-      if (seen[sk]) return;
-      seen[sk] = 1;
-      if (t.amenity === "restaurant") rests.push(el);
-      else if (t.craft === "brewery" || t.microbrewery === "yes" || (t.amenity === "pub" && t.brewery === "yes")) brews.push(el);
-      else if (t.tourism && /hotel|motel|guest_house|chalet|camp_site|hostel|apartment/.test(t.tourism)) stays.push(el);
-      else if (t["4wd_only"] === "yes" || t["4wd"] || t.route === "hiking" || t.sac_scale || t.highway === "track") trails.push(el);
-      else if (t.tourism === "attraction" && name) acts.push(el);
-    });
-    function restRec(el, i) {
-      var t = tags(el), c = centerOf(el);
-      return {
-        id: "osm-r-" + el.id, name: t.name || "Unnamed restaurant", kind: t.cuisine ? String(t.cuisine).replace(/_/g, " ") : "Restaurant",
-        note: [t.addr_street, t["addr:street"]].filter(Boolean).join(" ") || "Listed in OpenStreetMap",
-        lat: c.lat, lon: c.lon, rating: null, ratingSource: "unrated (OpenStreetMap)", ratingChecked: "December 4, 2026",
-        url: t.website || t["contact:website"] || "", featured: false
-      };
-    }
-    function brewRec(el) {
-      var t = tags(el), c = centerOf(el);
-      return {
-        id: "osm-b-" + el.id, name: t.name || "Unnamed brewery", town: t["addr:city"] || "",
-        note: "Listed as a brewery in OpenStreetMap", lat: c.lat, lon: c.lon,
-        rating: null, ratingSource: "unrated (OpenStreetMap)", ratingChecked: "December 4, 2026",
-        url: t.website || ""
-      };
-    }
-    function stayRec(el) {
-      var t = tags(el), c = centerOf(el);
-      var typ = t.tourism || "lodging";
-      return {
-        id: "osm-s-" + el.id, name: t.name || "Unnamed stay", area: t["addr:city"] || typ.replace(/_/g, " "),
-        price: "", tags: [typ.replace(/_/g, " ")], w: { offroad: 1, hiking: 1, fishing: 1, scenic: 1, photo: 1 },
-        ext: typ === "camp_site", lat: c.lat, lon: c.lon, url: t.website || "",
-        source: "OpenStreetMap", sourceUrl: "https://www.openstreetmap.org/" + el.type + "/" + el.id
-      };
-    }
-    function trailRec(el) {
-      var t = tags(el), c = centerOf(el);
-      var hike = t.route === "hiking" || !!t.sac_scale;
-      var pts = null;
-      if (el.type === "way" && Array.isArray(el.geometry) && el.geometry.length > 1) {
-        pts = el.geometry.map(function (g) { return [g.lat, g.lon]; });
+    var errors = 0;
+    var empty = 0;
+    var urls = endpointList();
+    function next(i) {
+      if (i >= urls.length) {
+        if (empty) return Promise.resolve({ elements: [] });
+        return Promise.reject(new Error("All Overpass endpoints failed"));
       }
-      return {
-        id: "osm-t-" + el.id, headline: true, name: t.name || t.ref || (hike ? "Hiking route" : "4x4 track"),
-        lat: c.lat, lon: c.lon, elev: t.ele ? t.ele + " m" : "",
-        diff: t.sac_scale || t.tracktype || (hike ? "Hiking" : "4x4 track"),
-        season: "", earned: false, noCell: false, badge: null,
-        note: hike ? "Hiking route from OpenStreetMap" : "4x4 or track from OpenStreetMap",
-        blurb: (t.description || "Mapped in OpenStreetMap. Verify access, closures, and difficulty before you go.") + " Approximate geometry.",
-        months: [1, 12], act: hike ? "hiking" : "offroad",
-        source: "OpenStreetMap", sourceUrl: "https://www.openstreetmap.org/" + el.type + "/" + el.id,
-        pts: pts
-      };
+      return waitTurn().then(function () { return fetchOnce(urls[i], body); }).then(function (json) {
+        if (json.elements && json.elements.length) {
+          preferred = urls[i];
+          return json;
+        }
+        empty += 1;
+        return next(i + 1);
+      }).catch(function () {
+        errors += 1;
+        return next(i + 1);
+      });
     }
-    var restaurants = pickNamed(rests, 24).map(restRec);
-    var breweries = pickNamed(brews, 8).map(brewRec);
-    var lodging = pickNamed(stays, 10).map(stayRec);
-    var TRAILS = pickNamed(trails, 40).map(trailRec);
-    var ITEMS = [];
-    TRAILS.forEach(function (tr) {
-      ITEMS.push({ id: "item-" + tr.id, act: tr.act, title: tr.name, desc: tr.note, lat: tr.lat, lon: tr.lon, months: [1, 12], trail: tr.id, url: tr.sourceUrl, source: "OpenStreetMap" });
+    return next(0);
+  }
+
+  function ql(filters, meters, lat, lon, limit) {
+    var a = around(meters, lat, lon);
+    var inner = filters.map(function (f) { return f + a + ";"; }).join("");
+    return "[out:json][timeout:12];(" + inner + ");out center tags " + (limit || 24) + ";";
+  }
+
+  var SECTIONS = {
+    restaurants: {
+      steps: [10, 25, 50], cap: 50, limit: 30,
+      filters: ['nwr["amenity"="restaurant"]["name"]']
+    },
+    breweries: {
+      steps: [15, 35, 50], cap: 50, limit: 12,
+      filters: [
+        'nwr["craft"="brewery"]["name"]',
+        'nwr["microbrewery"="yes"]["name"]',
+        'nwr["amenity"="pub"]["brewery"="yes"]["name"]'
+      ]
+    },
+    lodging: {
+      steps: [15, 35, 50], cap: 50, limit: 16,
+      filters: ['nwr["tourism"~"hotel|motel|guest_house|chalet|camp_site|hostel"]["name"]']
+    },
+    offroad: {
+      steps: [25, 50], cap: 75, limit: 20,
+      filters: [
+        'nwr["leisure"="track"]["sport"~"motocross|motor|atv"]["name"]',
+        'nwr["sport"="motocross"]["name"]',
+        'nwr["atv"="yes"]["name"]',
+        'nwr["ohv"="yes"]["name"]',
+        'nwr["name"~"ATV Park|OHV|ORV Park|Off-Road Park|Off Road Park",i]'
+      ]
+    },
+    stateParks: {
+      steps: [25, 50], cap: 75, limit: 20,
+      filters: [
+        'nwr["protection_title"~"State Park|State Recreation Area|State Forest",i]["name"]',
+        'nwr["boundary"="protected_area"]["name"~"State Park|State Recreation Area|State Forest",i]',
+        'nwr["leisure"="nature_reserve"]["name"~"State Park",i]',
+        'nwr["leisure"="park"]["name"~"State Park",i]'
+      ]
+    },
+    nationalParks: {
+      steps: [25, 50], cap: 75, limit: 20,
+      filters: [
+        'nwr["boundary"="national_park"]["name"]',
+        'nwr["boundary"="protected_area"]["name"~"National Park|National Monument|National Recreation Area|National Forest|National Grassland|National Seashore|National Lakeshore|National Preserve",i]',
+        'nwr["leisure"="nature_reserve"]["name"~"National Park|National Forest|National Monument|National Recreation Area",i]'
+      ]
+    },
+    lakes: {
+      steps: [15, 35, 50], cap: 75, limit: 24,
+      filters: [
+        'nwr["natural"="water"]["water"~"lake|reservoir"]["name"]',
+        'nwr["leisure"="fishing"]["name"]'
+      ]
+    },
+    hiking: {
+      steps: [15, 35, 50], cap: 75, limit: 24,
+      filters: [
+        'relation["route"="hiking"]["name"]',
+        'nwr["route"="hiking"]["name"]',
+        'way["highway"="path"]["name"]["sac_scale"]'
+      ]
+    },
+    trails: {
+      steps: [15, 35, 50], cap: 75, limit: 30,
+      filters: [
+        'way["highway"="track"]["4wd_only"="yes"]["name"]',
+        'way["highway"="track"]["4wd"~"yes|designated"]["name"]',
+        'relation["route"="hiking"]["name"]'
+      ]
+    }
+  };
+
+  function stepList(def, maxMi) {
+    var cap = Math.min(def.cap || maxMi, maxMi);
+    var out = [];
+    (def.steps || [10, 25, 50]).forEach(function (s) {
+      if (s <= cap + 0.05) out.push(s);
     });
-    pickNamed(acts, 8).forEach(function (el, i) {
-      var t = tags(el), c = centerOf(el);
-      if (!t.name) return;
-      ITEMS.push({ id: "osm-a-" + el.id, act: "scenic", title: t.name, desc: t.description || "Attraction listed in OpenStreetMap.", lat: c.lat, lon: c.lon, months: [1, 12], source: "OpenStreetMap", url: t.website || "" });
+    if (!out.length || out[out.length - 1] < cap - 0.5) out.push(cap);
+    return out;
+  }
+
+  function namedEls(els) {
+    return (els || []).filter(function (el) {
+      var t = tags(el);
+      return (t.name || t.ref) && centerOf(el);
     });
-    var camps = lodging.filter(function (s) { return /camp/i.test(s.area + s.name); }).map(function (s) {
-      return { id: s.id.replace("osm-s-", "osm-c-"), type: "camp", name: s.name, note: "Camp site listed in OpenStreetMap", lat: s.lat, lon: s.lon };
-    });
-    var radius = radiusMi != null ? Number(radiusMi) : 50;
-    function within(rec) {
+  }
+
+  function restRec(el) {
+    var t = tags(el), c = centerOf(el);
+    return {
+      id: "osm-r-" + el.id, name: t.name || "Unnamed restaurant",
+      kind: t.cuisine ? String(t.cuisine).replace(/_/g, " ") : "Restaurant",
+      note: t["addr:street"] ? t["addr:street"] + (t["addr:housenumber"] ? " " + t["addr:housenumber"] : "") : "Listed in OpenStreetMap",
+      lat: c.lat, lon: c.lon, rating: null, ratingSource: "unrated (OpenStreetMap)",
+      ratingChecked: "December 4, 2026", url: t.website || t["contact:website"] || "", featured: false,
+      source: "OpenStreetMap", sourceUrl: osmUrl(el)
+    };
+  }
+  function brewRec(el) {
+    var t = tags(el), c = centerOf(el);
+    return {
+      id: "osm-b-" + el.id, name: t.name || "Unnamed brewery", town: t["addr:city"] || "",
+      note: "Listed as a brewery in OpenStreetMap", lat: c.lat, lon: c.lon,
+      rating: null, ratingSource: "unrated (OpenStreetMap)", ratingChecked: "December 4, 2026",
+      url: t.website || t["contact:website"] || "", source: "OpenStreetMap", sourceUrl: osmUrl(el)
+    };
+  }
+  function stayRec(el) {
+    var t = tags(el), c = centerOf(el);
+    var typ = t.tourism || "lodging";
+    return {
+      id: "osm-s-" + el.id, name: t.name || "Unnamed stay", area: t["addr:city"] || typ.replace(/_/g, " "),
+      price: "", tags: [typ.replace(/_/g, " ")], w: { offroad: 1, hiking: 1, fishing: 1, scenic: 1, photo: 1 },
+      ext: typ === "camp_site", lat: c.lat, lon: c.lon, url: t.website || t["contact:website"] || "",
+      source: "OpenStreetMap", sourceUrl: osmUrl(el)
+    };
+  }
+  function placeRec(prefix, el, kind, note) {
+    var t = tags(el), c = centerOf(el);
+    return {
+      id: prefix + el.id, name: t.name || t.ref || "Unnamed place", kind: kind || "",
+      note: note || t.description || "Listed in OpenStreetMap",
+      lat: c.lat, lon: c.lon, url: t.website || t["contact:website"] || "",
+      source: "OpenStreetMap", sourceUrl: osmUrl(el), checked: "December 4, 2026"
+    };
+  }
+  function trailRec(el) {
+    var t = tags(el), c = centerOf(el);
+    var hike = t.route === "hiking" || !!t.sac_scale;
+    var pts = null;
+    if (el.type === "way" && Array.isArray(el.geometry) && el.geometry.length > 1) {
+      pts = el.geometry.map(function (g) { return [g.lat, g.lon]; });
+    }
+    return {
+      id: "osm-t-" + el.id, headline: true, name: t.name || t.ref || (hike ? "Hiking route" : "4x4 track"),
+      lat: c.lat, lon: c.lon, elev: t.ele ? t.ele + " m" : "",
+      diff: t.sac_scale || t.tracktype || (hike ? "Hiking" : "4x4 track"),
+      season: "", earned: false, noCell: false, badge: null,
+      note: hike ? "Hiking route from OpenStreetMap" : "4x4 or track from OpenStreetMap",
+      blurb: (t.description || "Mapped in OpenStreetMap. Verify access, closures, and difficulty before you go.") + " Approximate geometry.",
+      months: [1, 12], act: hike ? "hiking" : "offroad",
+      source: "OpenStreetMap", sourceUrl: osmUrl(el), pts: pts
+    };
+  }
+
+  var MAPPERS = {
+    restaurants: function (els) { return namedEls(els).slice(0, 24).map(restRec); },
+    breweries: function (els) { return namedEls(els).slice(0, 8).map(brewRec); },
+    lodging: function (els) { return namedEls(els).slice(0, 10).map(stayRec); },
+    offroad: function (els) { return namedEls(els).slice(0, 16).map(function (el) { return placeRec("osm-ohv-", el, "Off-road area", "Off-road or ATV area listed in OpenStreetMap."); }); },
+    stateParks: function (els) { return namedEls(els).slice(0, 16).map(function (el) { return placeRec("osm-sp-", el, "State park", "State park or state recreation area listed in OpenStreetMap."); }); },
+    nationalParks: function (els) { return namedEls(els).slice(0, 16).map(function (el) { return placeRec("osm-np-", el, "National park or forest", "National park, monument, recreation area, or forest listed in OpenStreetMap."); }); },
+    lakes: function (els) { return namedEls(els).slice(0, 16).map(function (el) { return placeRec("osm-lk-", el, "Lake or fishing spot", "Lake, reservoir, or fishing site listed in OpenStreetMap."); }); },
+    hiking: function (els) { return namedEls(els).slice(0, 16).map(function (el) { return placeRec("osm-hk-", el, "Hiking area", "Hiking route or path listed in OpenStreetMap."); }); },
+    trails: function (els) { return namedEls(els).slice(0, 40).map(trailRec); }
+  };
+
+  var WIKI_SECTIONS = { offroad: 1, stateParks: 1, nationalParks: 1, lakes: 1, hiking: 1 };
+
+  function withinFilter(items, lat, lon, radiusMi) {
+    return (items || []).filter(function (rec) {
       if (rec.lat == null || rec.lon == null) return false;
-      if (window.TT_PACKS && TT_PACKS.distMi) return TT_PACKS.distMi({ lat: lat, lon: lon }, rec) <= radius + 0.05;
+      if (window.TT_PACKS && TT_PACKS.distMi) return TT_PACKS.distMi({ lat: lat, lon: lon }, rec) <= radiusMi + 0.05;
       return true;
+    });
+  }
+
+  function loadSection(name, lat, lon, radiusMi, opts) {
+    var def = SECTIONS[name];
+    if (!def) return Promise.resolve({ items: [], error: false, source: "" });
+    var steps = stepList(def, radiusMi);
+    function atStep(i) {
+      var mi = steps[i];
+      var k = cacheKey(name, lat, lon, mi);
+      if (!opts.fresh && mem[k] && mem[k].expires > Date.now()) {
+        var cached = withinFilter(mem[k].data, lat, lon, radiusMi);
+        if (cached.length || i === steps.length - 1) {
+          return Promise.resolve({ items: cached, error: false, source: "OpenStreetMap", radiusMi: mi, cached: true });
+        }
+        return atStep(i + 1);
+      }
+      var body = ql(def.filters, metersOf(mi), lat, lon, def.limit);
+      return fetchAny(body).then(function (json) {
+        var items = withinFilter((MAPPERS[name] || function () { return []; })(json.elements || []), lat, lon, radiusMi);
+        mem[k] = { data: items, expires: Date.now() + 1000 * 60 * 60 * 12 };
+        save();
+        if (items.length || i === steps.length - 1) {
+          return { items: items, error: false, source: "OpenStreetMap", radiusMi: mi };
+        }
+        return atStep(i + 1);
+      });
     }
-    restaurants = restaurants.filter(within);
-    breweries = breweries.filter(within);
-    lodging = lodging.filter(within);
-    TRAILS = TRAILS.filter(within);
-    ITEMS = ITEMS.filter(within);
-    camps = camps.filter(within);
+    var osm = Promise.race([
+      atStep(0).catch(function () {
+        return { items: [], error: true, source: "OpenStreetMap", radiusMi: radiusMi };
+      }),
+      new Promise(function (resolve) {
+        setTimeout(function () {
+          resolve({ items: [], error: true, source: "OpenStreetMap", radiusMi: radiusMi });
+        }, 16000);
+      })
+    ]);
+    return osm.then(function (res) {
+      if (res.items && res.items.length) return res;
+      if (!WIKI_SECTIONS[name] || !window.TT_WIKI || !TT_WIKI.lookupAll) return res;
+      return TT_WIKI.lookupAll(lat, lon, radiusMi, { fresh: opts.fresh }).then(function (buckets) {
+        var items = withinFilter((buckets && buckets[name]) || [], lat, lon, radiusMi);
+        if (items && items.length) return { items: items, error: false, source: items[0].source || "Wikipedia", radiusMi: radiusMi };
+        return res;
+      }).catch(function () { return res; });
+    });
+  }
+
+  function emptyCatalog() {
     return {
       curated: false,
       sourceLabel: "OpenStreetMap",
       sourceNote: "Places near this destination come from OpenStreetMap. Coverage varies, listings are unrated, and they are not recommendations.",
       checked: "December 4, 2026",
       trailsTitle: "Trails nearby",
-      TRAILS: TRAILS,
-      HEADLINE: TRAILS,
-      RESTAURANTS: restaurants,
-      BREWERIES: breweries,
-      LODGING: lodging,
-      ITEMS: ITEMS,
-      QUICKSTOPS: [],
-      CAMPS: camps,
-      COMMENTS: {},
-      trailsGeo: {}
+      badgeProgram: null,
+      packId: null,
+      TRAILS: [], HEADLINE: [], RESTAURANTS: [], BREWERIES: [], LODGING: [], ITEMS: [],
+      QUICKSTOPS: [], CAMPS: [], COMMENTS: {}, trailsGeo: {},
+      OFFROAD: [], STATE_PARKS: [], NATIONAL_PARKS: [], LAKES: [], HIKING_AREAS: [],
+      sectionError: {}, sectionSource: {}
     };
   }
 
-  return { load: run };
+  var ORDER = ["restaurants", "breweries", "lodging", "offroad", "stateParks", "nationalParks", "lakes", "hiking", "trails"];
+  var FIELD = {
+    restaurants: "RESTAURANTS",
+    breweries: "BREWERIES",
+    lodging: "LODGING",
+    offroad: "OFFROAD",
+    stateParks: "STATE_PARKS",
+    nationalParks: "NATIONAL_PARKS",
+    lakes: "LAKES",
+    hiking: "HIKING_AREAS",
+    trails: "TRAILS"
+  };
+
+  function load(lat, lon, radiusMi, opts) {
+    opts = opts || {};
+    var mi = (radiusMi != null ? Number(radiusMi) : ((window.TT_RADIUS && TT_RADIUS.SEARCH_MI) || 50));
+    var cat = emptyCatalog();
+    var i = 0;
+    var startedAt = Date.now();
+    var wikiAll = null;
+    function getWikiAll() {
+      if (!window.TT_WIKI || !TT_WIKI.lookupAll) return Promise.resolve({});
+      if (!wikiAll) wikiAll = TT_WIKI.lookupAll(lat, lon, mi, { fresh: opts.fresh }).catch(function () { return {}; });
+      return wikiAll;
+    }
+    function applySection(name, res) {
+      var field = FIELD[name];
+      cat[field] = res.items || [];
+      cat.sectionSource[name] = res.source || "";
+      if (res.error) cat.sectionError[name] = true;
+      if (name === "trails") cat.HEADLINE = cat.TRAILS.slice();
+      if (name === "lodging") {
+        cat.CAMPS = cat.LODGING.filter(function (s) { return /camp/i.test((s.area || "") + " " + s.name); }).map(function (s) {
+          return { id: String(s.id).replace("osm-s-", "osm-c-"), type: "camp", name: s.name, note: "Camp site listed in OpenStreetMap", lat: s.lat, lon: s.lon, source: s.source, sourceUrl: s.sourceUrl };
+        });
+      }
+      cat.ITEMS = [];
+      (cat.TRAILS || []).forEach(function (tr) {
+        cat.ITEMS.push({ id: "item-" + tr.id, act: tr.act, title: tr.name, desc: tr.note, lat: tr.lat, lon: tr.lon, months: [1, 12], trail: tr.id, url: tr.sourceUrl, source: "OpenStreetMap" });
+      });
+      if (opts.onSection) {
+        try { opts.onSection(name, res, cat); } catch (e) { console.error(e); }
+      }
+    }
+    function fromWiki(name, osmError) {
+      if (!WIKI_SECTIONS[name]) return Promise.resolve({ items: [], error: !!osmError, source: "OpenStreetMap", radiusMi: mi });
+      return getWikiAll().then(function (buckets) {
+        var items = withinFilter((buckets && buckets[name]) || [], lat, lon, mi);
+        if (items && items.length) return { items: items, error: false, source: items[0].source || "Wikipedia", radiusMi: mi };
+        return { items: [], error: !!osmError, source: "Wikipedia", radiusMi: mi };
+      }).catch(function () {
+        return { items: [], error: !!osmError, source: "OpenStreetMap", radiusMi: mi };
+      });
+    }
+    function wikiOnly(name) { return fromWiki(name, true); }
+    function worker() {
+      if (opts.shouldAbort && opts.shouldAbort()) return Promise.resolve();
+      if (i >= ORDER.length) return Promise.resolve();
+      var name = ORDER[i++];
+      var job = (Date.now() - startedAt > 40000) ? wikiOnly(name) : loadSection(name, lat, lon, mi, opts);
+      return job.then(function (res) {
+        if (opts.shouldAbort && opts.shouldAbort()) return;
+        if (WIKI_SECTIONS[name] && !(res.items && res.items.length)) {
+          return fromWiki(name, res.error).then(function (wikiRes) {
+            if (opts.shouldAbort && opts.shouldAbort()) return;
+            applySection(name, (wikiRes.items && wikiRes.items.length) ? wikiRes : res);
+            return worker();
+          });
+        }
+        applySection(name, res);
+        return worker();
+      });
+    }
+    return Promise.all([worker(), worker()]).then(function () { return cat; });
+  }
+
+  return { load: load, loadSection: loadSection, emptyCatalog: emptyCatalog, FIELD: FIELD };
 })();

@@ -69,6 +69,30 @@ window.TT_PACK_OURAY = (function () {
     { id: "c-4j", type: "camp", name: "4J+1+1 RV Park & Campground", note: "In-town RV and tent sites, seasonal", lat: 38.0256, lon: -107.6758 },
     { id: "c-riverside", type: "camp", name: "Ouray Riverside Resort RV Park", note: "Full-hookup RV sites north of town", lat: 38.0365, lon: -107.6712 }
   ];
+
+  var OFFROAD = [
+    { id: "oo-alpine", name: "Alpine Loop National Backcountry Byway", kind: "OHV / 4x4 byway", note: "BLM and USFS high-country loop between Ouray, Silverton, and Lake City. Seasonal; many segments are 4WD.", lat: 37.95, lon: -107.55, url: "https://www.visitouray.com/off-roading", source: "Visit Ouray / BLM", sourceUrl: "https://www.visitouray.com/off-roading" }
+  ];
+  var STATE_PARKS = [
+    { id: "osp-ridgway", name: "Ridgway State Park", kind: "State park", note: "Colorado Parks and Wildlife park on Ridgway Reservoir, about 14 miles north of Ouray, at 28555 Highway 550.", lat: 38.212439, lon: -107.733944, url: "https://cpw.state.co.us/state-parks/ridgway-state-park", source: "Colorado Parks and Wildlife", sourceUrl: "https://cpw.state.co.us/state-parks/ridgway-state-park" }
+  ];
+  var NATIONAL_PARKS = [
+    { id: "onp-uncompahgre", name: "Uncompahgre National Forest", kind: "National forest", note: "Ouray sits in the Grand Mesa, Uncompahgre and Gunnison National Forests. Confirm current road and trail status with USFS.", lat: 38.0228, lon: -107.6714, url: "https://www.fs.usda.gov/r02/gmug", source: "USFS GMUG", sourceUrl: "https://www.fs.usda.gov/r02/gmug" },
+    { id: "onp-sanjuan", name: "San Juan National Forest", kind: "National forest", note: "National forest south of Ouray toward Silverton, including Ice Lake and other high-country trails.", lat: 37.8119, lon: -107.6645, url: "https://www.fs.usda.gov/r02/sanjuan", source: "USFS San Juan National Forest", sourceUrl: "https://www.fs.usda.gov/r02/sanjuan" },
+    { id: "onp-blackcanyon", name: "Black Canyon of the Gunnison National Park", kind: "National park", note: "South Rim visitor area, about 37 miles north of Ouray. Entrance fee may apply.", lat: 38.5548, lon: -107.6866, url: "https://www.nps.gov/blca/", source: "NPS Black Canyon of the Gunnison", sourceUrl: "https://www.nps.gov/blca/" },
+    { id: "onp-curecanti", name: "Curecanti National Recreation Area", kind: "National recreation area", note: "NPS recreation area on Blue Mesa and nearby reservoirs, about 34 miles from Ouray.", lat: 38.4524429, lon: -107.3694713, url: "https://www.nps.gov/cure/", source: "NPS Curecanti National Recreation Area", sourceUrl: "https://www.nps.gov/cure/" }
+  ];
+  var LAKES = [
+    { id: "olk-ridgway", name: "Ridgway Reservoir", kind: "Lake / fishing", note: "Reservoir inside Ridgway State Park, with boating and fishing access through Colorado Parks and Wildlife.", lat: 38.23, lon: -107.75, url: "https://cpw.state.co.us/state-parks/ridgway-state-park", source: "Colorado Parks and Wildlife", sourceUrl: "https://cpw.state.co.us/state-parks/ridgway-state-park" },
+    { id: "olk-sancristobal", name: "Lake San Cristobal", kind: "Lake / fishing", note: "Natural lake near Lake City, about 21 miles from Ouray, along the Alpine Loop approach.", lat: 37.9710396, lon: -107.2901803, url: "https://www.visitouray.com/off-roading", source: "Visit Ouray / Hinsdale County area listing", sourceUrl: "https://www.visitouray.com/off-roading" }
+  ];
+  var HIKING_AREAS = [
+    { id: "oh-perimeter", name: "Ouray Perimeter Trail", kind: "Hiking area", note: "About 5.6 miles around town, often started near the visitor center.", lat: 38.0228, lon: -107.6735, url: "https://ouraytrails.org/city-ouray-trails/perimeter-trail/", source: "Ouray Trails Group", sourceUrl: "https://ouraytrails.org/city-ouray-trails/perimeter-trail/" },
+    { id: "oh-box", name: "Box Canyon Falls Park", kind: "Hiking area", note: "City of Ouray park with a short walk to the waterfall on the south edge of town.", lat: 38.0192, lon: -107.6786, url: "https://www.visitouray.com/hiking", source: "City of Ouray / Visit Ouray", sourceUrl: "https://www.visitouray.com/hiking" },
+    { id: "oh-cascade", name: "Cascade Falls Park", kind: "Hiking area", note: "Short walk from Cascade Falls Park at the east end of 8th Avenue.", lat: 38.0289, lon: -107.6684, url: "https://www.cityofouray.com/city_offices/city_resources/cascade_waterfalls.php", source: "City of Ouray", sourceUrl: "https://www.cityofouray.com/city_offices/city_resources/cascade_waterfalls.php" },
+    { id: "oh-icelake", name: "Ice Lake Trail", kind: "Hiking area", note: "San Juan National Forest Trail #505 near Silverton, a steep alpine hike.", lat: 37.8075, lon: -107.7740, url: "https://www.fs.usda.gov/r02/sanjuan/recreation/trails/ice-lake-trail", source: "USFS San Juan National Forest", sourceUrl: "https://www.fs.usda.gov/r02/sanjuan/recreation/trails/ice-lake-trail" },
+    { id: "oh-bearcreek", name: "Bear Creek Trail", kind: "Hiking area", note: "Trailhead about 2.5 miles south of Ouray on US 550.", lat: 38.0005, lon: -107.6865, url: "https://www.visitouray.com/hiking", source: "Visit Ouray", sourceUrl: "https://www.visitouray.com/hiking" }
+  ];
   return {
     id: "ouray",
     label: "Ouray",
@@ -93,6 +117,11 @@ window.TT_PACK_OURAY = (function () {
     ITEMS: ITEMS,
     QUICKSTOPS: QUICKSTOPS,
     CAMPS: CAMPS,
+    OFFROAD: OFFROAD,
+    STATE_PARKS: STATE_PARKS,
+    NATIONAL_PARKS: NATIONAL_PARKS,
+    LAKES: LAKES,
+    HIKING_AREAS: HIKING_AREAS,
     COMMENTS: {},
     trailsGeo: null
   };

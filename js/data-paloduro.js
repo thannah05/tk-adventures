@@ -47,6 +47,24 @@ window.TT_PACK_PALODURO = (function () {
   var CAMPS = [
     { id: "pc-park", type: "camp", name: "Palo Duro Canyon State Park campgrounds", note: "TPWD developed and primitive sites; reserve through Texas State Parks", lat: 34.9847, lon: -101.7020 }
   ];
+
+  var OFFROAD = [
+    { id: "po-merus", name: "MERUS Adventure Park", kind: "4WD park", note: "Private 4WD park at 4510 County Road 9, Claude. ATVs and SxS are not allowed. Palo Duro Canyon State Park itself does not allow off-roading.", lat: 34.9544189, lon: -101.4686016, url: "https://www.merusadventurepark.com/", source: "MERUS Adventure Park", sourceUrl: "https://www.merusadventurepark.com/" }
+  ];
+  var STATE_PARKS = [
+    { id: "psp-paloduro", name: "Palo Duro Canyon State Park", kind: "State park", note: "Texas state park in the canyon east of Canyon. Hiking, camping, and scenic drives; no off-roading in the park. Entrance fee.", lat: 34.9847, lon: -101.7020, url: "https://tpwd.texas.gov/state-parks/palo-duro-canyon", source: "Texas Parks and Wildlife", sourceUrl: "https://tpwd.texas.gov/state-parks/palo-duro-canyon" },
+    { id: "psp-caprock", name: "Caprock Canyons State Park & Trailway", kind: "State park", note: "Texas state park near Quitaque, about 52 miles from Palo Duro Canyon, so it appears inside a 75-mile current-location radius but not a 50-mile search from the canyon.", lat: 34.4445119, lon: -101.0534766, url: "https://tpwd.texas.gov/state-parks/caprock-canyons", source: "Texas Parks and Wildlife", sourceUrl: "https://tpwd.texas.gov/state-parks/caprock-canyons" }
+  ];
+  var NATIONAL_PARKS = [
+    { id: "pnp-alibates", name: "Alibates Flint Quarries National Monument", kind: "National monument", note: "Texas's first national monument, about 41 miles north of Palo Duro Canyon. Ranger-led tours may require a reservation.", lat: 35.58222, lon: -101.67342, url: "https://www.nps.gov/alfl/", source: "NPS Alibates Flint Quarries", sourceUrl: "https://www.nps.gov/alfl/" },
+    { id: "pnp-meredith", name: "Lake Meredith National Recreation Area", kind: "National recreation area", note: "NPS recreation area on Lake Meredith near Fritch, about 45 miles from Palo Duro Canyon, with boating, fishing, and camping.", lat: 35.639132, lon: -101.60472, url: "https://www.nps.gov/lamr/", source: "NPS Lake Meredith National Recreation Area", sourceUrl: "https://www.nps.gov/lamr/" }
+  ];
+  var LAKES = [
+    { id: "plk-meredith", name: "Lake Meredith", kind: "Lake / fishing", note: "Reservoir inside Lake Meredith National Recreation Area, north of Amarillo. Confirm licenses and boat ramp status.", lat: 35.639132, lon: -101.60472, url: "https://www.nps.gov/lamr/", source: "NPS Lake Meredith National Recreation Area", sourceUrl: "https://www.nps.gov/lamr/" }
+  ];
+  var HIKING_AREAS = [
+    { id: "ph-lighthouse", name: "Lighthouse Trail", kind: "Hiking area", note: "The park's signature hike, 2.8 miles one way to the Lighthouse hoodoo.", lat: 34.9508, lon: -101.6825, url: "https://tpwd.texas.gov/state-parks/palo-duro-canyon", source: "Texas Parks and Wildlife, Palo Duro Canyon State Park", sourceUrl: "https://tpwd.texas.gov/state-parks/palo-duro-canyon" }
+  ];
   return {
     id: "paloduro",
     label: "Palo Duro Canyon",
@@ -71,6 +89,11 @@ window.TT_PACK_PALODURO = (function () {
     ITEMS: ITEMS,
     QUICKSTOPS: QUICKSTOPS,
     CAMPS: CAMPS,
+    OFFROAD: OFFROAD,
+    STATE_PARKS: STATE_PARKS,
+    NATIONAL_PARKS: NATIONAL_PARKS,
+    LAKES: LAKES,
+    HIKING_AREAS: HIKING_AREAS,
     COMMENTS: {},
     trailsGeo: {}
   };

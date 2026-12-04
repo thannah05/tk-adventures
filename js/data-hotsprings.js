@@ -50,6 +50,30 @@ window.TT_PACK_HOTSPRINGS = (function () {
   var CAMPS = [
     { id: "hsc-gulpha", type: "camp", name: "Gulpha Gorge Campground", note: "National Park Service campground with trail access", lat: 34.5244601, lon: -93.0365240 }
   ];
+
+  var OFFROAD = [
+    { id: "ho-wolfpen", name: "Wolf Pen Gap OHV Trails", kind: "OHV area", note: "Official USFS OHV complex in the Ouachita National Forest near Mena, about 55 miles west of Hot Springs. Seasonal; typically early March through October 31, plus listed holidays. Appears inside a 75-mile current-location radius, not a 50-mile search from downtown.", lat: 34.452467, lon: -94.027031, url: "https://www.fs.usda.gov/r08/ouachita/recreation/wolf-pen-gap", source: "USFS Ouachita National Forest", sourceUrl: "https://www.fs.usda.gov/r08/ouachita/recreation/wolf-pen-gap" }
+  ];
+  var STATE_PARKS = [
+    { id: "hsp-catherine", name: "Lake Catherine State Park", kind: "State park", note: "Arkansas state park on Lake Catherine, about 9 miles from Hot Springs, at 1200 Catherine Park Road.", lat: 34.4379216, lon: -92.9179984, url: "https://www.arkansasstateparks.com/parks/lake-catherine-state-park", source: "Arkansas State Parks", sourceUrl: "https://www.arkansasstateparks.com/parks/lake-catherine-state-park" },
+    { id: "hsp-ouachita", name: "Lake Ouachita State Park", kind: "State park", note: "Arkansas state park on Lake Ouachita at 5451 Mountain Pine Road, about 10 miles from Hot Springs.", lat: 34.6180258, lon: -93.1800403, url: "https://www.arkansasstateparks.com/parks/lake-ouachita-state-park", source: "Arkansas State Parks", sourceUrl: "https://www.arkansasstateparks.com/parks/lake-ouachita-state-park" },
+    { id: "hsp-degray", name: "DeGray Lake Resort State Park", kind: "State park", note: "Arkansas state park and resort on DeGray Lake, about 19 miles south of Hot Springs.", lat: 34.2457469, lon: -93.1479064, url: "https://www.arkansasstateparks.com/parks/degray-lake-resort-state-park", source: "Arkansas State Parks", sourceUrl: "https://www.arkansasstateparks.com/parks/degray-lake-resort-state-park" },
+    { id: "hsp-petitjean", name: "Petit Jean State Park", kind: "State park", note: "Arkansas's first state park, about 44 miles northeast of Hot Springs.", lat: 35.1289589, lon: -92.9194190, url: "https://www.arkansasstateparks.com/parks/petit-jean-state-park", source: "Arkansas State Parks", sourceUrl: "https://www.arkansasstateparks.com/parks/petit-jean-state-park" }
+  ];
+  var NATIONAL_PARKS = [
+    { id: "hnp-hotsprings", name: "Hot Springs National Park", kind: "National park", note: "National park in downtown Hot Springs, including Bathhouse Row and the surrounding mountain trails.", lat: 34.5136, lon: -93.0535, url: "https://www.nps.gov/hosp/", source: "NPS Hot Springs National Park", sourceUrl: "https://www.nps.gov/hosp/" },
+    { id: "hnp-ouachita", name: "Ouachita National Forest", kind: "National forest", note: "National forest west of Hot Springs, including the Wolf Pen Gap OHV complex and many hiking trails.", lat: 34.5038, lon: -93.4, url: "https://www.fs.usda.gov/r08/ouachita", source: "USFS Ouachita National Forest", sourceUrl: "https://www.fs.usda.gov/r08/ouachita" }
+  ];
+  var LAKES = [
+    { id: "hlk-hamilton", name: "Lake Hamilton", kind: "Lake / fishing", note: "Public reservoir on the southern edge of Hot Springs, used for boating and fishing. Confirm licenses and access points.", lat: 34.425335, lon: -93.088864, url: "https://www.hotsprings.org/", source: "Visit Hot Springs", sourceUrl: "https://www.hotsprings.org/" },
+    { id: "hlk-catherine", name: "Lake Catherine", kind: "Lake / fishing", note: "Reservoir at Lake Catherine State Park, about 9 miles from Hot Springs, with a marina and fishing access.", lat: 34.4379216, lon: -92.9179984, url: "https://www.arkansasstateparks.com/parks/lake-catherine-state-park", source: "Arkansas State Parks", sourceUrl: "https://www.arkansasstateparks.com/parks/lake-catherine-state-park" },
+    { id: "hlk-ouachita", name: "Lake Ouachita", kind: "Lake / fishing", note: "Arkansas's largest lake, reached from Lake Ouachita State Park and surrounding public lands.", lat: 34.6180258, lon: -93.1800403, url: "https://www.arkansasstateparks.com/parks/lake-ouachita-state-park", source: "Arkansas State Parks", sourceUrl: "https://www.arkansasstateparks.com/parks/lake-ouachita-state-park" }
+  ];
+  var HIKING_AREAS = [
+    { id: "hh-sunset", name: "Sunset Trail", kind: "Hiking area", note: "The longest official trail in Hot Springs National Park, often split into West Mountain, Sugarloaf Mountain, and Stonebridge Road sections.", lat: 34.5244601, lon: -93.0365240, url: "https://www.nps.gov/hosp/planyourvisit/trails.htm", source: "NPS Hot Springs National Park", sourceUrl: "https://www.nps.gov/hosp/planyourvisit/trails.htm" },
+    { id: "hh-northwoods", name: "Northwoods Trails", kind: "Hiking area", note: "Municipal trail system, including the Waterworks area at 300 Pineland Drive.", lat: 34.5357488, lon: -93.0633206, url: "https://www.hotsprings.org/maps/northwoods/", source: "Visit Hot Springs", sourceUrl: "https://www.hotsprings.org/maps/northwoods/" },
+    { id: "hh-caddobend", name: "Caddo Bend Trail", kind: "Hiking area", note: "About 4 miles at Lake Ouachita State Park, around the Point 50 peninsula.", lat: 34.6180258, lon: -93.1800403, url: "https://www.arkansasstateparks.com/parks/lake-ouachita-state-park", source: "Arkansas State Parks, Lake Ouachita State Park", sourceUrl: "https://www.arkansasstateparks.com/parks/lake-ouachita-state-park" }
+  ];
   return {
     id: "hotsprings",
     label: "Hot Springs",
@@ -74,6 +98,11 @@ window.TT_PACK_HOTSPRINGS = (function () {
     ITEMS: ITEMS,
     QUICKSTOPS: QUICKSTOPS,
     CAMPS: CAMPS,
+    OFFROAD: OFFROAD,
+    STATE_PARKS: STATE_PARKS,
+    NATIONAL_PARKS: NATIONAL_PARKS,
+    LAKES: LAKES,
+    HIKING_AREAS: HIKING_AREAS,
     COMMENTS: {},
     trailsGeo: {}
   };
