@@ -3,6 +3,11 @@
   "use strict";
   var D = window.TT_DATA, G = window.TT_GPX;
   var $ = function (id) { return document.getElementById(id); };
+  function setSum(id, text) { var n = $(id); if (n) n.textContent = text; }
+  function nameList(arr, n) {
+    var names = arr.slice(0, n).map(function (x) { return x.name.split("&")[0].trim(); });
+    return names.join(", ") + (arr.length > n ? "…" : "");
+  }
 
   var MODES = {
     jeep: { label: "Trails and Crawling", fileSlug: "trails-and-crawling", note: "Builds a route from your hotel or camp to the trailheads, for areas with no cell service such as Engineer Pass and Cinnamon Pass." },
@@ -138,6 +143,8 @@
     $("breweries").innerHTML = D.BREWERIES.map(function (b, i) {
       return '<div class="row"><span class="num">' + (i + 1) + '</span><div><div class="place">' + b.name + '</div><div class="meta">' + b.town + " &middot; " + b.note + '</div></div><span class="score">&#9733; ' + b.rating.toFixed(1) + "</span></div>";
     }).join("");
+    setSum("eat-sum", "Top " + D.RESTAURANTS.length + " · " + nameList(D.RESTAURANTS, 2));
+    setSum("brew-sum", D.BREWERIES.length + " picks · " + nameList(D.BREWERIES, 2));
   }
 
   function tagClass(t) {
@@ -147,7 +154,8 @@
 
   function renderStay(ranked) {
     var acts = enabledActs();
-    $("stay-sub").textContent = acts.length ? "Matched to " + acts.length + " activit" + (acts.length === 1 ? "y" : "ies") : "Pick activities to rank";
+    var best = ranked[0] && ranked[0].l ? ranked[0].l.name.split("&")[0].trim() : "your stay";
+    setSum("stay-sum", acts.length ? "Best fit · " + best : "Pick activities to rank stays");
     var show = ranked.slice(0, 4);
     $("stay").innerHTML = show.map(function (r, i) {
       var l = r.l;
@@ -173,10 +181,10 @@
     $("snap-bar").style.width = Math.round(earned / D.HEADLINE.length * 100) + "%";
     if (!on) {
       box.innerHTML = '<div class="empty">Turn on <b>Off-road trails</b> to see badge trails and pins on the map.</div>';
-      $("trails-sub").textContent = "Off-road trails is off";
+      setSum("trails-sum", "Off-road trails is off");
       return;
     }
-    $("trails-sub").textContent = "Headline five · tap for comments";
+    setSum("trails-sum", D.HEADLINE.length + " headline trails · " + earned + " of " + D.HEADLINE.length + " earned");
     var sec = D.TRAILS.filter(function (t) { return !t.headline; });
     box.innerHTML = D.HEADLINE.map(function (t) { return trailRow(t, false); }).join("") +
       '<div class="sec-h">Also nearby</div>' + sec.map(function (t) { return trailRow(t, true); }).join("");
@@ -194,10 +202,9 @@
 
   function renderPlan(days) {
     var len = LENGTHS[state.length];
-    $("plan-title").textContent = len.label + " plan";
     var stops = 0;
     days.forEach(function (d) { stops += d.slots.length; });
-    $("plan-sub").textContent = len.text + " · " + stops + " stops";
+    setSum("plan-sum", len.label + " plan · " + len.text + " · " + stops + " stops");
     $("snap-trip").textContent = len.text;
     $("snap-stops").textContent = stops;
     if (!enabledActs().length) {
@@ -230,6 +237,8 @@
     var on = state.mode === "overland";
     card.hidden = !on;
     if (!on) return;
+    var nStops = D.QUICKSTOPS.length + D.CAMPS.length;
+    setSum("overland-sum", nStops + " stops · fuel, water, camps, and more");
     var groups = ["fuel", "water", "food", "air", "trash"];
     var h = groups.map(function (g) {
       var items = D.QUICKSTOPS.filter(function (q) { return q.type === g; });

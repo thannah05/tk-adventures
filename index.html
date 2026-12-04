@@ -126,37 +126,61 @@
         </div>
       </section>
 
-      <div class="grid">
-        <article class="card" id="eat-card">
-          <div class="card-head"><h2><span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M5 1.5v7M5 8.5c0 1.2-.8 2-2 2-1 0-1.5.6-1.5 1.5v2.5M5 1.5c.8 1.2.8 2.4 0 3.6M10 1.5v9c0 1.2.7 2 2 2h.5v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>Restaurants</h2><span class="more">Top 5</span></div>
-          <div class="list" id="restaurants"></div>
-        </article>
+      <div class="results" id="results">
+        <details class="acc" id="eat-card" open>
+          <summary class="acc-head">
+            <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M5 1.5v7M5 8.5c0 1.2-.8 2-2 2-1 0-1.5.6-1.5 2v1.5M5 1.5c.8 1.2.8 2.4 0 3.6M10 1.5v9c0 1.2.7 2 2 2h.5v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+            <span class="acc-titles"><span class="acc-title">Restaurants</span><span class="acc-sum" id="eat-sum">Top 5</span></span>
+            <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="acc-body list" id="restaurants"></div>
+        </details>
 
-        <article class="card" id="brew-card">
-          <div class="card-head"><h2><span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3.5 5h7v7.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5V5ZM10.5 6.5h1.2a1.3 1.3 0 0 1 1.3 1.3v1.4a1.3 1.3 0 0 1-1.3 1.3h-1.2M3.5 5c0-1.4 1-2.2 2-2.2.5-.8 2-.8 2.5 0 1 0 2.5.8 2.5 2.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Breweries</h2><span class="more">Top picks</span></div>
-          <div class="list" id="breweries"></div>
-        </article>
+        <details class="acc" id="brew-card">
+          <summary class="acc-head">
+            <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3.5 5h7v7.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5V5ZM10.5 6.5h1.2a1.3 1.3 0 0 1 1.3 1.3v1.4a1.3 1.3 0 0 1-1.3 1.3h-1.2M3.5 5c0-1.4 1-2.2 2-2.2.5-.8 2-.8 2.5 0 1 0 2.5.8 2.5 2.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="acc-titles"><span class="acc-title">Breweries</span><span class="acc-sum" id="brew-sum">Top picks</span></span>
+            <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="acc-body list" id="breweries"></div>
+        </details>
 
-        <article class="card" id="stay-card">
-          <div class="card-head"><h2><span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.4 8.4 8 3.2l5.6 5.2M4.2 8v5.2h7.6V8M7 13.2v-3.1h2v3.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Stay</h2><span class="more" id="stay-sub">Matched to your activities</span></div>
-          <div class="stay" id="stay"></div>
-        </article>
+        <details class="acc" id="stay-card">
+          <summary class="acc-head">
+            <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.4 8.4 8 3.2l5.6 5.2M4.2 8v5.2h7.6V8M7 13.2v-3.1h2v3.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="acc-titles"><span class="acc-title">Stay</span><span class="acc-sum" id="stay-sum">Matched to your activities</span></span>
+            <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="acc-body stay" id="stay"></div>
+        </details>
 
-        <article class="card" id="trails-card">
-          <div class="card-head"><h2><span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6.6" r="4.6" stroke="currentColor" stroke-width="1.5"/><path d="m6.2 6.7 1.3 1.4 2.6-2.8M5.8 10.8l-1 3.4L8 12.8l3.2 1.4-1-3.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Trails &amp; Badges</h2><span class="more" id="trails-sub">Headline five</span></div>
-          <div class="list" id="trails"></div>
-        </article>
+        <details class="acc" id="plan-card">
+          <summary class="acc-head">
+            <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 12.5 6.2 6.8l2.4 3.3 2.6-4.9L14 12.5H2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+            <span class="acc-titles"><span class="acc-title">Activities</span><span class="acc-sum" id="plan-sum">Weekend plan</span></span>
+            <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="acc-body plan" id="plan"></div>
+        </details>
+
+        <details class="acc" id="trails-card">
+          <summary class="acc-head">
+            <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6.6" r="4.6" stroke="currentColor" stroke-width="1.5"/><path d="m6.2 6.7 1.3 1.4 2.6-2.8M5.8 10.8l-1 3.4L8 12.8l3.2 1.4-1-3.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="acc-titles"><span class="acc-title">Trails &amp; Badges</span><span class="acc-sum" id="trails-sum">Headline five</span></span>
+            <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="acc-body list" id="trails"></div>
+        </details>
+
+        <details class="acc overland" id="overland-card" hidden>
+          <summary class="acc-head">
+            <span class="ico ico-camp" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M1.5 13.5 8 3l6.5 10.5H1.5ZM8 3v10.5M5.5 13.5 8 9.5l2.5 4" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
+            <span class="acc-titles"><span class="acc-title">Overland quick stops</span><span class="acc-sum" id="overland-sum">Fuel, water, camps</span></span>
+            <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="acc-body ov-grid" id="overland"></div>
+        </details>
       </div>
-
-      <article class="card wide" id="plan-card">
-        <div class="card-head"><h2><span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 12.5 6.2 6.8l2.4 3.3 2.6-4.9L14 12.5H2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>Activities &middot; <span id="plan-title">Weekend plan</span></h2><span class="more" id="plan-sub">2 days</span></div>
-        <div class="plan" id="plan"></div>
-      </article>
-
-      <article class="card wide overland" id="overland-card" hidden>
-        <div class="card-head"><h2><span class="ico ico-camp" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M1.5 13.5 8 3l6.5 10.5H1.5ZM8 3v10.5M5.5 13.5 8 9.5l2.5 4" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>Overland layer &middot; quick stops &amp; camps</h2><span class="more">Shown on the map</span></div>
-        <div class="ov-grid" id="overland"></div>
-      </article>
 
       <section class="card wide gpx" id="gpx-panel" aria-label="GPX export">
         <div class="card-head"><h2><span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M4.8 7.2 8 10.4l3.2-3.2M2.5 13h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>GPX export</h2><span class="more" id="gpx-mode-label">Trails and Crawling</span></div>
