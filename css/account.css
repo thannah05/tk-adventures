@@ -1,18 +1,18 @@
 /* TK Adventures accounts. Only used when Supabase keys are set in js/config.js. */
-.acct-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:190px;cursor:pointer;border:1px solid rgba(255,250,240,.38);background:rgba(255,250,240,.1);color:#fff8ea;font:600 13px var(--font);padding:8px 14px 8px 8px;border-radius:999px;min-height:40px;-webkit-tap-highlight-color:transparent}
-.acct-btn:hover{background:rgba(255,250,240,.2)}
+.acct-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:190px;cursor:pointer;border:1px solid rgba(255,255,255,.38);background:rgba(255,255,255,.1);color:var(--t-on-dark-hi);font:600 13px var(--font);padding:8px 14px 8px 8px;border-radius:999px;min-height:40px;-webkit-tap-highlight-color:transparent}
+.acct-btn:hover{background:rgba(255,255,255,.2)}
 .acct-btn:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px}
 .acct-btn:disabled{opacity:.6;cursor:default}
-.acct-btn:not(.in){background:linear-gradient(180deg,#f6d56a,#d4a017);color:#3a2c08;border-color:#c49212;max-width:none;padding:8px 16px;font-weight:700}
-.acct-btn:not(.in):hover{filter:brightness(1.05);background:linear-gradient(180deg,#f6d56a,#d4a017)}
+.acct-btn:not(.in){background:linear-gradient(180deg,var(--t-red-hi),var(--t-red));color:var(--t-black);border-color:var(--t-red-dark);max-width:none;padding:8px 16px;font-weight:700}
+.acct-btn:not(.in):hover{filter:brightness(1.05);background:linear-gradient(180deg,var(--t-red-hi),var(--t-red))}
 .acct-btn:not(.in) .acct-btn-av{display:none}
-.acct-btn-av{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;background:rgba(255,250,240,.18);font-size:11px;font-weight:700}
-.acct-btn.in .acct-btn-av{background:var(--gold-bright);color:#3a2c08}
+.acct-btn-av{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;background:rgba(255,255,255,.18);font-size:11px;font-weight:700}
+.acct-btn.in .acct-btn-av{background:var(--gold-bright);color:var(--t-black)}
 .acct-btn-av img{width:100%;height:100%;object-fit:cover;display:block}
 .acct-btn-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 body.acct-open{overflow:hidden}
-.acct-overlay{position:fixed;inset:0;z-index:5000;background:rgba(18,26,22,.62);display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow-y:auto}
+.acct-overlay{position:fixed;inset:0;z-index:5000;background:rgba(14,14,14,.62);display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow-y:auto}
 .acct-panel{width:min(560px,100%);background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);color:var(--ink);padding:20px 20px 22px;outline:none}
 .acct-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
 .acct-head h2{font-family:var(--display);font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
@@ -23,7 +23,7 @@ body.acct-open{overflow:hidden}
 .acct-panel label{display:block;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin:12px 0 5px}
 .acct-panel input[type=text],.acct-panel input[type=password],.acct-panel input[type=number],.acct-panel textarea{width:100%;font:500 14px var(--font);color:var(--ink);background:var(--paper-2);border:1.5px solid var(--line-strong);border-radius:9px;padding:9px 11px;outline:none}
 .acct-panel textarea{resize:vertical}
-.acct-panel input:focus,.acct-panel textarea:focus{border-color:var(--rust);box-shadow:0 0 0 3px rgba(181,82,42,.16)}
+.acct-panel input:focus,.acct-panel textarea:focus{border-color:var(--rust);box-shadow:0 0 0 3px rgba(200,16,46,.16)}
 .acct-form .btn{margin-top:14px;width:100%}
 .acct-sec{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
 .acct-sec h3{font-family:var(--display);font-size:18px;font-weight:600}
@@ -44,8 +44,8 @@ body.acct-open{overflow:hidden}
 .acct-chip:has(input:focus-visible){outline:2px solid var(--pine-mid);outline-offset:2px}
 .acct-chip input{accent-color:var(--pine-mid)}
 .acct-status{min-height:18px;font-size:12.5px;margin-top:8px;color:var(--ink-soft)}
-.acct-status.ok{color:#2a6a3a}
-.acct-status.err{color:#a3321b}
+.acct-status.ok{color:var(--t-char-2)}
+.acct-status.err{color:var(--t-red-text)}
 .acct-list{list-style:none;margin-top:10px;display:flex;flex-direction:column;gap:8px}
 .acct-empty{font-size:13px;color:var(--ink-mute);padding:6px 0}
 .acct-item{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -54,7 +54,7 @@ body.acct-open{overflow:hidden}
 .acct-item-main span{font-size:12px;color:var(--ink-soft)}
 .acct-item-btns{display:flex;gap:6px;flex-wrap:wrap}
 .acct-item .btn.sm{width:auto}
-.acct-item .btn.danger.armed{background:#a3321b;color:#fff;border-color:#a3321b}
+.acct-item .btn.danger.armed{background:var(--t-red-text);color:#fff;border-color:var(--t-red-text)}
 .acct-foot{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;display:flex;justify-content:flex-end}
 @media (max-width:560px){
   .acct-btn{padding:8px 14px;min-height:40px;min-width:44px}

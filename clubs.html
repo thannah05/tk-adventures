@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Club events · TK Adventures</title>
+  <meta name="description" content="Verified off-road and outdoors clubs near the researched areas, with dated upcoming events." />
+  <link rel="canonical" href="https://thannah05.github.io/tk-adventures/clubs.html" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" href="assets/favicon.ico" sizes="48x48 32x32 16x16" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#1b1b1b" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://thannah05.github.io/tk-adventures/clubs.html" />
+  <meta property="og:title" content="Club events · TK Adventures" />
+  <meta property="og:description" content="Verified off-road and outdoors clubs near the researched areas, with dated upcoming events." />
+  <meta property="og:image" content="https://thannah05.github.io/tk-adventures/assets/og-image.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/account.css" />
+  <link rel="stylesheet" href="css/activity.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+</head>
+<body class="act-page" data-page="clubs">
+  <header class="top">
+    <div class="hero-photo" aria-hidden="true">
+      <picture>
+        <source type="image/webp" srcset="assets/engineer-pass-900.webp 900w, assets/engineer-pass-1920.webp 1920w" sizes="100vw" />
+        <img src="assets/engineer-pass-1920.jpg" srcset="assets/engineer-pass-900.jpg 900w, assets/engineer-pass-1920.jpg 1920w" sizes="100vw" alt="" width="1920" height="1080" />
+      </picture>
+    </div>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="top-bar">
+      <a class="brand" href="./" aria-label="TK Adventures home">
+        <img class="brand-logo" src="assets/logo.png" srcset="assets/logo.png 256w, assets/logo-512.png 512w" sizes="(max-width: 560px) 48px, 56px" width="56" height="56" alt="TK Adventures" />
+      </a>
+      <nav class="nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="planner.html">Plan</a>
+        <a href="offroad.html">Off-road</a>
+        <a href="overland.html">Overland</a>
+        <a href="hiking.html">Hiking</a>
+        <a href="camping.html">Camping</a>
+        <a class="active" aria-current="page" href="clubs.html">Clubs</a>
+      </nav>
+      <div class="head-right">
+        <span class="beta-chip">Beta</span>
+        <button type="button" class="acct-btn" id="acct-btn" aria-haspopup="dialog" aria-controls="acct-panel" aria-label="Log in">
+          <span class="acct-btn-av" aria-hidden="true"></span>
+          <span class="acct-btn-txt">Log in</span>
+        </button>
+      </div>
+    </div>
+    <p class="hero-credit">
+      Photo: <a href="https://commons.wikimedia.org/wiki/File:Engineer_Mountain,_Pass.jpg">Engineer Pass</a>
+      by Larry Lamsa, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. Cropped and resized.
+    </p>
+  </header>
+
+  <nav class="act-tabs" aria-label="Activities">
+    <a href="offroad.html">Off-road</a>
+    <a href="overland.html">Overland</a>
+    <a href="hiking.html">Hiking</a>
+    <a href="camping.html">Camping</a>
+    <a class="on" aria-current="page" href="clubs.html">Clubs</a>
+  </nav>
+
+  <main class="act-wrap" id="main">
+    <section class="card act-hero">
+      <div class="kicker">Clubs</div>
+      <h1>Club events near <span id="act-where">your search</span></h1>
+      <p class="lede">Verified off-road and outdoors clubs near the researched areas, with dated upcoming events.</p>
+      <p class="act-placeholder"><b>Placeholder page.</b> Club Events is waiting on direction from Tyler. Until then it shows the verified clubs list below. Search a place to sort clubs by distance, or leave it empty to see every verified club.</p>
+      <form id="act-form" class="act-search" role="search" autocomplete="off">
+        <label class="sr-only" for="act-q">Destination</label>
+        <div class="dest">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.2" fill="currentColor" stroke="none"/></svg>
+          <input id="act-q" type="text" spellcheck="false" placeholder="City, or City, State (for example Roanoke, Texas)" />
+        </div>
+        <label class="sr-only" for="act-radius">Search radius</label>
+        <select id="act-radius">
+          <option value="25">25 mi</option>
+          <option value="50" selected>50 mi</option>
+          <option value="75">75 mi</option>
+          <option value="100">100 mi</option>
+        </select>
+        <button type="submit" class="btn">Search</button>
+        <button type="button" class="btn alt" id="act-geo">Use my location</button>
+      </form>
+      <p class="act-examples">Try <button type="button" class="text-link" data-example="Roanoke, Texas">Roanoke, Texas</button><button type="button" class="text-link" data-example="Ouray, CO">Ouray, CO</button><button type="button" class="text-link" data-example="Moab, UT">Moab, UT</button><button type="button" class="text-link" data-example="Hot Springs, AR">Hot Springs, AR</button></p>
+      <p class="act-alts" id="act-alts" hidden></p>
+      <p class="act-status" id="act-status" role="status" aria-live="polite" hidden></p>
+      <p class="act-honest">This page is a placeholder while the Club Events design is decided. It lists the clubs and event organizers we verified for Ouray, Moab, Palo Duro and Amarillo, and Hot Springs, each with a source for its dates.</p>
+    </section>
+
+    <div class="act-top">
+      <div class="card act-map-card">
+        <div id="act-map" role="application" aria-label="Map of results"></div>
+        <div class="act-legend"><span><i style="background:#0e0e0e"></i>Search center</span><span><i style="background:#c8102e"></i>Researched</span><span><i style="background:#3a3a3a"></i>OpenStreetMap result</span><span><i style="background:#8a8a8a"></i>Gas, food, parks</span><span><i style="background:#c8102e;border-radius:2px;height:4px;width:14px"></i>Mapped route line</span></div>
+      </div>
+      <section class="card" id="act-ess" aria-label="Closest gas, food, and parks"></section>
+    </div>
+
+    <div id="act-extra"></div>
+    <div id="act-results"></div>
+  </main>
+
+  <footer class="act-foot-wrap">
+    <p><strong>TK Adventures</strong> is a beta outdoors trip planner. Listings are a starting point, not recommendations. Map data and places &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL), via the Overpass API. Place search by Nominatim. Distances are straight-line miles, not driving distance.</p>
+    <p><a href="./">Home</a> &middot; <a href="planner.html">Trip planner</a> &middot; <a href="offroad.html">Off-road</a> &middot; <a href="overland.html">Overland</a> &middot; <a href="hiking.html">Hiking</a> &middot; <a href="camping.html">Camping</a> &middot; <a href="clubs.html">Clubs</a> &middot; <a href="https://github.com/thannah05/tk-adventures">GitHub</a></p>
+  </footer>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/radius.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/data-ouray.js"></script>
+  <script src="js/data-moab.js"></script>
+  <script src="js/data-paloduro.js"></script>
+  <script src="js/data-hotsprings.js"></script>
+  <script src="js/packs.js"></script>
+  <script src="js/dest.js"></script>
+  <script src="js/gpx.js"></script>
+  <script src="js/activity.js"></script>
+  <script src="js/act-pages.js"></script>
+  <script src="js/data-clubs.js"></script>
+  <script src="js/page-clubs.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/account.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+/* TK Adventures theme: black, charcoal, gray, and white like the TK logo, with red used sparingly
+   for buttons, links, active states, and key highlights. Every page loads this file last.
+   All colors in style.css, home.css, account.css, and activity.css point at these variables. */
+:root{
+  /* neutrals */
+  --t-black:#0e0e0e;--t-char:#1b1b1b;--t-char-2:#2b2b2b;--t-char-3:#3a3a3a;
+  --t-g1:#f1f1f1;--t-g2:#e9e9e9;--t-g3:#dcdcdc;
+  --t-on-dark:#ececec;--t-on-dark-hi:#ffffff;--t-on-dark-soft:#c4c4c4;
+  /* red accents (AA: --t-red and --t-link on white >= 5.5:1; --t-red-light on charcoal >= 5:1) */
+  --t-red:#c8102e;--t-red-hi:#d81b36;--t-red-dark:#9a0b22;--t-red-light:#ff6b7d;--t-red-line:#e3a1aa;
+  --t-red-text:#8f0b20;--t-red-tint:#fbecee;--t-red-tint-2:#f6dde1;--t-link:#b00d28;
+  /* names the older stylesheets use */
+  --bg:#e6e6e6;--paper:#f6f6f6;--paper-2:#ffffff;--ink:#111111;--ink-soft:#3b3b3b;--ink-mute:#575757;
+  --line:#d2d2d2;--line-strong:#a8a8a8;--pine:#151515;--pine-mid:#2a2a2a;--sage-soft:#ececec;
+  --rust:#c8102e;--rust-deep:#9a0b22;--gold:#c8102e;--gold-bright:#ff6b7d;
+  --shadow:0 1px 2px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.10);
+  --shadow-soft:0 1px 2px rgba(0,0,0,.05),0 4px 12px rgba(0,0,0,.06);
+  --font:"Outfit","Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+  --display:"Fraunces",Georgia,"Times New Roman",serif;
+  /* grain textures */
+  --t-grain-dark:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --t-grain-light:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+body{background-color:var(--bg);background-image:var(--t-grain-light),linear-gradient(180deg,#efefef 0,var(--bg) 240px);background-attachment:scroll}
+/* dark, textured bands: page headers, hero, modal heads */
+.top,.hero,.m-head{background-color:var(--t-char)}
+.top::after,.hero::after,.m-head::after{content:"";position:absolute;inset:0;background-image:var(--t-grain-dark);pointer-events:none;z-index:1;opacity:.9}
+.m-head{position:relative}
+.m-head>*{position:relative;z-index:2}
+.top .top-bar,.hero .top-bar,.hero .hero-copy,.top .hero-credit,.hero .hero-credit{z-index:3}
+.hero-photo img{filter:grayscale(1) contrast(1.1) brightness(.82)}
+.hero-shade{background:linear-gradient(180deg,rgba(8,8,8,.86) 0%,rgba(8,8,8,.42) 48%,rgba(8,8,8,.84) 100%)}
+.hero .hero-shade{background:linear-gradient(180deg,rgba(8,8,8,.8) 0%,rgba(8,8,8,.34) 42%,rgba(8,8,8,.9) 100%)}
+.brand-logo{box-shadow:0 0 0 1.5px rgba(255,255,255,.45),0 1px 6px rgba(0,0,0,.5)}
+/* primary buttons are red with white text */
+.btn.gold,a.btn.gold,.acct-btn:not(.in){background:linear-gradient(180deg,var(--t-red-hi),var(--t-red));color:#fff;border-color:var(--t-red-dark)}
+.btn.gold:hover,a.btn.gold:hover,.acct-btn:not(.in):hover{color:#fff;filter:brightness(1.08)}
+.btn{background:linear-gradient(180deg,var(--t-char-3),var(--t-char));color:#fff}
+.btn.alt{background:var(--paper-2);color:var(--ink);border:1px solid var(--line-strong)}
+.btn.alt:hover{border-color:var(--t-red);color:var(--t-red-text);filter:none}
+.btn:focus-visible,.act-chip:focus-visible,.act-tabs a:focus-visible{outline:2px solid var(--t-red);outline-offset:2px}
+.pick-n,.badge-chip .dot,.alert .star,.trail-leg .earned-mini{color:#fff}
+.beta-chip{background:var(--t-red-light);color:var(--t-black)}
+.sp-badge{background:var(--t-red-light);color:var(--t-black)}
+/* links */
+.src a,.text-link,.act-links a,.act-foot-wrap a,.home-foot a,.dest-help a,.act-info a,.act-note a,.c-note a,.foot a,.about-card a,.contact-card a{color:var(--t-link)}
+.text-link:hover,.text-link:focus-visible,.act-links a:hover,.src a:hover{color:var(--t-red-dark)}
+.hero-credit a{color:var(--t-red-light)}
+/* active states */
+.nav a.active,.nav a[aria-current]{background:rgba(255,255,255,.08);box-shadow:inset 0 -2px 0 var(--t-red-light);color:#fff}
+.act-tabs a{color:var(--ink);background:var(--paper-2)}
+.act-tabs a.on{background:var(--t-red);border-color:var(--t-red);color:#fff}
+.act-tabs a:hover:not(.on){border-color:var(--t-red)}
+.act-chip.on,.seg button.on,.seg button[aria-pressed=true]{background:var(--t-char);color:#fff;border-color:var(--t-char);box-shadow:inset 0 -2px 0 var(--t-red)}
+.act-sel.on{background:var(--t-red);border-color:var(--t-red);color:#fff}
+.kicker{color:var(--t-red)}
+.hero-copy .kicker,.m-head .kicker{color:var(--t-red-light)}
+.act-item.curated{border-color:var(--t-red-line);background:linear-gradient(180deg,#fff7f8,var(--paper-2))}
+.act-dist{background:var(--t-g2);border-color:var(--line-strong);color:var(--ink)}
+.act-status.ok{background:var(--t-g1);border-color:var(--line-strong);color:var(--ink);border-left:3px solid var(--t-char)}
+.act-status.warn,.act-status.err{border-left:3px solid var(--t-red)}
+.act-honest{background:var(--t-g1);border-color:var(--line-strong);color:var(--ink-soft)}
+.ap.yes{background:var(--t-g2);color:var(--ink);border-color:var(--line-strong)}
+.ap.no{background:var(--t-red-tint);color:var(--t-red-text);border-color:var(--t-red-line)}
+.ap.unk{color:var(--ink-mute)}
+/* map legend stays readable on both light and dark */
+.act-legend{background:var(--paper)}
+.leaflet-container a{color:var(--t-link)}
