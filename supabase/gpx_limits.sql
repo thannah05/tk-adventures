@@ -1,5 +1,5 @@
 -- TK Adventures: GPX upload/download limits by plan tier. Idempotent.
--- Free: 1 upload and 1 download per profile (lifetime). Pro: unlimited (price TBD, no payment yet).
+-- Free: 3 uploads and 3 downloads per profile (lifetime). Pro: unlimited (price TBD, no payment yet).
 -- To change the free limits, update public.tk_plan_limits (see the bottom) and the fallback
 -- GPX_FREE_UPLOADS / GPX_FREE_DOWNLOADS values in js/config.js (display only).
 
@@ -41,8 +41,8 @@ drop policy if exists "plan_limits_read" on public.tk_plan_limits;
 create policy "plan_limits_read" on public.tk_plan_limits for select to anon, authenticated using (true);
 revoke all on public.tk_plan_limits from anon, authenticated;
 grant select on public.tk_plan_limits to anon, authenticated;
-insert into public.tk_plan_limits (tier, gpx_uploads, gpx_downloads) values ('free', 1, 1), ('pro', null, null)
-  on conflict (tier) do nothing;   -- change free later with: update public.tk_plan_limits set gpx_uploads = 3, gpx_downloads = 3 where tier = 'free';
+insert into public.tk_plan_limits (tier, gpx_uploads, gpx_downloads) values ('free', 3, 3), ('pro', null, null)
+  on conflict (tier) do update set gpx_uploads = excluded.gpx_uploads, gpx_downloads = excluded.gpx_downloads;
 
 -- ---------------------------------------------------------------- usage (one row per counted event)
 create table if not exists public.gpx_usage (
