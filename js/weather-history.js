@@ -93,6 +93,7 @@ window.TT_WXH = (function () {
     var saved = ""; try { saved = localStorage.getItem(KEY) || ""; } catch (e) {}
     if (saved && parse(saved) && parse(saved) >= new Date(new Date().setHours(0, 0, 0, 0) - 864e5)) inp.value = saved;
     inp.min = iso(new Date());
+    if (inp.value && dest) update();
     inp.addEventListener("change", function () { try { localStorage.setItem(KEY, inp.value); } catch (e) {} update(); });
     var clr = $("trip-date-clear");
     if (clr) clr.addEventListener("click", function () { inp.value = ""; try { localStorage.removeItem(KEY); } catch (e) {} update(); });
