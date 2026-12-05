@@ -123,3 +123,6 @@ body.acct-open{overflow:hidden}
 .club-manage-card button.btn[type="submit"]:not(.alt),.club-manage-card .club-add-row .btn:not(.alt){background:linear-gradient(180deg,var(--t-red-hi),var(--t-red));color:#fff;border-color:var(--t-red-dark)}
 .club-manage-card .club-form-box>.btn:not(.alt):not([type="submit"]){background:linear-gradient(180deg,var(--t-red-hi),var(--t-red));color:#fff;border-color:var(--t-red-dark)}
 .club-signin a,.club-signin .text-link{color:var(--t-link,#b00d28);font-weight:600}
+.act-item h3 a{color:var(--ink);text-decoration:none}
+.act-item h3 a:hover,.act-item h3 a:focus-visible{text-decoration:underline;color:var(--t-red-text)}
+#club-start{background:linear-gradient(180deg,var(--t-red-hi),var(--t-red));color:#fff;border:1px solid var(--t-red-dark)}
