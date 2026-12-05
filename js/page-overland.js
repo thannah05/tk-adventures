@@ -51,7 +51,9 @@
     var pack = window.TT_PACKS && TT_PACKS.matchDest ? TT_PACKS.matchDest(S().dest) : null;
     if (pack) h += '<a class="btn alt sm" href="planner.html?dest=' + esc(pack.id) + '">Plan days in the trip planner (Overland mode)</a>';
     h += '</div><p class="act-mini" style="margin-top:8px">The GPX starts at your camp, runs each route in order (each route is turned to start at the end nearest the last point), adds straight connector lines between them (not road directions), and ends at your last-night camp. The three closest gas stations are added as waypoints.</p></div></section>';
+    h = h.replace('</div></section>', '</div><p class="gpx-quota" data-gpx-quota></p></section>');
     box.innerHTML = h;
+    if (window.TT_LIMITS) TT_LIMITS.paint();
   }
   function gpx() {
     var d = S().dest, items = sel.map(byId).filter(Boolean); if (!items.length) return;
@@ -87,7 +89,7 @@
     if (t.dataset.osel) { var i = sel.indexOf(t.dataset.osel); if (i >= 0) sel.splice(i, 1); else sel.push(t.dataset.osel); }
     else if (t.dataset.oup) { var u = Number(t.dataset.oup); if (u > 0) { var x = sel[u]; sel[u] = sel[u - 1]; sel[u - 1] = x; } }
     else if (t.dataset.orm) sel.splice(Number(t.dataset.orm), 1);
-    else if (t.dataset.ogpx) { gpx(); return; }
+    else if (t.dataset.ogpx) { if (window.TT_LIMITS) TT_LIMITS.guard("download", "overland route").then(function (ok) { if (ok) gpx(); }); else gpx(); return; }
     save(); A.renderGroups(); routeBox();
   });
   document.addEventListener("change", function (e) {

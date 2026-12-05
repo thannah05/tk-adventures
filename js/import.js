@@ -260,10 +260,21 @@
   function onFile(file) {
     if (!file) return;
     if (file.size > 25 * 1024 * 1024) { setStatus("That file is over 25 MB. Export a shorter route from onX Offroad.", "err"); return; }
-    var fr = new FileReader();
-    fr.onload = function () { load(String(fr.result), file.name); };
-    fr.onerror = function () { setStatus("Could not read that file.", "err"); };
-    fr.readAsText(file);
+    var go = function () {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var before = imp;
+        load(String(fr.result), file.name);
+        /* count the upload only when the file parsed and was loaded */
+        if (window.TT_LIMITS && imp && imp !== before) {
+          TT_LIMITS.guard("upload", file.name).then(function (ok) { if (!ok) clear(); });
+        }
+      };
+      fr.onerror = function () { setStatus("Could not read that file.", "err"); };
+      fr.readAsText(file);
+    };
+    if (window.TT_LIMITS) TT_LIMITS.canUpload().then(function (ok) { if (ok) go(); else { var f = document.getElementById("imp-file"); if (f) f.value = ""; } });
+    else go();
   }
   function tryLoadSample() {
     setStatus("Loading the sample…", "");
@@ -273,6 +284,10 @@
   }
   function clear() { imp = null; if (layer) layer.clearLayers(); renderPanel(); setStatus("Imported route removed.", ""); var f = document.getElementById("imp-file"); if (f) f.value = ""; api.rerender(); }
   function downloadNow() {
+    if (window.TT_LIMITS) { TT_LIMITS.guard("download", "imported route").then(function (ok) { if (ok) downloadNow2(); }); return; }
+    downloadNow2();
+  }
+  function downloadNow2() {
     var p = gpxPart(); if (!p) return;
     var part = p[0];
     var xml = window.TT_GPX.build({ name: "TK Adventures imported route: " + imp.name, desc: part.desc, wpts: part.wpts, routes: part.routes, tracks: part.tracks });

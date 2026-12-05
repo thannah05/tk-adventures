@@ -115,6 +115,12 @@
         </div>
 
         <div class="block">
+          <label class="field-label" for="trip-date">Trip start date</label>
+          <div class="trip-date-row"><input type="date" id="trip-date" class="trip-date" /><button type="button" class="btn alt" id="trip-date-clear">Clear</button></div>
+          <p class="field-hint">Optional. Shows typical weather for that time of year from the last 3 years.</p>
+        </div>
+
+        <div class="block">
           <span class="field-label" id="len-label">Trip length</span>
           <div class="seg" role="group" aria-labelledby="len-label" id="seg-length">
             <button type="button" data-len="weekend" class="on" aria-pressed="true">Weekend</button>
@@ -185,6 +191,8 @@
         </div>
         <p class="wx-foot" id="wx-foot"></p>
       </section>
+
+      <section class="wx-outlook wx-typical" id="wx-typical" aria-labelledby="wxh-title" hidden></section>
 
       <div class="results" id="results">
         <details class="acc" id="wx-now-card">
@@ -335,6 +343,7 @@
             <button type="button" class="btn alt" data-imp-sample="1">Try the sample (OpenStreetMap Alpine Loop, not an onX file)</button>
           </div>
           <p class="imp-status" id="imp-status" role="status"></p>
+          <p class="gpx-quota" data-gpx-quota></p>
           <div id="imp-result" aria-live="polite"></div>
         </div>
       </section>
@@ -360,6 +369,7 @@
             <div class="gpx-stats" id="gpx-stats"></div>
             <div class="gpx-actions" id="gpx-actions"></div>
             <p class="gpx-status" id="gpx-status" role="status"></p>
+            <p class="gpx-quota" data-gpx-quota></p>
             <p class="safety"><strong>Safety:</strong> routes are approximate and not for navigation. Always check road status, closures and weather, and carry an offline map you trust.</p>
           </div>
         </div>
@@ -446,8 +456,10 @@
   <script src="js/camps.js"></script>
   <script src="js/import.js"></script>
   <script src="js/weather.js"></script>
+  <script src="js/weather-history.js"></script>
   <script src="js/app.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/gpx-limits.js"></script>
   <script src="js/account.js"></script>
 </body>
 </html>

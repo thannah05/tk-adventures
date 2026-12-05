@@ -427,6 +427,7 @@
 
   function refreshWeather() {
     if (window.TT_WEATHER && state.dest) TT_WEATHER.start(state.dest.lat, state.dest.lon, destShort(state.dest));
+    if (window.TT_WXH && state.dest) TT_WXH.start(state.dest.lat, state.dest.lon, destShort(state.dest));
   }
 
   var destApplySeq = 0;
@@ -1426,6 +1427,12 @@
   }
 
   function onDownload(which) {
+    var files = current.files;
+    var lbl = which === "zip" ? current.slug + " zip" : which === "single" ? (files[0] && files[0].filename) : (files[Number(which)] && files[Number(which)].filename);
+    if (window.TT_LIMITS) { TT_LIMITS.guard("download", lbl || "planner gpx").then(function (ok) { if (ok) doDownload(which); }); return; }
+    doDownload(which);
+  }
+  function doDownload(which) {
     var files = current.files;
     if (which === "single") {
       download(new Blob([files[0].xml], { type: "application/gpx+xml" }), files[0].filename);

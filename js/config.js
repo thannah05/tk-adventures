@@ -15,3 +15,11 @@ var SUPABASE_URL = "https://wzfiregeeecuymziwjji.supabase.co";
 var SUPABASE_ANON_KEY = "sb_publishable_NnGT8BfNynXJK38dlLyvJw_geN0gWWn";
 window.TT_CONFIG.SUPABASE_URL = SUPABASE_URL;
 window.TT_CONFIG.SUPABASE_ANON_KEY = SUPABASE_ANON_KEY;
+
+/* GPX limits by plan. The database (supabase/gpx_limits.sql, table tk_plan_limits) is the source of truth for enforcement;
+   these two numbers are only the fallback text shown when the database cannot be reached.
+   To move the free plan from 1 to 3, change both here and the free row in tk_plan_limits. */
+window.TT_CONFIG.GPX_FREE_UPLOADS = 1;
+window.TT_CONFIG.GPX_FREE_DOWNLOADS = 1;
+window.TT_CONFIG.PRO_NAME = "TK Adventures Pro";
+window.TT_CONFIG.PRO_PRICE_TEXT = "Price coming soon";

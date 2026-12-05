@@ -117,3 +117,49 @@ body{background-color:var(--bg);background-image:var(--t-grain-light),linear-gra
   .dest-go-btn{min-height:40px}
   .int-chip{font-size:12px;padding:7px 11px}
 }
+
+/* GPX limits: quota line and upgrade prompt */
+.gpx-quota{font-size:12.5px;color:var(--ink-soft);margin:8px 0 0;padding:6px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--t-g1);line-height:1.4}
+.gpx-quota:empty{display:none}
+.gpx-quota.is-low{border-color:var(--t-red-line);background:var(--t-red-tint);color:var(--t-red-text)}
+.lim-overlay{position:fixed;inset:0;z-index:6000;background:rgba(14,14,14,.66);display:flex;align-items:center;justify-content:center;padding:16px}
+.lim-box{background-color:var(--t-char);background-image:var(--t-grain-dark);color:var(--t-on-dark);border:1px solid var(--t-char-3);border-radius:16px;max-width:30rem;width:100%;padding:22px 22px 18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.lim-box h2{font-family:var(--display);font-size:24px;font-weight:600;color:#fff;line-height:1.15;margin-bottom:10px}
+.lim-box p{font-size:14.5px;line-height:1.5;color:var(--t-on-dark-soft)}
+.lim-pro{margin-top:12px;padding:12px 14px;border:1px solid var(--t-red);border-radius:12px;background:rgba(200,16,46,.12)}
+.lim-pro b{font-size:16px;color:#fff;display:block}
+.lim-price{display:inline-block;margin:4px 0 6px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t-red-light);border:1.5px solid var(--t-red-light);padding:2px 9px;border-radius:999px}
+.lim-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
+.lim-actions .btn.alt{background:rgba(255,255,255,.1);color:var(--t-on-dark);border:1px solid rgba(255,255,255,.3);text-decoration:none}
+/* plans */
+.plans-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.plan-card{padding:22px;border-radius:16px}
+.plan-card h3{font-family:var(--display);font-size:24px;font-weight:600;margin-bottom:4px}
+.plan-card ul{margin:10px 0 0 18px;font-size:14.5px;line-height:1.6;color:var(--ink-soft)}
+.plan-card .plan-price{font-weight:700;font-size:14px;margin-bottom:6px}
+.plan-pro{background-color:var(--t-char);background-image:var(--t-grain-dark);border-color:var(--t-char-3);color:var(--t-on-dark)}
+.plan-pro h3{color:#fff}.plan-pro ul{color:var(--t-on-dark-soft)}.plan-pro .plan-price{color:var(--t-red-light)}
+@media (max-width:760px){.plans-row{grid-template-columns:1fr}.lim-actions{justify-content:stretch}.lim-actions .btn{flex:1}}
+
+/* typical weather (3-year average) */
+.trip-date-row{display:flex;gap:8px;align-items:center}
+.trip-date{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:14px}
+.trip-date-row .btn{padding:7px 12px;font-size:13px}
+.field-hint{font-size:12px;color:var(--ink-soft);margin-top:6px;line-height:1.4}
+.wx-typical{margin-top:14px}
+.wx-typical[hidden]{display:none}
+.wxh-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.wxh-head h2{font-size:20px}
+.wxh-badge{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border:1.5px solid var(--t-red-light);color:var(--t-red-light);padding:3px 10px;border-radius:999px;white-space:nowrap}
+.wxh-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.wxh-stat{padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;background:rgba(255,255,255,.06)}
+.wxh-stat b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.wxh-stat span{display:block;font-family:var(--display);font-size:26px;font-weight:600;line-height:1.2}
+.wxh-stat small{display:block;font-size:12px;line-height:1.35;opacity:.8}
+.wxh-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px}
+.wxh-table th,.wxh-table td{text-align:left;padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.15)}
+.wxh-table th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+@media (max-width:760px){.wxh-grid{grid-template-columns:1fr 1fr}.wxh-table{display:block;overflow-x:auto}}
+.wx-typical{background-color:var(--t-char);background-image:var(--t-grain-dark);border-color:var(--t-char-3);color:var(--t-on-dark)}
+.wx-typical h2{color:#fff}
+.wx-typical .wx-intro,.wx-typical .wx-foot{color:var(--t-on-dark-soft)}
