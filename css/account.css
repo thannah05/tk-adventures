@@ -126,3 +126,44 @@ body.acct-open{overflow:hidden}
 .act-item h3 a{color:var(--ink);text-decoration:none}
 .act-item h3 a:hover,.act-item h3 a:focus-visible{text-decoration:underline;color:var(--t-red-text)}
 #club-start{background:linear-gradient(180deg,var(--t-red-hi),var(--t-red));color:#fff;border:1px solid var(--t-red-dark)}
+
+/* club directory: collapsible, scrollable, filterable */
+.club-dir{padding-top:14px}
+.club-dir-sum{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;font-family:var(--display);font-size:22px;font-weight:600;letter-spacing:-.02em;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.club-dir-sum::-webkit-details-marker{display:none}
+.club-dir-sum::after{content:"";width:8px;height:8px;border-right:2px solid var(--ink-soft);border-bottom:2px solid var(--ink-soft);transform:rotate(45deg);margin-left:8px;flex:none;transition:transform .15s}
+.club-dir[open]>.club-dir-sum::after{transform:rotate(-135deg);margin-top:6px}
+.club-dir-sum .act-mini{margin-left:auto;font-family:var(--font);font-size:12.5px;font-weight:600;letter-spacing:0}
+.club-dir-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.club-dir-q,.club-pick-q{flex:1 1 160px;font:500 14px var(--font);color:var(--ink);background:var(--paper-2);border:1.5px solid var(--line-strong);border-radius:9px;padding:8px 11px;min-width:0}
+.club-dir-q:focus,.club-pick-q:focus{outline:none;border-color:var(--rust);box-shadow:0 0 0 3px rgba(200,16,46,.16)}
+.club-dir-list{max-height:min(420px,60vh);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px;margin-top:4px}
+@media(max-width:700px){.club-dir-list{max-height:min(320px,55vh)}}
+
+/* My clubs picker in the account portal */
+.club-picker{margin:8px 0 12px}
+.club-pick-q{width:100%;margin:6px 0 8px}
+.club-pick-list{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--paper-2)}
+.club-pick-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.club-pick-row .btn.sm{width:auto;margin-left:auto}
+.club-join-card .btn{margin-top:8px}
+
+/* notification bell (fixed panel; .top overflows hidden) */
+.ntf-wrap{position:relative;flex:none}
+.ntf-btn{appearance:none;position:relative;width:40px;height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.38);background:rgba(255,255,255,.1);color:var(--t-on-dark-hi,#fff);display:grid;place-items:center;cursor:pointer;padding:0}
+.ntf-btn:hover{background:rgba(255,255,255,.2)}
+.ntf-btn:focus-visible{outline:2px solid var(--gold-bright,#fff);outline-offset:2px}
+.ntf-badge{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--t-red,#c8102e);color:#fff;font:700 10px var(--font);display:grid;place-items:center;line-height:1}
+.ntf-panel{position:fixed;z-index:4200;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:10px 0 8px;max-height:min(420px,70vh);display:flex;flex-direction:column}
+.ntf-panel[hidden]{display:none}
+.ntf-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 14px 8px;border-bottom:1px solid var(--line)}
+.ntf-head b{font-size:14px}
+.ntf-list{overflow-y:auto;max-height:min(340px,60vh)}
+.ntf-item{display:block;padding:10px 14px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
+.ntf-item:last-child{border-bottom:0}
+.ntf-item:hover,.ntf-item:focus-visible{background:var(--paper-2)}
+.ntf-item.unread{background:var(--t-red-tint,#fbecee)}
+.ntf-item b{display:block;font-size:13.5px;line-height:1.3;overflow-wrap:anywhere}
+.ntf-item span,.ntf-item time{display:block;font-size:12px;color:var(--ink-soft);margin-top:2px;overflow-wrap:anywhere}
+.ntf-empty{padding:16px 14px;font-size:13px;color:var(--ink-mute)}
+@media(max-width:560px){.ntf-btn{width:36px;height:36px}}

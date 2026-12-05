@@ -506,6 +506,7 @@
   /* club-common.js (shared helpers) first, unless the page already loaded it; then club-manage.js. */
   if (window.TT_CLUBX) loadExtra("js/club-manage.js");
   else loadExtra("js/club-common.js", function () { loadExtra("js/club-manage.js"); });
+  loadExtra("js/notify.js");
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();

@@ -68,12 +68,34 @@
   function paintSlot() {
     slot.innerHTML = "";
     if (!state.uid) {
-      slot.innerHTML = '<section class="card club-signin"><p class="act-mini">Are you an officer or member of this club? <button type="button" class="text-link" id="club-login">Log in</button> to manage it. Anyone with an account can <a href="clubs.html#club-directory">start a club</a>.</p></section>';
+      slot.innerHTML = '<section class="card club-signin"><p class="act-mini">Have an account? <button type="button" class="text-link" id="club-login">Log in</button> to join this club, or <a href="clubs.html#club-directory">start a club</a> of your own.</p></section>';
       var b = document.getElementById("club-login");
       if (b) b.addEventListener("click", function () { if (window.TT_ACCOUNT) window.TT_ACCOUNT.open(); });
       return;
     }
-    if (!state.role) return;
+    if (!state.role) {
+      var joinCard = document.createElement("section");
+      joinCard.className = "card club-signin club-join-card";
+      joinCard.innerHTML = '<p class="act-mini">You are not in this club yet. Join as a member &mdash; a president can promote you later if needed.</p><p class="acct-status" role="status"></p>';
+      var jb = document.createElement("button");
+      jb.type = "button"; jb.className = "btn"; jb.id = "club-join"; jb.textContent = "Join club";
+      joinCard.insertBefore(jb, joinCard.lastChild);
+      slot.appendChild(joinCard);
+      jb.addEventListener("click", function () {
+        jb.disabled = true;
+        var st = joinCard.querySelector(".acct-status");
+        st.textContent = "Joining\u2026"; st.className = "acct-status";
+        A.client().rpc("club_join", { p_club: id }).then(function (res) {
+          if (res.error) throw res.error;
+          return loadAll();
+        }).catch(function (e) {
+          jb.disabled = false;
+          st.textContent = (window.TT_CLUBUI && window.TT_CLUBUI.clubErr) ? window.TT_CLUBUI.clubErr(e) : ((e && e.message) || "Could not join.");
+          st.className = "acct-status err";
+        });
+      });
+      return;
+    }
     var officer = state.role === "president" || state.role === "sponsor";
     var card = document.createElement("section");
     card.className = "card act-group club-manage-card";
@@ -130,6 +152,11 @@
       root.innerHTML = "";
       root.appendChild(pubBox); root.appendChild(slot);
       paintPublic(); paintSlot();
+      var hash = (location.hash || "").replace(/^#/, "");
+      if (/^act-/.test(hash)) {
+        var el = document.getElementById(hash);
+        if (el) { el.classList.add("sel"); try { el.scrollIntoView({ block: "center" }); } catch (e) { /* ignore */ } }
+      }
     });
   }
 

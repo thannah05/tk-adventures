@@ -27,6 +27,9 @@
     if (/clubs_contact_link/.test(m)) return "The contact link must start with http://, https:// or mailto:.";
     if (/clubs_(description|home_base)_len/.test(m)) return "One of the text fields is too long.";
     if (/clubs_vehicle_focus/.test(m)) return "Pick a vehicle focus from the list.";
+    if (/already in this club/i.test(m)) return "You are already in this club.";
+    if (/Sign in to join/i.test(m)) return "Sign in to join a club.";
+    if (/That club was not found/i.test(m)) return "That club was not found.";
     if (/row-level security|permission denied/i.test(m)) return "You don't have permission to do that.";
     return errMsg(e);
   }
@@ -402,21 +405,80 @@
       }));
     }
     paintCreate();
-    var sec = T.section("Your clubs", "Start a club, or manage the ones you are in. Presidents and sponsors plan activities; published ones show on the club page and the Clubs page.", [box, made, createBox]);
+    var picker = h("div", { class: "club-picker", id: "club-picker" }, [h("p", { class: "acct-hint", text: "Loading clubs\u2026" })]);
+    var sec = T.section("Your clubs", "Join a club from the list, or start one. Joining makes you a member; presidents and sponsors plan activities, and published ones show on the club page.", [picker, box, made, createBox]);
     if (X.wantCreate) {
       /* Opened from "Start a club". Keep the flag a moment so a quick re-render (session restore) also opens it. */
       createBox.open = true;
       setTimeout(function () { X.wantCreate = false; try { createBox.scrollIntoView({ block: "center" }); } catch (e) { /* ignore */ } }, 800);
     }
+    function paintPicker(all, mine) {
+      picker.textContent = "";
+      picker.appendChild(h("p", { class: "acct-hint", text: "Pick a club to join. You join as a member; a president can change your role later." }));
+      if (!all.length) { picker.appendChild(h("p", { class: "acct-empty", text: "No clubs to join yet. Start one below." })); return; }
+      var q = h("input", { type: "search", id: "club-pick-q", class: "club-pick-q", placeholder: "Filter by name or area", "aria-label": "Filter clubs" });
+      var list = h("div", { class: "club-pick-list" });
+      function show() {
+        var term = (q.value || "").trim().toLowerCase();
+        list.textContent = "";
+        all.forEach(function (c) {
+          var hay = ((c.name || "") + " " + (c.home_base || "")).toLowerCase();
+          if (term && hay.indexOf(term) < 0) return;
+          var mem = mine[c.id];
+          var row = h("div", { class: "club-pick-row" });
+          var main = h("div", { class: "acct-item-main" }, [
+            h("a", { class: "club-card-name", href: X.clubUrl(c.id), text: c.name }),
+            h("span", { text: [c.home_base, X.vehicleLabel(c.vehicle_focus)].filter(Boolean).join(" \u00b7 ") || " " })
+          ]);
+          row.appendChild(main);
+          if (mem) {
+            row.appendChild(chip(ROLE_LABEL[mem] || mem, isOfficer(mem) ? "officer" : ""));
+            if (mem === "member") {
+              var lv = h("button", { type: "button", class: "btn alt sm", text: "Leave" });
+              lv.addEventListener("click", function () {
+                lv.disabled = true;
+                db().rpc("club_leave", { p_club: c.id }).then(function (r) {
+                  if (r.error) throw r.error; load();
+                }).catch(function (e) { lv.disabled = false; setStatus(made, clubErr(e), "err"); });
+              });
+              row.appendChild(lv);
+            }
+          } else {
+            var jn = h("button", { type: "button", class: "btn sm", text: "Join" });
+            jn.addEventListener("click", function () {
+              jn.disabled = true;
+              db().rpc("club_join", { p_club: c.id }).then(function (r) {
+                if (r.error) throw r.error;
+                setStatus(made, "You joined \u201c" + c.name + "\u201d as a member.", "ok");
+                load();
+              }).catch(function (e) { jn.disabled = false; setStatus(made, clubErr(e), "err"); });
+            });
+            row.appendChild(jn);
+          }
+          list.appendChild(row);
+        });
+        if (!list.firstChild) list.appendChild(h("p", { class: "acct-empty", text: "No clubs match that filter." }));
+      }
+      q.addEventListener("input", show);
+      picker.appendChild(q); picker.appendChild(list); show();
+    }
     function load() {
-      db().from("club_members").select("role, clubs(" + CLUB_COLS + ")").eq("user_id", user.id).then(function (res) {
-        if (res.error) throw res.error;
+      Promise.all([
+        db().from("clubs").select(CLUB_COLS).order("name", { ascending: true }),
+        db().from("club_members").select("role, clubs(" + CLUB_COLS + ")").eq("user_id", user.id)
+      ]).then(function (rs) {
+        if (rs[0].error) throw rs[0].error;
+        if (rs[1].error) throw rs[1].error;
+        var all = rs[0].data || [];
+        var rows = (rs[1].data || []).filter(function (r) { return r.clubs; });
+        var mine = {};
+        rows.forEach(function (r) { mine[r.clubs.id] = r.role; });
+        paintPicker(all, mine);
         box.textContent = "";
-        var rows = (res.data || []).filter(function (r) { return r.clubs; });
-        if (!rows.length) { box.appendChild(h("p", { class: "acct-empty", text: "You are not in a club yet. Start one below, or ask a club president to add you by username." })); return; }
+        if (!rows.length) { box.appendChild(h("p", { class: "acct-empty", text: "You are not in a club yet. Join one above, or start one below." })); return; }
         rows.sort(function (a, b) { return (isOfficer(a.role) ? 0 : 1) - (isOfficer(b.role) ? 0 : 1); });
         rows.forEach(function (r) { box.appendChild(portalCard(r, load)); });
-      }).catch(function (e) { box.textContent = ""; box.appendChild(h("p", { class: "acct-status err", text: clubErr(e) })); });
+      }).catch(function (e) { box.textContent = ""; box.appendChild(h("p", { class: "acct-status err", text: clubErr(e) })); picker.textContent = ""; });
     }
     load();
     return sec;

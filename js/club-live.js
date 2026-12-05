@@ -28,7 +28,8 @@
     if (c.is_sample) tags += '<span class="tag sample">Sample data</span>';
     var desc = c.description ? (c.description.length > 160 ? c.description.slice(0, 157) + "\u2026" : c.description) : "";
     var n = upcoming[c.id] || 0;
-    return '<article class="act-item curated"><div class="act-item-body"><div class="act-item-top"><h3><a href="' + esc(X.clubUrl(c.id)) + '">' + esc(c.name) + "</a></h3></div>" +
+    var hay = esc(((c.name || "") + " " + (c.home_base || "")).toLowerCase());
+    return '<article class="act-item curated" data-hay="' + hay + '"><div class="act-item-body"><div class="act-item-top"><h3><a href="' + esc(X.clubUrl(c.id)) + '">' + esc(c.name) + "</a></h3></div>" +
       (c.home_base ? '<p class="act-info">' + esc(c.home_base) + "</p>" : "") +
       (tags ? '<div class="act-tags">' + tags + "</div>" : "") +
       (desc ? '<p class="act-info">' + esc(desc) + "</p>" : "") +
@@ -36,17 +37,33 @@
   }
 
   function paintDir(clubs, upcoming) {
-    var h = '<section class="card act-group" id="club-directory"><div class="card-head"><h2>Club directory</h2><span class="act-mini">' + clubs.length + (clubs.length === 1 ? " club" : " clubs") + "</span></div>" +
-      '<p class="act-note">Clubs that run on TK Adventures. Each has a public page with its officers and upcoming activities. Anyone with an account can start one.</p>' +
-      '<p><button type="button" class="btn" id="club-start">Start a club</button></p>';
-    h += clubs.length ? '<div class="act-list">' + clubs.map(function (c) { return dirCard(c, upcoming); }).join("") + "</div>"
+    var openOnLoad = window.matchMedia("(min-width: 700px)").matches || location.hash === "#club-directory";
+    var h = '<details class="card act-group club-dir" id="club-directory"' + (openOnLoad ? " open" : "") + ">" +
+      '<summary class="club-dir-sum"><span>Club directory</span><span class="act-mini" id="club-dir-count">' + clubs.length + (clubs.length === 1 ? " club" : " clubs") + "</span></summary>" +
+      '<p class="act-note">Clubs that run on TK Adventures. Each has a public page with its officers and upcoming activities. Anyone with an account can start or join one.</p>' +
+      '<div class="club-dir-tools"><button type="button" class="btn" id="club-start">Start a club</button>' +
+      (clubs.length ? '<label class="sr-only" for="club-dir-q">Filter clubs by name or area</label><input type="search" id="club-dir-q" class="club-dir-q" placeholder="Filter by name or area" />' : "") +
+      "</div>";
+    h += clubs.length ? '<div class="club-dir-list act-list" id="club-dir-list">' + clubs.map(function (c) { return dirCard(c, upcoming); }).join("") + "</div>"
       : '<p class="act-mini">No clubs yet. Start the first one.</p>';
-    dirBox.innerHTML = h + "</section>";
+    dirBox.innerHTML = h + "</details>";
     var b = document.getElementById("club-start");
     if (b) b.addEventListener("click", function () {
       X.wantCreate = true;
       if (window.TT_ACCOUNT && window.TT_ACCOUNT.open) window.TT_ACCOUNT.open();
       else if (document.getElementById("acct-btn")) document.getElementById("acct-btn").click();
+    });
+    var q = document.getElementById("club-dir-q");
+    var list = document.getElementById("club-dir-list");
+    var count = document.getElementById("club-dir-count");
+    if (q && list) q.addEventListener("input", function () {
+      var term = q.value.trim().toLowerCase(), shown = 0, cards = list.querySelectorAll(".act-item");
+      for (var i = 0; i < cards.length; i++) {
+        var on = !term || (cards[i].getAttribute("data-hay") || "").indexOf(term) >= 0;
+        cards[i].hidden = !on;
+        if (on) shown++;
+      }
+      if (count) count.textContent = term ? shown + " of " + cards.length : cards.length + (cards.length === 1 ? " club" : " clubs");
     });
   }
 

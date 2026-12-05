@@ -50,7 +50,7 @@
     var links = [];
     if (!opts.noClubLink && club.id) links.push('<a href="' + esc(clubUrl(club.id)) + '">Club page</a>');
     if (safeLink(club.website_url)) links.push('<a href="' + esc(safeLink(club.website_url)) + '" rel="noopener nofollow">Club site</a>');
-    return '<article class="act-item curated"><div class="act-item-body"><div class="act-item-top"><h3>' + esc(a.title) + "</h3></div>" +
+    return '<article class="act-item curated" id="act-' + esc(a.id || "") + '"><div class="act-item-body"><div class="act-item-top"><h3>' + esc(a.title) + "</h3></div>" +
       (opts.noClubLine ? "" : clubLine) +
       '<div class="act-tags">' + tags + "</div>" +
       '<p class="act-info">' + rows.join(" &middot; ") + "</p>" +

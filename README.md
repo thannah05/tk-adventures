@@ -181,3 +181,12 @@ Every club has a public page at `club.html?id=<club id>` (linked from the Clubs 
 - **Members** can leave. A club always keeps at least one president: the last president cannot leave, be demoted or be removed until someone else is made president.
 
 Everything above is enforced in the database, not just hidden in the page. To install on a Supabase project, run these in order (each is safe to re-run): `schema.sql`, `seed_test_users.sql`, `clubs.sql`, `club_pages.sql`, `seed_sample_club.sql`. `club_pages.sql` adds the `club_create`, `club_add_member`, `club_set_role`, `club_remove_member`, `club_leave`, `club_officers` and `club_member_count` functions and lets officers edit only the safe club columns. Looking people up by username or email happens inside `security definer` functions, so the `profiles` table is never exposed.
+
+
+## Club join and notifications
+
+Any signed-in user can join a club as a **member** (they cannot make themselves a sponsor or president). Use **Join club** on a club page, or the **My clubs** list in the account menu. Joining is enforced by the `club_join` function in `supabase/club_join_notify.sql`. Officers can still add, promote, and remove members the existing way, and any member can leave.
+
+When a club president or sponsor **publishes** an activity (or changes the date or meeting place of a published one), every other member of that club gets an in-site notification. A bell appears in the header when you are signed in, with an unread count, links to the club page, and Mark read / Mark all read. Each person can only see and mark their own notifications (row level security). Email notifications are not sent yet (the site has no domain email); there is a hook comment in `tk_notify_club_activity()` for adding them later.
+
+The club directory on `clubs.html` is a collapsible, scrollable list with a name-or-area filter. It starts open on desktop and collapsed on a phone.
