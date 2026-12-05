@@ -142,7 +142,15 @@
       var all = e.target.closest("#ntf-all");
       if (all) { e.preventDefault(); markAll(); return; }
       var a = e.target.closest("a.ntf-item");
-      if (a && a.getAttribute("data-id")) markRead(a.getAttribute("data-id"));
+      if (!a || !a.getAttribute("data-id")) return;
+      var go = a.getAttribute("href");
+      /* Mark read first, then go. A plain navigation can cancel the update. */
+      if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+        e.preventDefault();
+        markRead(a.getAttribute("data-id")).then(function () { location.href = go; });
+      } else {
+        markRead(a.getAttribute("data-id"));
+      }
     });
     document.addEventListener("click", function (e) {
       if (open && !panel.contains(e.target) && !wrap.contains(e.target)) setOpen(false);
