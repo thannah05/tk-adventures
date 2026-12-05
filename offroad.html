@@ -75,9 +75,12 @@
       <!--SEARCHMODE-->
       <form id="act-form" class="act-search" role="search" autocomplete="off">
         <label class="sr-only" for="act-q">Destination</label>
-        <div class="dest">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.2" fill="currentColor" stroke="none"/></svg>
-          <input id="act-q" type="text" spellcheck="false" placeholder="City, or City, State (for example Roanoke, Texas)" />
+        <div class="dest-wrap">
+          <div class="dest" role="combobox" aria-expanded="false" aria-owns="act-suggest" aria-haspopup="listbox">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.2" fill="currentColor" stroke="none"/></svg>
+            <input id="act-q" type="text" spellcheck="false" placeholder="City, or City, State (for example Roanoke, Texas)" aria-autocomplete="list" aria-controls="act-suggest" />
+          </div>
+          <ul id="act-suggest" class="dest-suggest" role="listbox" hidden></ul>
         </div>
         <label class="sr-only" for="act-radius">Search radius</label>
         <select id="act-radius">
@@ -86,7 +89,7 @@
           <option value="75">75 mi</option>
           <option value="100">100 mi</option>
         </select>
-        <button type="submit" class="btn">Search</button>
+        <button type="submit" class="btn" id="act-go" disabled>Go</button>
         <button type="button" class="btn alt" id="act-geo">Use my location</button>
       </form>
       <p class="act-examples">Try <button type="button" class="text-link" data-example="Roanoke, Texas">Roanoke, Texas</button><button type="button" class="text-link" data-example="Ouray, CO">Ouray, CO</button><button type="button" class="text-link" data-example="Moab, UT">Moab, UT</button><button type="button" class="text-link" data-example="Hot Springs, AR">Hot Springs, AR</button></p>

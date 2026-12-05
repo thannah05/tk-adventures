@@ -66,6 +66,111 @@
     campReq: [],
     nightCamp: {}
   };
+  var INTEREST_KEY = "trailtrip.interests.v1";
+  var INTERESTS = [
+    { id: "offroad", label: "Off-road", cards: ["trails-card", "guide-card", "offroad-card", "plan-card"], osm: ["trails", "offroad"], act: "offroad" },
+    { id: "overland", label: "Overlanding", cards: ["overland-card", "guide-card", "plan-card"], osm: [], act: null },
+    { id: "hiking", label: "Hiking", cards: ["hiking-card", "plan-card"], osm: ["hiking"], act: "hiking" },
+    { id: "camping", label: "Camping", cards: ["stay-card", "plan-card"], osm: ["lodging"], act: null },
+    { id: "fishing", label: "Fishing", cards: ["lakes-card", "plan-card"], osm: ["lakes"], act: "fishing" },
+    { id: "parks", label: "Parks", cards: ["stateparks-card", "natparks-card", "plan-card"], osm: ["stateParks", "nationalParks"], act: null },
+    { id: "food", label: "Food & breweries", cards: ["eat-card", "brew-card"], osm: ["restaurants", "breweries"], act: null },
+    { id: "lodging", label: "Lodging", cards: ["stay-card"], osm: ["lodging"], act: null },
+    { id: "clubs", label: "Club events", cards: ["clubs-card"], osm: [], act: null },
+    { id: "scenic", label: "Scenic drives", cards: ["plan-card"], osm: [], act: "scenic" },
+    { id: "photo", label: "Photography", cards: ["plan-card"], osm: [], act: "photo" }
+  ];
+  var DEFAULT_INTERESTS = ["offroad", "hiking", "camping", "parks", "food", "lodging", "clubs", "scenic"];
+  var interestsTouched = false;
+  function loadInterests() {
+    try {
+      var raw = localStorage.getItem(INTEREST_KEY);
+      if (!raw) return null;
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return null;
+      interestsTouched = true;
+      return arr.filter(function (id) { return INTERESTS.some(function (x) { return x.id === id; }); });
+    } catch (e) { return null; }
+  }
+  function saveInterests() {
+    try { localStorage.setItem(INTEREST_KEY, JSON.stringify(state.interests)); } catch (e) { /* ignore */ }
+    interestsTouched = true;
+  }
+  function hasInterest(id) { return (state.interests || []).indexOf(id) >= 0; }
+  function osmWanted() {
+    var set = {};
+    INTERESTS.forEach(function (it) {
+      if (!hasInterest(it.id)) return;
+      (it.osm || []).forEach(function (n) { set[n] = 1; });
+    });
+    return Object.keys(set);
+  }
+  function syncActsFromInterests() {
+    INTERESTS.forEach(function (it) {
+      if (it.act) state.acts[it.act] = hasInterest(it.id);
+    });
+  }
+  function applyInterestVisibility() {
+    var show = { "plan-card": false };
+    INTERESTS.forEach(function (it) {
+      if (!hasInterest(it.id)) return;
+      (it.cards || []).forEach(function (id) { show[id] = true; });
+    });
+    /* Weather and the map stay visible. Overland quick stops (fuel) stay on in Overland mode. */
+    if (state.mode === "overland") show["overland-card"] = true;
+    ["eat-card","brew-card","stay-card","plan-card","trails-card","guide-card","offroad-card","stateparks-card","natparks-card","lakes-card","hiking-card","clubs-card","overland-card"].forEach(function (id) {
+      var el = $(id); if (!el) return;
+      var on = !!show[id];
+      el.hidden = !on;
+      if (!on) el.open = false;
+    });
+  }
+  function renderInterestChips() {
+    var box = $("int-chips"); if (!box) return;
+    box.innerHTML = INTERESTS.map(function (it) {
+      var on = hasInterest(it.id);
+      return '<button type="button" class="int-chip" data-interest="' + it.id + '" aria-pressed="' + (on ? "true" : "false") + '">' + escapeHtml(it.label) + "</button>";
+    }).join("");
+  }
+  function toggleInterest(id) {
+    var i = state.interests.indexOf(id);
+    if (i >= 0) state.interests.splice(i, 1);
+    else state.interests.push(id);
+    saveInterests();
+    syncActsFromInterests();
+    applyInterestVisibility();
+    renderInterestChips();
+    renderAll();
+    /* If they just turned an OSM section on for a live (non-pack) destination, fetch it. */
+    var dest = state.dest, pack = dest && window.TT_PACKS ? TT_PACKS.matchDest(dest) : null;
+    if (dest && !pack && window.TT_OVERPASS) {
+      var it = INTERESTS.filter(function (x) { return x.id === id; })[0];
+      if (it && i < 0) {
+        (it.osm || []).forEach(function (section) {
+          var field = TT_OVERPASS.FIELD && TT_OVERPASS.FIELD[section];
+          var have = field && D[field] && D[field].length;
+          if (!have) retrySection(section);
+        });
+      }
+    }
+  }
+  function applyAccountPrefs(prefs) {
+    if (interestsTouched || !prefs || !prefs.length) return;
+    var mapped = [];
+    prefs.forEach(function (id) {
+      if (INTERESTS.some(function (x) { return x.id === id; })) mapped.push(id);
+    });
+    if (!mapped.length) return;
+    state.interests = mapped;
+    syncActsFromInterests();
+    applyInterestVisibility();
+    renderInterestChips();
+    renderAll();
+  }
+  var storedInterests = loadInterests();
+  state.interests = storedInterests && storedInterests.length ? storedInterests : DEFAULT_INTERESTS.slice();
+  syncActsFromInterests();
+
   var curBase = null;
   function persistPicks() {
     saveArr(PICKS_KEY, state.picks);
@@ -379,6 +484,8 @@
     }
     return TT_OVERPASS.load(dest.lat, dest.lon, radiusMi(dest), {
       fresh: !!opts.fresh,
+      only: osmWanted(),
+      want: function (name) { return osmWanted().indexOf(name) >= 0; },
       shouldAbort: function () { return seq !== destApplySeq || state.dest !== dest; },
       onSection: function (name, res, cat) {
         if (seq !== destApplySeq || state.dest !== dest) return;
@@ -395,6 +502,7 @@
     });
   }
   function maybeRatings(dest, seq) {
+    if (!hasInterest("food")) return Promise.resolve(dest);
     if (!window.TT_RATINGS || !TT_RATINGS.enabled()) return Promise.resolve(dest);
     return TT_RATINGS.lookup(dest.lat, dest.lon, radiusMi(dest)).then(function (res) {
       if (seq !== destApplySeq || state.dest !== dest) return dest;
@@ -871,7 +979,7 @@
 
   function renderOverland() {
     var card = $("overland-card");
-    var on = state.mode === "overland";
+    var on = state.mode === "overland" || hasInterest("overland");
     card.hidden = !on;
     if (!on) return;
     var campsInStay = D.CAMPS.some(function (c) { return c.kinds; });
@@ -1565,6 +1673,7 @@
       document.querySelectorAll("#seg-file button").forEach(function (b) { var on = b.getAttribute("data-file") === state.fileMode; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
       syncSwitches();
     });
+    safeRender("interests", function () { renderInterestChips(); applyInterestVisibility(); });
   }
 
   function focusPoi(id) {
@@ -1614,10 +1723,33 @@
     if (input) input.setAttribute("aria-activedescendant", i >= 0 ? "dest-opt-" + i : "");
   }
 
-  function chooseSuggest(i) {
+  var pendingDest = null;
+  function setDestGo(on) {
+    var btn = $("dest-go"); if (!btn) return;
+    btn.hidden = !on;
+    btn.disabled = !on;
+    btn.setAttribute("aria-disabled", on ? "false" : "true");
+  }
+  function chooseSuggest(i, andGo) {
     var d = suggestItems[i];
     hideSuggest();
-    if (d) applyDestination(d);
+    if (!d) return;
+    pendingDest = d;
+    var input = $("dest");
+    if (input) input.value = d.display || destLabel(d);
+    setDestGo(true);
+    if (andGo) goPendingDest();
+  }
+  function goPendingDest() {
+    if (pendingDest && pendingDest.lat) {
+      var d = pendingDest;
+      pendingDest = null;
+      setDestGo(false);
+      applyDestination(d);
+      return;
+    }
+    var input = $("dest");
+    resolveAndApply(input ? input.value : "");
   }
 
   function runSuggest(q) {
@@ -1712,6 +1844,8 @@
     var input = $("dest");
     if (!input) return;
     input.addEventListener("input", function () {
+      pendingDest = null;
+      setDestGo(false);
       var q = input.value.trim();
       clearTimeout(suggestTimer);
       suggestTimer = setTimeout(function () { runSuggest(q); }, 280);
@@ -1725,8 +1859,8 @@
         highlightSuggest(Math.max(0, suggestIndex - 1));
       } else if (e.key === "Enter") {
         e.preventDefault();
-        if (suggestIndex >= 0 && suggestItems[suggestIndex]) chooseSuggest(suggestIndex);
-        else { hideSuggest(); resolveAndApply(input.value); }
+        if (suggestIndex >= 0 && suggestItems[suggestIndex]) chooseSuggest(suggestIndex, true);
+        else { hideSuggest(); goPendingDest(); }
       } else if (e.key === "Escape") {
         hideSuggest();
         input.value = destLabel(state.dest);
@@ -1750,6 +1884,9 @@
     if (pin) pin.addEventListener("click", function () { setPinMode(!state.pinMode); });
     var geoBtn = $("dest-geo");
     if (geoBtn) geoBtn.addEventListener("click", useCurrentLocation);
+    var goBtn = $("dest-go");
+    if (goBtn) goBtn.addEventListener("click", function () { goPendingDest(); });
+    setDestGo(false);
     var ourayDemo = $("dest-ouray-demo");
     if (ourayDemo) ourayDemo.addEventListener("click", function () {
       hideSuggest();
@@ -1774,7 +1911,12 @@
 
   function bind() {
     bindDest();
-    $("switches").addEventListener("click", function (e) {
+    var chips = $("int-chips");
+    if (chips) chips.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-interest]");
+      if (b) toggleInterest(b.getAttribute("data-interest"));
+    });
+    if ($("switches")) $("switches").addEventListener("click", function (e) {
       var b = e.target.closest(".sw");
       if (!b) return;
       var id = b.getAttribute("data-act");
@@ -1863,7 +2005,7 @@
       TT_WEATHER.start(state.dest.lat, state.dest.lon, destShort(state.dest));
     }
     if (!pack) applyDestination(state.dest, { silentRender: true });
-    window.TrailTrip = { state: state, openTrail: openTrail, applyDestination: applyDestination, renderAll: renderAll, persistPicks: persistPicks, syncSwitches: syncSwitches, getCatalog: function () { return CATALOG; } };
+    window.TrailTrip = { state: state, openTrail: openTrail, applyDestination: applyDestination, renderAll: renderAll, persistPicks: persistPicks, syncSwitches: syncSwitches, applyAccountPrefs: applyAccountPrefs, getCatalog: function () { return CATALOG; } };
   }
   init();
 })();

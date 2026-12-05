@@ -387,10 +387,12 @@ window.TT_OVERPASS = (function () {
       });
     }
     function wikiOnly(name) { return fromWiki(name, true); }
+    var order = (opts.only && opts.only.length) ? ORDER.filter(function (n) { return opts.only.indexOf(n) >= 0; }) : ORDER.slice();
     function worker() {
       if (opts.shouldAbort && opts.shouldAbort()) return Promise.resolve();
-      if (i >= ORDER.length) return Promise.resolve();
-      var name = ORDER[i++];
+      if (i >= order.length) return Promise.resolve();
+      var name = order[i++];
+      if (opts.want && !opts.want(name)) return worker();
       var job = (Date.now() - startedAt > 40000) ? wikiOnly(name) : loadSection(name, lat, lon, mi, opts);
       return job.then(function (res) {
         if (opts.shouldAbort && opts.shouldAbort()) return;

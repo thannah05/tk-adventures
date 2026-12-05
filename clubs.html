@@ -71,13 +71,16 @@
     <section class="card act-hero">
       <div class="kicker">Clubs</div>
       <h1>Club events near <span id="act-where">your search</span></h1>
-      <p class="lede">Club-planned activities, plus verified off-road and outdoors clubs near the researched areas.</p>
-      <p class="lede-2">Clubs on TK Adventures have their own public page and plan their own activities here. Anyone with an account can start a club; presidents and sponsors schedule outings and they appear below. The verified clubs list stays underneath, with dates checked against each club's own site.</p>
+      <p class="lede">Verified off-road and outdoors clubs near the researched areas, with dated upcoming events.</p>
+      <p class="act-placeholder"><b>Placeholder page.</b> Club Events is waiting on direction from Tyler. Until then it shows the verified clubs list below. Search a place to sort clubs by distance, or leave it empty to see every verified club.</p>
       <form id="act-form" class="act-search" role="search" autocomplete="off">
         <label class="sr-only" for="act-q">Destination</label>
-        <div class="dest">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.2" fill="currentColor" stroke="none"/></svg>
-          <input id="act-q" type="text" spellcheck="false" placeholder="City, or City, State (for example Roanoke, Texas)" />
+        <div class="dest-wrap">
+          <div class="dest" role="combobox" aria-expanded="false" aria-owns="act-suggest" aria-haspopup="listbox">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.2" fill="currentColor" stroke="none"/></svg>
+            <input id="act-q" type="text" spellcheck="false" placeholder="City, or City, State (for example Roanoke, Texas)" aria-autocomplete="list" aria-controls="act-suggest" />
+          </div>
+          <ul id="act-suggest" class="dest-suggest" role="listbox" hidden></ul>
         </div>
         <label class="sr-only" for="act-radius">Search radius</label>
         <select id="act-radius">
@@ -86,16 +89,14 @@
           <option value="75">75 mi</option>
           <option value="100">100 mi</option>
         </select>
-        <button type="submit" class="btn">Search</button>
+        <button type="submit" class="btn" id="act-go" disabled>Go</button>
         <button type="button" class="btn alt" id="act-geo">Use my location</button>
       </form>
       <p class="act-examples">Try <button type="button" class="text-link" data-example="Roanoke, Texas">Roanoke, Texas</button><button type="button" class="text-link" data-example="Ouray, CO">Ouray, CO</button><button type="button" class="text-link" data-example="Moab, UT">Moab, UT</button><button type="button" class="text-link" data-example="Hot Springs, AR">Hot Springs, AR</button></p>
       <p class="act-alts" id="act-alts" hidden></p>
       <p class="act-status" id="act-status" role="status" aria-live="polite" hidden></p>
-      <p class="act-honest">Search a place to sort the verified clubs by distance, or leave it empty to see every verified club. Club-planned activities below come from the clubs themselves; the verified list was checked against each club's own site or an organizer schedule.</p>
+      <p class="act-honest">This page is a placeholder while the Club Events design is decided. It lists the clubs and event organizers we verified for Ouray, Moab, Palo Duro and Amarillo, and Hot Springs, each with a source for its dates.</p>
     </section>
-
-    <div id="club-live" class="club-live"></div>
 
     <div class="act-top">
       <div class="card act-map-card">
@@ -130,8 +131,6 @@
   <script src="js/data-clubs.js"></script>
   <script src="js/page-clubs.js"></script>
   <script src="js/auth.js"></script>
-  <script src="js/club-common.js"></script>
   <script src="js/account.js"></script>
-  <script src="js/club-live.js"></script>
 </body>
 </html>

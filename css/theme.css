@@ -99,3 +99,21 @@ body{background-color:var(--bg);background-image:var(--t-grain-light),linear-gra
 .dest-card .body{padding:11px 14px 15px}
 .dest-card .body p{font-size:12.5px;color:var(--t-on-dark-soft)}
 .dest-go{display:inline-block;margin-top:7px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--t-red-light)}
+
+/* Go button next to a picked location, and planner interest chips */
+.dest-go-row{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.dest-go-row .dest{flex:1 1 8rem;min-width:0}
+.dest-go-btn{flex:none;min-width:4.2rem;padding:8px 16px;align-self:stretch}
+.dest-go-row .dest-suggest{width:100%;flex-basis:100%}
+.dest-go-btn[hidden]{display:none !important}
+.dest-go-btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.int-help{font-size:12px;color:var(--ink-mute);line-height:1.4;margin:0 0 8px}
+.int-chips{display:flex;flex-wrap:wrap;gap:6px}
+.int-chip{appearance:none;border:1px solid var(--line-strong);background:var(--paper-2);color:var(--ink-soft);font:600 12px var(--font);padding:6px 11px;border-radius:999px;cursor:pointer;line-height:1.2}
+.int-chip:hover{border-color:var(--t-red);color:var(--t-red-text)}
+.int-chip[aria-pressed="true"]{background:linear-gradient(180deg,var(--t-red-hi),var(--t-red));color:#fff;border-color:var(--t-red-dark)}
+.int-chip:focus-visible{outline:2px solid var(--t-red);outline-offset:2px}
+@media (max-width:700px){
+  .dest-go-btn{min-height:40px}
+  .int-chip{font-size:12px;padding:7px 11px}
+}

@@ -376,12 +376,106 @@ window.TT_ACT = (function () {
     }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
   }
 
+  /* ---------- suggestions + Go ---------- */
+  var pending = null, suggestItems = [], suggestIndex = -1, suggestTimer = 0, suggestGen = 0;
+  function setGo(on) {
+    var btn = q("#act-go"); if (!btn) return;
+    btn.disabled = !on;
+    btn.setAttribute("aria-disabled", on ? "false" : "true");
+  }
+  function hideActSuggest() {
+    suggestGen += 1;
+    clearTimeout(suggestTimer);
+    var box = q("#act-suggest");
+    if (box) { box.hidden = true; box.innerHTML = ""; }
+    var wrap = q("#act-form .dest");
+    if (wrap) wrap.setAttribute("aria-expanded", "false");
+    suggestItems = [];
+    suggestIndex = -1;
+  }
+  function renderActSuggest(items) {
+    var box = q("#act-suggest"); if (!box) return;
+    suggestItems = items || [];
+    suggestIndex = -1;
+    if (!suggestItems.length) { hideActSuggest(); return; }
+    box.hidden = false;
+    box.innerHTML = suggestItems.map(function (d, i) {
+      return '<li role="option" id="act-opt-' + i + '" data-idx="' + i + '">' + esc(d.display || d.label || d.name) + "</li>";
+    }).join("");
+    var wrap = q("#act-form .dest");
+    if (wrap) wrap.setAttribute("aria-expanded", "true");
+  }
+  function highlightActSuggest(i) {
+    suggestIndex = i;
+    var box = q("#act-suggest"); if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll("li"), function (li, idx) {
+      li.classList.toggle("on", idx === i);
+      li.setAttribute("aria-selected", String(idx === i));
+    });
+  }
+  function pickActSuggest(i) {
+    var d = suggestItems[i];
+    hideActSuggest();
+    if (!d) return;
+    pending = d;
+    var inp = q("#act-q"); if (inp) inp.value = d.display || d.label || d.name;
+    setGo(true);
+  }
+  function goPendingOrSearch() {
+    var r = Number(q("#act-radius") && q("#act-radius").value) || 50;
+    if (pending && pending.lat) { showAlts([]); setDest(pending, r); pending = null; setGo(false); return; }
+    search(q("#act-q").value, r);
+  }
+  function runActSuggest(text) {
+    var packs = (window.TT_PACKS && text) ? TT_PACKS.suggest(text) : [];
+    if (!text || text.length < 2) { renderActSuggest(packs); return; }
+    var parsed = TT_DEST.parseCoords(text);
+    if (parsed && parsed.lat) {
+      renderActSuggest([{ name: parsed.lat.toFixed(4) + ", " + parsed.lon.toFixed(4), lat: parsed.lat, lon: parsed.lon, display: parsed.lat.toFixed(4) + ", " + parsed.lon.toFixed(4), source: "coords" }].concat(packs));
+      return;
+    }
+    var gen = ++suggestGen;
+    TT_DEST.search(text, 6).then(function (hits) {
+      if (gen !== suggestGen) return;
+      if (q("#act-q").value.trim() !== text) return;
+      var seen = {}, merged = (packs || []).concat(hits || []).filter(function (d) {
+        var k = d.lat.toFixed(3) + "," + d.lon.toFixed(3);
+        if (seen[k]) return false; seen[k] = 1; return true;
+      }).slice(0, 7);
+      renderActSuggest(merged);
+    }).catch(function () { renderActSuggest(packs); });
+  }
+
   /* ---------- wiring ---------- */
   function start(page) {
     S.page = page;
     initMap();
+    setGo(false);
     var form = q("#act-form");
-    if (form) form.addEventListener("submit", function (e) { e.preventDefault(); search(q("#act-q").value, Number(q("#act-radius").value) || 50); });
+    if (form) form.addEventListener("submit", function (e) { e.preventDefault(); hideActSuggest(); goPendingOrSearch(); });
+    var inp = q("#act-q");
+    if (inp) {
+      inp.addEventListener("input", function () {
+        pending = null; setGo(false);
+        var t = inp.value.trim();
+        clearTimeout(suggestTimer);
+        suggestTimer = setTimeout(function () { runActSuggest(t); }, 280);
+      });
+      inp.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowDown" && suggestItems.length) { e.preventDefault(); highlightActSuggest(Math.min(suggestItems.length - 1, suggestIndex + 1)); }
+        else if (e.key === "ArrowUp" && suggestItems.length) { e.preventDefault(); highlightActSuggest(Math.max(0, suggestIndex - 1)); }
+        else if (e.key === "Enter") {
+          e.preventDefault();
+          if (suggestIndex >= 0 && suggestItems[suggestIndex]) { pickActSuggest(suggestIndex); goPendingOrSearch(); }
+          else { hideActSuggest(); goPendingOrSearch(); }
+        } else if (e.key === "Escape") { hideActSuggest(); }
+      });
+    }
+    var box = q("#act-suggest");
+    if (box) box.addEventListener("mousedown", function (e) {
+      var li = e.target.closest("[data-idx]");
+      if (li) { e.preventDefault(); pickActSuggest(Number(li.getAttribute("data-idx"))); }
+    });
     var geo = q("#act-geo"); if (geo) geo.addEventListener("click", useLocation);
     var rs = q("#act-radius"); if (rs) rs.addEventListener("change", function () { if (S.dest) setDest(S.dest, Number(rs.value)); });
     document.addEventListener("click", function (e) {

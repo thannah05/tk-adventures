@@ -469,6 +469,7 @@
     var id = uid();
     var p = (id && id !== loadedFor) || !id ? loadAccountData() : Promise.resolve();
     p.catch(function (e) { console.error(e); }).then(function () {
+      if (window.TrailTrip && TrailTrip.applyAccountPrefs) TrailTrip.applyAccountPrefs(data.prefs);
       refreshHeaderButton();
       /* Don't rebuild an in-progress sign-in form when the initial session
          arrives; testers may already be typing. Rebuild when signed in (to
