@@ -169,3 +169,15 @@ The Maps JavaScript API loads only when that key is not empty. The site makes on
 - `js/ext-core.js` – `TT_EXT` hub; `clubs.js`, `guide.js`, `camps.js`, `import.js` register on it.
 - `import.js` parses an uploaded GPX in the browser (no onX connection) and looks up fuel, trailheads and campgrounds near the track via Overpass.
 - `samples/alpine-loop-sample.gpx` – OSM-derived sample track, not an onX export.
+
+## Club pages (Supabase)
+
+Every club has a public page at `club.html?id=<club id>` (linked from the Clubs page directory and from each club activity card).
+
+- **Anyone (signed out)** sees the club's details, its officers (display name and role only), member count, upcoming published activities, and past ones collapsed.
+- **Any signed-in user** can start a club: log in, open the account menu (or press **Start a club** on `clubs.html`), fill in name, home area, vehicle focus, description and optional website/contact. They become the club's president.
+- **Presidents and sponsors** can edit the club's details and plan, edit and delete activities (published or draft).
+- **Presidents** can add members by username or email, change anyone's role (president, sponsor, member), remove members, and delete the club (the TK Test Jeep Club sample cannot be deleted from the site).
+- **Members** can leave. A club always keeps at least one president: the last president cannot leave, be demoted or be removed until someone else is made president.
+
+Everything above is enforced in the database, not just hidden in the page. To install on a Supabase project, run these in order (each is safe to re-run): `schema.sql`, `seed_test_users.sql`, `clubs.sql`, `club_pages.sql`, `seed_sample_club.sql`. `club_pages.sql` adds the `club_create`, `club_add_member`, `club_set_role`, `club_remove_member`, `club_leave`, `club_officers` and `club_member_count` functions and lets officers edit only the safe club columns. Looking people up by username or email happens inside `security definer` functions, so the `profiles` table is never exposed.

@@ -488,9 +488,10 @@
     });
   }
   /* Extra account sections (club management lives in js/club-manage.js). */
-  function loadExtra(src) {
+  function loadExtra(src, then) {
     var sc = document.createElement("script");
     sc.src = src; sc.async = true;
+    if (then) sc.onload = then;
     document.head.appendChild(sc);
   }
   window.TT_ACCOUNT = {
@@ -501,7 +502,9 @@
       if (overlay && !overlay.hidden && A.user()) render();
     }
   };
-  loadExtra("js/club-manage.js");
+  /* club-common.js (shared helpers) first, unless the page already loaded it; then club-manage.js. */
+  if (window.TT_CLUBX) loadExtra("js/club-manage.js");
+  else loadExtra("js/club-common.js", function () { loadExtra("js/club-manage.js"); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();

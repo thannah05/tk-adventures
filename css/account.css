@@ -20,10 +20,10 @@ body.acct-open{overflow:hidden}
 .acct-x{appearance:none;border:0;background:transparent;font-size:28px;line-height:1;color:var(--ink-soft);cursor:pointer;padding:0 6px;border-radius:8px}
 .acct-x:hover{color:var(--ink)}
 .acct-x:focus-visible{outline:2px solid var(--pine-mid);outline-offset:1px}
-.acct-panel label{display:block;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin:12px 0 5px}
-.acct-panel input[type=text],.acct-panel input[type=password],.acct-panel input[type=number],.acct-panel textarea{width:100%;font:500 14px var(--font);color:var(--ink);background:var(--paper-2);border:1.5px solid var(--line-strong);border-radius:9px;padding:9px 11px;outline:none}
-.acct-panel textarea{resize:vertical}
-.acct-panel input:focus,.acct-panel textarea:focus{border-color:var(--rust);box-shadow:0 0 0 3px rgba(200,16,46,.16)}
+:is(.acct-panel,.club-manage-card) label{display:block;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin:12px 0 5px}
+:is(.acct-panel,.club-manage-card) input[type=text],:is(.acct-panel,.club-manage-card) input[type=password],:is(.acct-panel,.club-manage-card) input[type=number],:is(.acct-panel,.club-manage-card) textarea{width:100%;font:500 14px var(--font);color:var(--ink);background:var(--paper-2);border:1.5px solid var(--line-strong);border-radius:9px;padding:9px 11px;outline:none}
+:is(.acct-panel,.club-manage-card) textarea{resize:vertical}
+:is(.acct-panel,.club-manage-card) input:focus,:is(.acct-panel,.club-manage-card) textarea:focus{border-color:var(--rust);box-shadow:0 0 0 3px rgba(200,16,46,.16)}
 .acct-form .btn{margin-top:14px;width:100%}
 .acct-sec{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
 .acct-sec h3{font-family:var(--display);font-size:18px;font-weight:600}
@@ -85,9 +85,41 @@ body.acct-open{overflow:hidden}
 .club-form-btns{display:flex;gap:8px;margin-top:12px}
 .club-form-btns .btn{width:auto}
 .acct-select{width:100%;font:500 14px var(--font);background:var(--paper-2);border:1.5px solid var(--line-strong);border-radius:9px;padding:9px 11px}
-.acct-panel label.club-pub{display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--ink)}
+:is(.acct-panel,.club-manage-card) label.club-pub{display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--ink)}
 .club-add-row{display:flex;gap:8px;flex-wrap:wrap}
 .club-add-row input{flex:1 1 140px}
 .club-add-row select{flex:1 1 140px;width:auto}
 .club-add-row .btn{width:auto}
-.acct-panel input[type=date],.acct-panel input[type=time]{width:100%;font:500 14px var(--font);color:var(--ink);background:var(--paper-2);border:1.5px solid var(--line-strong);border-radius:9px;padding:9px 11px;outline:none}
+:is(.acct-panel,.club-manage-card) input[type=date],:is(.acct-panel,.club-manage-card) input[type=time]{width:100%;font:500 14px var(--font);color:var(--ink);background:var(--paper-2);border:1.5px solid var(--line-strong);border-radius:9px;padding:9px 11px;outline:none}
+
+/* club pages (club.html) and the club directory */
+.club-back{margin:4px 0 10px;font-size:13px}
+.club-back a{color:var(--t-link,#b00d28);font-weight:600}
+.club-hero h1{overflow-wrap:anywhere}
+.club-meta{margin-top:6px;font-size:13.5px;color:var(--ink-soft)}
+.club-desc{white-space:pre-line;overflow-wrap:anywhere}
+.club-officers{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:12px}
+.club-officers dt{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-mute)}
+.club-officers dd{font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
+.club-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.club-links .btn{text-decoration:none;display:inline-flex;align-items:center}
+.club-past>summary{cursor:pointer;font-weight:700;font-size:15px}
+.club-past[open]>summary{margin-bottom:10px}
+.club-signin{margin-bottom:14px}
+.club-manage-card .club-form{background:var(--paper-2)}
+.club-role{width:auto;min-width:118px}
+.club-danger{margin-top:16px;padding-top:6px;border-top:1px solid var(--line)}
+.club-danger .club-form-btns{flex-wrap:wrap}
+.club-card-name{font-size:15px;font-weight:700;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+.club-card-name:hover{text-decoration:underline}
+.club-card-link{font-size:12.5px;margin-top:4px}
+.club-card-link a{color:var(--t-link,#b00d28);font-weight:600}
+.club-create{margin-top:14px}
+.club-edit{margin-top:14px}
+.club-manage-card .acct-item .btn.sm{width:auto}
+.club-manage-card .acct-item .btn.danger.armed{background:var(--t-red-text);color:#fff;border-color:var(--t-red-text)}
+.club-manage-card .club-form-btns .btn.danger.armed,.club-danger .btn.danger.armed{background:var(--t-red-text);color:#fff;border-color:var(--t-red-text)}
+@media(max-width:560px){.club-add-row .btn{width:100%}.club-role{width:100%}.club-form-btns{flex-wrap:wrap}}
+.club-manage-card button.btn[type="submit"]:not(.alt),.club-manage-card .club-add-row .btn:not(.alt){background:linear-gradient(180deg,var(--t-red-hi),var(--t-red));color:#fff;border-color:var(--t-red-dark)}
+.club-manage-card .club-form-box>.btn:not(.alt):not([type="submit"]){background:linear-gradient(180deg,var(--t-red-hi),var(--t-red));color:#fff;border-color:var(--t-red-dark)}
+.club-signin a,.club-signin .text-link{color:var(--t-link,#b00d28);font-weight:600}

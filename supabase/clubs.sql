@@ -99,7 +99,7 @@ $$;
 revoke all on function public.tk_is_club_officer(uuid), public.tk_is_club_president(uuid) from public, anon;
 grant execute on function public.tk_is_club_officer(uuid), public.tk_is_club_president(uuid) to authenticated;
 
--- ---------------------------------------------------------------- roster RPCs (the president manages members by username)
+-- ---------------------------------------------------------------- roster RPC (officers see the member list)
 create or replace function public.club_roster(p_club uuid)
 returns table (user_id uuid, username text, display_name text, role text)
 language plpgsql
@@ -120,51 +120,10 @@ begin
 end;
 $$;
 
-create or replace function public.club_add_member(p_club uuid, p_username text, p_role text default 'member')
-returns void
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_user uuid;
-  v_existing text;
-begin
-  if not public.tk_is_club_president(p_club) then
-    raise exception 'Only the club president can add members' using errcode = '42501';
-  end if;
-  if p_role not in ('sponsor', 'member') then
-    raise exception 'Role must be sponsor or member' using errcode = '22023';
-  end if;
-  select id into v_user from public.profiles where lower(username) = lower(btrim(p_username));
-  if v_user is null then
-    raise exception 'No account has the username "%"', btrim(p_username) using errcode = 'P0002';
-  end if;
-  select role into v_existing from public.club_members where club_id = p_club and user_id = v_user;
-  if v_existing = 'president' then
-    raise exception 'The president''s role cannot be changed here' using errcode = '22023';
-  end if;
-  insert into public.club_members (club_id, user_id, role) values (p_club, v_user, p_role)
-  on conflict (club_id, user_id) do update set role = excluded.role;
-end;
-$$;
+-- club_add_member and club_remove_member now live in club_pages.sql (run it after this file).
 
-create or replace function public.club_remove_member(p_club uuid, p_user uuid)
-returns void
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  if not public.tk_is_club_president(p_club) then
-    raise exception 'Only the club president can remove members' using errcode = '42501';
-  end if;
-  delete from public.club_members where club_id = p_club and user_id = p_user and role <> 'president';
-end;
-$$;
-
-revoke all on function public.club_roster(uuid), public.club_add_member(uuid, text, text), public.club_remove_member(uuid, uuid) from public, anon;
-grant execute on function public.club_roster(uuid), public.club_add_member(uuid, text, text), public.club_remove_member(uuid, uuid) to authenticated;
+revoke all on function public.club_roster(uuid) from public, anon;
+grant execute on function public.club_roster(uuid) to authenticated;
 
 -- ---------------------------------------------------------------- row level security
 alter table public.clubs           enable row level security;

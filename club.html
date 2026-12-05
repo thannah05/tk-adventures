@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Club · TK Adventures</title>
+  <meta name="description" content="A club on TK Adventures: details, officers and upcoming activities." />
+  <link rel="canonical" href="https://thannah05.github.io/tk-adventures/club.html" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" href="assets/favicon.ico" sizes="48x48 32x32 16x16" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#1b1b1b" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://thannah05.github.io/tk-adventures/club.html" />
+  <meta property="og:title" content="Club · TK Adventures" />
+  <meta property="og:description" content="A club on TK Adventures: details, officers and upcoming activities." />
+  <meta property="og:image" content="https://thannah05.github.io/tk-adventures/assets/og-image.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/account.css" />
+  <link rel="stylesheet" href="css/activity.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+</head>
+<body class="act-page" data-page="club">
+  <header class="top">
+    <div class="hero-photo" aria-hidden="true">
+      <picture>
+        <source media="(max-width: 700px)" type="image/webp" srcset="assets/tk-header-mobile-900-red.webp" />
+        <source media="(max-width: 700px)" srcset="assets/tk-header-mobile-900-red.jpg" />
+        <source type="image/webp" srcset="assets/tk-header-1280-red.webp 1280w, assets/tk-header-1600-red.webp 1600w" sizes="100vw" />
+        <img src="assets/tk-header-1600-red.jpg" srcset="assets/tk-header-1280-red.jpg 1280w, assets/tk-header-1600-red.jpg 1600w" sizes="100vw" alt="" width="1600" height="900" />
+      </picture>
+    </div>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="top-bar">
+      <a class="brand" href="./" aria-label="TK Adventures home">
+        <img class="brand-logo" src="assets/logo.png" srcset="assets/logo.png 256w, assets/logo-512.png 512w" sizes="(max-width: 560px) 48px, 56px" width="56" height="56" alt="TK Adventures" />
+      </a>
+      <nav class="nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="planner.html">Plan</a>
+        <a href="offroad.html">Off-road</a>
+        <a href="overland.html">Overland</a>
+        <a href="hiking.html">Hiking</a>
+        <a href="camping.html">Camping</a>
+        <a class="active" aria-current="page" href="clubs.html">Clubs</a>
+      </nav>
+      <div class="head-right">
+        <span class="beta-chip">Beta</span>
+        <button type="button" class="acct-btn" id="acct-btn" aria-haspopup="dialog" aria-controls="acct-panel" aria-label="Log in">
+          <span class="acct-btn-av" aria-hidden="true"></span>
+          <span class="acct-btn-txt">Log in</span>
+        </button>
+      </div>
+    </div>
+    <p class="hero-credit">Photo: Tyler Hannah's Jeep on a San Juan mountain road. &copy; Tyler Hannah.</p>
+  </header>
+
+  <nav class="act-tabs" aria-label="Activities">
+    <a href="offroad.html">Off-road</a>
+    <a href="overland.html">Overland</a>
+    <a href="hiking.html">Hiking</a>
+    <a href="camping.html">Camping</a>
+    <a class="on" aria-current="page" href="clubs.html">Clubs</a>
+  </nav>
+
+  <main class="act-wrap" id="main">
+    <p class="club-back"><a href="clubs.html">&larr; All clubs</a></p>
+    <div id="club-root" aria-live="polite"><section class="card"><p class="act-mini">Loading club&hellip;</p></section></div>
+  </main>
+
+  <footer class="act-foot-wrap">
+    <p><strong>TK Adventures</strong> is a beta outdoors trip planner. Club pages are written by each club's officers, so confirm details with the club before you go.</p>
+    <p><a href="./">Home</a> &middot; <a href="planner.html">Trip planner</a> &middot; <a href="offroad.html">Off-road</a> &middot; <a href="overland.html">Overland</a> &middot; <a href="hiking.html">Hiking</a> &middot; <a href="camping.html">Camping</a> &middot; <a href="clubs.html">Clubs</a></p>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/club-common.js"></script>
+  <script src="js/account.js"></script>
+  <script src="js/club-page.js"></script>
+</body>
+</html>
