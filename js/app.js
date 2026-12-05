@@ -2011,6 +2011,7 @@
       TT_WEATHER.onChange(renderWeather);
       TT_WEATHER.start(state.dest.lat, state.dest.lon, destShort(state.dest));
     }
+    if (window.TT_WXH) TT_WXH.start(state.dest.lat, state.dest.lon, destShort(state.dest));
     if (!pack) applyDestination(state.dest, { silentRender: true });
     window.TrailTrip = { state: state, openTrail: openTrail, applyDestination: applyDestination, renderAll: renderAll, persistPicks: persistPicks, syncSwitches: syncSwitches, applyAccountPrefs: applyAccountPrefs, getCatalog: function () { return CATALOG; } };
   }
