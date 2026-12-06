@@ -1,4 +1,4 @@
-/* TK Adventures theme: black, charcoal, gray, and white like the TK logo, with red used sparingly
+/* TK Adventure Co. theme: black, charcoal, gray, and white like the TK logo, with red used sparingly
    for buttons, links, active states, and key highlights. Every page loads this file last.
    All colors in style.css, home.css, account.css, and activity.css point at these variables. */
 :root{
@@ -41,14 +41,18 @@ body{background-color:var(--bg);background-image:var(--t-grain-light),linear-gra
      the left is charcoal and a soft shadow hides the photo edge. */
   .hero .hero-photo img{inset:auto 0 0 auto;width:auto;height:100%;max-width:none;object-fit:contain;object-position:right center;box-shadow:-140px 0 90px 50px #0e0e0e}
 }
+@media (min-width:701px) and (max-width:1100px){
+  .hero{min-height:640px}
+}
 @media (max-width:700px){
   .top{height:210px}
   .hero-photo img{object-position:72% 64%}
   .hero .hero-photo img{object-fit:cover;object-position:62% 62%}
 }
 .hero-shade{background:linear-gradient(180deg,rgba(8,8,8,.86) 0%,rgba(8,8,8,.42) 48%,rgba(8,8,8,.84) 100%)}
-.hero .hero-shade{background:linear-gradient(90deg,rgba(14,14,14,.82) 0%,rgba(14,14,14,.55) 24%,rgba(14,14,14,.22) 48%,rgba(14,14,14,.08) 70%,rgba(14,14,14,.04) 100%),linear-gradient(180deg,rgba(8,8,8,.4) 0%,rgba(8,8,8,.06) 28%,rgba(8,8,8,.18) 68%,rgba(8,8,8,.82) 100%)}
-.brand-logo{box-shadow:0 0 0 1.5px rgba(255,255,255,.45),0 1px 6px rgba(0,0,0,.5)}
+/* homepage: the white logo sits centered over the photo, so the shade is darkest behind it and at the top and bottom edges */
+.hero .hero-shade{background:radial-gradient(ellipse 72% 64% at 50% 46%,rgba(8,8,8,.58) 0%,rgba(8,8,8,.3) 70%,rgba(8,8,8,0) 100%),linear-gradient(180deg,rgba(8,8,8,.8) 0%,rgba(8,8,8,.42) 40%,rgba(8,8,8,.6) 70%,rgba(8,8,8,.9) 100%)}
+.brand-logo{filter:drop-shadow(0 1px 5px rgba(0,0,0,.65))}
 /* primary buttons are red with white text */
 .btn.gold,a.btn.gold,.acct-btn:not(.in){background:linear-gradient(180deg,var(--t-red-hi),var(--t-red));color:#fff;border-color:var(--t-red-dark)}
 .btn.gold:hover,a.btn.gold:hover,.acct-btn:not(.in):hover{color:#fff;filter:brightness(1.08)}

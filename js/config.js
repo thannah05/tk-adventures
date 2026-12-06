@@ -21,5 +21,5 @@ window.TT_CONFIG.SUPABASE_ANON_KEY = SUPABASE_ANON_KEY;
    To change the free plan limits, change both here and the free row in tk_plan_limits. */
 window.TT_CONFIG.GPX_FREE_UPLOADS = 3;
 window.TT_CONFIG.GPX_FREE_DOWNLOADS = 3;
-window.TT_CONFIG.PRO_NAME = "TK Adventures Pro";
+window.TT_CONFIG.PRO_NAME = "TK Adventure Co. Pro";
 window.TT_CONFIG.PRO_PRICE_TEXT = "Price coming soon";

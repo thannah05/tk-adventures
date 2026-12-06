@@ -1,4 +1,4 @@
-/* TK Adventures beta app. Static, no backend. Destination-driven catalogs. */
+/* TK Adventure Co. beta app. Static, no backend. Destination-driven catalogs. */
 (function () {
   "use strict";
   var D = window.TT_DATA, G = window.TT_GPX, GEO = window.TT_TRAILS || {};
@@ -422,7 +422,7 @@
     if (snapDest) snapDest.textContent = label;
     var elev = $("snap-elev-wrap");
     if (elev) elev.hidden = !(d && d.packId === "ouray" || (d && /ouray/i.test(d.name || "")));
-    document.title = "TK Adventures (beta): outdoors trip planner, " + label;
+    document.title = "TK Adventure Co. (beta): outdoors trip planner, " + label;
   }
 
   function refreshWeather() {
@@ -1365,16 +1365,16 @@
         p.extra.forEach(function (q) { if (!seen[q.id]) { seen[q.id] = 1; wpts.push(poiWpt(q, "")); } });
       });
       extraParts.forEach(function (x) { wpts = wpts.concat(x.wpts); routes = routes.concat(x.routes || []); tracks = tracks.concat(x.tracks || []); km += x.km || 0; });
-      files.push({ filename: slug + ".gpx", label: "All " + days.length + " " + (state.length === "year" ? "months" : "days"), wpts: wpts.length, km: km, xml: G.build({ name: "TK Adventures " + LENGTHS[state.length].label + ", " + destLabel(state.dest), desc: modeDesc + " Approximate route, not for navigation.", wpts: wpts, routes: routes, tracks: tracks }) });
+      files.push({ filename: slug + ".gpx", label: "All " + days.length + " " + (state.length === "year" ? "months" : "days"), wpts: wpts.length, km: km, xml: G.build({ name: "TK Adventure Co. " + LENGTHS[state.length].label + ", " + destLabel(state.dest), desc: modeDesc + " Approximate route, not for navigation.", wpts: wpts, routes: routes, tracks: tracks }) });
     } else {
       parts.forEach(function (p, i) {
         var w = p.wpts.slice();
         p.extra.forEach(function (q) { w.push(poiWpt(q, "")); });
         var tag = state.length === "year" ? MONTHS[i].toLowerCase() : "day" + (i + 1);
-        files.push({ filename: slug + "-" + tag + ".gpx", label: days[i].label, wpts: w.length, km: p.km, xml: G.build({ name: "TK Adventures " + days[i].label + ", " + destLabel(state.dest), desc: modeDesc + " Approximate route, not for navigation.", wpts: w, routes: p.routes, tracks: p.tracks }) });
+        files.push({ filename: slug + "-" + tag + ".gpx", label: days[i].label, wpts: w.length, km: p.km, xml: G.build({ name: "TK Adventure Co. " + days[i].label + ", " + destLabel(state.dest), desc: modeDesc + " Approximate route, not for navigation.", wpts: w, routes: p.routes, tracks: p.tracks }) });
       });
       extraParts.forEach(function (x) {
-        files.push({ filename: slug + "-" + x.slug + ".gpx", label: x.label, wpts: x.wpts.length, km: x.km || 0, xml: G.build({ name: "TK Adventures " + x.label + ", " + destLabel(state.dest), desc: modeDesc + " " + (x.desc || "") + " Approximate route, not for navigation.", wpts: x.wpts, routes: x.routes || [], tracks: x.tracks || [] }) });
+        files.push({ filename: slug + "-" + x.slug + ".gpx", label: x.label, wpts: x.wpts.length, km: x.km || 0, xml: G.build({ name: "TK Adventure Co. " + x.label + ", " + destLabel(state.dest), desc: modeDesc + " " + (x.desc || "") + " Approximate route, not for navigation.", wpts: x.wpts, routes: x.routes || [], tracks: x.tracks || [] }) });
       });
     }
     return { files: files, slug: slug };
@@ -1648,7 +1648,7 @@
 
   /* ---------- main render ---------- */
   function safeRender(name, fn) {
-    try { fn(); } catch (err) { console.error("TK Adventures: " + name + " failed", err); }
+    try { fn(); } catch (err) { console.error("TK Adventure Co.: " + name + " failed", err); }
   }
   function renderAll() {
     var ranked = [];

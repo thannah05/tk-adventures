@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Apply the TK Adventures Supabase schema and (optionally) the test users.
+# Apply the TK Adventure Co. Supabase schema and (optionally) the test users.
 #
 #   export SUPABASE_DB_PASSWORD='your database password'   # never commit this
 #   ./supabase/apply.sh <project-ref> [pooler-host]

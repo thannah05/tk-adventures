@@ -1,4 +1,4 @@
--- TK Adventures: self-join a club, and in-site notifications when a club publishes or updates an event.
+-- TK Adventure Co.: self-join a club, and in-site notifications when a club publishes or updates an event.
 -- Run after club_pages.sql. Safe to run more than once (idempotent).
 --
 -- * club_join(p_club): any signed-in user can join a club as a plain member only.

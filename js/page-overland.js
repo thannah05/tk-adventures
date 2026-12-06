@@ -18,7 +18,7 @@
   }
   var routes = {
     key: "routes", label: "Researched overland routes", limit: 20,
-    note: "From the TK Adventures trail guide. Lines come from OpenStreetMap; some routes are only partly mapped, and each says how much. Press + to add a route to your GPX, in the order you want to drive.",
+    note: "From the TK Adventure Co. trail guide. Lines come from OpenStreetMap; some routes are only partly mapped, and each says how much. Press + to add a route to your GPX, in the order you want to drive.",
     empty: "No researched overland routes yet (researched areas: Ouray and the San Juans, Moab, Palo Duro, Hot Springs)",
     load: function (c, r) { return { items: P.guideItems(c, r, function (g) { return g.types.indexOf("overland") >= 0 || g.types.indexOf("trail") >= 0; }), within: r }; },
     select: selBtn, info: function (it) { return P.guideInfo(it).concat([it.line ? "Mapped line in GPX" : "Point only in GPX (no mapped line)"]); },
@@ -78,7 +78,7 @@
     if (ec && ec !== sc) wpts.push({ lat: ec.lat, lon: ec.lon, name: "Last night: " + ec.name, sym: "Campground", type: "Camp" });
     var fuel = (S().ess.fuel && S().ess.fuel.items) || [];
     fuel.slice(0, 3).forEach(function (f) { wpts.push({ lat: f.lat, lon: f.lon, name: "Fuel: " + f.name, desc: "From OpenStreetMap, " + A.fmtMi(f.mi) + " from the search center. " + f.osm, sym: "Gas Station", type: "Fuel" }); });
-    var xml = TT_GPX.build({ name: "TK Adventures overland route near " + d.display, desc: "Routes: " + items.map(function (x) { return x.name; }).join(", ") + ". Connectors are straight lines.", wpts: wpts, routes: [{ name: "Overland route", pts: wpts.filter(function (w) { return w.type === "Start" || w.type === "Route" || w.type === "Camp"; }) }], tracks: tracks });
+    var xml = TT_GPX.build({ name: "TK Adventure Co. overland route near " + d.display, desc: "Routes: " + items.map(function (x) { return x.name; }).join(", ") + ". Connectors are straight lines.", wpts: wpts, routes: [{ name: "Overland route", pts: wpts.filter(function (w) { return w.type === "Start" || w.type === "Route" || w.type === "Camp"; }) }], tracks: tracks });
     var blob = new Blob([xml], { type: "application/gpx+xml" });
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
     a.download = "tk-adventures-overland-" + d.display.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".gpx";

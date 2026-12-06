@@ -2,7 +2,7 @@
    app.js calls init once, render after each main render, and gpx when it builds files. */
 window.TT_EXT = (function () {
   var mods = [], api = null;
-  function safe(name, fn) { try { return fn(); } catch (err) { console.error("TK Adventures: " + name + " failed", err); } }
+  function safe(name, fn) { try { return fn(); } catch (err) { console.error("TK Adventure Co.: " + name + " failed", err); } }
   function register(m) { mods.push(m); }
   function init(a) { api = a; mods.forEach(function (m) { if (m.init) safe(m.name + " init", function () { m.init(a); }); }); }
   function render(ctx) { mods.forEach(function (m) { if (m.render) safe(m.name + " render", function () { m.render(api, ctx); }); }); }

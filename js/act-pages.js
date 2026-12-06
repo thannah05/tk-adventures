@@ -113,10 +113,10 @@ window.TT_ACT_PAGES = (function () {
   var offroad = {
     id: "offroad",
     essParkLabel: "Parks and trails",
-    curatedNote: "the TK Adventures researched trail guide",
+    curatedNote: "the TK Adventure Co. researched trail guide",
     groups: [
       { key: "curated", label: "Researched trails and parks", limit: 20,
-        note: "From the TK Adventures trail guide and destination packs (Ouray, Moab, Palo Duro, Hot Springs). Each one links to its source.",
+        note: "From the TK Adventure Co. trail guide and destination packs (Ouray, Moab, Palo Duro, Hot Springs). Each one links to its source.",
         empty: "No researched off-road trails or parks", loadingText: "Checking the researched trail guide…",
         load: function (c, r) {
           var items = guideItems(c, r, function (g) { return g.types.indexOf("rock") >= 0 || g.types.indexOf("trail") >= 0 || g.types.indexOf("overland") >= 0; });
@@ -201,7 +201,7 @@ window.TT_ACT_PAGES = (function () {
         links: function (it) { return commonLinks(it); }
       },
       { key: "curated", label: "Researched hikes", limit: 12,
-        note: "From the TK Adventures destination packs, each with its source.",
+        note: "From the TK Adventure Co. destination packs, each with its source.",
         empty: "No researched hikes for this area yet (researched areas: Ouray, Moab, Palo Duro, Hot Springs)",
         load: function (c, r) {
           var items = A.packItems("TRAILS", c, r, function (x) { return x.act === "hiking" ? "Hiking trail" : null; }).concat(A.packItems("HIKING_AREAS", c, r, function (x) { return x.kind || "Hiking area"; }));

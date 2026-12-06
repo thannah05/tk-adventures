@@ -1,4 +1,4 @@
--- TK Adventures: TEST-ONLY accounts for friends-and-family testing.
+-- TK Adventure Co.: TEST-ONLY accounts for friends-and-family testing.
 --
 --   Kim Ugh        kimugh@tkadventures.test
 --   Krys Overland  krysoverland@tkadventures.test

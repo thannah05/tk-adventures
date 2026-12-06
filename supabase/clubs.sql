@@ -1,4 +1,4 @@
--- TK Adventures club logins: clubs, membership with roles, and club activities.
+-- TK Adventure Co. club logins: clubs, membership with roles, and club activities.
 -- Run after schema.sql. Safe to run more than once (idempotent).
 --
 -- Model: a person logs in personally. If they hold the role of president or sponsor in a club,

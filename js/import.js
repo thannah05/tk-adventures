@@ -290,7 +290,7 @@
   function downloadNow2() {
     var p = gpxPart(); if (!p) return;
     var part = p[0];
-    var xml = window.TT_GPX.build({ name: "TK Adventures imported route: " + imp.name, desc: part.desc, wpts: part.wpts, routes: part.routes, tracks: part.tracks });
+    var xml = window.TT_GPX.build({ name: "TK Adventure Co. imported route: " + imp.name, desc: part.desc, wpts: part.wpts, routes: part.routes, tracks: part.tracks });
     var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([xml], { type: "application/gpx+xml" })); a.download = "tk-adventures-imported-route.gpx";
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
     setStatus("Downloaded tk-adventures-imported-route.gpx with " + part.wpts.length + " waypoints.", "ok");

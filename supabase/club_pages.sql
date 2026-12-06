@@ -1,4 +1,4 @@
--- TK Adventures club pages: create a club, public club details, officer editing, and safe member management.
+-- TK Adventure Co. club pages: create a club, public club details, officer editing, and safe member management.
 -- Run after clubs.sql. Safe to run more than once (idempotent).
 --
 -- What changes:

@@ -1,4 +1,4 @@
-/* TK Adventures club management. Loaded by js/account.js after js/club-common.js.
+/* TK Adventure Co. club management. Loaded by js/account.js after js/club-common.js.
    Used in two places: the "Your clubs" section of the account portal, and the manage view on club.html.
    A person logs in personally. Presidents and sponsors plan the club's activities and edit its details;
    presidents also manage members and roles; any member can leave. Every rule is enforced by row level

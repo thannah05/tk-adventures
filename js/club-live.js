@@ -1,4 +1,4 @@
-/* Clubs page: upcoming activities planned by clubs on TK Adventures, plus the club directory.
+/* Clubs page: upcoming activities planned by clubs on TK Adventure Co., plus the club directory.
    Both are public. Read with the public key; row level security returns published activities
    and public club details only. Needs js/club-common.js. */
 (function () {
@@ -14,8 +14,8 @@
   box.appendChild(actBox); box.appendChild(dirBox);
 
   function paintActs(list) {
-    var h = '<section class="card act-group"><div class="card-head"><h2>Planned by clubs on TK Adventures</h2><span class="act-mini">' + list.length + " upcoming</span></div>" +
-      '<p class="act-note">Activities posted by club presidents and sponsors who log in to TK Adventures. Dates and details come from the club, so confirm with the club before you go.</p>';
+    var h = '<section class="card act-group"><div class="card-head"><h2>Planned by clubs on TK Adventure Co.</h2><span class="act-mini">' + list.length + " upcoming</span></div>" +
+      '<p class="act-note">Activities posted by club presidents and sponsors who log in to TK Adventure Co. Dates and details come from the club, so confirm with the club before you go.</p>';
     h += list.length ? '<div class="act-list">' + list.map(function (a) { return X.activityCard(a, Object.assign({ id: a.club_id }, a.clubs || {})); }).join("") + "</div>"
       : '<p class="act-mini">No club has posted an upcoming activity yet. Club presidents and sponsors can plan activities from the Log in menu.</p>';
     actBox.innerHTML = h + "</section>";
@@ -40,7 +40,7 @@
     var openOnLoad = window.matchMedia("(min-width: 700px)").matches || location.hash === "#club-directory";
     var h = '<details class="card act-group club-dir" id="club-directory"' + (openOnLoad ? " open" : "") + ">" +
       '<summary class="club-dir-sum"><span>Club directory</span><span class="act-mini" id="club-dir-count">' + clubs.length + (clubs.length === 1 ? " club" : " clubs") + "</span></summary>" +
-      '<p class="act-note">Clubs that run on TK Adventures. Each has a public page with its officers and upcoming activities. Anyone with an account can start or join one.</p>' +
+      '<p class="act-note">Clubs that run on TK Adventure Co. Each has a public page with its officers and upcoming activities. Anyone with an account can start or join one.</p>' +
       '<div class="club-dir-tools"><button type="button" class="btn" id="club-start">Start a club</button>' +
       (clubs.length ? '<label class="sr-only" for="club-dir-q">Filter clubs by name or area</label><input type="search" id="club-dir-q" class="club-dir-q" placeholder="Filter by name or area" />' : "") +
       "</div>";

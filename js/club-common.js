@@ -1,4 +1,4 @@
-/* TK Adventures clubs: small helpers shared by clubs.html, club.html and the account portal.
+/* TK Adventure Co. clubs: small helpers shared by clubs.html, club.html and the account portal.
    No dependencies. */
 (function () {
   "use strict";

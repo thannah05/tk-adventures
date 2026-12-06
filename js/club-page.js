@@ -53,7 +53,7 @@
         state.past.map(function (a) { return X.activityCard(a, c, { noClubLine: true, noClubLink: true, noLinks: true }); }).join("") + "</div></details>";
     }
     pubBox.innerHTML = h;
-    document.title = c.name + " \u00b7 TK Adventures";
+    document.title = c.name + " \u00b7 TK Adventure Co.";
     var can = document.querySelector('link[rel="canonical"]');
     if (can) can.setAttribute("href", "https://thannah05.github.io/tk-adventures/club.html?id=" + encodeURIComponent(c.id));
   }

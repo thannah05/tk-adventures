@@ -4,7 +4,7 @@ Run from the repo root: python3 tools/gen-pages.py"""
 PAGES = [
   ("offroad", "Off-road", "Off-road parks and 4x4 trails", "ATV and off-road parks and 4x4 trails near your search, with the closest gas, food, and parks.",
    "Off-road parks, ATV and OHV areas, and 4x4 trails near",
-   "Results come from OpenStreetMap and the TK Adventures researched trail guide. onX Offroad and Trails Offroad have no public API, so we do not pull their data; each result has links to open the spot in onX Offroad or search Trails Offroad yourself. Always check land manager rules, vehicle requirements, and closures before you ride.",
+   "Results come from OpenStreetMap and the TK Adventure Co. researched trail guide. onX Offroad and Trails Offroad have no public API, so we do not pull their data; each result has links to open the spot in onX Offroad or search Trails Offroad yourself. Always check land manager rules, vehicle requirements, and closures before you ride.",
    ["js/data-trails.js", "js/trail-geo.js", "js/page-offroad.js"]),
   ("overland", "Overland", "Overland routes and camps", "Multi-day overland routes, camps along the way, and a GPX from your camp through each route.",
    "Overland routes and camps near",

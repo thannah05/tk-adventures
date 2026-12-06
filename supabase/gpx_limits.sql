@@ -1,4 +1,4 @@
--- TK Adventures: GPX upload/download limits by plan tier. Idempotent.
+-- TK Adventure Co.: GPX upload/download limits by plan tier. Idempotent.
 -- Free: 3 uploads and 3 downloads per profile (lifetime). Pro: unlimited (price TBD, no payment yet).
 -- To change the free limits, update public.tk_plan_limits (see the bottom) and the fallback
 -- GPX_FREE_UPLOADS / GPX_FREE_DOWNLOADS values in js/config.js (display only).

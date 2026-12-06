@@ -1,4 +1,4 @@
-/* TK Adventures accounts. Only used when Supabase keys are set in js/config.js. */
+/* TK Adventure Co. accounts. Only used when Supabase keys are set in js/config.js. */
 .acct-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:190px;cursor:pointer;border:1px solid rgba(255,255,255,.38);background:rgba(255,255,255,.1);color:var(--t-on-dark-hi);font:600 13px var(--font);padding:8px 14px 8px 8px;border-radius:999px;min-height:40px;-webkit-tap-highlight-color:transparent}
 .acct-btn:hover{background:rgba(255,255,255,.2)}
 .acct-btn:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px}

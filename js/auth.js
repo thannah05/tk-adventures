@@ -1,4 +1,4 @@
-/* TK Adventures accounts: Supabase auth wrapper.
+/* TK Adventure Co. accounts: Supabase auth wrapper.
    Does nothing (and loads nothing) until SUPABASE_URL and SUPABASE_ANON_KEY are set in js/config.js. */
 (function () {
   "use strict";

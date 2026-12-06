@@ -1,4 +1,4 @@
--- TK Adventures accounts schema for Supabase.
+-- TK Adventure Co. accounts schema for Supabase.
 -- Safe to run more than once (idempotent). Run it with supabase/apply.sh or paste
 -- it into the Supabase SQL Editor.
 --

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="TK Adventures sample (built from OpenStreetMap, not an onX Offroad export)" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="TK Adventure Co. sample (built from OpenStreetMap, not an onX Offroad export)" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata>
     <name>Alpine Loop sample: Silverton to Animas Forks to Cinnamon Pass to Lake City</name>
     <desc>Sample track for testing the GPX import. Built from the OpenStreetMap Alpine Loop Scenic Byway relation (ODbL, (c) OpenStreetMap contributors), Silverton side to Lake City side, about 37 miles. It is NOT an onX Offroad export and not for navigation. The Engineer Pass leg to Ouray is not included.</desc>

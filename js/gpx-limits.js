@@ -1,4 +1,4 @@
-/* GPX upload and download limits by plan (Free / TK Adventures Pro).
+/* GPX upload and download limits by plan (Free / TK Adventure Co. Pro).
    Counting happens in Supabase (tk_gpx_record, security definer, per profile). No payment is taken anywhere. */
 window.TT_LIMITS = (function () {
   "use strict";
@@ -49,7 +49,7 @@ window.TT_LIMITS = (function () {
   }
   function showSignIn(kind) {
     openModal("Sign in to " + (kind === "upload" ? "upload" : "download") + " a GPX file",
-      "<p>GPX " + (kind === "upload" ? "uploads" : "downloads") + " are part of your TK Adventures account. Signing in is free.</p>",
+      "<p>GPX " + (kind === "upload" ? "uploads" : "downloads") + " are part of your TK Adventure Co. account. Signing in is free.</p>",
       '<button type="button" class="btn gold" data-lim-login="1">Log in</button><button type="button" class="btn alt" data-lim-close="1">Not now</button>');
   }
   function showUpgrade(kind, st) {
@@ -57,7 +57,7 @@ window.TT_LIMITS = (function () {
     var used = kind === "upload" ? st.uploads_used : st.downloads_used, lim = kind === "upload" ? st.uploads_limit : st.downloads_limit;
     openModal("You've used your free GPX " + what + (lim === 1 ? "" : "s"),
       "<p>The Free plan includes " + lim + " GPX " + what + (lim === 1 ? "" : "s") + " per profile, and you've used " + used + ".</p>" +
-      '<div class="lim-pro"><b>' + esc(CFG.PRO_NAME || "TK Adventures Pro") + '</b><span class="lim-price">' + esc(CFG.PRO_PRICE_TEXT || "Price coming soon") + "</span>" +
+      '<div class="lim-pro"><b>' + esc(CFG.PRO_NAME || "TK Adventure Co. Pro") + '</b><span class="lim-price">' + esc(CFG.PRO_PRICE_TEXT || "Price coming soon") + "</span>" +
       "<p>Unlimited GPX uploads and downloads. Pro isn't available to buy yet, and no payment is taken.</p></div>",
       '<a class="btn alt" href="index.html#plans">See plans</a><button type="button" class="btn gold" data-lim-close="1">OK</button>');
   }

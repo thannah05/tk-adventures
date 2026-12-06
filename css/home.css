@@ -5,13 +5,13 @@
 .hero .top-bar{background:transparent;position:relative;z-index:2;flex:none;width:100%}
 .hero .brand{border-radius:8px;line-height:normal;gap:10px;color:var(--t-on-dark-hi)}
 .hero .brand:hover{color:var(--t-on-dark-hi)}
-.brand-name{font-family:var(--display);font-size:18px;font-weight:600;letter-spacing:-.02em;color:var(--t-on-dark-hi)}
-.hero-copy{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:0 48px 96px;max-width:900px}
-.hero-copy .kicker{color:var(--gold-bright)}
-.hero-copy h1{font-family:var(--display);font-weight:600;font-size:58px;letter-spacing:-.03em;line-height:1.02;color:var(--t-on-dark-hi);max-width:16ch}
-.hero-lead{margin-top:14px;max-width:38rem;font-size:17px;line-height:1.5;color:var(--t-on-dark-soft)}
-.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.hero-copy .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.hero-copy{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 48px 96px;width:100%}
+.hero-logo{display:block;width:min(clamp(300px,42vw,640px),max(260px,calc((100vh - 400px) * 1.75)));margin:0 auto 18px}
+.hero-logo img{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 14px rgba(0,0,0,.7))}
+.hero-copy h1{font-family:var(--display);font-weight:600;font-size:40px;letter-spacing:-.025em;line-height:1.08;color:var(--t-on-dark-hi)}
+.hero-lead{margin:12px auto 0;max-width:36rem;font-size:16px;line-height:1.5;color:var(--t-on-dark-soft)}
+.hero-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
+.hero-copy .pills{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:16px}
 .hero-copy .pill{font-size:11.5px;font-weight:600;color:var(--t-on-dark);background:rgba(235,235,235,.16);border:1px solid rgba(210,210,210,.35);padding:4px 10px;border-radius:999px}
 .hero .hero-credit{right:28px;bottom:52px;max-width:min(70%,24rem);text-align:right}
 
@@ -99,8 +99,8 @@ a.btn.gold:hover,.btn.gold:hover{color:var(--t-black);filter:brightness(1.05)}
 }
 @media (max-width:720px){
   .hero{min-height:520px}
-  .hero-copy h1{font-size:40px}
-  .hero-lead{font-size:16px}
+  .hero-copy h1{font-size:32px}
+  .hero-lead{font-size:15px}
   .hero-ad .sponsored{grid-template-columns:1fr}
   .hero-ad .partner-logo{width:100%;height:72px}
   .about-grid{grid-template-columns:1fr}
@@ -112,12 +112,11 @@ a.btn.gold:hover,.btn.gold:hover{color:var(--t-black);filter:brightness(1.05)}
 @media (max-width:560px){
   .hero .nav{display:none}
   .hero .top-bar{padding:0 14px;height:64px}
-  .hero .brand-logo{width:48px;height:48px}
-  .brand-name{font-size:16px}
+  .hero .brand-logo{height:40px}
   .features,.dest-grid{grid-template-columns:1fr}
   .side-ads{flex-direction:column}
   .feed-ad{grid-template-columns:1fr}
-  .hero-copy h1{font-size:34px}
+  .hero-copy h1{font-size:28px}
   .hero-copy{padding:0 16px 108px}
 }
 .hero-copy a.pill{text-decoration:none}.hero-copy a.pill:hover,.hero-copy a.pill:focus-visible{background:rgba(200,16,46,.55);border-color:var(--t-red-light);color:#fff}

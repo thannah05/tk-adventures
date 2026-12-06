@@ -1,4 +1,4 @@
-# TK Adventures (beta)
+# TK Adventure Co. (beta)
 
 A static, in-browser outdoors trip planner with an off-road core. The public homepage is at the site root; the planner lives at `planner.html`. Search a city or landmark, paste coordinates, or drop a pin on the map. Ouray, Colorado; Moab, Utah; Palo Duro Canyon (near Amarillo and Canyon, Texas); and Hot Springs, Arkansas use researched public listings checked on December 4, 2026. Other destinations load nearby places from OpenStreetMap, with Wikipedia or Wikidata as a fallback for parks, lakes, and named outdoor places when a list would otherwise be empty. Listings are a starting point, not recommendations, and routes are not for navigation.
 
@@ -64,11 +64,11 @@ js/trails-geo.js     simplified OpenStreetMap geometry for Ouray Badge of Honor 
 js/gpx.js            GPX 1.1 builder
 js/weather.js        National Weather Service fetch shared by the outlook and current card
 js/app.js            app logic, map, selections, itinerary and comments
-assets/              logo, favicon, apple-touch icon, Open Graph image, Engineer Pass header photos
+assets/              logo and wordmark, favicon, apple-touch icon, Open Graph image, header photos
 vendor/              Leaflet 1.9.4 and JSZip 3.10.1 (bundled, no CDN needed)
 ```
 
-The header uses a photograph of Engineer Pass behind the circular TK Adventures badge. White corners outside the logo circle are transparent so it sits cleanly on the photo.
+The homepage header uses Tyler Hannah's Jeep photo under a dark shade, with the white TK Adventure Co. line-art logo (`assets/tk-adventure-co-logo-white-*.webp`) centered across it. Every page's top bar uses the compact white wordmark (`assets/tk-adventure-co-wordmark-white.png`). The favicon and app icon are a crop of the brush "TK" letters, and `assets/og-tk-adventure-co.jpg` is the social preview image.
 
 Restaurant records include a hidden `featured` flag reserved for a future paid-placement model. The homepage has clearly labeled **Sponsored** placeholder slots; they do not name real brands.
 

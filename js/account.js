@@ -1,4 +1,4 @@
-/* TK Adventures accounts UI: sign in, profile, rig, activity preferences, saved itineraries.
+/* TK Adventure Co. accounts UI: sign in, profile, rig, activity preferences, saved itineraries.
    Needs js/auth.js and a configured Supabase project. With empty keys it adds nothing to the page. */
 (function () {
   "use strict";
@@ -165,7 +165,7 @@
     ]);
     panel.appendChild(titleBar("Sign in", "Save your rig, activity preferences and trip itineraries to your account."));
     panel.appendChild(form);
-    panel.appendChild(h("p", { class: "acct-fine", text: "Accounts are invite-only while TK Adventures is in beta." }));
+    panel.appendChild(h("p", { class: "acct-fine", text: "Accounts are invite-only while TK Adventure Co. is in beta." }));
   }
 
   /* ---------- signed in ---------- */
@@ -460,7 +460,7 @@
       data.prefs = (r[2].data && r[2].data.activities) || [];
       data.itins = r[3].data || [];
       var failed = r.filter(function (x) { return x.error; })[0];
-      if (failed) console.error("TK Adventures account load:", failed.error);
+      if (failed) console.error("TK Adventure Co. account load:", failed.error);
       return signedAvatar(data.profile && data.profile.avatar_path);
     }).then(function (url) { data.avatarUrl = url; loadedFor = id; });
   }
@@ -484,7 +484,7 @@
     mountHeaderButton();
     A.onChange(onAuthChange);
     A.init().catch(function (e) {
-      console.error("TK Adventures accounts:", e);
+      console.error("TK Adventure Co. accounts:", e);
       if (headBtn) { headBtn.querySelector(".acct-btn-txt").textContent = "Accounts unavailable"; headBtn.disabled = true; }
     });
   }

@@ -1,4 +1,4 @@
--- TK Adventures: ONE TEST-ONLY sample club, so the club logins can be tried end to end.
+-- TK Adventure Co.: ONE TEST-ONLY sample club, so the club logins can be tried end to end.
 -- Run after clubs.sql and seed_test_users.sql. Idempotent.
 --
 -- !!  "TK Test Jeep Club" and its activities are SAMPLE DATA, not a real club or real events.
@@ -13,7 +13,7 @@ insert into public.clubs (id, name, description, home_base, website_url, is_samp
 values (
   'c1b2c3d4-0001-4b00-8000-00000000c001',
   'TK Test Jeep Club',
-  'SAMPLE DATA: a made-up club used to test club logins on TK Adventures. It is not a real club.',
+  'SAMPLE DATA: a made-up club used to test club logins on TK Adventure Co. It is not a real club.',
   'Sample location (not a real meeting place)',
   null,
   true
