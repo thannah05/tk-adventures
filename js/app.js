@@ -69,8 +69,7 @@
   var INTEREST_KEY = "trailtrip.interests.v1";
   var INTERESTS = [
     { id: "offroad", label: "Off-road", cards: ["trails-card", "guide-card", "offroad-card", "plan-card"], osm: ["trails", "offroad"], act: "offroad" },
-    { id: "overland", label: "Overlanding", cards: ["overland-card", "guide-card", "plan-card"], osm: [], act: null },
-    { id: "hiking", label: "Hiking", cards: ["hiking-card", "plan-card"], osm: ["hiking"], act: "hiking" },
+    { id: "overland", label: "Overland & hiking", cards: ["overland-card", "hiking-card", "guide-card", "plan-card", "safety-card"], osm: ["hiking"], act: null },
     { id: "camping", label: "Camping", cards: ["stay-card", "plan-card"], osm: ["lodging"], act: null },
     { id: "fishing", label: "Fishing", cards: ["lakes-card", "plan-card"], osm: ["lakes"], act: "fishing" },
     { id: "parks", label: "Parks", cards: ["stateparks-card", "natparks-card", "plan-card"], osm: ["stateParks", "nationalParks"], act: null },
@@ -80,7 +79,7 @@
     { id: "scenic", label: "Scenic drives", cards: ["plan-card"], osm: [], act: "scenic" },
     { id: "photo", label: "Photography", cards: ["plan-card"], osm: [], act: "photo" }
   ];
-  var DEFAULT_INTERESTS = ["offroad", "hiking", "camping", "parks", "food", "lodging", "clubs", "scenic"];
+  var DEFAULT_INTERESTS = ["offroad", "camping", "parks", "food", "lodging", "clubs", "scenic"];
   var interestsTouched = false;
   function loadInterests() {
     try {
@@ -89,14 +88,26 @@
       var arr = JSON.parse(raw);
       if (!Array.isArray(arr)) return null;
       interestsTouched = true;
-      return arr.filter(function (id) { return INTERESTS.some(function (x) { return x.id === id; }); });
+      var mapped = migrateInterests(arr);
+      if (arr.indexOf("hiking") >= 0) { try { localStorage.setItem(INTEREST_KEY, JSON.stringify(mapped)); } catch (e2) { /* ignore */ } }
+      return mapped;
     } catch (e) { return null; }
+  }
+  /* Hiking was folded into Overland: an old "hiking" pick becomes "overland". Same storage key. */
+  function migrateInterests(arr) {
+    var out = [];
+    (arr || []).forEach(function (id) {
+      if (id === "hiking") id = "overland";
+      if (out.indexOf(id) < 0 && INTERESTS.some(function (x) { return x.id === id; })) out.push(id);
+    });
+    return out;
   }
   function saveInterests() {
     try { localStorage.setItem(INTEREST_KEY, JSON.stringify(state.interests)); } catch (e) { /* ignore */ }
     interestsTouched = true;
   }
   function hasInterest(id) { return (state.interests || []).indexOf(id) >= 0; }
+  function isOverlandTrip() { return state.mode === "overland" || hasInterest("overland"); }
   function osmWanted() {
     var set = {};
     INTERESTS.forEach(function (it) {
@@ -117,12 +128,17 @@
       (it.cards || []).forEach(function (id) { show[id] = true; });
     });
     /* Weather and the map stay visible. Overland quick stops (fuel) stay on in Overland mode. */
-    if (state.mode === "overland") show["overland-card"] = true;
-    ["eat-card","brew-card","stay-card","plan-card","trails-card","guide-card","offroad-card","stateparks-card","natparks-card","lakes-card","hiking-card","clubs-card","overland-card"].forEach(function (id) {
+    if (state.mode === "overland") { show["overland-card"] = true; show["hiking-card"] = true; show["safety-card"] = true; }
+    /* Overland trips swap the Activities step for the Safety step (safety.html). */
+    var overTrip = isOverlandTrip();
+    var cats = ["eat-card","brew-card","offroad-card","stateparks-card","natparks-card","lakes-card"];
+    show["activities-card"] = !overTrip && cats.some(function (id) { return show[id]; });
+    ["eat-card","brew-card","stay-card","plan-card","trails-card","guide-card","offroad-card","stateparks-card","natparks-card","lakes-card","hiking-card","clubs-card","overland-card","activities-card","safety-card"].forEach(function (id) {
       var el = $(id); if (!el) return;
       var on = !!show[id];
+      var was = !el.hidden;
       el.hidden = !on;
-      if (!on) el.open = false;
+      if (el.tagName === "DETAILS") { if (!on) el.open = false; else if (!was && (id === "activities-card" || id === "safety-card")) el.open = true; }
     });
   }
   function renderInterestChips() {
@@ -156,10 +172,7 @@
   }
   function applyAccountPrefs(prefs) {
     if (interestsTouched || !prefs || !prefs.length) return;
-    var mapped = [];
-    prefs.forEach(function (id) {
-      if (INTERESTS.some(function (x) { return x.id === id; })) mapped.push(id);
-    });
+    var mapped = migrateInterests(prefs);
     if (!mapped.length) return;
     state.interests = mapped;
     syncActsFromInterests();
@@ -1681,6 +1694,65 @@
       syncSwitches();
     });
     safeRender("interests", function () { renderInterestChips(); applyInterestVisibility(); });
+    safeRender("activities-sum", renderActivitiesSum);
+    safeRender("safety", renderSafetyStep);
+    safeRender("radio", renderRadio);
+  }
+
+  /* Activities card: show the top two of each category, with Show more / Show fewer. */
+  var catOpen = {};
+  function collapseCat(sec) {
+    var body = sec.querySelector(".acc-body"), btn = sec.querySelector("[data-cat-more]");
+    if (!body || !btn) return;
+    var rows = Array.prototype.filter.call(body.children, function (el) { return el.classList.contains("row"); });
+    var open = !!catOpen[sec.id];
+    rows.forEach(function (el, i) { el.hidden = !open && i >= 2; });
+    btn.hidden = rows.length <= 2;
+    btn.textContent = open ? "Show fewer" : "Show " + (rows.length - 2) + " more";
+    btn.setAttribute("aria-expanded", String(open));
+  }
+  function initCats() {
+    document.querySelectorAll("[data-cat]").forEach(function (sec) {
+      var body = sec.querySelector(".acc-body");
+      if (body && window.MutationObserver) new MutationObserver(function () { collapseCat(sec); }).observe(body, { childList: true });
+      var btn = sec.querySelector("[data-cat-more]");
+      if (btn) btn.addEventListener("click", function () { catOpen[sec.id] = !catOpen[sec.id]; collapseCat(sec); if (!catOpen[sec.id]) sec.scrollIntoView({ block: "nearest" }); });
+      collapseCat(sec);
+    });
+  }
+  function renderActivitiesSum() {
+    var parts = [];
+    [["eat-card", "restaurants"], ["brew-card", "breweries"], ["offroad-card", "offroad-parks"], ["stateparks-card", "state-parks"], ["natparks-card", "national-parks"], ["lakes-card", "lakes"]].forEach(function (p) {
+      var sec = $(p[0]), body = $(p[1]);
+      if (!sec || sec.hidden || !body) return;
+      var n = body.querySelectorAll(":scope > .row").length;
+      if (n) parts.push(n);
+    });
+    var total = parts.reduce(function (a, b) { return a + b; }, 0);
+    setSum("activities-sum", total ? total + " places in " + parts.length + " categor" + (parts.length === 1 ? "y" : "ies") : "Food, parks, off-road and lakes");
+  }
+  function renderSafetyStep() {
+    var box = $("safety-step"); if (!box) return;
+    var d = state.dest;
+    if (!d || d.lat == null) { box.innerHTML = '<div class="empty">Search a destination to build the safety step for this overland trip.</div>'; return; }
+    var url = window.TT_RADIO ? TT_RADIO.safetyUrl(d, 50) : "safety.html";
+    var key = d.lat.toFixed(3) + "," + d.lon.toFixed(3);
+    if (box.getAttribute("data-key") === key) return;
+    box.setAttribute("data-key", key);
+    setSum("safety-sum", "Hospitals, sheriff, fire, radio near " + destShort(d));
+    box.innerHTML = '<p>For overland trips, the safety plan replaces the activities list. It lists the closest hospitals and ERs, police and sheriff, fire and ranger stations, nearest towns, NOAA Weather Radio and ham and GMRS repeaters for ' + escapeHtml(destShort(d)) + ".</p>" +
+      '<p><a class="btn" href="' + escapeHtml(url) + '">Open the safety plan</a></p>' +
+      (window.TT_RADIO ? TT_RADIO.emergencyNotes() : "");
+  }
+  function renderRadio() {
+    var box = $("wx-radio"); if (!box) return;
+    var d = state.dest;
+    if (!isOverlandTrip() || !d || d.lat == null || !window.TT_RADIO) { box.hidden = true; return; }
+    box.hidden = false;
+    var url = TT_RADIO.safetyUrl(d, 50);
+    TT_RADIO.mount(box, { lat: d.lat, lon: d.lon }, destShort(d), {
+      head: '<div class="wx-head"><h2 class="wx-title">Weather radio, repeaters and emergency</h2><p class="wx-sub">Overland trip near ' + escapeHtml(destShort(d)) + ' &middot; <a href="' + escapeHtml(url) + '">Safety and emergency services</a></p></div>'
+    });
   }
 
   function focusPoi(id) {
@@ -1998,6 +2070,7 @@
     if (pack) applyPackToD(pack, state.dest);
     else applyPackToD(emptyCatalog(), state.dest);
     renderSwitches();
+    initCats();
     initMap();
     if (window.TT_EXT) TT_EXT.init({
       state: state, D: D, G: G, map: function () { return map; }, rerender: function () { renderAll(); },

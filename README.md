@@ -190,3 +190,11 @@ Any signed-in user can join a club as a **member** (they cannot make themselves 
 When a club president or sponsor **publishes** an activity (or changes the date or meeting place of a published one), every other member of that club gets an in-site notification. A bell appears in the header when you are signed in, with an unread count, links to the club page, and Mark read / Mark all read. Each person can only see and mark their own notifications (row level security). Email notifications are not sent yet (the site has no domain email); there is a hook comment in `tk_notify_club_activity()` for adding them later.
 
 The club directory on `clubs.html` is a collapsible, scrollable list with a name-or-area filter. It starts open on desktop and collapsed on a phone.
+
+## Overland safety, weather radio and repeaters
+
+- **Hiking** now lives on the Overland page (hiking trails, trailheads, researched hikes). `hiking.html` redirects to `overland.html` and keeps `?q=&r=`. A saved planner interest of `hiking` is mapped to `overland` under the same `trailtrip.interests.v1` key.
+- **Activities:** activity pages with several categories (Off-road, Overland) and the planner show one combined Activities card with the two closest per category and Show all / Show more.
+- **Safety page** (`safety.html`, `js/page-safety.js`): hospitals and ERs, police and sheriff, fire and ranger stations, and nearest towns from OpenStreetMap, plus NOAA Weather Radio, ham and GMRS repeaters, and 911 and cell-coverage notes. For Overland trips it replaces the planner's Activities step.
+- **Radio data** (`js/radio.js`, `data/radio/`): NOAA Weather Radio transmitters from the NWS station listing (public domain) and repeaters from Hearham.com's free public API. 100 mi radius, widened to 200 mi when few are closer, closest first, capped (6 weather radio, 25 ham, 10 GMRS). RepeaterBook is not used: since March 2026 its API needs an approved token and its terms forbid bulk copies and redistribution.
+- **Monthly refresh:** `.github/workflows/radio-refresh.yml` runs `tools/fetch-radio.py` on the 3rd of each month (and on demand) and commits `data/radio/` only when it changed, with a change summary in the commit message.

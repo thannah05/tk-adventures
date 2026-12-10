@@ -253,6 +253,7 @@ window.TT_ACT = (function () {
     var cfg = S.page, h = "";
     if (!S.dest && cfg.noDest) { box.innerHTML = cfg.noDest(); return; }
     if (!S.dest) { box.innerHTML = '<div class="card"><p class="empty">' + esc(cfg.startHint || "Search a city, a city and state, or use your location to load nearby results.") + "</p></div>"; return; }
+    if (cfg.combined) { box.innerHTML = combinedHtml(cfg); return; }
     cfg.groups.forEach(function (grp) {
       var r = S.results[grp.key];
       h += '<section class="card act-group" id="grp-' + grp.key + '"><div class="card-head"><h2>' + esc(grp.label) + "</h2>";
@@ -281,6 +282,41 @@ window.TT_ACT = (function () {
       h += "</section>";
     });
     box.innerHTML = h;
+  }
+  /* One "Activities" card: every category in its own block, the closest few highlighted, the rest behind Show all. */
+  function combinedHtml(cfg) {
+    var c = cfg.combined, h = '<section class="card act-group act-combined" id="activities"><div class="card-head"><h2>' + esc(c.title || "Activities") + "</h2>";
+    var n = 0, cats = 0;
+    cfg.groups.forEach(function (grp) { var r = S.results[grp.key]; if (r && r.items) { var v = visible(grp.key, r.items).length; n += v; if (v) cats++; } });
+    h += '<span class="act-mini">' + n + " results in " + cats + " categor" + (cats === 1 ? "y" : "ies") + "</span></div>";
+    if (c.note) h += '<p class="act-note">' + c.note + "</p>";
+    h += '<div class="act-cats">';
+    cfg.groups.forEach(function (grp) {
+      var r = S.results[grp.key], more = !!S.filters["more-" + grp.key];
+      h += '<div class="act-cat" id="grp-' + grp.key + '"><div class="act-cat-head"><h3>' + esc(grp.label) + "</h3>";
+      if (r && r.items) h += '<span class="act-mini">' + visible(grp.key, r.items).length + " within " + (r.within || S.radius) + " mi</span>";
+      h += "</div>";
+      if (grp.tools) h += grp.tools();
+      if (!r || r.loading) h += '<p class="act-loading">' + esc(grp.loadingText || "Looking this up in OpenStreetMap…") + "</p>" + skeleton(2);
+      else if (r.error) h += '<p class="act-err">' + esc(r.error) + ' <button type="button" class="btn sm alt" data-grp-retry="' + grp.key + '">Retry</button></p>';
+      else {
+        var list = visible(grp.key, r.items);
+        if (!list.length) {
+          h += '<p class="empty">' + esc(r.items.length ? (grp.filteredEmpty || "Nothing matches these filters.") : (grp.empty || "Nothing found") + " within " + (r.within || S.radius) + " mi.") +
+            (r.items.length || (r.within || S.radius) >= 100 ? "" : ' <button type="button" class="text-link" data-widen="1">Search 100 mi</button>') + "</p>";
+        } else {
+          var lim = more ? 200 : (grp.highlight || c.highlight || 2);
+          h += '<div class="act-list">' + list.slice(0, lim).map(function (it) { return itemHtml(it, grp); }).join("") + "</div>";
+          if (grp.note && (more || grp.select)) h += '<p class="act-note">' + grp.note + "</p>";
+          if (list.length > lim) h += '<button type="button" class="btn sm alt act-more" data-more="' + grp.key + '">Show all ' + list.length + " " + esc((grp.noun || grp.label).toLowerCase()) + "</button>";
+          else if (more && list.length > (grp.highlight || c.highlight || 2)) h += '<button type="button" class="btn sm alt act-more" data-less="' + grp.key + '">Show fewer</button>';
+        }
+        if (r.partial) h += '<p class="act-err">' + esc(r.partial) + ' <button type="button" class="btn sm alt" data-grp-retry="' + grp.key + '">Retry</button></p>';
+        if (grp.after) h += grp.after(r);
+      }
+      h += "</div>";
+    });
+    return h + "</div></section>";
   }
   function renderAll() { renderEss(); renderGroups(); if (S.page.render) S.page.render(S); drawMap(); }
 
@@ -486,6 +522,7 @@ window.TT_ACT = (function () {
       else if (t.dataset.searchRetry) search(q("#act-q").value, Number(q("#act-radius").value) || 50);
       else if (t.dataset.widen) setDest(S.dest, 100);
       else if (t.dataset.more) { S.filters["more-" + t.dataset.more] = 1; renderGroups(); }
+      else if (t.dataset.less) { delete S.filters["more-" + t.dataset.less]; renderGroups(); var gEl = q("#grp-" + t.dataset.less); if (gEl && gEl.scrollIntoView) gEl.scrollIntoView({ block: "nearest" }); }
       else if (t.dataset.alt) { var b = q("#act-alts"); if (b && b._hits) { setDest(b._hits[Number(t.dataset.alt)], Number(q("#act-radius").value) || 50); } }
       else if (t.dataset.example) { q("#act-q").value = t.dataset.example; search(t.dataset.example, 50); }
     });

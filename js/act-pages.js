@@ -114,6 +114,7 @@ window.TT_ACT_PAGES = (function () {
     id: "offroad",
     essParkLabel: "Parks and trails",
     curatedNote: "the TK Adventure Co. researched trail guide",
+    combined: { title: "Activities", note: "Every category in one place, closest first. The two closest in each are shown; use Show all for the rest." },
     groups: [
       { key: "curated", label: "Researched trails and parks", limit: 20,
         note: "From the TK Adventure Co. trail guide and destination packs (Ouray, Moab, Palo Duro, Hot Springs). Each one links to its source.",
@@ -156,7 +157,7 @@ window.TT_ACT_PAGES = (function () {
     ]
   };
 
-  /* ============ HIKING ============ */
+  /* ============ HIKING (shown on the Overland page; the standalone Hiking page was folded into Overland) ============ */
   var hiking = {
     id: "hiking",
     essParkLabel: "Parks and trailheads",

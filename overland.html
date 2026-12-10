@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Overland routes and camps · TK Adventure Co.</title>
-  <meta name="description" content="Multi-day overland routes, camps along the way, and a GPX from your camp through each route." />
+  <title>Overland routes, hikes and camps · TK Adventure Co.</title>
+  <meta name="description" content="Multi-day overland routes, hiking trails and trailheads, camps along the way, weather radio and repeaters, and a GPX from your camp through each route." />
   <link rel="canonical" href="https://thannah05.github.io/tk-adventures/overland.html" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
   <link rel="icon" href="assets/favicon.ico" sizes="48x48 32x32 16x16" />
@@ -12,8 +12,8 @@
   <meta name="theme-color" content="#1b1b1b" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://thannah05.github.io/tk-adventures/overland.html" />
-  <meta property="og:title" content="Overland routes and camps · TK Adventure Co." />
-  <meta property="og:description" content="Multi-day overland routes, camps along the way, and a GPX from your camp through each route." />
+  <meta property="og:title" content="Overland routes, hikes and camps · TK Adventure Co." />
+  <meta property="og:description" content="Multi-day overland routes, hiking trails and trailheads, camps along the way, weather radio and repeaters, and a GPX from your camp through each route." />
   <meta property="og:image" content="https://thannah05.github.io/tk-adventures/assets/og-tk-adventure-co.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -44,7 +44,6 @@
         <a href="planner.html">Plan</a>
         <a href="offroad.html">Off-road</a>
         <a class="active" aria-current="page" href="overland.html">Overland</a>
-        <a href="hiking.html">Hiking</a>
         <a href="camping.html">Camping</a>
         <a href="clubs.html">Clubs</a>
       </nav>
@@ -62,7 +61,6 @@
   <nav class="act-tabs" aria-label="Activities">
     <a href="offroad.html">Off-road</a>
     <a class="on" aria-current="page" href="overland.html">Overland</a>
-    <a href="hiking.html">Hiking</a>
     <a href="camping.html">Camping</a>
     <a href="clubs.html">Clubs</a>
   </nav>
@@ -70,8 +68,8 @@
   <main class="act-wrap" id="main">
     <section class="card act-hero">
       <div class="kicker">Overland</div>
-      <h1>Overland routes and camps near <span id="act-where">your search</span></h1>
-      <p class="lede">Multi-day overland routes, camps along the way, and a GPX from your camp through each route.</p>
+      <h1>Overland routes, hikes and camps near <span id="act-where">your search</span></h1>
+      <p class="lede">Multi-day overland routes, hiking trails and trailheads, camps along the way, weather radio and repeaters, and a GPX from your camp through each route.</p>
       <!--SEARCHMODE-->
       <form id="act-form" class="act-search" role="search" autocomplete="off">
         <label class="sr-only" for="act-q">Destination</label>
@@ -95,7 +93,7 @@
       <p class="act-examples">Try <button type="button" class="text-link" data-example="Roanoke, Texas">Roanoke, Texas</button><button type="button" class="text-link" data-example="Ouray, CO">Ouray, CO</button><button type="button" class="text-link" data-example="Moab, UT">Moab, UT</button><button type="button" class="text-link" data-example="Hot Springs, AR">Hot Springs, AR</button></p>
       <p class="act-alts" id="act-alts" hidden></p>
       <p class="act-status" id="act-status" role="status" aria-live="polite" hidden></p>
-      <p class="act-honest">Researched routes (Alpine Loop, Engineer Pass, Cinnamon Pass, Moab and more) use OpenStreetMap line geometry and cite their sources. Unpaved backroads come straight from OpenStreetMap. The GPX joins routes with straight connector lines that are not road directions.</p>
+      <p class="act-honest">Researched routes (Alpine Loop, Engineer Pass, Cinnamon Pass, Moab and more) use OpenStreetMap line geometry and cite their sources. Unpaved backroads, hiking trails and trailheads come straight from OpenStreetMap. The GPX joins routes with straight connector lines that are not road directions.</p>
     </section>
 
     <div class="act-top">
@@ -108,11 +106,37 @@
 
     <div id="act-extra"></div>
     <div id="act-results"></div>
+    <section class="card ov-soon" id="ov-gpx-soon" aria-labelledby="ov-soon-h">
+      <div class="card-head"><h2 id="ov-soon-h">GPX library</h2><span class="tag gold">Coming soon</span></div>
+      <p class="act-note">Sharing tracks is on the way. These are previews and do not work yet; the route builder above already makes a GPX of the routes you pick.</p>
+      <div class="ov-soon-grid">
+        <div class="ov-soon-card" aria-disabled="true">
+          <h3>Upload a GPX <span class="soon-badge">Coming soon</span></h3>
+          <p>Add a track you drove so others can see the route, with your notes on conditions.</p>
+          <label class="sr-only" for="ov-up-file">GPX file (coming soon)</label>
+          <input id="ov-up-file" type="file" accept=".gpx" disabled />
+          <button type="button" class="btn alt" disabled>Upload GPX &middot; Coming soon</button>
+        </div>
+        <div class="ov-soon-card" aria-disabled="true">
+          <h3>Download GPX tracks <span class="soon-badge">Coming soon</span></h3>
+          <p>Browse and download overland tracks shared for this area, ready for onX, Gaia or your GPS.</p>
+          <button type="button" class="btn alt" disabled>Download GPX &middot; Coming soon</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card ov-safety-cta">
+      <div><h2>Next: safety and emergency services</h2><p>Hospitals and ERs, police and sheriff, fire and ranger stations, nearest towns, weather radio and repeaters for this area.</p></div>
+      <a class="btn" id="ov-safety-link" href="safety.html">Open the safety plan</a>
+    </section>
+
+    <section class="card act-radio" id="act-radio" aria-label="Weather radio, repeaters and emergency" hidden></section>
+
   </main>
 
   <footer class="act-foot-wrap">
     <p><strong>TK Adventure Co.</strong> is a beta outdoors trip planner. Listings are a starting point, not recommendations. Map data and places &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL), via the Overpass API. Place search by Nominatim. Distances are straight-line miles, not driving distance.</p>
-    <p><a href="./">Home</a> &middot; <a href="planner.html">Trip planner</a> &middot; <a href="offroad.html">Off-road</a> &middot; <a href="overland.html">Overland</a> &middot; <a href="hiking.html">Hiking</a> &middot; <a href="camping.html">Camping</a> &middot; <a href="clubs.html">Clubs</a> &middot; <a href="https://github.com/thannah05/tk-adventures">GitHub</a></p>
+    <p><a href="./">Home</a> &middot; <a href="planner.html">Trip planner</a> &middot; <a href="offroad.html">Off-road</a> &middot; <a href="overland.html">Overland</a> &middot; <a href="camping.html">Camping</a> &middot; <a href="clubs.html">Clubs</a> &middot; <a href="safety.html">Safety</a> &middot; <a href="https://github.com/thannah05/tk-adventures">GitHub</a></p>
   </footer>
 
   <script src="vendor/leaflet/leaflet.js"></script>
@@ -132,6 +156,7 @@
   <script src="js/trail-geo.js"></script>
   <script src="js/data-camps.js"></script>
   <script src="js/page-camping.js"></script>
+  <script src="js/radio.js"></script>
   <script src="js/page-overland.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/gpx-limits.js"></script>

@@ -97,6 +97,32 @@
     else if (e.target.id === "ov-end") { endId = e.target.value; save(); }
   });
   var campCopy = Object.assign({}, P.campGroup, { label: "Camps along the way", limit: 9 });
-  P.overland = { id: "overland", essParkLabel: "Parks and trails", curatedNote: "the researched trail guide and camp list", groups: [routes, backroads, campCopy], render: function () { routeBox(); } };
+  /* Hiking, folded in from the old Hiking page: trails, trailheads and researched hikes. */
+  var H = {}; (P.hiking.groups || []).forEach(function (g) { H[g.key] = g; });
+  var hikes = Object.assign({}, H.routes, { key: "hikes", label: "Hiking trails", noun: "hiking trails" });
+  var trailheads = Object.assign({}, H.trailheads, { key: "trailheads", label: "Trailheads", noun: "trailheads" });
+  var hikeCur = Object.assign({}, H.curated, { key: "hikecur", label: "Researched hikes", noun: "researched hikes" });
+  routes.noun = "researched routes"; backroads.noun = "backroads"; campCopy.noun = "camps";
+
+  /* Weather, radio and emergency: NOAA Weather Radio, ham and GMRS repeaters, and the Safety step. */
+  function radioBox() {
+    var box = document.getElementById("act-radio"), d = S().dest;
+    if (!box) return;
+    if (!d) { box.hidden = true; return; }
+    box.hidden = false;
+    var wx = "https://forecast.weather.gov/MapClick.php?lat=" + d.lat.toFixed(4) + "&lon=" + d.lon.toFixed(4);
+    var safety = window.TT_RADIO ? TT_RADIO.safetyUrl(d, S().radius) : "safety.html";
+    var link = document.getElementById("ov-safety-link"); if (link) link.href = safety;
+    var head = '<div class="card-head"><h2>Weather, radio and emergency</h2><span class="act-mini">Near ' + esc(d.display) + "</span></div>" +
+      '<p class="act-note"><a href="' + esc(wx) + '" target="_blank" rel="noopener">National Weather Service forecast for this spot</a> &middot; <a href="https://www.weather.gov/nwr/outages" target="_blank" rel="noopener">Weather radio outages</a> &middot; <a href="' + esc(safety) + '"><b>Safety and emergency services</b></a></p>';
+    if (window.TT_RADIO) TT_RADIO.mount(box, { lat: d.lat, lon: d.lon }, d.display, { head: head });
+    else box.innerHTML = head;
+  }
+  P.overland = {
+    id: "overland", essParkLabel: "Parks and trails", curatedNote: "the researched trail guide and camp list",
+    combined: { title: "Activities", note: "Routes, backroads, hikes and camps in one place, closest first. The two closest in each are shown; use Show all for the rest, and + to add a route to your GPX." },
+    groups: [routes, backroads, hikes, trailheads, hikeCur, campCopy],
+    render: function () { routeBox(); radioBox(); }
+  };
   A.start(P.overland);
 })();

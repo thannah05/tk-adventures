@@ -71,7 +71,6 @@
   <nav class="act-tabs" aria-label="Activities">
     <a href="offroad.html">Off-road</a>
     <a href="overland.html">Overland</a>
-    <a href="hiking.html">Hiking</a>
     <a href="camping.html">Camping</a>
     <a href="clubs.html">Clubs</a>
   </nav>
@@ -185,6 +184,7 @@
       </section>
 
       <section class="wx-outlook wx-typical" id="wx-typical" aria-labelledby="wxh-title" hidden></section>
+      <section class="wx-outlook wx-radio" id="wx-radio" aria-label="Weather radio, repeaters and emergency" hidden></section>
 
       <div class="results" id="results">
         <details class="acc" id="wx-now-card">
@@ -198,23 +198,56 @@
           </div>
         </details>
 
-        <details class="acc" id="eat-card" open>
+        <details class="acc acc-activities" id="activities-card" open>
           <summary class="acc-head">
-            <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M5 1.5v7M5 8.5c0 1.2-.8 2-2 2-1 0-1.5.6-1.5 2v1.5M5 1.5c.8 1.2.8 2.4 0 3.6M10 1.5v9c0 1.2.7 2 2 2h.5v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
-            <span class="acc-titles"><span class="acc-title">Restaurants</span><span class="acc-sum" id="eat-sum">Top 5</span></span>
+            <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 12.5 6.2 6.8l2.4 3.3 2.6-4.9L14 12.5H2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+            <span class="acc-titles"><span class="acc-title">Activities</span><span class="acc-sum" id="activities-sum">Food, parks, off-road and lakes</span></span>
             <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </summary>
-          <div class="acc-body list" id="restaurants"></div>
+          <div class="acc-body act-cats-body">
+            <p class="src-note">Restaurants, breweries, off-road parks, state and national parks, and lakes in one list. The top two in each are shown; use Show more for the rest.</p>
+          <section class="act-cat" id="eat-card" data-cat>
+            <div class="act-cat-head"><span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M5 1.5v7M5 8.5c0 1.2-.8 2-2 2-1 0-1.5.6-1.5 2v1.5M5 1.5c.8 1.2.8 2.4 0 3.6M10 1.5v9c0 1.2.7 2 2 2h.5v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><h3>Restaurants</h3><span class="acc-sum" id="eat-sum">Top 5</span></div>
+            <div class="acc-body list" id="restaurants"></div>
+            <button type="button" class="btn alt sm act-cat-more" data-cat-more hidden>Show more</button>
+          </section>
+          <section class="act-cat" id="brew-card" data-cat>
+            <div class="act-cat-head"><span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3.5 5h7v7.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5V5ZM10.5 6.5h1.2a1.3 1.3 0 0 1 1.3 1.3v1.4a1.3 1.3 0 0 1-1.3 1.3h-1.2M3.5 5c0-1.4 1-2.2 2-2.2.5-.8 2-.8 2.5 0 1 0 2.5.8 2.5 2.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Breweries</h3><span class="acc-sum" id="brew-sum">Top picks</span></div>
+            <div class="acc-body list" id="breweries"></div>
+            <button type="button" class="btn alt sm act-cat-more" data-cat-more hidden>Show more</button>
+          </section>
+          <section class="act-cat" id="offroad-card" data-cat>
+            <div class="act-cat-head"><span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.5 11.5 5 6.5l2.2 3.2L9.6 5.5 13.5 11.5H2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span><h3>Off-road &amp; ATV parks</h3><span class="acc-sum" id="offroad-sum">Parks and OHV areas</span></div>
+            <div class="acc-body list" id="offroad-parks"></div>
+            <button type="button" class="btn alt sm act-cat-more" data-cat-more hidden>Show more</button>
+          </section>
+          <section class="act-cat" id="stateparks-card" data-cat>
+            <div class="act-cat-head"><span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 12.5h10M8 3v9.5M4.5 6.5 8 4.5l3.5 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>State parks</h3><span class="acc-sum" id="stateparks-sum">Nearby state parks</span></div>
+            <div class="acc-body list" id="state-parks"></div>
+            <button type="button" class="btn alt sm act-cat-more" data-cat-more hidden>Show more</button>
+          </section>
+          <section class="act-cat" id="natparks-card" data-cat>
+            <div class="act-cat-head"><span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.5 11.8 8 3.5l5.5 8.3H2.5ZM8 3.5v8.3" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span><h3>National parks</h3><span class="acc-sum" id="natparks-sum">Parks, forests, and recreation areas</span></div>
+            <div class="acc-body list" id="national-parks"></div>
+            <button type="button" class="btn alt sm act-cat-more" data-cat-more hidden>Show more</button>
+          </section>
+          <section class="act-cat" id="lakes-card" data-cat>
+            <div class="act-cat-head"><span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 10.2c1.4-1.3 2.6-1.3 4 0s2.6 1.3 4 0 2.6-1.3 4 0M2 12.6c1.4-1.3 2.6-1.3 4 0s2.6 1.3 4 0 2.6-1.3 4 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 3.2S5.5 6.4 5.5 8.2A2.5 2.5 0 0 0 8 10.6 2.5 2.5 0 0 0 10.5 8.2C10.5 6.4 8 3.2 8 3.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span><h3>Lakes &amp; fishing spots</h3><span class="acc-sum" id="lakes-sum">Lakes and reservoirs</span></div>
+            <div class="acc-body list" id="lakes"></div>
+            <button type="button" class="btn alt sm act-cat-more" data-cat-more hidden>Show more</button>
+          </section>
+          </div>
         </details>
 
-        <details class="acc" id="brew-card">
+        <details class="acc acc-safety" id="safety-card" open hidden>
           <summary class="acc-head">
-            <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3.5 5h7v7.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5V5ZM10.5 6.5h1.2a1.3 1.3 0 0 1 1.3 1.3v1.4a1.3 1.3 0 0 1-1.3 1.3h-1.2M3.5 5c0-1.4 1-2.2 2-2.2.5-.8 2-.8 2.5 0 1 0 2.5.8 2.5 2.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            <span class="acc-titles"><span class="acc-title">Breweries</span><span class="acc-sum" id="brew-sum">Top picks</span></span>
+            <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 1.8 13 3.8v3.6c0 3.2-2.1 5.6-5 6.8-2.9-1.2-5-3.6-5-6.8V3.8l5-2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 5v5M5.5 7.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+            <span class="acc-titles"><span class="acc-title">Safety and emergency</span><span class="acc-sum" id="safety-sum">Overland safety step</span></span>
             <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </summary>
-          <div class="acc-body list" id="breweries"></div>
+          <div class="acc-body safety-body" id="safety-step"></div>
         </details>
+
 
         <details class="acc" id="stay-card">
           <summary class="acc-head">
@@ -228,7 +261,7 @@
         <details class="acc" id="plan-card">
           <summary class="acc-head">
             <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 12.5 6.2 6.8l2.4 3.3 2.6-4.9L14 12.5H2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
-            <span class="acc-titles"><span class="acc-title">Activities</span><span class="acc-sum" id="plan-sum">Weekend plan</span></span>
+            <span class="acc-titles"><span class="acc-title">Day-by-day plan</span><span class="acc-sum" id="plan-sum">Weekend plan</span></span>
             <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </summary>
           <div class="acc-body plan" id="plan"></div>
@@ -253,46 +286,14 @@
           <div class="acc-body guide-body" id="guide"></div>
         </details>
 
-        <details class="acc" id="offroad-card">
-          <summary class="acc-head">
-            <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.5 11.5 5 6.5l2.2 3.2L9.6 5.5 13.5 11.5H2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
-            <span class="acc-titles"><span class="acc-title">Off-road &amp; ATV parks</span><span class="acc-sum" id="offroad-sum">Parks and OHV areas</span></span>
-            <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </summary>
-          <div class="acc-body list" id="offroad-parks"></div>
-        </details>
 
-        <details class="acc" id="stateparks-card">
-          <summary class="acc-head">
-            <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 12.5h10M8 3v9.5M4.5 6.5 8 4.5l3.5 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            <span class="acc-titles"><span class="acc-title">State parks</span><span class="acc-sum" id="stateparks-sum">Nearby state parks</span></span>
-            <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </summary>
-          <div class="acc-body list" id="state-parks"></div>
-        </details>
 
-        <details class="acc" id="natparks-card">
-          <summary class="acc-head">
-            <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.5 11.8 8 3.5l5.5 8.3H2.5ZM8 3.5v8.3" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
-            <span class="acc-titles"><span class="acc-title">National parks</span><span class="acc-sum" id="natparks-sum">Parks, forests, and recreation areas</span></span>
-            <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </summary>
-          <div class="acc-body list" id="national-parks"></div>
-        </details>
 
-        <details class="acc" id="lakes-card">
-          <summary class="acc-head">
-            <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 10.2c1.4-1.3 2.6-1.3 4 0s2.6 1.3 4 0 2.6-1.3 4 0M2 12.6c1.4-1.3 2.6-1.3 4 0s2.6 1.3 4 0 2.6-1.3 4 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 3.2S5.5 6.4 5.5 8.2A2.5 2.5 0 0 0 8 10.6 2.5 2.5 0 0 0 10.5 8.2C10.5 6.4 8 3.2 8 3.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
-            <span class="acc-titles"><span class="acc-title">Lakes &amp; fishing spots</span><span class="acc-sum" id="lakes-sum">Lakes and reservoirs</span></span>
-            <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </summary>
-          <div class="acc-body list" id="lakes"></div>
-        </details>
 
         <details class="acc" id="hiking-card">
           <summary class="acc-head">
             <span class="ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="3.4" r="1.3" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3.2L5.6 13M8 8.2 11 13M5.2 7.4h5.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            <span class="acc-titles"><span class="acc-title">Hiking trails &amp; areas</span><span class="acc-sum" id="hiking-sum">Trails and trailheads</span></span>
+            <span class="acc-titles"><span class="acc-title">Hiking trails &amp; trailheads</span><span class="acc-sum" id="hiking-sum">Trails and trailheads</span></span>
             <svg class="chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </summary>
           <div class="acc-body list" id="hiking-areas"></div>
@@ -449,6 +450,7 @@
   <script src="js/import.js"></script>
   <script src="js/weather.js"></script>
   <script src="js/weather-history.js"></script>
+  <script src="js/radio.js"></script>
   <script src="js/app.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/gpx-limits.js"></script>
