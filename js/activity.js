@@ -348,7 +348,7 @@ window.TT_ACT = (function () {
     return Promise.all([p, e]).then(function () {
       if (run !== S.run) return;
       var failed = S.page.groups.filter(function (g) { return S.results[g.key] && (S.results[g.key].error || S.results[g.key].partial); }).length + (S.ess.fuel && S.ess.fuel.error ? 1 : 0);
-      setStatus(failed ? "Showing results near <b>" + esc(S.dest.display) + "</b>. " + failed + " lookup" + (failed > 1 ? "s" : "") + ' failed; use Retry on that section or <button type="button" class="text-link" data-retry-all="1">retry everything</button>.' : "Showing results near <b>" + esc(S.dest.display) + "</b> within " + S.radius + " mi. Data from OpenStreetMap" + (S.page.curatedNote ? " and " + S.page.curatedNote : "") + ".", failed ? "warn" : "ok");
+      setStatus(failed ? "Showing results near <b>" + esc(S.dest.display) + "</b>. " + failed + " lookup" + (failed > 1 ? "s" : "") + ' failed; use Retry on that section or <button type="button" class="text-link" data-retry-all="1">retry everything</button>.' : "Showing results near <b>" + esc(S.dest.display) + "</b> within " + S.radius + " mi. Data from OpenStreetMap" + (S.page.curatedNote && S.page.curatedNote !== "OpenStreetMap" ? " and " + S.page.curatedNote : "") + ".", failed ? "warn" : "ok");
     });
   }
   function setDest(d, radius) {
