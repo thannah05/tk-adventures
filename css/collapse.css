@@ -1,0 +1,40 @@
+/* Shared collapsible sections (js/collapse.js) */
+.tt-fold-head{align-items:center}
+
+.tt-fold-btn{appearance:none;background:none;border:0;padding:6px 4px 6px 0;margin:0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;cursor:pointer;border-radius:8px}
+.tt-fold-btn:hover .tt-fold-title{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.tt-fold-btn:focus-visible{outline:2px solid var(--pine-mid, #3a3a3a);outline-offset:2px}
+.tt-fold-title{flex:1 1 auto;min-width:0}
+.tt-fold-count{flex:none;font-family:var(--font, inherit);font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-mute, #6d6a62)}
+.tt-fold-chevron{flex:none;color:var(--ink-soft, #555);transition:transform .2s ease}
+.tt-fold-btn[aria-expanded="false"] .tt-fold-chevron{transform:rotate(-90deg)}
+.tt-fold-body[hidden]{display:none !important}
+.tt-fold.tt-fold-closed > .tt-fold-head, .tt-fold-closed .tt-fold-head{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.tt-fold.tt-fold-closed{padding-bottom:10px}
+.act-cat.tt-fold-closed{padding-bottom:4px}
+.rad-col .tt-fold-btn{min-height:40px;padding-top:2px;padding-bottom:2px}
+.rad-col > h3 .tt-fold-btn{font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit}
+/* dark "typical weather" card */
+.wx-typical .tt-fold-chevron, .wx-typical .tt-fold-count{color:inherit;opacity:.85}
+.wx-typical .tt-fold-btn:focus-visible{outline-color:#fff}
+/* Expand all / Collapse all bar */
+.tt-fold-bar{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.tt-fold-bar[hidden]{display:none}
+.tt-fold-bar-label{margin-right:auto;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-mute, #6d6a62)}
+.tt-fold-bar-btn{appearance:none;border:1px solid var(--line-strong, #bbb);background:var(--paper-2, #fff);color:var(--pine, #1b1b1b);font:inherit;font-size:12.5px;font-weight:600;padding:8px 14px;min-height:40px;border-radius:999px;cursor:pointer}
+.tt-fold-bar-btn:hover{background:var(--t-g1, #f2efe8)}
+.tt-fold-bar-btn:focus-visible{outline:2px solid var(--gold, #c9a227);outline-offset:2px}
+@media (max-width:700px){
+  .tt-fold-bar{margin-bottom:10px}
+  .tt-fold-btn{min-height:48px}
+}
+@media (prefers-reduced-motion: reduce){.tt-fold-chevron{transition:none}}
+/* Header layout: the toggle fills the header row so the chevron sits at the far right. */
+.tt-fold-head{flex-wrap:nowrap}
+.tt-fold-head > h2:has(> .tt-fold-btn), .tt-fold-head > h3:has(> .tt-fold-btn), .tt-fold-head > div:has(> h2 > .tt-fold-btn){flex:1 1 0%;min-width:0;width:auto}
+.tt-fold-head h2 > .tt-fold-btn, .tt-fold-head h3 > .tt-fold-btn{width:100%}
+.tt-fold-head > .act-mini, .tt-fold-head > .wx-updated, .tt-fold-head > .tag{flex:none}
+/* Collapsed sections: hide the divider under the header */
+.tt-fold-closed > .tt-fold-head, .tt-fold-closed > * > .tt-fold-head{border-bottom-color:transparent}
+.wx-head.tt-fold-head, .wxh-head.tt-fold-head{align-items:flex-start}
+.tt-fold-head .wx-intro{margin-top:2px}

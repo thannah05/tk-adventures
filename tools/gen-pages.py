@@ -28,7 +28,7 @@ PAGES = [
 NAV = [("./", "Home"), ("planner.html", "Plan"), ("offroad.html", "Off-road"), ("overland.html", "Overland"), ("camping.html", "Camping"), ("clubs.html", "Clubs")]
 
 AFTER = {
-  "overland": """    <section class="card ov-soon" id="ov-gpx-soon" aria-labelledby="ov-soon-h">
+  "overland": """    <section class="card ov-soon" id="ov-gpx-soon" data-fold="gpx-soon" aria-labelledby="ov-soon-h">
       <div class="card-head"><h2 id="ov-soon-h">GPX library</h2><span class="tag gold">Coming soon</span></div>
       <p class="act-note">Sharing tracks is on the way. These are previews and do not work yet; the route builder above already makes a GPX of the routes you pick.</p>
       <div class="ov-soon-grid">
@@ -52,10 +52,10 @@ AFTER = {
       <a class="btn" id="ov-safety-link" href="safety.html">Open the safety plan</a>
     </section>
 
-    <section class="card act-radio" id="act-radio" aria-label="Weather radio, repeaters and emergency" hidden></section>
+    <section class="card act-radio" id="act-radio" data-fold="radio" aria-label="Weather radio, repeaters and emergency" hidden></section>
 """,
-  "safety": """    <section class="card act-radio" id="act-radio" aria-label="Weather radio and repeaters" hidden></section>
-    <section class="card safety-notes-card" id="safety-notes" aria-label="911 and cell coverage notes"></section>
+  "safety": """    <section class="card act-radio" id="act-radio" data-fold="radio" aria-label="Weather radio and repeaters" hidden></section>
+    <section class="card safety-notes-card" id="safety-notes" data-fold="safety-notes" aria-label="911 and cell coverage notes"></section>
 """,
 }
 

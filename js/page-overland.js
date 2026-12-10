@@ -42,7 +42,7 @@
     var box = document.getElementById("act-extra"); if (!box) return;
     if (!S().dest) { box.innerHTML = ""; return; }
     var cs = camps(), items = sel.map(byId).filter(Boolean);
-    var h = '<section class="card act-group"><div class="card-head"><h2>Your overland route and GPX</h2><span class="act-mini">' + items.length + " route" + (items.length === 1 ? "" : "s") + " selected</span></div>";
+    var h = '<section class="card act-group" data-fold="route-gpx"' + (items.length ? ' data-fold-count="' + items.length + '"' : '') + '><div class="card-head"><h2>Your overland route and GPX</h2><span class="act-mini">' + items.length + " route" + (items.length === 1 ? "" : "s") + " selected</span></div>";
     h += '<div class="act-route"><div class="row"><label>Start camp <select id="ov-start"><option value="">Search center (' + esc(S().dest.display) + ")</option>" + cs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === startId ? " selected" : "") + ">" + esc(c.name) + " (" + A.fmtMi(c.mi) + ")</option>"; }).join("") + "</select></label>" +
       '<label>Last night <select id="ov-end"><option value="">Same as start</option>' + cs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === endId ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("") + "</select></label></div>";
     if (!items.length) h += '<p class="act-mini" style="margin-top:8px">Add routes with the + buttons below. Camps load from OpenStreetMap and the researched camp list; pick one as your start.</p>';

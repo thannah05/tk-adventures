@@ -214,6 +214,8 @@ window.TT_ACT = (function () {
   function renderEss() {
     var box = q("#act-ess"); if (!box) return;
     var cfg = S.page;
+    box.setAttribute("data-fold", "essentials");
+    box.setAttribute("data-fold-mobile", "closed");
     var h = '<div class="card-head"><h2>Closest essentials</h2><span class="act-mini">Straight-line distance from ' + esc(S.dest ? S.dest.display : "your search") + "</span></div>";
     if (!S.dest) { box.innerHTML = h + '<p class="empty">Search a place to see the closest gas, food, and ' + esc(cfg.essPark || "parks and trails") + ".</p>"; return; }
     h += '<div class="act-ess-grid">';
@@ -256,7 +258,7 @@ window.TT_ACT = (function () {
     if (cfg.combined) { box.innerHTML = combinedHtml(cfg); return; }
     cfg.groups.forEach(function (grp) {
       var r = S.results[grp.key];
-      h += '<section class="card act-group" id="grp-' + grp.key + '"><div class="card-head"><h2>' + esc(grp.label) + "</h2>";
+      h += '<section class="card act-group" id="grp-' + grp.key + '" data-fold="grp-' + grp.key + '"' + (r && r.items ? ' data-fold-count="' + visible(grp.key, r.items).length + '"' : '') + '><div class="card-head"><h2>' + esc(grp.label) + "</h2>";
       if (r && r.items) {
         var vis = visible(grp.key, r.items);
         h += '<span class="act-mini">' + (r.countLabel ? esc(r.countLabel) : vis.length + (vis.length !== r.items.length ? " of " + r.items.length : "") + " within " + (r.within || S.radius) + " mi") + "</span>";
@@ -285,15 +287,16 @@ window.TT_ACT = (function () {
   }
   /* One "Activities" card: every category in its own block, the closest few highlighted, the rest behind Show all. */
   function combinedHtml(cfg) {
-    var c = cfg.combined, h = '<section class="card act-group act-combined" id="activities"><div class="card-head"><h2>' + esc(c.title || "Activities") + "</h2>";
+    var c = cfg.combined;
     var n = 0, cats = 0;
     cfg.groups.forEach(function (grp) { var r = S.results[grp.key]; if (r && r.items) { var v = visible(grp.key, r.items).length; n += v; if (v) cats++; } });
+    var h = '<section class="card act-group act-combined" id="activities" data-fold="activities" data-fold-key' + (n ? ' data-fold-count="' + n + '"' : '') + '><div class="card-head"><h2>' + esc(c.title || "Activities") + "</h2>";
     h += '<span class="act-mini">' + n + " results in " + cats + " categor" + (cats === 1 ? "y" : "ies") + "</span></div>";
     if (c.note) h += '<p class="act-note">' + c.note + "</p>";
     h += '<div class="act-cats">';
     cfg.groups.forEach(function (grp) {
       var r = S.results[grp.key], more = !!S.filters["more-" + grp.key];
-      h += '<div class="act-cat" id="grp-' + grp.key + '"><div class="act-cat-head"><h3>' + esc(grp.label) + "</h3>";
+      h += '<div class="act-cat" id="grp-' + grp.key + '" data-fold="cat-' + grp.key + '"' + (r && r.items ? ' data-fold-count="' + visible(grp.key, r.items).length + '"' : '') + '><div class="act-cat-head"><h3>' + esc(grp.label) + "</h3>";
       if (r && r.items) h += '<span class="act-mini">' + visible(grp.key, r.items).length + " within " + (r.within || S.radius) + " mi</span>";
       h += "</div>";
       if (grp.tools) h += grp.tools();

@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="css/account.css" />
   <link rel="stylesheet" href="css/activity.css" />
   <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/collapse.css" />
 </head>
 <body class="act-page" data-page="overland">
   <header class="top">
@@ -96,6 +97,8 @@
       <p class="act-honest">Researched routes (Alpine Loop, Engineer Pass, Cinnamon Pass, Moab and more) use OpenStreetMap line geometry and cite their sources. Unpaved backroads, hiking trails and trailheads come straight from OpenStreetMap. The GPX joins routes with straight connector lines that are not road directions.</p>
     </section>
 
+    <div class="tt-fold-bar-slot" data-fold-bar="Results"></div>
+
     <div class="act-top">
       <div class="card act-map-card">
         <div id="act-map" role="application" aria-label="Map of results"></div>
@@ -106,7 +109,7 @@
 
     <div id="act-extra"></div>
     <div id="act-results"></div>
-    <section class="card ov-soon" id="ov-gpx-soon" aria-labelledby="ov-soon-h">
+    <section class="card ov-soon" id="ov-gpx-soon" data-fold="gpx-soon" aria-labelledby="ov-soon-h">
       <div class="card-head"><h2 id="ov-soon-h">GPX library</h2><span class="tag gold">Coming soon</span></div>
       <p class="act-note">Sharing tracks is on the way. These are previews and do not work yet; the route builder above already makes a GPX of the routes you pick.</p>
       <div class="ov-soon-grid">
@@ -130,7 +133,7 @@
       <a class="btn" id="ov-safety-link" href="safety.html">Open the safety plan</a>
     </section>
 
-    <section class="card act-radio" id="act-radio" aria-label="Weather radio, repeaters and emergency" hidden></section>
+    <section class="card act-radio" id="act-radio" data-fold="radio" aria-label="Weather radio, repeaters and emergency" hidden></section>
 
   </main>
 
@@ -150,6 +153,7 @@
   <script src="js/packs.js"></script>
   <script src="js/dest.js"></script>
   <script src="js/gpx.js"></script>
+  <script src="js/collapse.js"></script>
   <script src="js/activity.js"></script>
   <script src="js/act-pages.js"></script>
   <script src="js/data-trails.js"></script>

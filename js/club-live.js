@@ -14,7 +14,7 @@
   box.appendChild(actBox); box.appendChild(dirBox);
 
   function paintActs(list) {
-    var h = '<section class="card act-group"><div class="card-head"><h2>Planned by clubs on TK Adventure Co.</h2><span class="act-mini">' + list.length + " upcoming</span></div>" +
+    var h = '<section class="card act-group" data-fold="club-planned"' + (list.length ? ' data-fold-count="' + list.length + '"' : '') + '><div class="card-head"><h2>Planned by clubs on TK Adventure Co.</h2><span class="act-mini">' + list.length + " upcoming</span></div>" +
       '<p class="act-note">Activities posted by club presidents and sponsors who log in to TK Adventure Co. Dates and details come from the club, so confirm with the club before you go.</p>';
     h += list.length ? '<div class="act-list">' + list.map(function (a) { return X.activityCard(a, Object.assign({ id: a.club_id }, a.clubs || {})); }).join("") + "</div>"
       : '<p class="act-mini">No club has posted an upcoming activity yet. Club presidents and sponsors can plan activities from the Log in menu.</p>';

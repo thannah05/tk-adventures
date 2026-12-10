@@ -1729,6 +1729,8 @@
       if (n) parts.push(n);
     });
     var total = parts.reduce(function (a, b) { return a + b; }, 0);
+    var card = $("activities-card");
+    if (card) { if (total) card.setAttribute("data-fold-count", String(total)); else card.removeAttribute("data-fold-count"); }
     setSum("activities-sum", total ? total + " places in " + parts.length + " categor" + (parts.length === 1 ? "y" : "ies") : "Food, parks, off-road and lakes");
   }
   function renderSafetyStep() {
