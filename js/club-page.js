@@ -148,6 +148,8 @@
   }
   function loadAll() {
     return Promise.all([loadPublic(), loadRole()]).then(function () {
+      /* Sample clubs are test data: hidden from the public, still open to the club's own members. */
+      if (state.club && state.club.is_sample && !state.role) { state.club = null; }
       if (!state.club) { msg('That club was not found. It may have been deleted. <a href="clubs.html">Browse the clubs</a>.'); return; }
       root.innerHTML = "";
       root.appendChild(pubBox); root.appendChild(slot);

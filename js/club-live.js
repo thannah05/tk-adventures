@@ -14,7 +14,7 @@
   box.appendChild(actBox); box.appendChild(dirBox);
 
   function paintActs(list) {
-    var h = '<section class="card act-group" data-fold="club-planned"' + (list.length ? ' data-fold-count="' + list.length + '"' : '') + '><div class="card-head"><h2>Planned by clubs on TK Adventure Co.</h2><span class="act-mini">' + list.length + " upcoming</span></div>" +
+    var h = '<section class="card act-group" data-fold="club-planned"' + (list.length ? ' data-fold-count="' + list.length + '"' : '') + '><div class="card-head"><h2>Planned by clubs on TK Adventure Co.</h2></div>' +
       '<p class="act-note">Activities posted by club presidents and sponsors who log in to TK Adventure Co. Dates and details come from the club, so confirm with the club before you go.</p>';
     h += list.length ? '<div class="act-list">' + list.map(function (a) { return X.activityCard(a, Object.assign({ id: a.club_id }, a.clubs || {})); }).join("") + "</div>"
       : '<p class="act-mini">No club has posted an upcoming activity yet. Club presidents and sponsors can plan activities from the Log in menu.</p>';
@@ -76,11 +76,12 @@
     return Promise.all([acts, clubs]);
   }).then(function (rs) {
     if (rs[0].error) throw rs[0].error;
-    var list = rs[0].data || [], upcoming = {};
+    /* Sample clubs (is_sample) are test data: keep them off the public Clubs page. Nothing is deleted. */
+    var list = (rs[0].data || []).filter(function (a) { return !a.is_sample && !(a.clubs && a.clubs.is_sample); }), upcoming = {};
     list.forEach(function (a) { upcoming[a.club_id] = (upcoming[a.club_id] || 0) + 1; });
     paintActs(list);
     if (rs[1].error) { dirBox.innerHTML = ""; console.error("club directory:", rs[1].error); return; }
-    paintDir(rs[1].data || [], upcoming);
+    paintDir((rs[1].data || []).filter(function (c) { return !c.is_sample; }), upcoming);
   }).catch(function (e) {
     console.error("club activities:", e);
     actBox.innerHTML = '<section class="card act-group"><p class="act-mini">Club activities could not be loaded right now. The verified clubs list below is unaffected.</p></section>';
