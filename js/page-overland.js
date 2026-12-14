@@ -33,18 +33,23 @@
     select: selBtn, info: function (it) { return P.guideInfo(it).concat([it.line ? "Mapped line in GPX" : "Point only in GPX (no mapped line)"]); },
     links: function (it) { return P.srcLinks(it).concat([{ label: "Directions to closest point", url: A.dirUrl(it) }, { label: "Open in onX Offroad", url: A.onxUrl(it) }]); }
   };
+  function backroadOsm(c, r, ctx) {
+    return P.stepped(c, r, [20], 8, function (mi) {
+      return P.osmQuery(ctx, ['way["highway"="track"]["name"]["tracktype"~"^grade[123]$"]', 'way["highway"~"^(unclassified|tertiary)$"]["name"]["surface"~"^(gravel|dirt|unpaved|compacted|ground|fine_gravel)$"]', 'relation["route"="road"]["name"~"Byway|Backcountry|Back Country",i]'], c, mi, 500).then(function (j) {
+        return ctx.toItems(j.elements, c, function (t, e) { return e.type === "relation" ? "Byway" : t.highway === "track" ? "Unpaved track" : "Gravel or dirt road"; }, { maxMi: mi });
+      });
+    });
+  }
   var backroads = {
     key: "backroads", label: "Unpaved backroads and byways", limit: 12,
-    note: "Named gravel and dirt roads and tracks (grade 1 to 3) and byways mapped in OpenStreetMap, closest first. Adding one puts its OpenStreetMap line in the GPX and KMZ.",
+    note: "Forest Service and BLM roads, plus named gravel and dirt roads and tracks mapped in OpenStreetMap, closest first. Adding one puts its mapped line in the GPX and KMZ.",
     empty: "No named unpaved roads or byways are mapped in OpenStreetMap", loadingText: "Looking up unpaved backroads in OpenStreetMap…",
     load: function (c, r, ctx) {
-      return P.stepped(c, r, [20], 8, function (mi) {
-        return P.osmQuery(ctx, ['way["highway"="track"]["name"]["tracktype"~"^grade[123]$"]', 'way["highway"~"^(unclassified|tertiary)$"]["name"]["surface"~"^(gravel|dirt|unpaved|compacted|ground|fine_gravel)$"]', 'relation["route"="road"]["name"~"Byway|Backcountry|Back Country",i]'], c, mi, 500).then(function (j) {
-          return ctx.toItems(j.elements, c, function (t, e) { return e.type === "relation" ? "Byway" : t.highway === "track" ? "Unpaved track" : "Gravel or dirt road"; }, { maxMi: mi });
-        });
-      });
+      if (window.TT_TRAIL_SRC && P.withTrailSources) return P.withTrailSources("backroad", c, r, function () { return backroadOsm(c, r, ctx); });
+      return backroadOsm(c, r, ctx);
     },
-    select: selBtn, info: function (it) { return P.osmInfo(it, [["surface", "Surface"], ["tracktype", "Track grade"], ["4wd_only", "4WD only"], ["access", "Access"], ["seasonal", "Seasonal"]]); },
+    select: selBtn,
+    info: function (it) { return it.trailSrc ? P.srcInfo(it) : P.osmInfo(it, [["surface", "Surface"], ["tracktype", "Track grade"], ["4wd_only", "4WD only"], ["access", "Access"], ["seasonal", "Seasonal"]]); },
     links: function (it) { return P.commonLinks(it, { onx: true }); }
   };
   function routeBox() {

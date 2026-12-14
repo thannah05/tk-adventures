@@ -79,6 +79,44 @@ window.TT_ACT_PAGES = (function () {
   }
   function partialMsg(n, total) { return n ? n + " of " + total + " OpenStreetMap lookups for this section did not answer, so some places may be missing." : ""; }
 
+
+  /* ----- government trail data + saved OpenStreetMap trail snapshot (js/trail-sources.js) ----- */
+  function srcItems(list) {
+    return (list || []).map(function (x) {
+      var it = { id: x.id, name: x.name, kind: x.kind, lat: x.lat, lon: x.lon, mi: x.mi, parts: x.parts || 1, tags: {},
+        srcLabel: x.srcLabel, also: x.also || [], line: x.line || null, trailSrc: x };
+      if (x.src === "osm") it.osm = "https://www.openstreetmap.org/" + (x.id.indexOf("osmr") === 0 ? "relation/" : "way/") + x.id.replace(/^osm[wr]/, "");
+      return it;
+    });
+  }
+  function srcInfo(it) {
+    var x = it.trailSrc; if (!x) return [];
+    var out = [];
+    if (x.uses && x.uses.length && x.src !== "blm") out.push("Open to: " + x.uses.join(", "));
+    if (x.level != null && x.src === "mvum") out.push("Maintenance level " + x.level);
+    if (x.surface) out.push("Surface: " + x.surface);
+    if (x.seasonal && /seasonal/i.test(x.seasonal)) out.push("Seasonal" + (x.open ? ", open " + x.open : ""));
+    else if (x.open && x.src === "nfs") out.push("Managed season " + x.open);
+    if (x.forest) out.push(x.forest);
+    if (x.tt) out.push("Track grade " + x.tt);
+    if (it.also && it.also.length) out.push("Also in " + it.also.join(", "));
+    return out;
+  }
+  /* New sources first; live OpenStreetMap only if the saved snapshot could not be loaded and nothing else came back. */
+  function withTrailSources(category, c, r, osmFallback) {
+    if (!window.TT_TRAIL_SRC) return osmFallback();
+    return TT_TRAIL_SRC.load(category, c, r).then(function (res) {
+      var items = srcItems(res.items);
+      if (res.snapshotMissing && !items.length) {
+        return osmFallback().then(function (o) { o.partial = "Saved trail data did not load, so these results come from live OpenStreetMap."; return o; }, function () { throw new Error("Trail sources did not load"); });
+      }
+      var out = { items: items, within: r };
+      var failedGov = (res.failed || []).filter(function (f) { return f !== "OpenStreetMap snapshot"; });
+      if (failedGov.length) out.partial = failedGov.join(", ") + " did not answer, so some trails may be missing.";
+      return out;
+    }, function () { return osmFallback(); });
+  }
+
   /* ============ OFF-ROAD ============ */
   var OFF_RE = "ATV|OHV|ORV|Off[- ]?Road|Offroad|Off-Highway|Motocross|(^| )MX( |$)|4x4|UTV|Dirt Bike|Riding Area|SVRA";
   /* Parks: ask Overpass only for the area types (fast, indexed tags) and pick the off-road ones here by
@@ -329,14 +367,16 @@ window.TT_ACT_PAGES = (function () {
         links: function (it) { var l = it.guide || it.src ? srcLinks(it) : []; return l.concat(commonLinks(it, { onx: true, to: true })).concat(it.usfs ? [{ label: "Forest Service page", url: it.usfs }] : []).concat(it.blm ? [{ label: "BLM page", url: it.blm }] : []); }
       },
       { key: "trails", label: "4x4 and ATV trails", limit: 15,
-        note: "Named tracks in OpenStreetMap tagged 4WD only, open to ATVs or OHVs, or graded as very rough (grade 4 or 5). Distance is to the closest mapped part. Check the land manager for open seasons and vehicle rules.",
-        empty: "No named 4x4 or ATV trails are mapped in OpenStreetMap", loadingText: "Looking up 4x4 and ATV trails in OpenStreetMap…",
+        note: "Forest Service motor-vehicle roads and trails (MVUM), Forest Service and BLM motorized trails, and OpenStreetMap tracks tagged 4WD, ATV or OHV or graded very rough. Distance is to the closest mapped part. Check the land manager for open seasons and vehicle rules.",
+        empty: "No 4x4, ATV or motorized trails found", loadingText: "Looking up 4x4 and ATV trails…",
         load: function (c, r, ctx) {
-          return stepped(c, r, [25], 6, function (mi) {
-            return osmQuery(ctx, OFF_TRAIL_FILT, c, mi, 500).then(function (j) { return ctx.toItems(j.elements, c, offTrailKind, { maxMi: mi }); });
+          return withTrailSources("offroad", c, r, function () {
+            return stepped(c, r, [25], 6, function (mi) {
+              return osmQuery(ctx, OFF_TRAIL_FILT, c, mi, 500).then(function (j) { return ctx.toItems(j.elements, c, offTrailKind, { maxMi: mi }); });
+            });
           });
         },
-        info: function (it) { return osmInfo(it, [["surface", "Surface"], ["tracktype", "Track grade"], ["smoothness", "Smoothness"], ["4wd_only", "4WD only"], ["atv", "ATV"], ["ohv", "OHV"], ["access", "Access"], ["seasonal", "Seasonal"]]); },
+        info: function (it) { return it.trailSrc ? srcInfo(it) : osmInfo(it, [["surface", "Surface"], ["tracktype", "Track grade"], ["smoothness", "Smoothness"], ["4wd_only", "4WD only"], ["atv", "ATV"], ["ohv", "OHV"], ["access", "Access"], ["seasonal", "Seasonal"]]); },
         links: function (it) { return commonLinks(it, { onx: true, to: true }); }
       }
     ]
@@ -349,9 +389,10 @@ window.TT_ACT_PAGES = (function () {
     curatedNote: "researched destination packs",
     groups: [
       { key: "routes", label: "Closest hiking trails", limit: 15,
-        note: "Named hiking routes and trails in OpenStreetMap, closest first. Distance is to the closest mapped part. Lengths show only when OpenStreetMap lists one.",
-        empty: "No named hiking trails are mapped in OpenStreetMap", loadingText: "Looking up hiking trails in OpenStreetMap…",
+        note: "Forest Service and BLM hiking trails, plus named hiking routes and trails in OpenStreetMap, closest first. Distance is to the closest mapped part.",
+        empty: "No hiking trails found", loadingText: "Looking up hiking trails…",
         load: function (c, r, ctx) {
+          return withTrailSources("hike", c, r, function () {
           return stepped(c, r, [5, 15, 30], 8, function (mi) {
             return osmQuery(ctx, ['relation["route"~"^(hiking|foot)$"]["name"]', 'way["highway"="path"]["name"]["motor_vehicle"!="yes"]', 'way["highway"="footway"]["name"]["sac_scale"]'], c, mi, 600).then(function (j) {
               var items = ctx.toItems(j.elements, c, function (t, e) {
@@ -362,8 +403,10 @@ window.TT_ACT_PAGES = (function () {
               return items;
             });
           });
+          });
         },
         info: function (it) {
+          if (it.trailSrc) return srcInfo(it);
           var t = it.tags, out = [];
           if (t.distance) out.push("Length (OSM): " + t.distance + (/[a-z]/i.test(t.distance) ? "" : " km"));
           if (t.surface) out.push("Surface: " + t.surface.replace(/_/g, " "));
@@ -400,5 +443,5 @@ window.TT_ACT_PAGES = (function () {
     ]
   };
 
-  return { offroad: offroad, hiking: hiking, guideItems: guideItems, guideInfo: guideInfo, srcLinks: srcLinks, commonLinks: commonLinks, osmQuery: osmQuery, stepped: stepped, osmInfo: osmInfo, TYPE_LABEL: TYPE_LABEL };
+  return { offroad: offroad, hiking: hiking, withTrailSources: withTrailSources, srcInfo: srcInfo, guideItems: guideItems, guideInfo: guideInfo, srcLinks: srcLinks, commonLinks: commonLinks, osmQuery: osmQuery, stepped: stepped, osmInfo: osmInfo, TYPE_LABEL: TYPE_LABEL };
 })();

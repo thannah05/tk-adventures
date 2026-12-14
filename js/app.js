@@ -489,6 +489,70 @@
     return "Within " + radiusMi(d) + " mi of " + destShort(d);
   }
 
+  /* Trails for destinations without a curated pack: Forest Service MVUM roads and trails, Forest Service
+     National Forest System trails, BLM routes, and the saved OpenStreetMap trail snapshot (js/trail-sources.js).
+     Live OpenStreetMap trails are only used if those sources return nothing. Curated packs are unchanged. */
+  var govTrails = { key: "", off: null, hike: null, done: false };
+  function govTrailRecord(x, act) {
+    var bits = [];
+    if (x.uses && x.uses.length && x.src !== "blm") bits.push("Open to " + x.uses.join(", "));
+    if (x.seasonal && /seasonal/i.test(x.seasonal)) bits.push("Seasonal" + (x.open ? ", open " + x.open : ""));
+    if (x.forest) bits.push(x.forest);
+    if (x.also && x.also.length) bits.push("Also in " + x.also.join(", "));
+    var note = x.kind + (bits.length ? " · " + bits.join(" · ") : "");
+    var url = x.src === "osm" ? "https://www.openstreetmap.org/" + (x.id.indexOf("osmr") === 0 ? "relation/" : "way/") + x.id.replace(/^osm[wr]/, "") : "";
+    return { id: x.id, headline: true, name: x.name, lat: x.lat, lon: x.lon, elev: "", diff: x.kind, season: x.open || "",
+      earned: false, noCell: false, badge: null, note: note, blurb: note + ". Check the land manager for closures and vehicle rules.",
+      months: [1, 12], act: act, source: x.srcLabel, sourceUrl: url, pts: x.line ? x.line.map(function (p) { return [p.lat, p.lon]; }) : null, mi: x.mi };
+  }
+  function govHikeRecord(x) {
+    var t = govTrailRecord(x, "hiking");
+    return { id: x.id, name: x.name, kind: x.kind || "Hiking trail", note: t.note, lat: x.lat, lon: x.lon, url: t.sourceUrl, source: x.srcLabel, sourceUrl: t.sourceUrl };
+  }
+  function mergeGovTrails() {
+    var dest = state.dest;
+    if (!dest || !govTrails.done) return;
+    var key = dest.lat.toFixed(4) + "," + dest.lon.toFixed(4) + "," + radiusMi(dest);
+    if (govTrails.key !== key) return;
+    if (window.TT_PACKS && TT_PACKS.matchDest(dest)) return;
+    function nm(n) { return window.TT_TRAIL_SRC ? TT_TRAIL_SRC.normName(n) : String(n || "").toLowerCase(); }
+    if (govTrails.off && govTrails.off.length) {
+      var have = {};
+      govTrails.off.forEach(function (t) { have[nm(t.name)] = 1; });
+      var extra = (D.TRAILS || []).filter(function (t) { return !have[nm(t.name)]; });
+      D.TRAILS = govTrails.off.concat(extra);
+      D.HEADLINE = D.TRAILS.slice();
+      D.TRAILS.forEach(function (tr) { if (tr.pts && tr.pts.length > 1 && !GEO[tr.id]) GEO[tr.id] = { pts: tr.pts }; });
+      delete state.sectionError.trails;
+    }
+    if (govTrails.hike && govTrails.hike.length) {
+      var haveH = {};
+      govTrails.hike.forEach(function (t) { haveH[nm(t.name)] = 1; });
+      var extraH = (D.HIKING_AREAS || []).filter(function (t) { return !haveH[nm(t.name)]; });
+      D.HIKING_AREAS = govTrails.hike.concat(extraH);
+      delete state.sectionError.hiking;
+    }
+  }
+  function loadGovTrails(dest) {
+    if (!dest || !window.TT_TRAIL_SRC) return;
+    if (window.TT_PACKS && TT_PACKS.matchDest(dest)) return;
+    var r = radiusMi(dest), key = dest.lat.toFixed(4) + "," + dest.lon.toFixed(4) + "," + r;
+    govTrails = { key: key, off: null, hike: null, done: false };
+    Promise.all([
+      TT_TRAIL_SRC.load("offroad", dest, r).catch(function () { return { items: [] }; }),
+      TT_TRAIL_SRC.load("hike", dest, r).catch(function () { return { items: [] }; })
+    ]).then(function (pair) {
+      if (state.dest !== dest || govTrails.key !== key) return;
+      govTrails.off = pair[0].items.map(function (x) { return govTrailRecord(x, "offroad"); });
+      govTrails.hike = pair[1].items.map(govHikeRecord);
+      govTrails.done = true;
+      mergeGovTrails();
+      rebuildStops();
+      try { updateDestChrome(); if (map) rebuildMapLayers(); } catch (e) { console.error(e); }
+      renderAll();
+    });
+  }
+
   function applyPackToD(pack, dest) {
     var r = radiusMi(dest);
     D.OURAY = { lat: dest.lat, lon: dest.lon };
@@ -533,6 +597,7 @@
         if (!GEO[tr.id]) GEO[tr.id] = { pts: tr.pts };
       }
     });
+    mergeGovTrails();
     rebuildStops();
     shuffleRestaurants();
     state.start = "auto";
@@ -641,6 +706,7 @@
     saveDest(dest);
     refreshWeather();
     loadUsfsOffroad(dest);
+    loadGovTrails(dest);
     var pack = window.TT_PACKS ? TT_PACKS.matchDest(dest) : null;
     function afterChrome() {
       updateDestChrome();
@@ -1125,8 +1191,14 @@
     var headIds = {};
     head.forEach(function (t) { headIds[t.id] = 1; });
     var sec = list.filter(function (t) { return !headIds[t.id]; });
-    box.innerHTML = head.map(function (t) { return trailRow(t, false); }).join("") +
-      (sec.length ? '<div class="sec-h">Also nearby</div>' + sec.map(function (t) { return trailRow(t, true); }).join("") : "");
+    /* Long government + OpenStreetMap lists: show the closest 30 until the visitor asks for all. */
+    var CAP = 30, capped = !state.trailsAll && head.length + sec.length > CAP;
+    var headShown = capped ? head.slice(0, CAP) : head;
+    var secShown = capped ? sec.slice(0, Math.max(0, CAP - headShown.length)) : sec;
+    box.innerHTML = headShown.map(function (t) { return trailRow(t, false); }).join("") +
+      (secShown.length ? '<div class="sec-h">Also nearby</div>' + secShown.map(function (t) { return trailRow(t, true); }).join("") : "") +
+      (capped ? '<button type="button" class="btn sm alt" data-trails-all>Show all ' + (head.length + sec.length) + ' trails</button>'
+        : (state.trailsAll && head.length + sec.length > CAP ? '<button type="button" class="btn sm alt" data-trails-less>Show fewer trails</button>' : ""));
   }
 
   function renderOutdoorList(boxId, sumId, list, section, noun, kindDefault) {
@@ -1138,10 +1210,12 @@
       return;
     }
     var prefix = { offroad: "ohv:", stateParks: "sp:", nationalParks: "np:", lakes: "lk:", hiking: "hk:" }[section];
-    box.innerHTML = list.map(function (rec, i) {
+    var shown = list;
+    if (section === "hiking" && list.length > 30 && !(state.outdoorAll && state.outdoorAll.hiking)) shown = list.slice(0, 30);
+    box.innerHTML = shown.map(function (rec, i) {
       var row = { name: rec.name, note: rec.note, lat: rec.lat, lon: rec.lon, source: rec.source, url: rec.url || rec.sourceUrl, checked: rec.checked || D.checked, hideRating: true };
       return placeRow(row, prefix + rec.id, i, rec.kind || kindDefault);
-    }).join("");
+    }).join("") + (shown.length < list.length ? '<button type="button" class="btn sm alt" data-outdoor-all="hiking">Show all ' + list.length + '</button>' : "");
     setSum(sumId, list.length + " · " + nameList(list, 2));
   }
   function renderOutdoors() {
@@ -1335,10 +1409,11 @@
     ["lines", "badges", "quick", "camps", "outdoors"].forEach(function (k) {
       if (layers[k]) layers[k].clearLayers();
     });
-    (D.TRAILS || []).forEach(function (t) {
+    (D.TRAILS || []).forEach(function (t, trailIdx) {
       var color = TRAIL_COLOR[t.id] || "#7a5a2a";
       var geo = GEO[t.id];
-      if (geo && geo.pts && geo.pts.length > 1) {
+      /* Long lists: draw lines for the closest 40 only, so the map stays readable and quick. */
+      if (geo && geo.pts && geo.pts.length > 1 && ((D.TRAILS || []).length <= 40 || trailIdx < 40)) {
         var line = L.polyline(geo.pts, { color: color, weight: 5, opacity: 0.92, lineJoin: "round", lineCap: "round" }).bindPopup(trailPopup(t));
         line.trailId = t.id;
         line.on("mouseover", function () { highlightTrail(t.id, true); });
@@ -1486,11 +1561,12 @@
   function renderTrailLegs() {
     var box = $("trail-legs");
     if (!box) return;
-    box.innerHTML = D.HEADLINE.map(function (t) {
+    var legs = D.HEADLINE.length > 40 && !state.trailsAll ? D.HEADLINE.slice(0, 30) : D.HEADLINE;
+    box.innerHTML = legs.map(function (t) {
       var col = TRAIL_COLOR[t.id] || "#888";
       var badge = t.badge ? '<span class="earned-mini" title="' + escapeHtml(t.badge) + '" aria-label="' + escapeHtml(t.badge) + '">★</span>' : "";
       return '<button type="button" class="trail-leg" data-zoom-trail="' + t.id + '"><i style="background:' + col + '" aria-hidden="true"></i>' + escapeHtml(t.name) + badge + "</button>";
-    }).join("");
+    }).join("") + (legs.length < D.HEADLINE.length ? '<span class="leg">' + (D.HEADLINE.length - legs.length) + ' more in the trails list below</span>' : "");
   }
 
   function setLayer(g, on) {
@@ -2319,6 +2395,22 @@
         shuffleRestaurants();
         renderDining();
         renderPickBar();
+      }
+      var outAll = e.target.closest && e.target.closest("[data-outdoor-all]");
+      if (outAll) {
+        e.preventDefault();
+        state.outdoorAll = state.outdoorAll || {};
+        state.outdoorAll[outAll.getAttribute("data-outdoor-all")] = true;
+        renderOutdoors();
+        return;
+      }
+      var more = e.target.closest && e.target.closest("[data-trails-all], [data-trails-less]");
+      if (more) {
+        e.preventDefault();
+        state.trailsAll = more.hasAttribute("data-trails-all");
+        renderTrails();
+        renderTrailLegs();
+        return;
       }
       var retry = e.target.closest && e.target.closest("[data-retry-section]");
       if (retry) {
