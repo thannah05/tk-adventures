@@ -287,7 +287,7 @@ window.TT_ACT = (function () {
     return '<article class="act-item' + (it.curated ? " curated" : "") + '" data-id="' + esc(it.id) + '">' +
       (grp.select ? grp.select(it) : "") +
       '<div class="act-item-body"><div class="act-item-top"><h3>' + esc(it.name) + '</h3><span class="act-dist">' + fmtMi(it.mi) + "</span></div>" +
-      '<div class="act-tags"><span class="tag' + (it.curated ? " trail" : "") + '">' + esc(it.kind) + "</span>" + (it.curated ? '<span class="tag gold">Researched</span>' : '<span class="tag">' + (it.usfs != null ? "USDA Forest Service" : "OpenStreetMap") + '</span>') + (it.parts > 1 ? '<span class="tag">' + it.parts + " mapped segments</span>" : "") + "</div>" +
+      '<div class="act-tags"><span class="tag' + (it.curated ? " trail" : "") + '">' + esc(it.kind) + "</span>" + (it.curated ? '<span class="tag gold">Researched</span>' : '<span class="tag">' + (it.usfs != null ? "USDA Forest Service" : it.blm != null ? "Bureau of Land Management" : "OpenStreetMap") + '</span>') + (it.parts > 1 ? '<span class="tag">' + it.parts + " mapped segments</span>" : "") + "</div>" +
       (info.length ? '<p class="act-info">' + info.map(esc).join(" &middot; ") + "</p>" : "") + extra +
       '<div class="act-links">' + links.map(link).join(" &middot; ") + "</div></div></article>";
   }

@@ -114,6 +114,9 @@
       if (!hasInterest(it.id)) return;
       (it.osm || []).forEach(function (n) { set[n] = 1; });
     });
+    /* Off-road parks come from BLM, Forest Service, the saved OpenStreetMap snapshot, and hand-checked lists,
+       so the planner does not send the off-road parks Overpass query. */
+    delete set.offroad;
     return Object.keys(set);
   }
   function syncActsFromInterests() {
@@ -325,13 +328,7 @@
       "&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects" +
       "&outFields=" + encodeURIComponent("recareaname,latitude,longitude,forestname,markeractivity,recareaurl,recareaid") +
       "&returnGeometry=false&f=json";
-    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
-    return fetch("https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0/query?" + q, { signal: ctrl ? ctrl.signal : undefined }).then(function (res) {
-      if (!res.ok) throw new Error("USFS HTTP " + res.status);
-      return res.json();
-    }).then(function (j) {
-      clearTimeout(timer);
+    return parksFetchJson("usfs", dest, r, "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0/query?" + q, 20000, "USFS").then(function (j) {
       var seen = {}, out = [];
       ((j && j.features) || []).forEach(function (f) {
         var a = f.attributes || {}, lat = parseFloat(a.latitude), lon = parseFloat(a.longitude);
@@ -344,7 +341,107 @@
           lat: lat, lon: lon, source: "USDA Forest Service", sourceUrl: a.recareaurl || "", url: a.recareaurl || "" });
       });
       return out;
+    });
+  }
+  /* BLM OHV Designated Areas (gis.blm.gov, no key), the saved OpenStreetMap parks snapshot, and hand-checked private parks.
+     Together with the Forest Service sites these fill the planner's off-road parks list without waiting on live Overpass. */
+  /* Browser cache for the government parks services: one entry per source, rounded location, and radius; 24 h expiry.
+     Any storage or parse problem is ignored and the live service is queried instead. */
+  var PARKS_CACHE_TTL = 24 * 60 * 60 * 1000, PARKS_CACHE_PREFIX = "tk.ohvcache.";
+  function parksCacheKey(src, c, r) { return PARKS_CACHE_PREFIX + src + "." + c.lat.toFixed(2) + "," + c.lon.toFixed(2) + "." + Math.round(r); }
+  function parksCacheGet(key) {
+    try {
+      var raw = localStorage.getItem(key); if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || typeof o.t !== "number" || !o.j || Date.now() - o.t > PARKS_CACHE_TTL || Date.now() < o.t) { try { localStorage.removeItem(key); } catch (e) {} return null; }
+      return o.j;
+    } catch (e) { return null; }
+  }
+  function parksCacheSet(key, j) {
+    try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), j: j })); } catch (e) {
+      /* Quota exceeded: drop old parks cache entries and try once more. */
+      try {
+        for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf(PARKS_CACHE_PREFIX) === 0) localStorage.removeItem(k); }
+        localStorage.setItem(key, JSON.stringify({ t: Date.now(), j: j }));
+      } catch (e2) { /* give up caching */ }
+    }
+  }
+  function parksFetchJson(src, c, r, url, ms, label) {
+    var key = parksCacheKey(src, c, r), hit = parksCacheGet(key);
+    if (hit) return Promise.resolve(hit);
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, ms);
+    return fetch(url, { signal: ctrl ? ctrl.signal : undefined }).then(function (res) {
+      if (!res.ok) throw new Error(label + " HTTP " + res.status);
+      return res.json();
+    }).then(function (j) {
+      clearTimeout(timer);
+      if (j && j.error) throw new Error(label + " error");
+      if (j && Array.isArray(j.features)) parksCacheSet(key, j);
+      return j;
     }, function (e) { clearTimeout(timer); throw e; });
+  }
+  function blmOhvAreas(dest, r) {
+    var dLat = r / 69.0, dLon = r / (69.0 * Math.max(0.2, Math.cos(dest.lat * Math.PI / 180)));
+    var q = "where=1%3D1&geometry=" + encodeURIComponent([dest.lon - dLon, dest.lat - dLat, dest.lon + dLon, dest.lat + dLat].map(function (v) { return v.toFixed(4); }).join(",")) +
+      "&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects" +
+      "&outFields=" + encodeURIComponent("RecAreaName,RecAreaLatitude,RecAreaLongitude,ActivityNames,BLMRecURL,RecAreaID,State") +
+      "&returnGeometry=false&f=json";
+    return parksFetchJson("blm", dest, r, "https://gis.blm.gov/arcgis/rest/services/recreation/BLM_Natl_Recreation_Sites_Facilities/MapServer/6/query?" + q, 15000, "BLM").then(function (j) {
+      if (j && j.error) throw new Error("BLM error");
+      var seen = {}, out = [];
+      ((j && j.features) || []).forEach(function (f) {
+        var a = f.attributes || {}, name = String(a.RecAreaName || "").replace(/\s+/g, " ").trim();
+        var lat = parseFloat(a.RecAreaLatitude), lon = parseFloat(a.RecAreaLongitude);
+        if (!name || !isFinite(lat) || !isFinite(lon)) return;
+        if (/field office|district office|\boffice\b/i.test(name)) return;
+        if (!/OFF HIGHWAY VEHICLE/i.test(a.ActivityNames || "")) return;
+        var k = a.RecAreaID || name;
+        if (seen[k]) return;
+        seen[k] = 1;
+        if (!window.TT_PACKS || TT_PACKS.distMi(dest, { lat: lat, lon: lon }) > r + 0.05) return;
+        var big = /wilderness|national conservation area|national monument/i.test(name);
+        out.push({ id: "blm-" + k, name: name, kind: big ? "BLM area with OHV use" : "BLM OHV area", note: "BLM OHV designated area.",
+          lat: lat, lon: lon, source: "Bureau of Land Management", sourceUrl: a.BLMRecURL || "", url: a.BLMRecURL || "", _src: "blm" });
+      });
+      return out;
+    });
+  }
+  var osmSnapPromise = null;
+  function snapshotOhvAreas(dest, r) {
+    if (!osmSnapPromise) {
+      osmSnapPromise = fetch("data/ohv-parks.json").then(function (res) { if (!res.ok) throw new Error("snapshot"); return res.json(); })
+        .then(function (j) { return (j && j.parks) || []; }, function () { osmSnapPromise = null; return []; });
+    }
+    return osmSnapPromise.then(function (list) {
+      if (!window.TT_PACKS) return [];
+      return list.filter(function (p) { return TT_PACKS.distMi(dest, p) <= r + 0.05; }).map(function (p) {
+        var osm = "https://www.openstreetmap.org/" + ({ n: "node", w: "way", r: "relation" }[String(p.id)[0]] || "node") + "/" + String(p.id).slice(1);
+        return { id: "osmsnap-" + p.id, name: p.name, kind: p.kind || "Off-road area", note: "Off-road or ATV area listed in OpenStreetMap (saved copy).",
+          lat: p.lat, lon: p.lon, source: "OpenStreetMap", sourceUrl: osm, url: osm, _src: "osm" };
+      });
+    });
+  }
+  var PRIVATE_OFFROAD_PARKS = [
+    { id: "private-carter-orp", name: "Carter Off-Road Park", kind: "Off-road park (private)", note: "Private off-road park at 7498 Anderson St, Alexander, AR, with woods trails, hills, mud pits, and camping.",
+      lat: 34.6713, lon: -92.4778, source: "Carter Off-Road Park official site", sourceUrl: "https://www.carteroffroadpark.com/", url: "https://www.carteroffroadpark.com/" }
+  ];
+  function privateOffroadParks(dest, r) {
+    if (!window.TT_PACKS) return [];
+    return PRIVATE_OFFROAD_PARKS.filter(function (p) { return TT_PACKS.distMi(dest, p) <= r + 0.05; });
+  }
+  function parkKeyName(n) {
+    return String(n || "").toLowerCase().replace(/whitewash/g, "white wash").replace(/back[\s-]*country/g, "backcountry").replace(/\bnational\b/g, " ").replace(/&/g, " and ")
+      .replace(/\b(ohv|orv|atv|off[- ]?road|offroad|off[- ]highway|area|open|trail|trails|system|recreation|sand dunes|dunes|park|and|the)\b/g, " ")
+      .replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function sameOffroadPark(x, u, dest) {
+    if (String(x.name).toLowerCase().trim() === String(u.name).toLowerCase().trim()) return true;
+    var kx = parkKeyName(x.name), ku = parkKeyName(u.name);
+    var d = window.TT_PACKS && TT_PACKS.distMi ? TT_PACKS.distMi(x, u) : 99;
+    if (kx && ku && kx === ku && d < 25) return true;
+    if (d < 1.5 && kx && ku && (kx.indexOf(ku) >= 0 || ku.indexOf(kx) >= 0)) return true;
+    return false;
   }
   function mergeUsfsOffroad() {
     var dest = state.dest;
@@ -353,7 +450,7 @@
     if (usfsOffroad.key !== key) return;
     var added = false;
     usfsOffroad.items.forEach(function (u) {
-      var dup = (D.OFFROAD || []).some(function (x) { return String(x.name).toLowerCase() === String(u.name).toLowerCase(); });
+      var dup = (D.OFFROAD || []).some(function (x) { return sameOffroadPark(x, u, dest); });
       if (!dup) { D.OFFROAD = (D.OFFROAD || []).concat([u]); added = true; }
     });
     if (added && window.TT_PACKS && TT_PACKS.distMi) D.OFFROAD.sort(function (a, b) { return TT_PACKS.distMi(dest, a) - TT_PACKS.distMi(dest, b); });
@@ -361,16 +458,22 @@
   function loadUsfsOffroad(dest) {
     if (!dest) return;
     var r = radiusMi(dest), key = dest.lat.toFixed(4) + "," + dest.lon.toFixed(4) + "," + r;
-    usfsOhvAreas(dest, r).then(function (items) {
+    function ok(p) { return p.then(function (x) { return x || []; }, function () { return []; }); }
+    Promise.all([ok(blmOhvAreas(dest, r)), ok(usfsOhvAreas(dest, r)), ok(snapshotOhvAreas(dest, r))]).then(function (p) {
       if (state.dest !== dest) return;
+      /* Priority: BLM, Forest Service, saved OpenStreetMap, hand-checked private parks. */
+      var items = [];
+      p[0].concat(p[1]).concat(p[2]).concat(privateOffroadParks(dest, r)).forEach(function (u) {
+        if (!items.some(function (x) { return sameOffroadPark(x, u, dest); })) items.push(u);
+      });
       usfsOffroad = { key: key, items: items };
       mergeUsfsOffroad();
+      delete state.sectionError.offroad;
       if (items.length) {
-        delete state.sectionError.offroad;
         rebuildStops();
         try { if (map) rebuildMapLayers(); } catch (e) { console.error(e); }
-        renderAll();
       }
+      renderAll();
     }, function () { /* Forest Service lookup is optional; keep the existing list. */ });
   }
   function filterRadius(arr, dest, r) {
@@ -620,7 +723,14 @@
   }
   function retrySection(section) {
     var dest = state.dest;
-    if (!dest || !window.TT_OVERPASS || !section) return;
+    if (!dest || !section) return;
+    if (section === "offroad") {
+      delete state.sectionError.offroad;
+      loadUsfsOffroad(dest);
+      renderAll();
+      return;
+    }
+    if (!window.TT_OVERPASS) return;
     setDestNote("Trying OpenStreetMap again…", "info");
     TT_OVERPASS.loadSection(section, dest.lat, dest.lon, radiusMi(dest), { fresh: true }).then(function (res) {
       if (state.dest !== dest) return;
@@ -910,6 +1020,12 @@
   function emptyWithRetry(section, loadingMsg, emptyMsg) {
     if (state.sectionError && state.sectionError[section]) {
       return '<div class="empty">Couldn\'t reach OpenStreetMap for this list just now. <button type="button" class="text-link" data-retry-section="' + section + '">Retry</button></div>';
+    }
+    if (section === "offroad") {
+      /* Off-road parks do not use live OpenStreetMap; wait only for the BLM / Forest Service / snapshot lookup. */
+      var dk = state.dest ? state.dest.lat.toFixed(4) + "," + state.dest.lon.toFixed(4) + "," + radiusMi(state.dest) : "";
+      if (usfsOffroad.key !== dk) return '<div class="empty">Looking up off-road or ATV parks…</div>';
+      return '<div class="empty">No off-road, ATV, or OHV parks found in BLM, USDA Forest Service, OpenStreetMap, or researched data for this destination.</div>';
     }
     if (state.loadingPlaces) return '<div class="empty">' + loadingMsg + "</div>";
     return '<div class="empty">' + emptyMsg + "</div>";

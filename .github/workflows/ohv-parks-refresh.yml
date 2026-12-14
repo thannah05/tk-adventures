@@ -1,0 +1,38 @@
+name: Monthly off-road parks snapshot refresh
+
+# Rebuilds data/ohv-parks.json, the saved OpenStreetMap copy of off-road / OHV parks in the US
+# used as the backup source for the parks lists. Commits only when the data changed.
+on:
+  schedule:
+    - cron: "23 10 4 * *"   # 10:23 UTC on the 4th of every month
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ohv-parks-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build OpenStreetMap off-road parks snapshot
+        run: python3 tools/build-ohv-snapshot.py --summary "$RUNNER_TEMP/ohv-summary.txt"
+      - name: Commit if changed
+        run: |
+          if [ -z "$(git status --porcelain -- data/ohv-parks.json)" ]; then
+            echo "OHV parks snapshot unchanged; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ohv-parks.json
+          git commit -m "Monthly off-road parks snapshot refresh" -m "$(cat "$RUNNER_TEMP/ohv-summary.txt")"
+          git push
