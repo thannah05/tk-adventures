@@ -482,9 +482,16 @@ window.TT_ACT = (function () {
       showAlts(hits);
       showClubHits(text, clubs, true);
       setDest(hits[0], radius);
+      showFuzzyNote(hits[0], text);
     }, function (err) {
       setStatus("The place search did not answer (" + esc(err && err.message ? err.message : "network error") + '). <button type="button" class="text-link" data-search-retry="1">Try again</button>', "err");
     });
+  }
+  /* Near-miss spelling (for example "OARC" -> Oark, AR): say what the search was matched to. */
+  function showFuzzyNote(hit, typed) {
+    var box = q("#act-alts"); if (!box || !hit || !hit.fuzzy) return;
+    box.hidden = false;
+    box.innerHTML = "Showing results for <b>" + esc(hit.display) + "</b>, the closest match for \u201c" + esc(typed) + "\u201d." + (box.innerHTML ? " " + box.innerHTML : "");
   }
   function showAlts(hits) {
     var box = q("#act-alts"); if (!box) return;
@@ -541,7 +548,7 @@ window.TT_ACT = (function () {
     if (!suggestItems.length) { hideActSuggest(); return; }
     box.hidden = false;
     box.innerHTML = suggestItems.map(function (d, i) {
-      return '<li role="option" id="act-opt-' + i + '" data-idx="' + i + '"' + (d.club ? ' class="act-opt-club"' : "") + '>' + esc(d.display || d.label || d.name) + "</li>";
+      return '<li role="option" id="act-opt-' + i + '" data-idx="' + i + '"' + (d.club ? ' class="act-opt-club"' : "") + '>' + (d.fuzzy ? "Did you mean " : "") + esc(d.display || d.label || d.name) + (d.fuzzy ? "?" : "") + "</li>";
     }).join("");
     var wrap = q("#act-form .dest");
     if (wrap) wrap.setAttribute("aria-expanded", "true");

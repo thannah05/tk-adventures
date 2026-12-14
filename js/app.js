@@ -1894,7 +1894,7 @@
     if (!suggestItems.length) { hideSuggest(); return; }
     box.hidden = false;
     box.innerHTML = suggestItems.map(function (d, i) {
-      return '<li role="option" id="dest-opt-' + i + '" data-idx="' + i + '">' + escapeHtml(d.display || destLabel(d)) + "</li>";
+      return '<li role="option" id="dest-opt-' + i + '" data-idx="' + i + '">' + (d.fuzzy ? "Did you mean " : "") + escapeHtml(d.display || destLabel(d)) + (d.fuzzy ? "?" : "") + "</li>";
     }).join("");
     var wrap = document.querySelector(".dest");
     if (wrap) wrap.setAttribute("aria-expanded", "true");
@@ -1989,6 +1989,7 @@
       var input = $("dest");
       if (input) input.blur();
       applyDestination(d);
+      if (d.fuzzy) setDestNote("Showing " + destLabel(d) + ", the closest match for \u201c" + d.typed + "\u201d.", "info");
     }).catch(function () {
       setDestNote("The place search failed just now. Check your connection and try again.", "err");
     });
