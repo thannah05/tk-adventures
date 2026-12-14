@@ -71,7 +71,9 @@
   var PILL_KEYS = ["book", "hookups", "toilets", "water", "showers", "fire", "tables", "dump", "pets"];
   function pills(c) {
     if (!c.kinds) return '<span class="ap unk">Amenities not researched for this camp yet</span>';
-    return PILL_KEYS.map(function (k) { return pill(c, k); }).join("");
+    /* Show only amenities the camp's page states; unknown ones become one small line. */
+    var known = PILL_KEYS.filter(function (k) { return k === "book" ? (c.amen || {}).book != null : has(c, k) !== "unk"; });
+    return known.map(function (k) { return pill(c, k); }).join("") + (known.length < PILL_KEYS.length ? '<span class="ap-note">' + (known.length ? "Other amenities not listed." : "Amenities not listed.") + "</span>" : "");
   }
   function summary(c) {
     if (!c || !c.kinds) return "";

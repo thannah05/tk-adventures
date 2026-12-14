@@ -51,10 +51,13 @@
     var L = { showers: "Showers", fire: "Fire pit / ring", water: "Potable water", dump: "Dump station", tables: "Picnic tables", pets: "Pets allowed" }[key];
     return st === "unk" ? L + ": unknown" : st === "no" ? "No " + L.toLowerCase().replace("pets allowed", "pets") : L;
   }
+  /* Only amenities the source states are shown as pills; unknown ones are summed up in one small line. */
   function pills(it) {
-    return ["reservable", "hookups", "toilets", "water", "showers", "fire", "tables", "dump", "pets"].map(function (k) {
-      var st = has(it, k); return '<span class="ap ' + st + '">' + esc(pillText(it, k, st)) + "</span>";
-    }).join("");
+    var keys = ["reservable", "hookups", "toilets", "water", "showers", "fire", "tables", "dump", "pets"];
+    var known = keys.filter(function (k) { return has(it, k) !== "unk"; });
+    var h = known.map(function (k) { var st = has(it, k); return '<span class="ap ' + st + '">' + esc(pillText(it, k, st)) + "</span>"; }).join("");
+    if (known.length < keys.length) h += '<span class="ap-note">' + (known.length ? "Other amenities not listed." : "Amenities not listed.") + "</span>";
+    return h;
   }
   var F = { kinds: [], req: [] };
   try { var sv = JSON.parse(localStorage.getItem("trailtrip.actcamp.v1") || "null"); if (sv) F = { kinds: sv.kinds || [], req: sv.req || [] }; } catch (e) { /* ignore */ }
@@ -116,7 +119,7 @@
   }
   var campGroup = {
     key: "camps", label: "Campgrounds and camp sites", limit: 15,
-    note: "Researched camps (gold) cite the managing agency. The rest come from OpenStreetMap (tourism=camp_site or caravan_site). Amenity pills say <b>unknown</b> unless the source states them. Amenity filters only keep camps where the amenity is confirmed.",
+    note: "Researched camps (gold) cite the managing agency. The rest come from OpenStreetMap (tourism=camp_site or caravan_site). Amenity pills appear only where the source states the amenity. Amenity filters only keep camps where the amenity is confirmed.",
     empty: "No campgrounds are mapped in OpenStreetMap", filteredEmpty: "No camps match these filters with confirmed amenities. Many camps have unknown amenities; clear a filter to see them.",
     loadingText: "Looking up campgrounds in OpenStreetMap…",
     tools: tools, filter: passes,

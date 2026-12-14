@@ -10,7 +10,16 @@
   function S() { return A.state; }
   function allRoutes() { var r = S().results; return [].concat((r.routes && r.routes.items) || [], (r.backroads && r.backroads.items) || []); }
   function byId(id) { return allRoutes().filter(function (x) { return x.id === id; })[0]; }
-  function camps() { var r = S().results.camps; return ((r && r.items) || []).filter(function (x) { return !x.landOnly; }).slice(0, 40); }
+  /* Named camps first, unnamed sites after them (listed under a divider in the camp dropdowns). */
+  function camps() {
+    var r = S().results.camps, all = ((r && r.items) || []).filter(function (x) { return !x.landOnly; });
+    return all.filter(function (x) { return !x.unnamed; }).concat(all.filter(function (x) { return x.unnamed; })).slice(0, 40);
+  }
+  function campOptions(list, cur, withMi) {
+    var named = list.filter(function (c) { return !c.unnamed; }), unnamed = list.filter(function (c) { return c.unnamed; });
+    function opt(c) { return '<option value="' + esc(c.id) + '"' + (c.id === cur ? " selected" : "") + ">" + esc(c.name) + (withMi ? " (" + A.fmtMi(c.mi) + ")" : "") + "</option>"; }
+    return named.map(opt).join("") + (unnamed.length ? '<optgroup label="Unnamed campsites">' + unnamed.map(opt).join("") + "</optgroup>" : "");
+  }
   function campById(id) { return camps().filter(function (x) { return x.id === id; })[0]; }
   function selBtn(it) {
     var i = sel.indexOf(it.id);
@@ -42,9 +51,9 @@
     var box = document.getElementById("act-extra"); if (!box) return;
     if (!S().dest) { box.innerHTML = ""; return; }
     var cs = camps(), items = sel.map(byId).filter(Boolean);
-    var h = '<section class="card act-group" data-fold="route-gpx"' + (items.length ? ' data-fold-count="' + items.length + '"' : '') + '><div class="card-head"><h2>Your overland route and GPX</h2><span class="act-mini">' + items.length + " route" + (items.length === 1 ? "" : "s") + " selected</span></div>";
-    h += '<div class="act-route"><div class="row"><label>Start camp <select id="ov-start"><option value="">Search center (' + esc(S().dest.display) + ")</option>" + cs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === startId ? " selected" : "") + ">" + esc(c.name) + " (" + A.fmtMi(c.mi) + ")</option>"; }).join("") + "</select></label>" +
-      '<label>Last night <select id="ov-end"><option value="">Same as start</option>' + cs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === endId ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("") + "</select></label></div>";
+    var h = '<section class="card act-group" data-fold="route-gpx"' + (items.length ? ' data-fold-count="' + items.length + '"' : '') + '><div class="card-head"><h2>Your overland route and GPX</h2></div>';
+    h += '<div class="act-route"><div class="row"><label>Start camp <select id="ov-start"><option value="">Search center (' + esc(S().dest.display) + ")</option>" + campOptions(cs, startId, true) + "</select></label>" +
+      '<label>Last night <select id="ov-end"><option value="">Same as start</option>' + campOptions(cs, endId, false) + "</select></label></div>";
     if (!items.length) h += '<p class="act-mini" style="margin-top:8px">Add routes with the + buttons below. Camps load from OpenStreetMap and the researched camp list; pick one as your start.</p>';
     else h += "<ol>" + items.map(function (it, i) { return "<li><b>" + esc(it.name) + "</b> " + ((it.line || /^[wr]\d+$/.test(it.id)) ? "(mapped line)" : "(point only)") + ' <button type="button" class="text-link" data-oup="' + i + '">Up</button> <button type="button" class="text-link" data-orm="' + i + '">Remove</button></li>'; }).join("") + "</ol>";
     h += '<div class="row"><button type="button" class="btn gold sm" data-ogpx="1"' + (items.length ? "" : " disabled") + ">Download GPX</button>" +
