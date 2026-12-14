@@ -192,7 +192,8 @@
   P.overland = {
     id: "overland", essParkLabel: "Parks and trails", curatedNote: "the researched trail guide and camp list",
     combined: { title: "Activities", note: "Routes, backroads, hikes and camps in one place, closest first. The two closest in each are shown; use Show all for the rest, and + to add a route to your GPX." },
-    groups: [routes, backroads, hikes, trailheads, hikeCur, campCopy],
+    /* Off-road parks from OpenStreetMap, same group as the Off-road page. */
+    groups: [routes, backroads].concat((P.offroad.groups || []).filter(function (g) { return g.key === "parks"; })).concat([hikes, trailheads, hikeCur, campCopy]),
     render: function () { routeBox(); radioBox(); }
   };
   A.start(P.overland);

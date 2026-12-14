@@ -61,7 +61,7 @@ window.TT_ACT_PAGES = (function () {
     return go(0);
   }
   function osmQuery(ctx, filters, c, mi, limit, timeout) {
-    return ctx.overpass("[out:json][timeout:" + (timeout || 40) + "]" + ctx.bbox(mi, c) + ";(" + filters.map(function (f) { return f + ";"; }).join("") + ");out center tags " + (limit || 300) + ";", { fresh: ctx.fresh, ms: 40000 });
+    return ctx.overpass("[out:json][timeout:" + (timeout || 40) + "]" + ctx.bbox(mi, c) + ";(" + filters.map(function (f) { return f + ";"; }).join("") + ");" + (limit ? "out center tags " + limit : "out center tags") + ";", { fresh: ctx.fresh, ms: 40000 });
   }
 
   /* Run filter sets as separate parallel queries; keep whatever answers.
@@ -81,15 +81,30 @@ window.TT_ACT_PAGES = (function () {
 
   /* ============ OFF-ROAD ============ */
   var OFF_RE = "ATV|OHV|ORV|Off[- ]?Road|Offroad|Off-Highway|Motocross|(^| )MX( |$)|4x4|UTV|Dirt Bike|Riding Area|SVRA";
-  var OFF_PARK_FILT = [
-    'nwr["leisure"="track"]["sport"~"motocross|atv|4x4|offroad|off_road|dirt",i]',
-    'nwr["sport"~"^(motocross|atv|4x4|offroad|off_road)$"]',
-    'nwr["leisure"="park"]["name"~"' + OFF_RE + '",i]',
-    'nwr["leisure"="sports_centre"]["name"~"' + OFF_RE + '",i]',
-    'nwr["leisure"="nature_reserve"]["name"~"OHV|ORV|Off-Highway|Riding Area|SVRA",i]',
-    'nwr["landuse"="recreation_ground"]["name"~"' + OFF_RE + '",i]',
-    'nwr["boundary"="protected_area"]["name"~"OHV|ORV|Off-Highway|Riding Area|SVRA",i]'
+  /* Parks: ask Overpass only for the area types (fast, indexed tags) and pick the off-road ones here by
+     sport or name. Name regexes on the server made these lookups time out (parts 2 and 3 of the old split query). */
+  var OFF_PARK_TAGS = [
+    'nwr["sport"~"^(motocross|atv|4x4|offroad|off_road)$"]["name"]',
+    'nwr["leisure"="track"]["sport"]["name"]',
+    'nwr["motor_vehicle"="designated"]["leisure"]["name"]'
   ];
+  var OFF_PARK_FILT = [
+    'nwr["leisure"~"^(park|sports_centre|nature_reserve)$"]["name"]',
+    'nwr["landuse"="recreation_ground"]["name"]',
+    'nwr["boundary"="protected_area"]["name"]'
+  ];
+  var OFF_NAME_RE = /ATV|OHV|ORV|Off[- ]?Road|Offroad|Off-Highway|Motocross|\bMX\b|4x4|UTV|Dirt Bike|Riding Area|SVRA/i;
+  var OFF_AREA_RE = /OHV|ORV|Off-Highway|Riding Area|SVRA/i;
+  function offParkMatch(t) {
+    var s = (t.sport || "").toLowerCase(), n = t.name || "";
+    if (t.highway && !t.leisure && !/motocross|atv|4x4|offroad|off_road/.test(s)) return false;
+    if (/bmx|karting|motor$/.test(s) && !/motocross|atv|4x4|offroad/.test(s)) return false;
+    if (/motocross|atv|4x4|offroad|off_road/.test(s)) return true;
+    if (t.leisure === "track" && /dirt/.test(s)) return true;
+    if (t.leisure === "nature_reserve" || t.boundary === "protected_area") return OFF_AREA_RE.test(n);
+    if (t.leisure === "park" || t.leisure === "sports_centre" || t.landuse === "recreation_ground") return OFF_NAME_RE.test(n);
+    return OFF_NAME_RE.test(n) && !t.highway;
+  }
   function offParkKind(t) {
     var s = (t.sport || "").toLowerCase(), n = (t.name || "");
     if (/motocross/.test(s) || /motocross|\bMX\b/i.test(n)) return "Motocross track";
@@ -98,6 +113,48 @@ window.TT_ACT_PAGES = (function () {
     if (/OHV|ORV|Off-Highway|SVRA|Riding Area/i.test(n)) return "OHV area";
     if (t.leisure === "track") return "Motorsport track";
     return "Off-road area";
+  }
+  /* USDA Forest Service recreation sites with an OHV activity (public domain, apps.fs.usda.gov EDW
+     RecreationOpportunities). Used alongside OpenStreetMap, which does not map many OHV areas (for example
+     Mill Creek near Oark, AR). Queried by bounding box around the searched place, so it works anywhere. */
+  var USFS_OHV_URL = "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0/query";
+  function usfsOhv(c, r) {
+    var dLat = r / 69.0, dLon = r / (69.0 * Math.max(0.2, Math.cos(c.lat * Math.PI / 180)));
+    var q = "where=" + encodeURIComponent("markeractivity LIKE 'OHV%'") +
+      "&geometry=" + encodeURIComponent([c.lon - dLon, c.lat - dLat, c.lon + dLon, c.lat + dLat].map(function (v) { return v.toFixed(4); }).join(",")) +
+      "&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects" +
+      "&outFields=" + encodeURIComponent("recareaname,latitude,longitude,forestname,markeractivity,recareaurl,recareaid") +
+      "&returnGeometry=false&f=json";
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+    return fetch(USFS_OHV_URL + "?" + q, { signal: ctrl ? ctrl.signal : undefined }).then(function (res) {
+      if (!res.ok) throw new Error("USFS HTTP " + res.status);
+      return res.json();
+    }).then(function (j) {
+      clearTimeout(timer);
+      var seen = {}, out = [];
+      ((j && j.features) || []).forEach(function (f) {
+        var a = f.attributes || {}, lat = parseFloat(a.latitude), lon = parseFloat(a.longitude);
+        if (!a.recareaname || !isFinite(lat) || !isFinite(lon)) return;
+        var k = a.recareaid || a.recareaname;
+        if (seen[k]) return;
+        seen[k] = 1;
+        var mi = A.distMi(c, { lat: lat, lon: lon });
+        if (mi > r + 0.05) return;
+        var url = a.recareaurl || "";
+        out.push({ id: "usfs-" + k, name: a.recareaname, kind: "USFS OHV area", lat: lat, lon: lon, mi: mi, parts: 1,
+          tags: { operator: a.forestname || "USDA Forest Service", website: url }, usfs: url, activity: a.markeractivity || "" });
+      });
+      return out.sort(function (x, y) { return x.mi - y.mi; });
+    }, function (e) { clearTimeout(timer); throw e; });
+  }
+  function mergeUsfs(items, extra) {
+    var out = items.slice();
+    extra.forEach(function (u) {
+      var dup = out.some(function (x) { return String(x.name).toLowerCase() === String(u.name).toLowerCase() || A.distMi(x, u) < 0.5 && /ohv|off-road/i.test(x.name || ""); });
+      if (!dup) out.push(u);
+    });
+    return out.sort(function (a, b) { return a.mi - b.mi; });
   }
   var OFF_TRAIL_FILT = [
     'way["highway"="track"]["4wd_only"="yes"]["name"]',
@@ -129,19 +186,43 @@ window.TT_ACT_PAGES = (function () {
         links: function (it) { return srcLinks(it).concat([{ label: "Directions", url: A.dirUrl(it) }, { label: "Open in onX Offroad", url: A.onxUrl(it) }, { label: "Search on Trails Offroad", url: A.toUrl(it.name) }]); }
       },
       { key: "parks", label: "ATV, OHV, and off-road parks", limit: 15,
-        note: "Places tagged in OpenStreetMap as motocross, ATV, 4x4, or off-road tracks and parks, or named as OHV or off-road parks. Fees, hours, and rules are not checked.",
-        empty: "No off-road or ATV parks are mapped in OpenStreetMap", loadingText: "Looking up off-road and ATV parks in OpenStreetMap…",
+        note: "Places tagged in OpenStreetMap as motocross, ATV, 4x4, or off-road tracks and parks, or named as OHV or off-road parks, plus USDA Forest Service OHV areas. Fees, hours, and rules are not checked.",
+        empty: "No off-road, ATV, or OHV parks found in OpenStreetMap or USDA Forest Service data", loadingText: "Looking up off-road and ATV parks…",
         load: function (c, r, ctx) {
-          var parts = [OFF_PARK_FILT.slice(0, 2), OFF_PARK_FILT.slice(2, 4), OFF_PARK_FILT.slice(4)], miss = 0;
-          return stepped(c, r, [25], 3, function (mi) {
-            return splitQuery(ctx, parts, c, mi, 200).then(function (els) {
+          /* Two parallel lookups: sport/track tags (small, quick) and named park-type areas (bigger).
+             Keep whatever answers; if only one does, show its results with a Retry note. */
+          var parts = [OFF_PARK_TAGS, OFF_PARK_FILT], miss = 0;
+          var osm = stepped(c, r, [25], 3, function (mi) {
+            return splitQuery(ctx, parts, c, mi, 0).then(function (els) {
               miss = els.partialFail;
-              return ctx.toItems(els, c, function (t) { return (t.highway && !t.leisure) || /bmx|karting|motor$/.test(t.sport || "") && !/motocross|atv|4x4|offroad/.test(t.sport || "") ? null : offParkKind(t); }, { maxMi: mi });
+              return ctx.toItems(els, c, function (t) { return offParkMatch(t) ? offParkKind(t) : null; }, { maxMi: mi });
             });
-          }).then(function (res) { res.partial = partialMsg(miss, parts.length); return res; });
+          }).then(function (res) { res.partial = partialMsg(miss, parts.length); return res; }, function (err) { return { failed: err }; });
+          var guide = guideItems(c, r, function (g) {
+            return /park|OHV area/i.test(g.name || "") && (g.types || []).some(function (t) { return t === "rock" || t === "trail" || t === "overland"; });
+          }).map(function (g) { g.kind = "Off-road park (researched)"; return g; });
+          var usfs = usfsOhv(c, r).then(function (x) { return (x && x.length ? x : []).concat(guide); }, function () { return guide; });
+          /* Don't let a stalled OpenStreetMap lookup hold back Forest Service and researched park results: after 25 s,
+             show those (if any) with a note; otherwise keep waiting for OpenStreetMap as before. */
+          var deadline = new Promise(function (resolve) { setTimeout(function () { resolve({ slow: true }); }, 25000); });
+          var osmOrSlow = Promise.race([osm.then(function (res) { return { res: res }; }), deadline]).then(function (x) {
+            if (!x.slow) return x;
+            return usfs.then(function (extra) { return extra && extra.length ? { slow: true } : osm.then(function (res) { return { res: res }; }); });
+          });
+          return Promise.all([osmOrSlow, usfs]).then(function (pair) {
+            var extra = pair[1];
+            if (pair[0].slow) return { items: extra, within: r, partial: "OpenStreetMap is taking longer than usual, so only USDA Forest Service and researched OHV areas are shown for now. Use Retry to try OpenStreetMap again." };
+            var res = pair[0].res;
+            if (res.failed) {
+              if (extra && extra.length) return { items: extra, within: r, partial: "OpenStreetMap did not answer, so only USDA Forest Service and researched OHV areas are shown. Use Retry to try OpenStreetMap again." };
+              throw res.failed;
+            }
+            if (extra && extra.length) res.items = mergeUsfs(res.items, extra);
+            return res;
+          });
         },
         info: function (it) { return osmInfo(it, [["operator", "Operator"], ["opening_hours", "Hours (OSM)"], ["fee", "Fee"], ["access", "Access"], ["sport", "Sport"]]); },
-        links: function (it) { return commonLinks(it, { onx: true, to: true }); }
+        links: function (it) { var l = commonLinks(it, { onx: true, to: true }); if (it.usfs) l.push({ label: "Forest Service page", url: it.usfs }); return l; }
       },
       { key: "trails", label: "4x4 and ATV trails", limit: 15,
         note: "Named tracks in OpenStreetMap tagged 4WD only, open to ATVs or OHVs, or graded as very rough (grade 4 or 5). Distance is to the closest mapped part. Check the land manager for open seasons and vehicle rules.",

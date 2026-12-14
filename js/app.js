@@ -299,6 +299,80 @@
     if (window.TT_PACKS && TT_PACKS.distMi) return TT_PACKS.distMi(dest, rec) <= r + 0.05;
     return true;
   }
+  function guideOffroadParks(dest, r) {
+    var G = window.TT_TRAIL_GUIDE, out = [];
+    if (!G || !G.list || !window.TT_PACKS || !TT_PACKS.distMi) return out;
+    G.list.forEach(function (g) {
+      if (!/park|OHV area/i.test(g.name || "")) return;
+      if (!(g.types || []).some(function (t) { return t === "rock" || t === "trail" || t === "overland"; })) return;
+      var geo = g.geo && window.TT_TRAIL_GEO && TT_TRAIL_GEO[g.geo];
+      var pts = geo ? geo.pts.map(function (p) { return { lat: p[0], lon: p[1] }; }) : (g.pt ? [g.pt] : []);
+      var best = null, bestMi = 1e9;
+      pts.forEach(function (p) { var mi = TT_PACKS.distMi(dest, p); if (mi < bestMi) { bestMi = mi; best = p; } });
+      if (!best || bestMi > r) return;
+      out.push({ id: "guide-" + g.id, name: g.name, kind: "Off-road park", note: (g.len && g.len.text ? g.len.text + ". " : "") + "Researched trail guide entry.",
+        lat: best.lat, lon: best.lon, source: g.src && g.src.label, sourceUrl: g.src && g.src.url, url: g.src && g.src.url, _mi: bestMi });
+    });
+    return out;
+  }
+  /* USDA Forest Service OHV recreation sites (public domain), added to the planner's off-road parks list
+     because OpenStreetMap does not map many OHV areas. */
+  var usfsOffroad = { key: "", items: [] };
+  function usfsOhvAreas(dest, r) {
+    var dLat = r / 69.0, dLon = r / (69.0 * Math.max(0.2, Math.cos(dest.lat * Math.PI / 180)));
+    var q = "where=" + encodeURIComponent("markeractivity LIKE 'OHV%'") +
+      "&geometry=" + encodeURIComponent([dest.lon - dLon, dest.lat - dLat, dest.lon + dLon, dest.lat + dLat].map(function (v) { return v.toFixed(4); }).join(",")) +
+      "&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects" +
+      "&outFields=" + encodeURIComponent("recareaname,latitude,longitude,forestname,markeractivity,recareaurl,recareaid") +
+      "&returnGeometry=false&f=json";
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+    return fetch("https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0/query?" + q, { signal: ctrl ? ctrl.signal : undefined }).then(function (res) {
+      if (!res.ok) throw new Error("USFS HTTP " + res.status);
+      return res.json();
+    }).then(function (j) {
+      clearTimeout(timer);
+      var seen = {}, out = [];
+      ((j && j.features) || []).forEach(function (f) {
+        var a = f.attributes || {}, lat = parseFloat(a.latitude), lon = parseFloat(a.longitude);
+        if (!a.recareaname || !isFinite(lat) || !isFinite(lon)) return;
+        var k = a.recareaid || a.recareaname;
+        if (seen[k]) return;
+        seen[k] = 1;
+        if (!window.TT_PACKS || TT_PACKS.distMi(dest, { lat: lat, lon: lon }) > r + 0.05) return;
+        out.push({ id: "usfs-" + k, name: a.recareaname, kind: "USFS OHV area", note: (a.markeractivity || "OHV") + (a.forestname ? ", " + a.forestname : "") + ". USDA Forest Service recreation site.",
+          lat: lat, lon: lon, source: "USDA Forest Service", sourceUrl: a.recareaurl || "", url: a.recareaurl || "" });
+      });
+      return out;
+    }, function (e) { clearTimeout(timer); throw e; });
+  }
+  function mergeUsfsOffroad() {
+    var dest = state.dest;
+    if (!dest) return;
+    var key = dest.lat.toFixed(4) + "," + dest.lon.toFixed(4) + "," + radiusMi(dest);
+    if (usfsOffroad.key !== key) return;
+    var added = false;
+    usfsOffroad.items.forEach(function (u) {
+      var dup = (D.OFFROAD || []).some(function (x) { return String(x.name).toLowerCase() === String(u.name).toLowerCase(); });
+      if (!dup) { D.OFFROAD = (D.OFFROAD || []).concat([u]); added = true; }
+    });
+    if (added && window.TT_PACKS && TT_PACKS.distMi) D.OFFROAD.sort(function (a, b) { return TT_PACKS.distMi(dest, a) - TT_PACKS.distMi(dest, b); });
+  }
+  function loadUsfsOffroad(dest) {
+    if (!dest) return;
+    var r = radiusMi(dest), key = dest.lat.toFixed(4) + "," + dest.lon.toFixed(4) + "," + r;
+    usfsOhvAreas(dest, r).then(function (items) {
+      if (state.dest !== dest) return;
+      usfsOffroad = { key: key, items: items };
+      mergeUsfsOffroad();
+      if (items.length) {
+        delete state.sectionError.offroad;
+        rebuildStops();
+        try { if (map) rebuildMapLayers(); } catch (e) { console.error(e); }
+        renderAll();
+      }
+    }, function () { /* Forest Service lookup is optional; keep the existing list. */ });
+  }
   function filterRadius(arr, dest, r) {
     return (arr || []).filter(function (x) { return withinRadius(x, dest, r); });
   }
@@ -336,6 +410,13 @@
     var extraIds = {}; extraCamps.forEach(function (c) { extraIds[c.id] = 1; });
     D.CAMPS = filterRadius(pack.CAMPS || [], dest, r).filter(function (c) { return !extraIds[c.id]; }).concat(extraCamps);
     D.OFFROAD = filterRadius(pack.OFFROAD || [], dest, r);
+    /* Also list researched off-road parks (trail guide entries that are a park or OHV area) within the radius,
+       as the Off-road page does, so nearby towns that borrow this pack still see them. */
+    guideOffroadParks(dest, r).forEach(function (g) {
+      if (!D.OFFROAD.some(function (x) { return String(x.name).toLowerCase() === g.name.toLowerCase(); })) D.OFFROAD.push(g);
+    });
+    D.OFFROAD.sort(function (a, b) { return TT_PACKS.distMi(dest, a) - TT_PACKS.distMi(dest, b); });
+    mergeUsfsOffroad();
     D.STATE_PARKS = filterRadius(pack.STATE_PARKS || [], dest, r);
     D.NATIONAL_PARKS = filterRadius(pack.NATIONAL_PARKS || [], dest, r);
     D.LAKES = filterRadius(pack.LAKES || [], dest, r);
@@ -456,6 +537,7 @@
     state.dest = dest;
     saveDest(dest);
     refreshWeather();
+    loadUsfsOffroad(dest);
     var pack = window.TT_PACKS ? TT_PACKS.matchDest(dest) : null;
     function afterChrome() {
       updateDestChrome();
@@ -544,6 +626,13 @@
       if (state.dest !== dest) return;
       var field = TT_OVERPASS.FIELD && TT_OVERPASS.FIELD[section];
       if (field) D[field] = res.items || [];
+      if (section === "offroad") {
+        guideOffroadParks(dest, radiusMi(dest)).forEach(function (g) {
+          if (!D.OFFROAD.some(function (x) { return String(x.name).toLowerCase() === g.name.toLowerCase(); })) D.OFFROAD.push(g);
+        });
+        mergeUsfsOffroad();
+        if (D.OFFROAD.length) res = Object.assign({}, res, { error: false });
+      }
       if (section === "trails") D.HEADLINE = (D.TRAILS || []).slice();
       if (section === "lodging") {
         D.CAMPS = (D.LODGING || []).filter(function (s) { return /camp/i.test((s.area || "") + " " + s.name); }).map(function (s) {

@@ -45,9 +45,9 @@ window.TT_OVERPASS = (function () {
     return new Promise(function (resolve) { setTimeout(resolve, wait); }).then(function () { lastAt = Date.now(); });
   }
 
-  function fetchOnce(url, body) {
+  function fetchOnce(url, body, ms) {
     var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 10000);
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, ms || 10000);
     var opts = {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
@@ -74,7 +74,7 @@ window.TT_OVERPASS = (function () {
     if (preferred) urls = [preferred].concat(urls.filter(function (u) { return u !== preferred; }));
     return urls.slice(0, 3);
   }
-  function fetchAny(body) {
+  function fetchAny(body, ms) {
     var errors = 0;
     var empty = 0;
     var urls = endpointList();
@@ -83,7 +83,7 @@ window.TT_OVERPASS = (function () {
         if (empty) return Promise.resolve({ elements: [] });
         return Promise.reject(new Error("All Overpass endpoints failed"));
       }
-      return waitTurn().then(function () { return fetchOnce(urls[i], body); }).then(function (json) {
+      return waitTurn().then(function () { return fetchOnce(urls[i], body, ms); }).then(function (json) {
         if (json.elements && json.elements.length) {
           preferred = urls[i];
           return json;
@@ -98,10 +98,14 @@ window.TT_OVERPASS = (function () {
     return next(0);
   }
 
-  function ql(filters, meters, lat, lon, limit) {
-    var a = around(meters, lat, lon);
+  function bboxOf(meters, lat, lon) {
+    var mi = meters / 1609.344, dLat = mi / 69.0, dLon = mi / (69.0 * Math.max(0.2, Math.cos(lat * Math.PI / 180)));
+    return "[bbox:" + [(lat - dLat).toFixed(4), (lon - dLon).toFixed(4), (lat + dLat).toFixed(4), (lon + dLon).toFixed(4)].join(",") + "]";
+  }
+  function ql(filters, meters, lat, lon, limit, useBbox) {
+    var a = useBbox ? "" : around(meters, lat, lon);
     var inner = filters.map(function (f) { return f + a + ";"; }).join("");
-    return "[out:json][timeout:12];(" + inner + ");out center tags " + (limit || 24) + ";";
+    return "[out:json][timeout:" + (useBbox ? 25 : 12) + "]" + (useBbox ? bboxOf(meters, lat, lon) : "") + ";(" + inner + ");out center tags" + (limit === 0 ? "" : " " + (limit || 24)) + ";";
   }
 
   var SECTIONS = {
@@ -121,14 +125,17 @@ window.TT_OVERPASS = (function () {
       steps: [15, 35, 50], cap: 50, limit: 16,
       filters: ['nwr["tourism"~"hotel|motel|guest_house|chalet|camp_site|hostel"]["name"]']
     },
+    /* Ask for the area types only and pick off-road places by sport or name in mapper (a server-side
+       name regex made this lookup time out on busy Overpass servers). */
     offroad: {
-      steps: [25, 50], cap: 75, limit: 20,
+      steps: [50], cap: 75, limit: 0, clientFilter: true,
       filters: [
-        'nwr["leisure"="track"]["sport"~"motocross|motor|atv"]["name"]',
-        'nwr["sport"="motocross"]["name"]',
-        'nwr["atv"="yes"]["name"]',
-        'nwr["ohv"="yes"]["name"]',
-        'nwr["name"~"ATV Park|OHV|ORV Park|Off-Road Park|Off Road Park",i]'
+        'nwr["leisure"~"^(park|sports_centre|nature_reserve)$"]["name"]',
+        'nwr["leisure"="track"]["sport"]["name"]',
+        'nwr["landuse"="recreation_ground"]["name"]',
+        'nwr["boundary"="protected_area"]["name"]',
+        'nwr["sport"~"^(motocross|atv|4x4|offroad|off_road)$"]["name"]',
+        'nwr["motor_vehicle"="designated"]["leisure"]["name"]'
       ]
     },
     stateParks: {
@@ -248,11 +255,25 @@ window.TT_OVERPASS = (function () {
     };
   }
 
+  var OFF_NAME_RE = /ATV|OHV|ORV|Off[- ]?Road|Offroad|Off-Highway|Motocross|\bMX\b|4x4|UTV|Dirt Bike|Riding Area|SVRA/i;
+  var OFF_AREA_RE = /OHV|ORV|Off-Highway|Riding Area|SVRA/i;
+  function offParkMatch(el) {
+    var t = tags(el), s = (t.sport || "").toLowerCase(), n = t.name || "";
+    if (t.highway && !t.leisure && !/motocross|atv|4x4|offroad|off_road/.test(s)) return false;
+    if (/bmx|karting|motor$/.test(s) && !/motocross|atv|4x4|offroad/.test(s)) return false;
+    if (/motocross|atv|4x4|offroad|off_road/.test(s)) return true;
+    if (t.leisure === "track" && /dirt/.test(s)) return true;
+    if (/^(yes|designated)$/.test(t.ohv || "") || /^(yes|designated)$/.test(t.atv || "")) return true;
+    if (t.leisure === "nature_reserve" || t.boundary === "protected_area") return OFF_AREA_RE.test(n);
+    if (t.leisure === "park" || t.leisure === "sports_centre" || t.landuse === "recreation_ground") return OFF_NAME_RE.test(n);
+    return false;
+  }
+
   var MAPPERS = {
     restaurants: function (els) { return namedEls(els).slice(0, 24).map(restRec); },
     breweries: function (els) { return namedEls(els).slice(0, 8).map(brewRec); },
     lodging: function (els) { return namedEls(els).slice(0, 10).map(stayRec); },
-    offroad: function (els) { return namedEls(els).slice(0, 16).map(function (el) { return placeRec("osm-ohv-", el, "Off-road area", "Off-road or ATV area listed in OpenStreetMap."); }); },
+    offroad: function (els) { return namedEls(els).filter(offParkMatch).slice(0, 16).map(function (el) { return placeRec("osm-ohv-", el, "Off-road area", "Off-road or ATV area listed in OpenStreetMap."); }); },
     stateParks: function (els) { return namedEls(els).slice(0, 16).map(function (el) { return placeRec("osm-sp-", el, "State park", "State park or state recreation area listed in OpenStreetMap."); }); },
     nationalParks: function (els) { return namedEls(els).slice(0, 16).map(function (el) { return placeRec("osm-np-", el, "National park or forest", "National park, monument, recreation area, or forest listed in OpenStreetMap."); }); },
     lakes: function (els) { return namedEls(els).slice(0, 16).map(function (el) { return placeRec("osm-lk-", el, "Lake or fishing spot", "Lake, reservoir, or fishing site listed in OpenStreetMap."); }); },
@@ -284,8 +305,8 @@ window.TT_OVERPASS = (function () {
         }
         return atStep(i + 1);
       }
-      var body = ql(def.filters, metersOf(mi), lat, lon, def.limit);
-      return fetchAny(body).then(function (json) {
+      var body = ql(def.filters, metersOf(mi), lat, lon, def.limit, def.clientFilter);
+      return fetchAny(body, def.clientFilter ? 28000 : 0).then(function (json) {
         var items = withinFilter((MAPPERS[name] || function () { return []; })(json.elements || []), lat, lon, radiusMi);
         mem[k] = { data: items, expires: Date.now() + 1000 * 60 * 60 * 12 };
         save();
@@ -302,7 +323,7 @@ window.TT_OVERPASS = (function () {
       new Promise(function (resolve) {
         setTimeout(function () {
           resolve({ items: [], error: true, source: "OpenStreetMap", radiusMi: radiusMi });
-        }, 16000);
+        }, def.clientFilter ? 75000 : 16000);
       })
     ]);
     return osm.then(function (res) {
