@@ -167,3 +167,34 @@ body{background-color:var(--bg);background-image:var(--t-grain-light),linear-gra
 .wx-typical{background-color:var(--t-char);background-image:var(--t-grain-dark);border-color:var(--t-char-3);color:var(--t-on-dark)}
 .wx-typical h2{color:#fff}
 .wx-typical .wx-intro,.wx-typical .wx-foot{color:var(--t-on-dark-soft)}
+/* Review fixes: sponsor slots and coming-soon cards removed until there is a real partner. */
+.split{grid-template-columns:minmax(0,1fr)}
+.teaser-row{grid-template-columns:minmax(0,1fr)}
+.plans-row{grid-template-columns:minmax(0,640px)}
+/* Phone menu button (js/site-nav.js) */
+.nav-toggle{display:none;align-items:center;gap:6px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:7px 10px;font:600 13px/1 inherit;cursor:pointer;min-height:40px}
+.nav-toggle span:first-child{font-size:18px;line-height:1}
+.nav-toggle:focus-visible{outline:2px solid var(--gold-bright,#e0b040);outline-offset:2px}
+@media (max-width:700px){
+  .nav-toggle{display:inline-flex}
+  .top-bar{position:relative}
+  .top-bar nav.nav.nav-open{display:flex!important;position:absolute;top:calc(100% + 4px);right:12px;z-index:50;flex-direction:column;align-items:stretch;gap:2px;min-width:200px;background:#1b1b1b;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .top-bar nav.nav.nav-open a{display:block;padding:11px 12px;font-size:15px;color:#f0f0f0}
+}
+.plan-jumps{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;max-width:1440px;margin:0 auto;padding:6px 24px 2px;font-size:12.5px}
+.plan-jumps span{color:var(--ink-mute,#666);font-weight:600}
+.plan-jumps a{color:var(--t-link,#a00);text-decoration:none}
+.plan-jumps a:hover{text-decoration:underline}
+/* Planner: collapsible trip settings on phones and tablets */
+.trip-settings-toggle{display:none}
+@media (max-width:900px){
+  .main{display:contents}
+  .shell{display:flex;flex-direction:column}
+  .hero-row{order:1}
+  .side{order:2;width:100%}
+  .main > :not(.hero-row){order:3}
+  .trip-settings .trip-settings-toggle{display:flex;width:100%;align-items:center;gap:10px;background:none;border:0;font:600 16px/1.2 inherit;color:inherit;padding:4px 0;cursor:pointer;min-height:44px}
+  .trip-settings .trip-settings-dest{margin-left:auto;font-weight:500;font-size:13px;color:var(--ink-soft)}
+  .trip-settings .trip-settings-body{display:none;padding-top:8px}
+  .trip-settings .trip-settings-toggle[aria-expanded="true"] + .trip-settings-body{display:block}
+}
