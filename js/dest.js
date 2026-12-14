@@ -166,6 +166,7 @@ window.TT_DEST = (function () {
       rows.forEach(function (hit) {
         var d = fromHit(hit, "nominatim");
         if (!d) return;
+        d.placeType = hit.addresstype || hit.type || "";
         var k = d.lat.toFixed(3) + "," + d.lon.toFixed(3) + d.name;
         if (seen[k]) return;
         seen[k] = 1;
@@ -180,7 +181,7 @@ window.TT_DEST = (function () {
      try close spellings of the place name and keep results whose name is within one or two edits.
      Shared by every page, because every place search goes through search(). */
   var NEAR = { c: "kxs", k: "c", s: "cz", z: "s", i: "ye", y: "i", e: "ia", a: "eo", o: "au", u: "o", f: "v", v: "f", d: "t", t: "d" };
-  var PLACE_TYPES = /^(city|town|village|hamlet|municipality|suburb|county|administrative|locality|isolated_dwelling|neighbourhood|quarter|borough)$/;
+  var SETTLEMENT = /^(city|town|village|hamlet|municipality|borough)$/;
   function editDistance(a, b) {
     var m = a.length, n = b.length, d = [], i, j;
     for (i = 0; i <= m; i++) d[i] = [i];
@@ -193,24 +194,25 @@ window.TT_DEST = (function () {
   }
   function splitState(q) {
     var m = q.match(/^(.*),\s*([A-Z]{2})$/);
-    return m ? { city: m[1].trim(), state: m[2] } : { city: q, state: "" };
+    return m && ABBR[m[2]] ? { city: m[1].trim(), state: m[2] } : { city: q, state: "" };
   }
   function spellingVariants(city) {
     var c = city.toLowerCase(), out = [], seen = {};
     function add(v) { v = v.replace(/\s+/g, " ").trim(); if (v && v !== c && !seen[v]) { seen[v] = 1; out.push(v); } }
     var i, j, alts;
-    /* likely letter confusions first (c/k, and so on) */
     for (i = c.length - 1; i >= 0; i--) { alts = NEAR[c.charAt(i)] || ""; for (j = 0; j < alts.length; j++) add(c.slice(0, i) + alts.charAt(j) + c.slice(i + 1)); }
-    /* swapped neighbouring letters */
     for (i = 0; i < c.length - 1; i++) add(c.slice(0, i) + c.charAt(i + 1) + c.charAt(i) + c.slice(i + 2));
-    /* one missing or extra letter */
     for (i = 0; i < c.length; i++) add(c.slice(0, i) + c.slice(i + 1));
     return out;
   }
-  function fuzzySearch(query, limit) {
+  function lc(s) { return String(s || "").toLowerCase().replace(/\s+/g, " ").trim(); }
+
+  /* Spelling variants of the typed name, optionally restricted to the typed state.
+     strict: keep only settlement results whose name is a near spelling of the typed name. */
+  function fuzzySearch(query, limit, stateOverride, strict) {
     var q = normalizeQuery(query);
     if (parseCoords(q)) return Promise.resolve([]);
-    var parts = splitState(q), city = parts.city;
+    var parts = splitState(q), city = parts.city, state = stateOverride || parts.state;
     if (!/^[A-Za-z][A-Za-z .'-]{2,}$/.test(city)) return Promise.resolve([]);
     var variants = spellingVariants(city).slice(0, 8);
     var maxEdits = city.replace(/\s/g, "").length >= 7 ? 2 : 1;
@@ -218,12 +220,13 @@ window.TT_DEST = (function () {
     function next() {
       if (idx >= variants.length || found.length) return Promise.resolve(found);
       var v = variants[idx++];
-      return exactSearch(v + (parts.state ? ", " + parts.state : ""), 8).then(function (hits) {
+      return exactSearch(v + (state ? ", " + state : ""), strict ? 15 : 8).then(function (hits) {
         hits.forEach(function (h) {
-          if (parts.state && h.state && h.state !== parts.state) return;
-          var dist = editDistance(city.toLowerCase(), String(h.name || "").toLowerCase());
+          if (state && h.state !== state) return;
+          if (strict && !SETTLEMENT.test(h.placeType || "")) return;
+          var dist = editDistance(lc(city), lc(h.name));
           if (dist > maxEdits) return;
-          h.fuzzy = true; h.typed = String(query).trim(); h.editDistance = dist;
+          h.fuzzy = !strict; h.typed = String(query).trim(); h.editDistance = dist;
           found.push(h);
         });
         found.sort(function (a, b) { return a.editDistance - b.editDistance; });
@@ -232,10 +235,56 @@ window.TT_DEST = (function () {
     }
     return next().then(function (f) { return f.slice(0, limit || 5); });
   }
+
+  /* Several different states have a place with this exact name (for example Bridgeport). */
+  function ambiguousStates(hits, city) {
+    var states = {};
+    hits.forEach(function (h) { if (lc(h.name) === lc(city) && h.state && SETTLEMENT.test(h.placeType || "")) states[h.state] = 1; });
+    return Object.keys(states).length;
+  }
+
+  /* Shared place search for every page.
+     - A typed state is respected: results in other states are dropped (Nominatim can return
+       "Bridgeport, WV" for "Bridgeport, AR"). If the town is not found in that state, close
+       spellings within that state are tried; otherwise nothing is returned and the result list
+       carries .stateMiss = { city, state }.
+     - A bare name shared by places in several states returns the list with .ambiguous = true,
+       so the page can ask the user to pick instead of silently choosing one. */
   function search(query, limit) {
-    return exactSearch(query, limit).then(function (hits) {
-      if (hits.length) return hits;
-      return fuzzySearch(query, limit);
+    var q = normalizeQuery(query);
+    var parts = splitState(q);
+    if (parts.state) {
+      return exactSearch(q, 10).then(function (hits) {
+        var inState = hits.filter(function (h) { return h.state === parts.state; });
+        if (inState.length) return inState;
+        /* The typed name exists, but only in other states: the state the user typed wins, so don't
+           guess a different spelling. Report that nothing with that name is in the typed state. */
+        if (hits.some(function (h) { return lc(h.name) === lc(parts.city); })) {
+          var miss = [];
+          miss.stateMiss = { city: parts.city, state: parts.state, stateName: ABBR[parts.state] };
+          return miss;
+        }
+        return fuzzySearch(q, limit, parts.state, true).then(function (f) {
+          if (!f.length) f.stateMiss = { city: parts.city, state: parts.state, stateName: ABBR[parts.state] };
+          return f;
+        });
+      });
+    }
+    return exactSearch(q, 15).then(function (hits) {
+      if (hits.length) {
+        if (ambiguousStates(hits, q) >= 2) {
+          var same = hits.filter(function (h) { return lc(h.name) === lc(q); });
+          var seenState = {}, list = [];
+          same.forEach(function (h) { var k = h.state + "|" + lc(h.name); if (!seenState[k]) { seenState[k] = 1; list.push(h); } });
+          hits.filter(function (h) { return lc(h.name) !== lc(q); }).forEach(function (h) { list.push(h); });
+          list = list.slice(0, 10);
+          list.ambiguous = true;
+          list.typed = String(query).trim();
+          return list;
+        }
+        return hits.slice(0, limit || 6);
+      }
+      return fuzzySearch(q, limit);
     });
   }
 

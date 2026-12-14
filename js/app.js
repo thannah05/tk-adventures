@@ -1979,13 +1979,20 @@
       var pack = window.TT_PACKS && TT_PACKS.fromQuery(q);
       if (pack) p = Promise.resolve(TT_PACKS.destFromPack(pack, "search"));
       else p = TT_DEST.search(q, 5).then(function (hits) {
+        if (hits && hits.ambiguous && hits.length > 1) return { ambiguous: hits, typed: q };
         if (hits && hits[0]) return hits[0];
+        if (hits && hits.stateMiss) return { error: "No place named \u201c" + hits.stateMiss.city + "\u201d was found in " + hits.stateMiss.stateName + ". Check the spelling, or search without the state to see places with that name in other states." };
         return { error: "We couldn’t find “" + q + "”. Try a city and state, a landmark, or coordinates." };
       });
     }
     p.then(function (d) {
       if (!d) { setDestNote("We couldn’t find that place. Try a city and state, or coordinates.", "err"); return; }
       if (d.error) { setDestNote(d.error, "err"); return; }
+      if (d.ambiguous) {
+        renderSuggest(d.ambiguous.slice());
+        setDestNote("Several places are named \u201c" + d.typed + "\u201d. Pick one from the list, or type the state, for example \u201c" + d.typed + ", Texas\u201d.", "info");
+        return;
+      }
       var input = $("dest");
       if (input) input.blur();
       applyDestination(d);

@@ -10,7 +10,7 @@ window.TT_PACK_OURAY = (function () {
     { id: "or-mimexico", name: "Mi Mexico Family Mexican Restaurant", kind: "Mexican", note: "118 7th Ave, Ouray", lat: 38.0239, lon: -107.6726, rating: 4.5, ratingCount: 931, ratingSource: "Google", ratingChecked: CHECKED, url: "", featured: false },
     { id: "or-taste", name: "Taste Ouray", kind: "American", note: "636 Main St, Ouray", lat: 38.0234, lon: -107.6715, rating: 4.5, ratingCount: 89, ratingSource: "Google", ratingChecked: CHECKED, url: "", featured: false },
     { id: "or-western", name: "The Western Saloon & Grill", kind: "American", note: "210 7th Ave, Ouray", lat: 38.0233, lon: -107.6731, rating: 4.4, ratingCount: 118, ratingSource: "Google", ratingChecked: CHECKED, url: "", featured: false },
-    { id: "or-outlaw", name: "Outlaw Restaurant", kind: "Steakhouse", note: "610 Main St, Ouray", lat: 38.02306, lon: -107.67170, rating: 4.3, ratingCount: 1214, ratingSource: "Google", ratingChecked: CHECKED, url: "http://outlawrestaurant.com/", featured: false },
+    { id: "or-outlaw", name: "Outlaw Restaurant", kind: "Steakhouse", note: "610 Main St, Ouray", lat: 38.02306, lon: -107.67170, rating: 4.3, ratingCount: 1214, ratingSource: "Google", ratingChecked: CHECKED, url: "https://outlawrestaurant.com/", featured: false },
     { id: "or-thai", name: "Thai Chili Restaurant", kind: "Thai", note: "740 Main St, Ouray", lat: 38.0248, lon: -107.6710, rating: 4.2, ratingCount: 1000, ratingSource: "Google", ratingChecked: CHECKED, url: "", featured: false },
     { id: "or-goldbelt", name: "Gold Belt Bar & Grill", kind: "Bar & grill", note: "800 Main St, Ouray", lat: 38.0253, lon: -107.6712, rating: 4.0, ratingCount: 2307, ratingSource: "Google", ratingChecked: CHECKED, url: "", featured: false }
   ];

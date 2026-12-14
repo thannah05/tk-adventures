@@ -472,12 +472,20 @@ window.TT_ACT = (function () {
       job = pk ? Promise.resolve([pk]) : TT_DEST.search(text, 5);
     }
     job.then(function (hits) {
+      /* A bare name shared by several states (for example "Bridgeport"): show the list and let the user pick. */
+      if (hits && hits.ambiguous && hits.length > 1) {
+        pending = null;
+        renderActSuggest(hits.slice());
+        setStatus("Several places are named \u201c" + esc(text) + "\u201d. Pick one from the list, or type the state, for example \u201c" + esc(text) + ", Texas\u201d.", "warn");
+        return;
+      }
       var clubs = matchClubs(text);
       /* An exact club acronym (for example COFA) should show the club, not an unrelated fuzzy place match. */
       if (hits && hits.length && exactAcronymClub(text) && normClub(hits[0].name || hits[0].display) !== normClub(text)) hits = [];
       if (!hits || !hits.length) {
         if (clubs.length) { showAlts([]); showClubHits(text, clubs, false); setStatus("", ""); return; }
         showClubHits(text, [], false);
+        if (hits && hits.stateMiss) { setStatus("No place named \u201c" + esc(hits.stateMiss.city) + "\u201d was found in " + esc(hits.stateMiss.stateName) + ". Check the spelling, or search without the state to see places with that name in other states.", "err"); return; }
         setStatus("No US place matched “" + esc(text) + "”. Check the spelling or add the state, for example “Roanoke, Texas”.", "err"); return; }
       showAlts(hits);
       showClubHits(text, clubs, true);
