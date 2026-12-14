@@ -97,20 +97,21 @@
       <p class="act-honest">Search a place to sort the verified clubs by distance, or leave it empty to see every verified club. Club-planned activities below come from the clubs themselves; the verified list was checked against each club's own site or an organizer schedule.</p>
     </section>
 
+    <p class="act-note club-kinds">Two kinds of clubs are listed here: <b>clubs that run on TK Adventure Co.</b> (they post their own activities and have a club page) and <b>verified clubs and event organizers</b> (researched by us, with dates checked against each club's own site).</p>
     <div id="club-live" class="club-live"></div>
 
     <div class="tt-fold-bar-slot" data-fold-bar="Results"></div>
+
+    <div id="act-extra"></div>
+    <div id="act-results"></div>
 
     <div class="act-top">
       <div class="card act-map-card">
         <div id="act-map" role="application" aria-label="Map of results"></div>
         <div class="act-legend"><span><i style="background:#0e0e0e"></i>Search center</span><span><i style="background:#c8102e"></i>Researched</span><span><i style="background:#3a3a3a"></i>OpenStreetMap result</span><span><i style="background:#8a8a8a"></i>Gas, food, parks</span><span><i style="background:#c8102e;border-radius:2px;height:4px;width:14px"></i>Mapped route line</span></div>
       </div>
-      <section class="card" id="act-ess" aria-label="Closest gas, food, and parks"></section>
+      <section class="card" id="act-ess" aria-label="Closest gas, food, and parks" hidden></section>
     </div>
-
-    <div id="act-extra"></div>
-    <div id="act-results"></div>
   </main>
 
   <footer class="act-foot-wrap">
@@ -139,5 +140,6 @@
   <script src="js/gpx-limits.js"></script>
   <script src="js/account.js"></script>
   <script src="js/club-live.js"></script>
+  <script src="js/site-nav.js"></script>
 </body>
 </html>
