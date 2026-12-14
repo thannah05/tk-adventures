@@ -158,6 +158,7 @@ window.TT_ACT = (function () {
           var def = ESS[k];
           var items = toItems(j.elements, center, def.kind, { keepUnnamed: k !== "food", unnamed: def.unnamed, maxMi: steps[i] });
           if (k === "park") items = items.filter(function (x) { return !(x.unnamed && x.kind !== "Trailhead"); });
+          items = dedupe(items);
           if (items.length >= 3 || i === steps.length - 1) res[k] = { items: items.slice(0, 4), within: steps[i] };
         });
         if (i < steps.length - 1 && ["fuel", "food", "park"].some(function (k) { return !res[k]; })) return step(i + 1);
@@ -165,6 +166,46 @@ window.TT_ACT = (function () {
       });
     }
     return step(0);
+  }
+
+  /* Merge duplicates: nearly the same name within about 0.1 mi (for example "The Outlaw" and "The Outlaw Restaurant",
+     "Amphitheater" and "Amphitheatre", "Four J" and "4J+1+1"). The researched or longer-named entry is kept. */
+  var NUMWORD = { one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10" };
+  var GENERIC = /\b(the|restaurant|cafe|campground|campgrounds|camp|campsite|campsites|rv|park|and|site|sites)\b/g;
+  function normName(n) {
+    n = String(n || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/theatre/g, "theater");
+    n = n.replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ");
+    n = n.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/g, function (w) { return NUMWORD[w]; });
+    var core = n.replace(GENERIC, " ").replace(/\s+/g, "");
+    return core || n.replace(/\s+/g, "");
+  }
+  function samePlace(a, b) {
+    if (distMi(a, b) > 0.2) return false;
+    var x = normName(a.name), y = normName(b.name);
+    if (!x || !y) return false;
+    if (x === y) return true;
+    var short = x.length <= y.length ? x : y, long = x.length <= y.length ? y : x;
+    return (short.length >= 4 || (short.length >= 2 && /\d/.test(short))) && long.indexOf(short) === 0;
+  }
+  function dedupe(items) {
+    if (!items || items.length < 2) return items;
+    var out = [];
+    items.forEach(function (it) {
+      if (it.unnamed) { out.push(it); return; }
+      var dup = null;
+      for (var i = 0; i < out.length; i++) { if (!out[i].unnamed && samePlace(out[i], it)) { dup = i; break; } }
+      if (dup == null) { out.push(it); return; }
+      var keep = out[dup];
+      if ((!keep.curated && it.curated) || (!!keep.curated === !!it.curated && String(it.name).length > String(keep.name).length)) out[dup] = it;
+    });
+    return out;
+  }
+  /* Unnamed campsites: say "Unnamed campsite" instead of "Camp site (unnamed in OpenStreetMap)". */
+  function tidyNames(items) {
+    (items || []).forEach(function (it) {
+      if (it.unnamed && /unnamed/i.test(it.name) && /camp/i.test(it.name)) it.name = "Unnamed campsite";
+    });
+    return items;
   }
 
   /* ---------- page state ---------- */
@@ -222,7 +263,7 @@ window.TT_ACT = (function () {
     ["fuel", "food", "park"].forEach(function (k) {
       var r = S.ess[k], label = k === "park" ? (cfg.essParkLabel || ESS.park.label) : ESS[k].label;
       h += '<div class="act-ess-col"><h3>' + esc(label) + "</h3>";
-      if (!r || r.loading) h += skeleton(3);
+      if (!r || r.loading) h += (r && r.slow ? '<p class="act-err act-slow">Still loading. <button type="button" class="text-link" data-ess-retry="' + k + '">Retry</button></p>' : "") + skeleton(3);
       else if (r.error) h += '<p class="act-err">Could not reach OpenStreetMap for ' + esc(label.toLowerCase()) + '. <button type="button" class="text-link" data-ess-retry="' + k + '">Retry</button></p>';
       else if (!r.items.length) h += '<p class="empty">None found within ' + r.within + " mi in OpenStreetMap.</p>";
       else h += "<ul>" + r.items.slice(0, 3).map(function (it) {
@@ -250,6 +291,11 @@ window.TT_ACT = (function () {
       (info.length ? '<p class="act-info">' + info.map(esc).join(" &middot; ") + "</p>" : "") + extra +
       '<div class="act-links">' + links.map(link).join(" &middot; ") + "</div></div></article>";
   }
+  var SLOW_MS = 20000;
+  function loadingHtml(r, label, retryAttr, n) {
+    if (r && r.slow) return '<p class="act-err act-slow">' + esc(label) + ' is taking longer than usual. <button type="button" class="btn sm alt" ' + retryAttr + '>Retry</button></p>' + skeleton(n);
+    return null;
+  }
   function renderGroups() {
     var box = q("#act-results"); if (!box) return;
     var cfg = S.page, h = "";
@@ -261,12 +307,13 @@ window.TT_ACT = (function () {
       h += '<section class="card act-group" id="grp-' + grp.key + '" data-fold="grp-' + grp.key + '"' + (r && r.items ? ' data-fold-count="' + visible(grp.key, r.items).length + '"' : '') + '><div class="card-head"><h2>' + esc(grp.label) + "</h2>";
       if (r && r.items) {
         var vis = visible(grp.key, r.items);
-        h += '<span class="act-mini">' + (r.countLabel ? esc(r.countLabel) : vis.length + (vis.length !== r.items.length ? " of " + r.items.length : "") + " within " + (r.within || S.radius) + " mi") + "</span>";
+        if (r.countLabel && !/^\s*\d/.test(r.countLabel)) h += '<span class="act-mini">' + esc(r.countLabel) + "</span>";
+        else if (vis.length !== r.items.length) h += '<span class="act-mini">' + vis.length + " of " + r.items.length + " shown</span>";
       }
       h += "</div>";
       if (grp.note) h += '<p class="act-note">' + grp.note + "</p>";
       if (grp.tools) h += grp.tools();
-      if (!r || r.loading) h += '<p class="act-loading">' + esc(grp.loadingText || "Looking this up in OpenStreetMap…") + "</p>" + skeleton(3);
+      if (!r || r.loading) h += loadingHtml(r, grp.label, 'data-grp-retry="' + grp.key + '"', 3) || ('<p class="act-loading">' + esc(grp.loadingText || "Looking this up in OpenStreetMap…") + "</p>" + skeleton(3));
       else if (r.error) h += '<p class="act-err">' + esc(r.error) + ' <button type="button" class="btn sm alt" data-grp-retry="' + grp.key + '">Retry</button></p>';
       else {
         var list = visible(grp.key, r.items);
@@ -291,16 +338,16 @@ window.TT_ACT = (function () {
     var n = 0, cats = 0;
     cfg.groups.forEach(function (grp) { var r = S.results[grp.key]; if (r && r.items) { var v = visible(grp.key, r.items).length; n += v; if (v) cats++; } });
     var h = '<section class="card act-group act-combined" id="activities" data-fold="activities" data-fold-key' + (n ? ' data-fold-count="' + n + '"' : '') + '><div class="card-head"><h2>' + esc(c.title || "Activities") + "</h2>";
-    h += '<span class="act-mini">' + n + " results in " + cats + " categor" + (cats === 1 ? "y" : "ies") + "</span></div>";
+    h += '<span class="act-mini">' + (n ? "in " + cats + " categor" + (cats === 1 ? "y" : "ies") : "") + "</span></div>";
     if (c.note) h += '<p class="act-note">' + c.note + "</p>";
     h += '<div class="act-cats">';
     cfg.groups.forEach(function (grp) {
       var r = S.results[grp.key], more = !!S.filters["more-" + grp.key];
       h += '<div class="act-cat" id="grp-' + grp.key + '" data-fold="cat-' + grp.key + '"' + (r && r.items ? ' data-fold-count="' + visible(grp.key, r.items).length + '"' : '') + '><div class="act-cat-head"><h3>' + esc(grp.label) + "</h3>";
-      if (r && r.items) h += '<span class="act-mini">' + visible(grp.key, r.items).length + " within " + (r.within || S.radius) + " mi</span>";
+      if (r && r.items && visible(grp.key, r.items).length !== r.items.length) h += '<span class="act-mini">' + visible(grp.key, r.items).length + " of " + r.items.length + " shown</span>";
       h += "</div>";
       if (grp.tools) h += grp.tools();
-      if (!r || r.loading) h += '<p class="act-loading">' + esc(grp.loadingText || "Looking this up in OpenStreetMap…") + "</p>" + skeleton(2);
+      if (!r || r.loading) h += loadingHtml(r, grp.label, 'data-grp-retry="' + grp.key + '"', 2) || ('<p class="act-loading">' + esc(grp.loadingText || "Looking this up in OpenStreetMap…") + "</p>" + skeleton(2));
       else if (r.error) h += '<p class="act-err">' + esc(r.error) + ' <button type="button" class="btn sm alt" data-grp-retry="' + grp.key + '">Retry</button></p>';
       else {
         var list = visible(grp.key, r.items);
@@ -328,31 +375,61 @@ window.TT_ACT = (function () {
     S.results[grp.key] = { loading: true }; renderGroups();
     return Promise.resolve().then(function () { return grp.load(S.dest, S.radius, { fresh: fresh, overpass: overpass, toItems: toItems, around: around, bbox: bbox }); }).then(function (res) {
       if (run !== S.run) return;
+      if (res && res.items && !grp.noDedupe) res.items = tidyNames(dedupe(res.items));
       S.results[grp.key] = res;
     }, function (err) {
       if (run !== S.run) return;
       console.warn(grp.key, err);
       S.results[grp.key] = { error: (grp.errorText || "Could not load this from OpenStreetMap") + " (" + (err && err.message ? err.message : "network error") + ")." };
-    }).then(function () { if (run === S.run) { renderGroups(); if (S.page.render) S.page.render(S); drawMap(); } });
+    }).then(function () { if (run === S.run) { renderGroups(); if (S.page.render) S.page.render(S); drawMap(); refreshStatus(run); } });
   }
   function loadEss(run, fresh) {
     S.ess = { fuel: { loading: true }, food: { loading: true }, park: { loading: true } }; renderEss();
     return loadEssentials(S.dest, fresh).then(function (r) { if (run === S.run) S.ess = r; }, function () { if (run === S.run) S.ess = { fuel: { error: true }, food: { error: true }, park: { error: true } }; })
-      .then(function () { if (run === S.run) { renderEss(); drawMap(); } });
+      .then(function () { if (run === S.run) { renderEss(); drawMap(); refreshStatus(run); } });
+  }
+  /* Status line: say "Showing results" as soon as the main sections are in, even if a slower section is still loading. */
+  function refreshStatus(run) {
+    if (run !== S.run || !S.dest) return;
+    var groups = S.page.groups;
+    var pendingG = groups.filter(function (g) { var r = S.results[g.key]; return !r || r.loading; });
+    var essPending = !!(q("#act-ess") && !essHidden()) && ["fuel", "food", "park"].some(function (k) { return !S.ess[k] || S.ess[k].loading; });
+    var done = groups.length - pendingG.length;
+    var where = "near <b>" + esc(S.dest.display) + "</b>";
+    if (pendingG.length && done === 0 && !S.statusEarly) {
+      setStatus('<span class="act-spin" aria-hidden="true"></span>Loading results ' + where + " (" + S.radius + " mi)…", "busy");
+      return;
+    }
+    var failed = groups.filter(function (g) { var r = S.results[g.key]; return r && (r.error || r.partial); }).length + (S.ess.fuel && S.ess.fuel.error && !essHidden() ? 1 : 0);
+    var still = pendingG.length + (essPending ? 1 : 0);
+    var msg = "Showing results " + where + (failed || still ? "." : " within " + S.radius + " mi.");
+    if (failed) msg += " " + failed + " lookup" + (failed > 1 ? "s" : "") + ' failed; use Retry on that section or <button type="button" class="text-link" data-retry-all="1">retry everything</button>.';
+    if (still) msg += " " + still + (still > 1 ? " sections are" : " section is") + " still loading.";
+    if (!failed && !still) msg += " Data from OpenStreetMap" + (S.page.curatedNote && S.page.curatedNote !== "OpenStreetMap" ? " and " + S.page.curatedNote : "") + ".";
+    setStatus(msg, failed ? "warn" : still ? "busy" : "ok");
+  }
+  function essHidden() { var b = q("#act-ess"); return !b || b.hidden || getComputedStyle(b).display === "none"; }
+  function armSlowTimer(run) {
+    clearTimeout(S.slowTimer);
+    S.slowTimer = setTimeout(function () {
+      if (run !== S.run) return;
+      var changed = false;
+      S.page.groups.forEach(function (g) { var r = S.results[g.key]; if (r && r.loading && !r.slow) { r.slow = true; changed = true; } });
+      ["fuel", "food", "park"].forEach(function (k) { var r = S.ess[k]; if (r && r.loading && !r.slow) { r.slow = true; changed = true; } });
+      if (changed) { S.statusEarly = true; renderEss(); renderGroups(); if (S.page.render) S.page.render(S); refreshStatus(run); }
+    }, SLOW_MS);
   }
   function loadAll(fresh) {
     var run = ++S.run;
     S.results = {}; S.ess = {};
     renderAll();
+    S.statusEarly = false;
     setStatus('<span class="act-spin" aria-hidden="true"></span>Loading results near <b>' + esc(S.dest.display) + "</b> (" + S.radius + " mi)…", "busy");
+    armSlowTimer(run);
     /* groups and essentials load in parallel; each Overpass call is hedged across mirrors */
     var p = Promise.all(S.page.groups.map(function (g) { return loadGroup(g, run, fresh); }));
     var e = loadEss(run, fresh);
-    return Promise.all([p, e]).then(function () {
-      if (run !== S.run) return;
-      var failed = S.page.groups.filter(function (g) { return S.results[g.key] && (S.results[g.key].error || S.results[g.key].partial); }).length + (S.ess.fuel && S.ess.fuel.error ? 1 : 0);
-      setStatus(failed ? "Showing results near <b>" + esc(S.dest.display) + "</b>. " + failed + " lookup" + (failed > 1 ? "s" : "") + ' failed; use Retry on that section or <button type="button" class="text-link" data-retry-all="1">retry everything</button>.' : "Showing results near <b>" + esc(S.dest.display) + "</b> within " + S.radius + " mi. Data from OpenStreetMap" + (S.page.curatedNote && S.page.curatedNote !== "OpenStreetMap" ? " and " + S.page.curatedNote : "") + ".", failed ? "warn" : "ok");
-    });
+    return Promise.all([p, e]).then(function () { refreshStatus(run); });
   }
   function setDest(d, radius) {
     S.dest = d; S.radius = radius || (d.source === "geo" ? 75 : 50);
@@ -364,7 +441,16 @@ window.TT_ACT = (function () {
       u.searchParams.set("r", String(S.radius));
       history.replaceState(null, "", u.toString());
     } catch (e) { /* ignore */ }
-    try { localStorage.setItem("trailtrip.act.dest", JSON.stringify({ d: d, r: S.radius })); } catch (e) { /* ignore */ }
+    try { localStorage.setItem("trailtrip.act.dest", JSON.stringify({ d: d, r: S.radius, at: Date.now() })); } catch (e) { /* ignore */ }
+    /* Share the last searched place with the planner (it reads trailtrip.dest.v1). */
+    if (d.source !== "geo") {
+      try {
+        var pd = { name: d.name || d.display, state: d.state || "", lat: d.lat, lon: d.lon, source: d.source || "search", display: d.display, radiusMi: S.radius, savedAt: Date.now() };
+        if (d.packId) pd.packId = d.packId;
+        localStorage.setItem("trailtrip.dest.v1", JSON.stringify(pd));
+        localStorage.setItem("trailtrip.dest.savedAt", String(pd.savedAt));
+      } catch (e) { /* ignore */ }
+    }
     var t = q("#act-where"); if (t) t.textContent = d.display;
     loadAll(false);
   }
@@ -386,8 +472,15 @@ window.TT_ACT = (function () {
       job = pk ? Promise.resolve([pk]) : TT_DEST.search(text, 5);
     }
     job.then(function (hits) {
-      if (!hits || !hits.length) { setStatus("No US place matched “" + esc(text) + "”. Check the spelling or add the state, for example “Roanoke, Texas”.", "err"); return; }
+      var clubs = matchClubs(text);
+      /* An exact club acronym (for example COFA) should show the club, not an unrelated fuzzy place match. */
+      if (hits && hits.length && exactAcronymClub(text) && normClub(hits[0].name || hits[0].display) !== normClub(text)) hits = [];
+      if (!hits || !hits.length) {
+        if (clubs.length) { showAlts([]); showClubHits(text, clubs, false); setStatus("", ""); return; }
+        showClubHits(text, [], false);
+        setStatus("No US place matched “" + esc(text) + "”. Check the spelling or add the state, for example “Roanoke, Texas”.", "err"); return; }
       showAlts(hits);
+      showClubHits(text, clubs, true);
       setDest(hits[0], radius);
     }, function (err) {
       setStatus("The place search did not answer (" + esc(err && err.message ? err.message : "network error") + '). <button type="button" class="text-link" data-search-retry="1">Try again</button>', "err");
@@ -417,6 +510,11 @@ window.TT_ACT = (function () {
 
   /* ---------- suggestions + Go ---------- */
   var pending = null, suggestItems = [], suggestIndex = -1, suggestTimer = 0, suggestGen = 0;
+  /* Go is on as soon as something is typed (or a suggestion is picked); Go then searches the typed text, like Enter. */
+  function syncGo() {
+    var inp = q("#act-q");
+    setGo(!!(pending && pending.lat) || !!(inp && inp.value.trim()));
+  }
   function setGo(on) {
     var btn = q("#act-go"); if (!btn) return;
     btn.disabled = !on;
@@ -432,14 +530,18 @@ window.TT_ACT = (function () {
     suggestItems = [];
     suggestIndex = -1;
   }
+  function clubSuggest(text) {
+    return matchClubs(text).map(function (c) { return { club: c, display: c.name + (c.where ? " \u00b7 " + c.where : "") + " (club)", lat: c.lat, lon: c.lon }; });
+  }
   function renderActSuggest(items) {
     var box = q("#act-suggest"); if (!box) return;
     suggestItems = items || [];
+    if (q("#act-q")) suggestItems = clubSuggest(q("#act-q").value.trim()).concat(suggestItems).slice(0, 9);
     suggestIndex = -1;
     if (!suggestItems.length) { hideActSuggest(); return; }
     box.hidden = false;
     box.innerHTML = suggestItems.map(function (d, i) {
-      return '<li role="option" id="act-opt-' + i + '" data-idx="' + i + '">' + esc(d.display || d.label || d.name) + "</li>";
+      return '<li role="option" id="act-opt-' + i + '" data-idx="' + i + '"' + (d.club ? ' class="act-opt-club"' : "") + '>' + esc(d.display || d.label || d.name) + "</li>";
     }).join("");
     var wrap = q("#act-form .dest");
     if (wrap) wrap.setAttribute("aria-expanded", "true");
@@ -457,9 +559,64 @@ window.TT_ACT = (function () {
     hideActSuggest();
     if (!d) return;
     pending = d;
-    var inp = q("#act-q"); if (inp) inp.value = d.display || d.label || d.name;
+    var inp = q("#act-q");
+    if (d.club) { if (inp) inp.value = d.club.name; pending = null; setGo(true); showClubHit(d.club); return; }
+    if (inp) inp.value = d.display || d.label || d.name;
     setGo(true);
   }
+  /* ---------- club search: match club names and acronyms (for example COFA) as well as places ---------- */
+  var liveClubs = null;
+  function normClub(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
+  function acronyms(name) {
+    var out = [], m, re = /\(([^)]+)\)/g;
+    while ((m = re.exec(name))) out.push(normClub(m[1]).replace(/ /g, ""));
+    var words = normClub(name.replace(/\([^)]*\)/g, "")).split(" ").filter(function (w) { return w && !/^(of|the|and|for|in|at)$/.test(w); });
+    if (words.length > 1) out.push(words.map(function (w) { return w.charAt(0); }).join(""));
+    return out;
+  }
+  function exactAcronymClub(text) {
+    var tc = normClub(text).replace(/ /g, ""); if (tc.length < 3) return false;
+    return clubPool().some(function (c) { return acronyms(c.name).indexOf(tc) >= 0; });
+  }
+  function clubPool() {
+    var out = [];
+    if (window.TT_CLUBS && TT_CLUBS.list) TT_CLUBS.list.forEach(function (c) {
+      out.push({ name: c.name, where: c.where, kind: c.kind || "Club", lat: c.lat, lon: c.lon, href: "clubs.html?club=" + encodeURIComponent(c.id) + (c.lat != null ? "&q=" + encodeURIComponent(c.where || c.name) : ""), verified: true });
+    });
+    (liveClubs || []).forEach(function (c) { out.push(c); });
+    return out;
+  }
+  function matchClubs(text) {
+    var t = normClub(text); if (t.length < 2) return [];
+    var tc = t.replace(/ /g, "");
+    return clubPool().filter(function (c) {
+      var n = normClub(c.name);
+      if (n.indexOf(t) >= 0) return true;
+      return acronyms(c.name).some(function (a) { return a === tc || (tc.length >= 3 && a.indexOf(tc) === 0); });
+    }).slice(0, 4);
+  }
+  function loadLiveClubs() {
+    var A = window.TT_AUTH;
+    if (!A || !A.enabled()) return Promise.resolve();
+    return A.init().then(function (c) { return c.from("clubs").select("id, name, home_base, is_sample").order("name", { ascending: true }); }).then(function (r) {
+      if (r.error) return;
+      liveClubs = (r.data || []).filter(function (c) { return !c.is_sample; }).map(function (c) {
+        return { name: c.name, where: c.home_base || "", kind: "Club on TK Adventure Co.", href: "club.html?id=" + encodeURIComponent(c.id) };
+      });
+    }, function () { /* clubs are optional for search */ });
+  }
+  function clubHitHtml(c) {
+    return '<a class="act-club-hit" href="' + esc(c.href) + '"><b>' + esc(c.name) + "</b>" + (c.where ? " <span>" + esc(c.where) + "</span>" : "") + ' <em>' + esc(c.kind) + "</em></a>";
+  }
+  function showClubHits(text, clubs, placeFound) {
+    var box = q("#act-club-hits");
+    if (!box) { box = document.createElement("div"); box.id = "act-club-hits"; box.className = "act-club-hits"; var st = q("#act-status"); if (st) st.parentNode.insertBefore(box, st.nextSibling); else return; }
+    if (!clubs.length) { box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    box.innerHTML = '<p class="act-mini">' + (placeFound ? "Clubs matching" : "No US place matched, but these clubs match") + " \u201c" + esc(text) + "\u201d:</p>" + clubs.map(clubHitHtml).join("");
+  }
+  function showClubHit(c) { showClubHits(c.name, [c], true); }
+
   function goPendingOrSearch() {
     var r = Number(q("#act-radius") && q("#act-radius").value) || 50;
     if (pending && pending.lat) { showAlts([]); setDest(pending, r); pending = null; setGo(false); return; }
@@ -489,13 +646,15 @@ window.TT_ACT = (function () {
   function start(page) {
     S.page = page;
     initMap();
-    setGo(false);
+    syncGo();
+    loadLiveClubs();
     var form = q("#act-form");
     if (form) form.addEventListener("submit", function (e) { e.preventDefault(); hideActSuggest(); goPendingOrSearch(); });
     var inp = q("#act-q");
     if (inp) {
       inp.addEventListener("input", function () {
-        pending = null; setGo(false);
+        pending = null; syncGo();
+        var hb = q("#act-club-hits"); if (hb) { hb.hidden = true; }
         var t = inp.value.trim();
         clearTimeout(suggestTimer);
         suggestTimer = setTimeout(function () { runActSuggest(t); }, 280);
@@ -536,6 +695,13 @@ window.TT_ACT = (function () {
     if (qs) { q("#act-q").value = qs; search(qs, r || 50); }
     else {
       var saved = null; try { saved = JSON.parse(localStorage.getItem("trailtrip.act.dest") || "null"); } catch (e) { saved = null; }
+      /* If the planner searched a place more recently, start from that place instead. */
+      try {
+        var plan = JSON.parse(localStorage.getItem("trailtrip.dest.v1") || "null");
+        var planAt = Number(localStorage.getItem("trailtrip.dest.savedAt") || 0) || (plan && plan.savedAt) || 0;
+        var actAt = (saved && saved.at) || 0;
+        if (plan && plan.lat != null && plan.display && plan.source !== "geo" && (!saved || !saved.d || (planAt > actAt && plan.display !== saved.d.display))) saved = { d: plan, r: plan.radiusMi || 50 };
+      } catch (e) { /* ignore */ }
       if (saved && saved.d && saved.d.source !== "geo") { q("#act-q").value = saved.d.display; setDest(saved.d, saved.r || 50); }
       else setStatus("Search a city, a city and state, or use your location to load nearby results.", "");
     }

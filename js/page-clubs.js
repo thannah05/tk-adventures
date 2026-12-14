@@ -40,4 +40,15 @@
     return h + "</div></section>";
   }
   A.start({ id: "clubs", essParkLabel: "Parks and trails", curatedNote: "the verified clubs list", groups: [group], noDest: noDest });
+  /* Club search links here as clubs.html?club=<id>: mark that verified club so it is easy to spot. */
+  var want = new URLSearchParams(location.search).get("club");
+  if (want) {
+    var tries = 0;
+    (function mark() {
+      var el = document.querySelector('#act-results [data-id="club-' + want.replace(/[^\w-]/g, "") + '"]') ||
+        Array.prototype.filter.call(document.querySelectorAll("#act-results .act-item"), function (a) { return a.querySelector("h3") && window.TT_CLUBS && TT_CLUBS.list.some(function (c) { return c.id === want && c.name === a.querySelector("h3").textContent; }); })[0];
+      if (el) { el.classList.add("club-target"); try { el.scrollIntoView({ block: "center" }); } catch (e) { /* ignore */ } return; }
+      if (++tries < 20) setTimeout(mark, 250);
+    })();
+  }
 })();
