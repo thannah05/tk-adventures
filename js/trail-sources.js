@@ -243,8 +243,43 @@ window.TT_TRAIL_SRC = (function () {
     if (!snapIndex) snapIndex = getJson(SNAP_DIR + "index.json").catch(function (e) { snapIndex = null; throw e; });
     return snapIndex;
   }
+  /* Tiles are gzip files of delta-encoded coordinates (tools/pack-trail-snapshot.py).
+     Falls back to the older plain .json tile if a .json.gz is not there. */
+  function decodeTile(buf) {
+    var bytes = new Uint8Array(buf);
+    var gz = bytes.length > 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
+    var textP;
+    if (gz && typeof DecompressionStream !== "undefined") {
+      var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+      textP = new Response(stream).text();
+    } else if (gz) {
+      return Promise.reject(new Error("gzip not supported"));
+    } else {
+      textP = Promise.resolve(new TextDecoder().decode(bytes));
+    }
+    return textP.then(function (text) {
+      var t = JSON.parse(text);
+      if (t && t.v === 2 && Array.isArray(t.recs)) {
+        var scale = Math.pow(10, t.e || 4);
+        t.recs.forEach(function (rec) {
+          var enc = rec[6] || [], pts = [], x = 0, y = 0;
+          for (var i = 0; i + 1 < enc.length; i += 2) {
+            x += enc[i]; y += enc[i + 1];
+            pts.push([x / scale, y / scale]);
+          }
+          rec[6] = pts;
+        });
+      }
+      return t;
+    });
+  }
   function loadTile(name) {
-    if (!tileCache[name]) tileCache[name] = getJson(SNAP_DIR + name + ".json").catch(function () { return { recs: [] }; });
+    if (!tileCache[name]) {
+      tileCache[name] = fetch(SNAP_DIR + name + ".json.gz").then(function (r) {
+        if (r.ok) return r.arrayBuffer().then(decodeTile);
+        return getJson(SNAP_DIR + name + ".json");
+      }).catch(function () { return { recs: [] }; });
+    }
     return tileCache[name];
   }
   function tilesFor(c, r, idx) {

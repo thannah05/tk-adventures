@@ -29,6 +29,8 @@ jobs:
         run: python3 tools/build-trail-snapshot.py --summary "$RUNNER_TEMP/trail-summary.txt"
       - name: Add saved unpaved backroads
         run: python3 tools/build-trail-roads.py
+      - name: Pack tiles (gzip, delta-encoded coordinates)
+        run: python3 tools/pack-trail-snapshot.py
       - name: Commit if changed
         run: |
           git add -A data/trails
