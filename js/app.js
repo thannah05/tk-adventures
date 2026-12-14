@@ -734,8 +734,22 @@
       if (state.length !== "weekend" && l.ext) bonus = 2;
       return { l: l, score: s + bonus, pct: Math.min(99, Math.round((s / max) * 100) + (bonus ? 4 : 0)), matches: matches, idx: idx };
     });
-    scored.sort(function (a, b) { return b.score - a.score || a.idx - b.idx; });
+    /* Unresearched places use OpenStreetMap stays, which all carry the same placeholder
+       weights, so there is no real "fit" to rank by. Sort those by distance instead. */
+    if (lodgingUnscored()) {
+      scored.forEach(function (r) { r.dist = miFromDest(r.l); if (!isFinite(r.dist)) r.dist = Infinity; });
+      scored.sort(function (a, b) { return a.dist - b.dist || a.idx - b.idx; });
+    } else {
+      scored.sort(function (a, b) { return b.score - a.score || a.idx - b.idx; });
+    }
     return scored;
+  }
+
+  /* True when the stays come from OpenStreetMap with no researched activity scores. */
+  function lodgingUnscored() {
+    var list = D.LODGING || [];
+    if (D.curated || !list.length) return false;
+    return list.every(function (l) { return !l.source || l.source === "OpenStreetMap"; });
   }
 
   function inSeason(item, month) { return month >= item.months[0] && month <= item.months[1]; }
@@ -939,7 +953,8 @@
     if (state.mode === "overland" && window.TT_EXT && TT_EXT.renderCamping && TT_EXT.renderCamping(ranked)) return;
     var acts = enabledActs();
     var best = ranked[0] && ranked[0].l ? ranked[0].l.name.split("&")[0].trim() : "your stay";
-    setSum("stay-sum", acts.length ? "Best fit · " + best : "Pick activities to rank stays, or select a place for your trip");
+    var unscored = lodgingUnscored();
+    setSum("stay-sum", unscored ? "Nearest stay · " + best : acts.length ? "Best fit · " + best : "Pick activities to rank stays, or select a place for your trip");
     if (!ranked.length) {
       $("stay").innerHTML = emptyWithRetry("lodging", "Looking up lodging in OpenStreetMap…", "No lodging in the researched or OpenStreetMap list for this destination yet.");
       setSum("stay-sum", "None listed");
@@ -951,10 +966,10 @@
       var key = "stay:" + l.id;
       var tags = (l.tags || []).map(function (t) { return '<span class="' + tagClass(t) + '">' + escapeHtml(t) + "</span>"; }).join("");
       var matches = r.matches.map(function (a) { return '<span class="tag match">Fits ' + ACT_LABEL[a] + "</span>"; }).join("");
-      var why = acts.length ? "" : "No activities selected, showing default order.";
+      var why = unscored ? "Sorted by distance from " + destShort(state.dest) + "." : acts.length ? "" : "No activities selected, showing default order.";
       var src = '<div class="src">' + sourceMeta({ source: l.source, url: l.url || l.sourceUrl, checked: D.checked }) + "</div>";
       return '<div class="lodge' + (i === 0 ? " best" : "") + (isPicked(key) ? " is-picked" : "") + '" data-lodge="' + l.id + '">' + pickBtn(key) +
-        '<div><div class="top-row"><div class="place">' + escapeHtml(l.name) + '</div><span class="rank">' + (i === 0 ? "Best fit " : "#" + (i + 1) + " ") + (acts.length ? r.pct + "%" : "") + "</span></div>" +
+        '<div><div class="top-row"><div class="place">' + escapeHtml(l.name) + '</div><span class="rank">' + (unscored ? (i === 0 ? "Nearest" : "#" + (i + 1)) : (i === 0 ? "Best fit " : "#" + (i + 1) + " ") + (acts.length ? r.pct + "%" : "")) + "</span></div>" +
         '<div class="why">' + escapeHtml(l.area || "") + (l.price ? " &middot; " + escapeHtml(l.price) : "") + (milesAway(l) ? " &middot; " + milesAway(l) : "") + (why ? " &middot; " + why : "") + '</div><div class="tags">' + tags + matches + "</div>" + src + "</div></div>";
     }).join("");
   }
@@ -1512,7 +1527,7 @@
     $("gpx-explain").textContent = MODES[state.mode].note + " Change mode in the sidebar. Waypoints follow your itinerary, including stops you added to the trip.";
     var sel = $("start-sel");
     var rankedStay = rankLodging();
-    var autoLabel = rankedStay[0] && rankedStay[0].l ? "Auto: best-fit stay (" + rankedStay[0].l.name + ")" : "Auto: " + destShort(state.dest);
+    var autoLabel = rankedStay[0] && rankedStay[0].l ? "Auto: " + (lodgingUnscored() ? "nearest stay" : "best-fit stay") + " (" + rankedStay[0].l.name + ")" : "Auto: " + destShort(state.dest);
     if (state.mode === "overland" && (D.CAMPS || []).length && window.TT_EXT && TT_EXT.camps) {
       var ac2 = TT_EXT.camps.autoCamp();
       sel.innerHTML = '<option value="auto">' + escapeHtml("Auto: " + (ac2 ? ac2.name : "first matching camp")) + "</option>" + D.CAMPS.map(function (c) { return '<option value="' + c.id + '">' + escapeHtml(c.name) + "</option>"; }).join("");
@@ -1868,6 +1883,8 @@
     safeRender("plan-data", function () { days = buildPlan(); base = startPoint(ranked); curBase = base; });
     safeRender("snap", function () {
       $("snap-stay").textContent = enabledActs().length && ranked[0] && ranked[0].l ? ranked[0].l.name.split(" & ")[0] : "-";
+      var snapStayLabel = $("snap-stay").previousElementSibling;
+      if (snapStayLabel) snapStayLabel.textContent = lodgingUnscored() ? "Nearest stay" : "Best-fit stay";
     });
     safeRender("chrome", updateDestChrome);
     safeRender("pills", renderPills);
