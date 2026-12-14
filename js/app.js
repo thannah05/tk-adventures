@@ -355,7 +355,12 @@
   }
 
   function saveDest(d) {
-    try { localStorage.setItem(DEST_KEY, JSON.stringify(d)); } catch (e) { /* ignore */ }
+    try {
+      localStorage.setItem(DEST_KEY, JSON.stringify(d));
+      localStorage.setItem("trailtrip.dest.savedAt", String(Date.now()));
+      /* Share the last searched place with the activity pages (they read trailtrip.act.dest). */
+      if (d && d.source !== "geo" && d.lat != null) localStorage.setItem("trailtrip.act.dest", JSON.stringify({ d: d, r: d.radiusMi || 50, at: Date.now() }));
+    } catch (e) { /* ignore */ }
   }
   /* Homepage destination cards (and old deep links) use ?dest=ouray|moab|paloduro|hotsprings. */
   function destFromQuery() {
@@ -871,7 +876,7 @@
     var badge = tr.badge ? escapeHtml(tr.badge) : escapeHtml(tr.diff || "Trail");
     var src = (tr.source ? tr.source : (D.curated ? "Researched listing" : "OpenStreetMap"));
     return '<div class="trail-row' + (sec ? " sec" : "") + (isPicked(key) ? " is-picked" : "") + '" tabindex="0" role="button" data-trail="' + tr.id + '" aria-label="' + escapeHtml(tr.name) + ", details and comments" + '">' + pickBtn(key) +
-      "<div><div class=\"place\">" + escapeHtml(tr.name) + '<span class="ccount">' + n + " comment" + (n === 1 ? "" : "s") + '</span></div><div class="meta">' + escapeHtml(tr.note || tr.diff || "") + (tr.elev ? " &middot; " + escapeHtml(tr.elev) : "") + " &middot; " + Math.round(miFromDest(tr)) + " mi from " + escapeHtml(destShort(state.dest)) + '</div><div class="src">' + escapeHtml(src) + " · " + checkedLine(tr) + (tr.sourceUrl ? ' · <a href="' + escapeHtml(tr.sourceUrl) + '" rel="noopener noreferrer" target="_blank">Source</a>' : "") + "</div></div><span class=\"diff\">" + escapeHtml(tr.diff || "") + '</span><span class="status ' + (tr.badge ? "badge" : "open") + '">' + badge + "</span></div>";
+      "<div><div class=\"place\">" + escapeHtml(tr.name) + ' <span class="ccount">' + n + " comment" + (n === 1 ? "" : "s") + '</span></div><div class="meta">' + escapeHtml(tr.note || tr.diff || "") + (tr.elev ? " &middot; " + escapeHtml(tr.elev) : "") + " &middot; " + Math.round(miFromDest(tr)) + " mi from " + escapeHtml(destShort(state.dest)) + '</div><div class="src">' + escapeHtml(src) + " · " + checkedLine(tr) + (tr.sourceUrl ? ' · <a href="' + escapeHtml(tr.sourceUrl) + '" rel="noopener noreferrer" target="_blank">Source</a>' : "") + "</div></div><span class=\"diff\">" + escapeHtml(tr.diff || "") + '</span><span class="status ' + (tr.badge ? "badge" : "open") + '">' + badge + "</span></div>";
   }
 
   function renderTrails() {
@@ -1603,20 +1608,28 @@
     if (updated) updated.textContent = data.updated && window.TT_WEATHER ? "Updated " + TT_WEATHER.fmtTime(data.updated) : "";
     if (foot) foot.innerHTML = "Source: " + link + ".";
     var c = data.current;
+    var today = (data.days && data.days[0]) || null;
+    /* No usable observation: fall back to today's forecast instead of "Conditions unavailable". */
+    if (c && (/conditions unavailable/i.test(c.text || "") || (c.tempF == null && !c.text)) && today) {
+      c = { tempF: today.high != null ? today.high : null, text: today.short || "", windText: today.wind ? (today.windDir ? today.windDir + " " : "") + today.wind : "", humidity: null, time: null, source: "forecast", high: today.high, low: today.low };
+    }
+    if (!c && today) c = { tempF: today.high, text: today.short || "", windText: today.wind ? (today.windDir ? today.windDir + " " : "") + today.wind : "", humidity: null, time: null, source: "forecast" };
     if (!c) {
-      if (now) now.innerHTML = '<p class="wx-fallback">No current observation, and the hourly forecast was also unavailable.</p>' + wxCompact(data.days);
-      if (sum) sum.textContent = "Conditions unavailable";
+      if (now) now.innerHTML = '<p class="wx-fallback">Current conditions are not available right now. ' + link + ".</p>";
+      if (sum) sum.textContent = "See the forecast";
       return;
     }
+    var fromForecast = c.source === "forecast";
     var wind = c.windText ? c.windText : (c.windMph != null ? c.windMph + " mph" : "—");
-    var srcNote = c.source === "hourly" ? "From the hourly forecast (no observation available)." : (c.station ? "Observation from station " + c.station + "." : "Latest NWS observation.");
+    var srcNote = fromForecast ? "From today's forecast." : (c.source === "hourly" ? "From the hourly forecast." : "Latest NWS observation.");
+    var tempLabel = fromForecast ? "High today" : "Temperature";
     if (now) {
       now.innerHTML = '<div class="wx-now-grid">' +
-        wxStat("Temperature", c.tempF != null ? c.tempF + "°F" : "—", c.text) +
-        wxStat("Conditions", c.text, srcNote) +
+        wxStat(tempLabel, c.tempF != null ? c.tempF + "°F" : "—", fromForecast && today && today.low != null ? "Low " + today.low + "°F" : "") +
+        wxStat("Conditions", c.text || "See forecast", srcNote) +
         wxStat("Wind", wind, "") +
-        wxStat("Humidity", c.humidity != null ? c.humidity + "%" : "—", c.time && window.TT_WEATHER ? "As of " + TT_WEATHER.fmtTime(c.time) : "") +
-        "</div>" + wxCompact(data.days);
+        wxStat("Humidity", c.humidity != null ? c.humidity + "%" : "—", !fromForecast && c.time && window.TT_WEATHER ? "As of " + TT_WEATHER.fmtTime(c.time) : "") +
+        "</div>";
     }
     if (sum) sum.textContent = (c.tempF != null ? c.tempF + "°F" : "—") + " · " + c.text;
   }

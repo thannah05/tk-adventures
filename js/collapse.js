@@ -114,7 +114,7 @@ window.TT_FOLD = (function () {
   /* Planner <details class="acc"> cards: same defaults, same Expand/Collapse all. */
   function detailsCards() { return Array.prototype.slice.call(document.querySelectorAll("details.acc")).filter(function (d) { return !d.hidden; }); }
   function detailsDefault(d, i) {
-    if (!isPhone()) return true;
+    if (!isPhone()) return d.getAttribute("data-fold-desktop") !== "closed";
     if (d.hasAttribute("data-fold-key")) return true;
     return i === 0;
   }
