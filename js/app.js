@@ -1440,7 +1440,7 @@
     current = c;
     var totalW = 0, totalKm = 0;
     c.files.forEach(function (f) { totalW += f.wpts; totalKm += f.km; });
-    $("gpx-stats").innerHTML = '<span class="stat-chip">' + c.files.length + (c.files.length === 1 ? " file" : " files") + '</span><span class="stat-chip">' + totalW + ' waypoints</span><span class="stat-chip">~' + Math.round(totalKm * 0.621371) + ' mi sample track</span><span class="stat-chip">GPX 1.1</span>';
+    $("gpx-stats").innerHTML = '<span class="stat-chip">' + c.files.length + (c.files.length === 1 ? " file" : " files") + '</span><span class="stat-chip">' + totalW + ' waypoints</span><span class="stat-chip">~' + Math.round(totalKm * 0.621371) + ' mi route</span><span class="stat-chip">GPX 1.1</span>';
     var enabled = enabledActs().length > 0 || state.tripStops.length > 0 || state.trailSel.length > 0;
     var act = $("gpx-actions");
     if (!enabled) { act.innerHTML = '<div class="empty">Turn on an activity or add stops to your trip to build a sample route.</div>'; return; }
