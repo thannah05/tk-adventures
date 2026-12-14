@@ -26,7 +26,7 @@
   };
   var backroads = {
     key: "backroads", label: "Unpaved backroads and byways", limit: 12,
-    note: "Named gravel and dirt roads and tracks (grade 1 to 3) and byways mapped in OpenStreetMap, closest first. Adding one puts its closest point in the GPX as a waypoint, not a line.",
+    note: "Named gravel and dirt roads and tracks (grade 1 to 3) and byways mapped in OpenStreetMap, closest first. Adding one puts its OpenStreetMap line in the GPX and KMZ.",
     empty: "No named unpaved roads or byways are mapped in OpenStreetMap", loadingText: "Looking up unpaved backroads in OpenStreetMap…",
     load: function (c, r, ctx) {
       return P.stepped(c, r, [20], 8, function (mi) {
@@ -46,50 +46,112 @@
     h += '<div class="act-route"><div class="row"><label>Start camp <select id="ov-start"><option value="">Search center (' + esc(S().dest.display) + ")</option>" + cs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === startId ? " selected" : "") + ">" + esc(c.name) + " (" + A.fmtMi(c.mi) + ")</option>"; }).join("") + "</select></label>" +
       '<label>Last night <select id="ov-end"><option value="">Same as start</option>' + cs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === endId ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("") + "</select></label></div>";
     if (!items.length) h += '<p class="act-mini" style="margin-top:8px">Add routes with the + buttons below. Camps load from OpenStreetMap and the researched camp list; pick one as your start.</p>';
-    else h += "<ol>" + items.map(function (it, i) { return "<li><b>" + esc(it.name) + "</b> " + (it.line ? "(mapped line)" : "(point only)") + ' <button type="button" class="text-link" data-oup="' + i + '">Up</button> <button type="button" class="text-link" data-orm="' + i + '">Remove</button></li>'; }).join("") + "</ol>";
-    h += '<div class="row"><button type="button" class="btn gold sm" data-ogpx="1"' + (items.length ? "" : " disabled") + ">Download GPX</button>";
+    else h += "<ol>" + items.map(function (it, i) { return "<li><b>" + esc(it.name) + "</b> " + ((it.line || /^[wr]\d+$/.test(it.id)) ? "(mapped line)" : "(point only)") + ' <button type="button" class="text-link" data-oup="' + i + '">Up</button> <button type="button" class="text-link" data-orm="' + i + '">Remove</button></li>'; }).join("") + "</ol>";
+    h += '<div class="row"><button type="button" class="btn gold sm" data-ogpx="1"' + (items.length ? "" : " disabled") + ">Download GPX</button>" +
+      '<button type="button" class="btn alt sm" data-okmz="1"' + (items.length ? "" : " disabled") + ">Download KMZ</button>";
     var pack = window.TT_PACKS && TT_PACKS.matchDest ? TT_PACKS.matchDest(S().dest) : null;
     if (pack) h += '<a class="btn alt sm" href="planner.html?dest=' + esc(pack.id) + '">Plan days in the trip planner (Overland mode)</a>';
-    h += '</div><p class="act-mini" style="margin-top:8px">The GPX starts at your camp, runs each route in order (each route is turned to start at the end nearest the last point), adds straight connector lines between them (not road directions), and ends at your last-night camp. The three closest gas stations are added as waypoints.</p></div></section>';
+    h += '</div><p class="act-mini" style="margin-top:8px">The GPX starts at your camp, runs each route in order (each route is turned to start at the end nearest the last point), adds road routes between them (from free road routing), and ends at your last-night camp. The three closest gas stations are added as waypoints.</p></div></section>';
     h = h.replace('</div></section>', '</div><p class="gpx-quota" data-gpx-quota></p></section>');
     box.innerHTML = h;
     if (window.TT_LIMITS) TT_LIMITS.paint();
   }
-  function gpx() {
-    var d = S().dest, items = sel.map(byId).filter(Boolean); if (!items.length) return;
+  /* Build the export so it follows roads and trails:
+     road route from the start to each route, the route's own OpenStreetMap line, road route on to the end. */
+  function buildSpec() {
+    var d = S().dest, items = sel.map(byId).filter(Boolean);
+    var P2 = window.TT_PATH;
     var sc = campById(startId), ec = campById(endId) || sc;
-    var start = sc || d, wpts = [], tracks = [], cur = start;
+    var start = sc || d, wpts = [], tracks = [], stats = { straight: 0, trailPts: 0 };
+    var cur = { lat: start.lat, lon: start.lon };
     wpts.push({ lat: start.lat, lon: start.lon, name: "Start: " + (sc ? sc.name : d.display), desc: sc ? "Start camp. " + (sc.curated && sc.rec && sc.rec.src ? "Source: " + sc.rec.src.url : "From OpenStreetMap: " + (sc.osm || "")) : "Search center", sym: sc ? "Campground" : "Flag, Green", type: "Start" });
+    function connector(to, label) {
+      return P2.leg(cur, to).then(function (r) {
+        if (P2.distKm(cur, to) < 0.03) return;
+        if (!r.routed) stats.straight++;
+        tracks.push({ name: "Road route to " + label + (r.routed ? "" : " (straight line: routing unavailable)"),
+          desc: r.routed ? "Road route from " + r.src + " routing along OpenStreetMap roads." : r.note, pts: r.pts });
+      });
+    }
+    var chainP = Promise.resolve();
     items.forEach(function (it, i) {
-      var pts = it.line ? it.line.slice() : [{ lat: it.lat, lon: it.lon }];
-      if (pts.length > 1 && A.distMi(cur, pts[pts.length - 1]) < A.distMi(cur, pts[0])) pts.reverse();
-      tracks.push({ name: "Connector to " + it.name + " (straight line, not a road route)", pts: [{ lat: cur.lat, lon: cur.lon }, pts[0]] });
-      if (pts.length > 1) {
-        tracks.push({ name: (i + 1) + ". " + it.name + " (OpenStreetMap line)", desc: it.guide ? (it.guide.geoNote || "") : "", pts: pts });
-        wpts.push({ lat: pts[0].lat, lon: pts[0].lon, name: "Route " + (i + 1) + " start: " + it.name, sym: "Trail Head", type: "Route" });
-        wpts.push({ lat: pts[pts.length - 1].lat, lon: pts[pts.length - 1].lon, name: "Route " + (i + 1) + " end: " + it.name, sym: "Flag, Red", type: "Route" });
-      } else {
-        wpts.push({ lat: pts[0].lat, lon: pts[0].lon, name: "Route " + (i + 1) + ": " + it.name + " (point only)", desc: "Closest mapped point; no line in this file. " + (it.osm || (it.src && it.src.url) || ""), sym: "Trail Head", type: "Route" });
-      }
-      cur = pts[pts.length - 1];
+      chainP = chainP.then(function () {
+        var lineP = it.line ? Promise.resolve([it.line.slice()]) : P2.osmPaths(it);
+        return lineP.then(function (paths) {
+          paths = (paths || []).filter(function (p) { return p && p.length > 1; });
+          if (!paths.length) {
+            var pt = { lat: it.lat, lon: it.lon };
+            return connector(pt, it.name).then(function () {
+              wpts.push({ lat: pt.lat, lon: pt.lon, name: "Route " + (i + 1) + ": " + it.name + " (point only)", desc: "No mapped line was found for this route. " + (it.osm || (it.src && it.src.url) || ""), sym: "Trail Head", type: "Route" });
+              cur = pt;
+            });
+          }
+          var pieces = P2.chain(paths, cur);
+          return connector(pieces[0][0], it.name).then(function () {
+            var segs = [], prev = null;
+            var seq = Promise.resolve();
+            pieces.forEach(function (pc) {
+              seq = seq.then(function () {
+                if (!prev) { segs.push(pc); prev = pc[pc.length - 1]; return; }
+                if (P2.distKm(prev, pc[0]) < 0.03) { segs[segs.length - 1] = segs[segs.length - 1].concat(pc); prev = pc[pc.length - 1]; return; }
+                return P2.leg(prev, pc[0]).then(function (r) {
+                  if (!r.routed) stats.straight++;
+                  tracks.push({ name: "Road route along " + it.name + (r.routed ? " (between mapped pieces)" : " (straight line: routing unavailable)"), desc: r.routed ? "Road route from " + r.src + " routing." : r.note, pts: r.pts });
+                  segs.push(pc); prev = pc[pc.length - 1];
+                });
+              });
+            });
+            return seq.then(function () {
+              var n = 0; segs.forEach(function (s) { n += s.length; }); stats.trailPts += n;
+              tracks.push({ name: (i + 1) + ". " + it.name + " (OpenStreetMap line)", desc: it.guide ? (it.guide.geoNote || "") : "Line from OpenStreetMap.", pts: segs[0], segs: segs.length > 1 ? segs : undefined });
+              var a0 = segs[0][0], b0 = segs[segs.length - 1][segs[segs.length - 1].length - 1];
+              wpts.push({ lat: a0.lat, lon: a0.lon, name: "Route " + (i + 1) + " start: " + it.name, sym: "Trail Head", type: "Route" });
+              wpts.push({ lat: b0.lat, lon: b0.lon, name: "Route " + (i + 1) + " end: " + it.name, sym: "Flag, Red", type: "Route" });
+              cur = { lat: b0.lat, lon: b0.lon };
+            });
+          });
+        });
+      });
     });
-    var end = ec || d;
-    tracks.push({ name: "Connector to " + (ec ? ec.name : "start") + " (straight line, not a road route)", pts: [{ lat: cur.lat, lon: cur.lon }, { lat: end.lat, lon: end.lon }] });
-    if (ec && ec !== sc) wpts.push({ lat: ec.lat, lon: ec.lon, name: "Last night: " + ec.name, sym: "Campground", type: "Camp" });
-    var fuel = (S().ess.fuel && S().ess.fuel.items) || [];
-    fuel.slice(0, 3).forEach(function (f) { wpts.push({ lat: f.lat, lon: f.lon, name: "Fuel: " + f.name, desc: "From OpenStreetMap, " + A.fmtMi(f.mi) + " from the search center. " + f.osm, sym: "Gas Station", type: "Fuel" }); });
-    var xml = TT_GPX.build({ name: "TK Adventure Co. overland route near " + d.display, desc: "Routes: " + items.map(function (x) { return x.name; }).join(", ") + ". Connectors are straight lines.", wpts: wpts, routes: [{ name: "Overland route", pts: wpts.filter(function (w) { return w.type === "Start" || w.type === "Route" || w.type === "Camp"; }) }], tracks: tracks });
-    var blob = new Blob([xml], { type: "application/gpx+xml" });
+    return chainP.then(function () {
+      var end = ec || d;
+      return connector({ lat: end.lat, lon: end.lon }, ec ? ec.name : "start");
+    }).then(function () {
+      if (ec && ec !== sc) wpts.push({ lat: ec.lat, lon: ec.lon, name: "Last night: " + ec.name, sym: "Campground", type: "Camp" });
+      var fuel = (S().ess.fuel && S().ess.fuel.items) || [];
+      fuel.slice(0, 3).forEach(function (f) { wpts.push({ lat: f.lat, lon: f.lon, name: "Fuel: " + f.name, desc: "From OpenStreetMap, " + A.fmtMi(f.mi) + " from the search center. " + f.osm, sym: "Gas Station", type: "Fuel" }); });
+      var desc = "Routes: " + items.map(function (x) { return x.name; }).join(", ") + ". Routes follow OpenStreetMap lines; legs between them follow road routing. " + (stats.straight ? stats.straight + " leg(s) are straight lines because road routing was unavailable." : "");
+      return { spec: { name: "TK Adventure Co. overland route near " + d.display, desc: desc, wpts: wpts, routes: [], tracks: tracks }, stats: stats,
+        base: "tk-adventures-overland-" + d.display.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") };
+    });
+  }
+  function saveBlob(blob, filename) {
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-    a.download = "tk-adventures-overland-" + d.display.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".gpx";
+    a.download = filename;
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
+  function setNote(msg) {
+    var box = document.getElementById("act-extra"); if (!box) return;
+    var el = box.querySelector(".ov-export-note");
+    if (!el) { el = document.createElement("p"); el.className = "act-mini ov-export-note"; el.setAttribute("role", "status"); var row = box.querySelector(".act-route .row:last-of-type"); if (row) row.parentNode.insertBefore(el, row.nextSibling); else box.appendChild(el); }
+    el.textContent = msg;
+  }
+  function exportRoute(kind) {
+    var items = sel.map(byId).filter(Boolean); if (!items.length) return;
+    setNote("Building your " + kind.toUpperCase() + ": following roads and trails…");
+    buildSpec().then(function (r) {
+      var fn = r.base + "." + kind;
+      if (kind === "kmz") saveBlob(TT_PATH.kmzBlob(TT_PATH.kml(r.spec)), fn);
+      else saveBlob(new Blob([TT_GPX.build(r.spec)], { type: "application/gpx+xml" }), fn);
+      setNote("Downloaded " + fn + ". " + TT_PATH.summary(r.stats));
+    }).catch(function (e) { setNote("Could not build the " + kind.toUpperCase() + ": " + (e && e.message || e)); });
+  }
   document.addEventListener("click", function (e) {
-    var t = e.target.closest && e.target.closest("[data-osel],[data-oup],[data-orm],[data-ogpx]"); if (!t) return;
+    var t = e.target.closest && e.target.closest("[data-osel],[data-oup],[data-orm],[data-ogpx],[data-okmz]"); if (!t) return;
     if (t.dataset.osel) { var i = sel.indexOf(t.dataset.osel); if (i >= 0) sel.splice(i, 1); else sel.push(t.dataset.osel); }
     else if (t.dataset.oup) { var u = Number(t.dataset.oup); if (u > 0) { var x = sel[u]; sel[u] = sel[u - 1]; sel[u - 1] = x; } }
     else if (t.dataset.orm) sel.splice(Number(t.dataset.orm), 1);
-    else if (t.dataset.ogpx) { if (window.TT_LIMITS) TT_LIMITS.guard("download", "overland route").then(function (ok) { if (ok) gpx(); }); else gpx(); return; }
+    else if (t.dataset.ogpx || t.dataset.okmz) { var kind = t.dataset.okmz ? "kmz" : "gpx"; if (window.TT_LIMITS) TT_LIMITS.guard("download", "overland route").then(function (ok) { if (ok) exportRoute(kind); }); else exportRoute(kind); return; }
     save(); A.renderGroups(); routeBox();
   });
   document.addEventListener("change", function (e) {

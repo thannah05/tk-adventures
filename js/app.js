@@ -1315,6 +1315,7 @@
   }
 
   /* ---------- GPX composition ---------- */
+  var dayPaths = {};
   function poiNear(points, radiusKm) {
     var out = [];
     var all = D.QUICKSTOPS.concat(D.CAMPS);
@@ -1349,11 +1350,15 @@
       var typ = it.act === "dining" ? "Dining" : it.act === "stay" ? "Stay" : it.act === "overland" ? "Quick stop" : "Trailhead";
       wpts.push({ lat: it.lat, lon: it.lon, name: prefix + s.when + ": " + it.title, desc: desc, sym: sym, type: typ });
     });
-    var track = G.trackThrough(pts);
+    /* Day path follows trail lines and road routes (filled in by preparePaths before download);
+       until then it falls back to the stop-to-stop line. */
+    var dp = dayPaths[dayIdx];
+    var track = dp ? dp.pts : pts.map(function (p) { return { lat: p.lat, lon: p.lon }; });
     if (state.mode === "jeep" && pts.length > 1) {
-      routes.push({ name: label + " offline route", desc: "Hotel/camp to trailheads, approximate turn points. " + G.SAFETY, pts: pts });
+      routes.push({ name: label + " offline route", desc: (dp ? "Follows trail lines and road routes between stops. " : "Hotel/camp to trailheads, approximate turn points. ") + G.SAFETY, pts: dp ? dp.pts : pts });
     }
-    tracks.push({ name: label + " track", desc: "Approximate sample track. " + G.SAFETY, pts: track });
+    tracks.push({ name: label + " track", desc: (dp ? dp.desc : "Stop-to-stop line. ") + G.SAFETY, pts: track, segs: dp && dp.segs.length > 1 ? dp.segs : undefined });
+    if (dp) dp.trailTracks.forEach(function (t) { tracks.push(t); });
     var extra = [];
     if (state.mode === "overland") extra = poiNear(pts.concat(track.filter(function (_, i) { return i % 5 === 0; })), 12);
     return { wpts: wpts, routes: routes, tracks: tracks, extra: extra, km: G.trackKm(track) };
@@ -1378,16 +1383,16 @@
         p.extra.forEach(function (q) { if (!seen[q.id]) { seen[q.id] = 1; wpts.push(poiWpt(q, "")); } });
       });
       extraParts.forEach(function (x) { wpts = wpts.concat(x.wpts); routes = routes.concat(x.routes || []); tracks = tracks.concat(x.tracks || []); km += x.km || 0; });
-      files.push({ filename: slug + ".gpx", label: "All " + days.length + " " + (state.length === "year" ? "months" : "days"), wpts: wpts.length, km: km, xml: G.build({ name: "TK Adventure Co. " + LENGTHS[state.length].label + ", " + destLabel(state.dest), desc: modeDesc + " Approximate route, not for navigation.", wpts: wpts, routes: routes, tracks: tracks }) });
+      files.push({ filename: slug + ".gpx", label: "All " + days.length + " " + (state.length === "year" ? "months" : "days"), wpts: wpts.length, km: km, spec: { name: "TK Adventure Co. " + LENGTHS[state.length].label + ", " + destLabel(state.dest), desc: modeDesc + " Route follows trail lines and road routes.", wpts: wpts, routes: routes, tracks: tracks } });
     } else {
       parts.forEach(function (p, i) {
         var w = p.wpts.slice();
         p.extra.forEach(function (q) { w.push(poiWpt(q, "")); });
         var tag = state.length === "year" ? MONTHS[i].toLowerCase() : "day" + (i + 1);
-        files.push({ filename: slug + "-" + tag + ".gpx", label: days[i].label, wpts: w.length, km: p.km, xml: G.build({ name: "TK Adventure Co. " + days[i].label + ", " + destLabel(state.dest), desc: modeDesc + " Approximate route, not for navigation.", wpts: w, routes: p.routes, tracks: p.tracks }) });
+        files.push({ filename: slug + "-" + tag + ".gpx", label: days[i].label, wpts: w.length, km: p.km, spec: { name: "TK Adventure Co. " + days[i].label + ", " + destLabel(state.dest), desc: modeDesc + " Route follows trail lines and road routes.", wpts: w, routes: p.routes, tracks: p.tracks } });
       });
       extraParts.forEach(function (x) {
-        files.push({ filename: slug + "-" + x.slug + ".gpx", label: x.label, wpts: x.wpts.length, km: x.km || 0, xml: G.build({ name: "TK Adventure Co. " + x.label + ", " + destLabel(state.dest), desc: modeDesc + " " + (x.desc || "") + " Approximate route, not for navigation.", wpts: x.wpts, routes: x.routes || [], tracks: x.tracks || [] }) });
+        files.push({ filename: slug + "-" + x.slug + ".gpx", label: x.label, wpts: x.wpts.length, km: x.km || 0, spec: { name: "TK Adventure Co. " + x.label + ", " + destLabel(state.dest), desc: modeDesc + " " + (x.desc || "") + " Route follows trail lines and road routes.", wpts: x.wpts, routes: x.routes || [], tracks: x.tracks || [] } });
       });
     }
     return { files: files, slug: slug };
@@ -1403,9 +1408,12 @@
   }
 
   var current = { files: [], slug: "" };
+  var lastPlan = null;
   function status(msg) { $("gpx-status").textContent = msg; }
 
   function renderGpx(days, base) {
+    lastPlan = { days: days, base: base };
+    dayPaths = {};
     $("gpx-mode-label").textContent = MODES[state.mode].label;
     $("gpx-explain").textContent = MODES[state.mode].note + " Change mode in the sidebar. Waypoints follow your itinerary, including stops you added to the trip.";
     var sel = $("start-sel");
@@ -1432,10 +1440,12 @@
     var act = $("gpx-actions");
     if (!enabled) { act.innerHTML = '<div class="empty">Turn on an activity or add stops to your trip to build a sample route.</div>'; return; }
     if (state.fileMode === "single") {
-      act.innerHTML = '<button type="button" class="btn gold" data-dl="single">Download GPX (' + escapeHtml(c.files[0].label.toLowerCase()) + ")</button>";
+      act.innerHTML = '<button type="button" class="btn gold" data-dl="single">Download GPX (' + escapeHtml(c.files[0].label.toLowerCase()) + ")</button>" +
+        '<button type="button" class="btn alt" data-dl="kmz:single">Download KMZ (' + escapeHtml(c.files[0].label.toLowerCase()) + " for Google Earth)</button>";
     } else {
       act.innerHTML = '<button type="button" class="btn gold" data-dl="zip">Download all ' + c.files.length + " as ZIP</button>" +
-        c.files.map(function (f, i) { return '<button type="button" class="btn alt" data-dl="' + i + '">' + escapeHtml(f.label) + " .gpx</button>"; }).join("");
+        c.files.map(function (f, i) { return '<button type="button" class="btn alt" data-dl="' + i + '">' + escapeHtml(f.label) + " .gpx</button>" + '<button type="button" class="btn alt" data-dl="kmz:' + i + '">' + escapeHtml(f.label) + " .kmz</button>"; }).join("") +
+        '<button type="button" class="btn alt" data-dl="kmz:zip">Download all ' + c.files.length + " as KMZ (ZIP)</button>";
     }
   }
 
@@ -1445,25 +1455,110 @@
     if (window.TT_LIMITS) { TT_LIMITS.guard("download", lbl || "planner gpx").then(function (ok) { if (ok) doDownload(which); }); return; }
     doDownload(which);
   }
-  function doDownload(which) {
-    var files = current.files;
-    if (which === "single") {
-      download(new Blob([files[0].xml], { type: "application/gpx+xml" }), files[0].filename);
-      status("Downloaded " + files[0].filename + ". Approximate route, not for navigation.");
-    } else if (which === "zip") {
-      if (typeof JSZip === "undefined") { status("ZIP library did not load. Use the individual day buttons."); return; }
-      var zip = new JSZip();
-      files.forEach(function (f) { zip.file(f.filename, f.xml); });
-      zip.generateAsync({ type: "blob" }).then(function (b) {
-        download(b, current.slug + "-files.zip");
-        status("Downloaded " + current.slug + "-files.zip (" + files.length + " GPX files). Approximate routes, not for navigation.");
-      });
-    } else {
-      var f = files[Number(which)];
-      if (!f) return;
-      download(new Blob([f.xml], { type: "application/gpx+xml" }), f.filename);
-      status("Downloaded " + f.filename + ". Approximate route, not for navigation.");
+  /* Resolve trail lines and road routes for every day, then rebuild the files. */
+  function lineForItem(it) {
+    var P = window.TT_PATH;
+    var stored = P.storedLine(it);
+    if (stored) return Promise.resolve([stored]);
+    if (P.isTrailStop(it) && it.title) return P.namedPaths(it.title, it.lat, it.lon);
+    return Promise.resolve(null);
+  }
+  function buildDayPath(day, base) {
+    var P = window.TT_PATH;
+    var out = { pts: [], segs: [], trailTracks: [], straight: 0 };
+    var cur = { lat: base.lat, lon: base.lon };
+    function add(seg) {
+      if (!seg || seg.length < 1) return;
+      var last = out.pts[out.pts.length - 1];
+      if (last && P.distKm(last, seg[0]) < 0.03) out.pts = out.pts.concat(seg.slice(out.pts.length && P.distKm(last, seg[0]) < 0.0005 ? 1 : 0));
+      else { if (out.pts.length) out.segs.push(out.pts); out.pts = seg.slice(); }
     }
+    function road(to) {
+      if (P.distKm(cur, to) < 0.005 && out.pts.length) return Promise.resolve();
+      return P.leg(cur, to).then(function (r) { if (!r.routed) out.straight++; add(r.pts); cur = { lat: to.lat, lon: to.lon }; });
+    }
+    var seq = Promise.resolve();
+    day.slots.forEach(function (s) {
+      var it = s.item;
+      seq = seq.then(function () { return lineForItem(it); }).then(function (paths) {
+        paths = (paths || []).filter(function (p) { return p && p.length > 1; });
+        if (!paths.length) return road({ lat: it.lat, lon: it.lon });
+        var pieces = P.chain(paths, cur), inner = Promise.resolve();
+        pieces.forEach(function (pc) {
+          inner = inner.then(function () { return road(pc[0]); }).then(function () {
+            add(pc);
+            out.trailTracks.push({ name: it.title + " (OpenStreetMap trail line)", desc: "Trail line from OpenStreetMap.", pts: pc });
+            cur = { lat: pc[pc.length - 1].lat, lon: pc[pc.length - 1].lon };
+          });
+        });
+        return inner;
+      });
+    });
+    return seq.then(function () { return day.slots.length ? road({ lat: base.lat, lon: base.lon }) : null; }).then(function () {
+      if (out.pts.length) out.segs.push(out.pts);
+      out.pts = out.segs.length === 1 ? out.segs[0] : [].concat.apply([], out.segs);
+      out.desc = "Follows trail lines from OpenStreetMap and road routes between stops. " + (out.straight ? out.straight + " leg(s) are straight lines because road routing was unavailable. " : "");
+      return out;
+    });
+  }
+  function preparePaths() {
+    if (!lastPlan || !window.TT_PATH) return Promise.resolve({ straight: 0 });
+    var days = lastPlan.days, base = lastPlan.base;
+    dayPaths = {};
+    var seq = Promise.resolve();
+    days.forEach(function (d, i) { seq = seq.then(function () { return buildDayPath(d, base); }).then(function (dp) { dayPaths[i] = dp; }); });
+    return seq.then(function () {
+      var c = composeFiles(days, base);
+      /* Trail-route connectors from the trail guide: route them along roads too. */
+      var jobs = [], straight = 0;
+      Object.keys(dayPaths).forEach(function (k) { straight += dayPaths[k].straight; });
+      c.files.forEach(function (f) {
+        (f.spec.tracks || []).forEach(function (t) {
+          if (!t.conn) return;
+          jobs.push(TT_PATH.leg(t.conn.from, t.conn.to).then(function (r) {
+            t.pts = r.pts;
+            if (r.routed) { t.name = "Road route: " + t.conn.label; t.desc = "Road route from " + r.src + " routing along OpenStreetMap roads."; }
+            else { straight++; t.name = "Straight-line connector: " + t.conn.label + " (routing unavailable)"; t.desc = r.note; }
+          }));
+        });
+        (f.spec.routes || []).forEach(function (rt) { if (rt.stopRoute) rt.desc = "Ordered stops: start, each selected trail, next itinerary stop. The tracks in this file follow the trails and roads."; });
+      });
+      return Promise.all(jobs).then(function () {
+        c.files.forEach(function (f) { f.xml = G.build(f.spec); });
+        c.straight = straight;
+        current = c;
+        return c;
+      });
+    });
+  }
+  function kmzName(fn) { return fn.replace(/\.gpx$/, "") + ".kmz"; }
+  function doDownload(which) {
+    var kmz = false;
+    if (typeof which === "string" && which.indexOf("kmz:") === 0) { kmz = true; which = which.slice(4); }
+    status("Preparing your " + (kmz ? "KMZ" : "GPX") + ": following roads and trails…");
+    preparePaths().catch(function () { return current; }).then(function () {
+      var files = current.files;
+      var note = " " + (window.TT_PATH ? TT_PATH.summary({ straight: current.straight }) : "");
+      function blobFor(f) { return kmz ? TT_PATH.kmzBlob(TT_PATH.kml(f.spec)) : new Blob([f.xml], { type: "application/gpx+xml" }); }
+      function fnFor(f) { return kmz ? kmzName(f.filename) : f.filename; }
+      if (which === "single") {
+        download(blobFor(files[0]), fnFor(files[0]));
+        status("Downloaded " + fnFor(files[0]) + "." + note);
+      } else if (which === "zip") {
+        if (typeof JSZip === "undefined") { status("ZIP library did not load. Use the individual day buttons."); return; }
+        var zip = new JSZip();
+        files.forEach(function (f) { zip.file(fnFor(f), blobFor(f)); });
+        zip.generateAsync({ type: "blob" }).then(function (b) {
+          download(b, current.slug + (kmz ? "-kmz" : "") + "-files.zip");
+          status("Downloaded " + current.slug + (kmz ? "-kmz" : "") + "-files.zip (" + files.length + " files)." + note);
+        });
+      } else {
+        var f = files[Number(which)];
+        if (!f) return;
+        download(blobFor(f), fnFor(f));
+        status("Downloaded " + fnFor(f) + "." + note);
+      }
+    });
   }
 
   /* ---------- weather ---------- */

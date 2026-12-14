@@ -72,9 +72,12 @@ window.TT_GPX = (function () {
       x.push("  <trk>");
       x.push("    <name>" + esc(t.name) + "</name>");
       if (t.desc) x.push("    <desc>" + esc(t.desc) + "</desc>");
-      x.push("    <trkseg>");
-      t.pts.forEach(function (p) { x.push('      <trkpt lat="' + num(p.lat) + '" lon="' + num(p.lon) + '"/>'); });
-      x.push("    </trkseg>");
+      /* t.segs (optional): several separate segments, e.g. pieces of a trail that do not connect. */
+      (t.segs || [t.pts || []]).forEach(function (seg) {
+        x.push("    <trkseg>");
+        seg.forEach(function (p) { x.push('      <trkpt lat="' + num(p.lat) + '" lon="' + num(p.lon) + '"/>'); });
+        x.push("    </trkseg>");
+      });
       x.push("  </trk>");
     });
     x.push("</gpx>");

@@ -188,7 +188,7 @@
       }).join("") + "</div>";
       h += '<p class="imp-note">Fuel, trailhead, and campground points come from OpenStreetMap within 5 mi of the route, sampled along it. Hours and status are not checked.</p>';
     }
-    h += '<div class="gpx-actions"><button type="button" class="btn gold" data-imp-dl="1">Download imported route + added stops (GPX)</button><button type="button" class="btn alt" data-imp-clear="1">Remove imported route</button></div></div>';
+    h += '<div class="gpx-actions"><button type="button" class="btn gold" data-imp-dl="1">Download imported route + added stops (GPX)</button><button type="button" class="btn alt" data-imp-kmz="1">Download imported route + added stops (KMZ)</button><button type="button" class="btn alt" data-imp-clear="1">Remove imported route</button></div></div>';
     return h;
   }
   function renderPanel() {
@@ -283,6 +283,7 @@
       .catch(function (e) { setStatus("Could not load the sample (" + e.message + ").", "err"); });
   }
   function clear() { imp = null; if (layer) layer.clearLayers(); renderPanel(); setStatus("Imported route removed.", ""); var f = document.getElementById("imp-file"); if (f) f.value = ""; api.rerender(); }
+  var dlKind = "gpx";
   function downloadNow() {
     if (window.TT_LIMITS) { TT_LIMITS.guard("download", "imported route").then(function (ok) { if (ok) downloadNow2(); }); return; }
     downloadNow2();
@@ -290,7 +291,14 @@
   function downloadNow2() {
     var p = gpxPart(); if (!p) return;
     var part = p[0];
-    var xml = window.TT_GPX.build({ name: "TK Adventure Co. imported route: " + imp.name, desc: part.desc, wpts: part.wpts, routes: part.routes, tracks: part.tracks });
+    var spec = { name: "TK Adventure Co. imported route: " + imp.name, desc: part.desc, wpts: part.wpts, routes: part.routes, tracks: part.tracks };
+    if (dlKind === "kmz" && window.TT_PATH) {
+      var ak = document.createElement("a"); ak.href = URL.createObjectURL(TT_PATH.kmzBlob(TT_PATH.kml(spec))); ak.download = "tk-adventures-imported-route.kmz";
+      document.body.appendChild(ak); ak.click(); setTimeout(function () { URL.revokeObjectURL(ak.href); ak.remove(); }, 1500);
+      setStatus("Downloaded tk-adventures-imported-route.kmz with " + part.wpts.length + " waypoints.", "ok"); dlKind = "gpx"; return;
+    }
+    dlKind = "gpx";
+    var xml = window.TT_GPX.build(spec);
     var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([xml], { type: "application/gpx+xml" })); a.download = "tk-adventures-imported-route.gpx";
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
     setStatus("Downloaded tk-adventures-imported-route.gpx with " + part.wpts.length + " waypoints.", "ok");
@@ -315,7 +323,8 @@
       panel.addEventListener("click", function (e) {
         var t;
         if (e.target.closest("[data-imp-sample]")) { tryLoadSample(); return; }
-        if (e.target.closest("[data-imp-dl]")) { downloadNow(); return; }
+        if (e.target.closest("[data-imp-dl]")) { dlKind = "gpx"; downloadNow(); return; }
+        if (e.target.closest("[data-imp-kmz]")) { dlKind = "kmz"; downloadNow(); return; }
         if (e.target.closest("[data-imp-clear]")) { clear(); return; }
         if (e.target.closest("[data-imp-retry]")) { if (imp) analyze(); return; }
         if ((t = e.target.closest("[data-imp-inc]"))) return;

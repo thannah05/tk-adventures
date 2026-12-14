@@ -104,7 +104,7 @@
           rtepts.push({ lat: s.a.lat, lon: s.a.lon, name: "Trail " + s.n + ": " + t.name + " (point only)" });
         }
       } else if (s.mi > 0.05) {
-        tracks.push({ name: "Straight-line connector: " + s.label, desc: "Straight line between two points, not a road or trail route. Pick the actual road yourself.", pts: [s.from, s.to] });
+        tracks.push({ name: "Straight-line connector: " + s.label, desc: "Straight line between two points, not a road or trail route. Pick the actual road yourself.", pts: [s.from, s.to], conn: { from: s.from, to: s.to, label: s.label } });
       }
     });
     if (r.next) {
@@ -112,7 +112,7 @@
       rtepts.push({ lat: r.next.lat, lon: r.next.lon, name: "Next stop: " + r.next.name });
     }
     var km = (r.connMi + r.trailMi) / 0.621371;
-    return [{ key: "trails", label: "Trail route", slug: "trail-route", wpts: wpts, routes: [{ name: "Trail route: stay to " + selected().length + " trail" + (selected().length === 1 ? "" : "s") + " to next stop", desc: "Ordered: start, each selected trail, next itinerary stop. Straight-line connectors between them.", pts: rtepts }], tracks: tracks, km: km,
+    return [{ key: "trails", label: "Trail route", slug: "trail-route", wpts: wpts, routes: [{ name: "Trail route: stay to " + selected().length + " trail" + (selected().length === 1 ? "" : "s") + " to next stop", desc: "Ordered: start, each selected trail, next itinerary stop. Straight-line connectors between them.", pts: rtepts, stopRoute: true }], tracks: tracks, km: km,
       desc: "Trail route. Trail lines are from OpenStreetMap where mapped; connectors are straight lines." }];
   }
 
