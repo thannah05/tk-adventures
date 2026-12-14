@@ -256,7 +256,7 @@
           pieces.forEach(function (pc) {
             inner = inner.then(function () {
               var link = Promise.resolve();
-              if (prev && P.distKm(prev, pc[0]) >= 0.03) link = road(prev, "between mapped pieces of " + s.name);
+              if (prev && P.distKm(prev, pc[0]) >= 0.03) { cur = prev; link = road(pc[0], "between mapped pieces of " + s.name); }
               return link.then(function () {
                 part++;
                 pending.push({ name: "stop " + n + ", " + s.name + " (OpenStreetMap trail line" + (pieces.length > 1 ? ", part " + part : "") + ")", desc: "Trail line from OpenStreetMap.", pts: pc });

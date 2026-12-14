@@ -74,7 +74,18 @@ window.TT_PATH = (function () {
       .then(function (rs) {
         /* Take the shortest road route. The bicycle profile may use tracks and paths that the car profiles skip,
            which matters on back roads between trail ends; it is only used when it is clearly shorter. */
-        var car = rs.slice(0, 2).filter(Boolean).sort(byLen)[0] || null, bike = rs[2] || null, best = car;
+        /* A router snaps each end to the nearest road it can use. Some routers snap a stop on a rough
+           4WD road to a highway miles away, so prefer routes that actually reach both ends. */
+        function snapGap(r) { return distKm(a, r.pts[0]) + distKm(b, r.pts[r.pts.length - 1]); }
+        function reaches(r) { return distKm(a, r.pts[0]) <= 0.5 && distKm(b, r.pts[r.pts.length - 1]) <= 0.5; }
+        var good = rs.filter(function (r) { return r && reaches(r); });
+        if (!good.length) {
+          var any = rs.filter(Boolean);
+          if (!any.length) throw new Error("no route");
+          var minGap = Math.min.apply(null, any.map(snapGap));
+          good = any.filter(function (r) { return snapGap(r) <= minGap + 0.2; });
+        }
+        var car = good.filter(function (r) { return r.src.indexOf("bicycle") < 0; }).sort(byLen)[0] || null, bike = good.filter(function (r) { return r.src.indexOf("bicycle") >= 0; })[0] || null, best = car;
         if (bike && (!car || plen(bike.pts) < 0.75 * plen(car.pts))) best = bike;
         if (!best) throw new Error("no route");
         var pts = best.pts.slice();
