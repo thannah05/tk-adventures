@@ -148,6 +148,20 @@ window.TT_ACT_PAGES = (function () {
       return out.sort(function (x, y) { return x.mi - y.mi; });
     }, function (e) { clearTimeout(timer); throw e; });
   }
+  /* Researched OHV areas near Moab, shown even when OpenStreetMap does not answer.
+     Coordinates: Sand Flats from the site's Moab data; White Wash from the center of its OpenStreetMap area (way 306818846). */
+  var KNOWN_OHV = [
+    { id: "known-sand-flats", name: "Sand Flats Recreation Area", kind: "OHV area (researched)", lat: 38.5750, lon: -109.5230, curated: true, parts: 1,
+      src: { label: "BLM Sand Flats Recreation Area", url: "https://www.blm.gov/visit/sand-flats-recreation-area" }, more: [],
+      knownNote: "BLM and Grand County recreation area east of Moab, with jeep trails including Hell's Revenge and Fins & Things. Entry fee." },
+    { id: "known-white-wash", name: "White Wash Sand Dunes OHV Area", kind: "OHV area (researched)", lat: 38.7976, lon: -110.0340, curated: true, parts: 1,
+      src: { label: "BLM Whitewash Sand Dunes Open OHV Area", url: "https://www.blm.gov/visit/whitewash-sand-dunes-open-ohv-area-and-trail-system" }, more: [],
+      knownNote: "BLM open OHV riding area of about 1,400 acres, with designated trails outside the fenced dunes." }
+  ];
+  function knownOhv(c, r) {
+    return KNOWN_OHV.map(function (k) { var it = {}; for (var f in k) it[f] = k[f]; it.mi = A.distMi(c, k); return it; })
+      .filter(function (it) { return it.mi <= r + 0.05; });
+  }
   function mergeUsfs(items, extra) {
     var out = items.slice();
     extra.forEach(function (u) {
@@ -200,7 +214,7 @@ window.TT_ACT_PAGES = (function () {
           }).then(function (res) { res.partial = partialMsg(miss, parts.length); return res; }, function (err) { return { failed: err }; });
           var guide = guideItems(c, r, function (g) {
             return /park|OHV area/i.test(g.name || "") && (g.types || []).some(function (t) { return t === "rock" || t === "trail" || t === "overland"; });
-          }).map(function (g) { g.kind = "Off-road park (researched)"; return g; });
+          }).map(function (g) { g.kind = "Off-road park (researched)"; return g; }).concat(knownOhv(c, r));
           var usfs = usfsOhv(c, r).then(function (x) { return (x && x.length ? x : []).concat(guide); }, function () { return guide; });
           /* Don't let a stalled OpenStreetMap lookup hold back Forest Service and researched park results: after 25 s,
              show those (if any) with a note; otherwise keep waiting for OpenStreetMap as before. */
@@ -211,7 +225,12 @@ window.TT_ACT_PAGES = (function () {
           });
           return Promise.all([osmOrSlow, usfs]).then(function (pair) {
             var extra = pair[1];
-            if (pair[0].slow) return { items: extra, within: r, partial: "OpenStreetMap is taking longer than usual, so only USDA Forest Service and researched OHV areas are shown for now. Use Retry to try OpenStreetMap again." };
+            if (pair[0].slow) return { items: extra, within: r, partial: "OpenStreetMap is taking longer than usual, so only USDA Forest Service and researched OHV areas are shown for now. OpenStreetMap parks are added automatically if it answers.",
+              later: osm.then(function (res) {
+                if (res.failed) return { partial: "OpenStreetMap did not answer, so only USDA Forest Service and researched OHV areas are shown. Use Retry to try OpenStreetMap again." };
+                var items = extra && extra.length ? mergeUsfs(res.items, extra) : res.items;
+                return { items: items, within: res.within, partial: res.partial };
+              }) };
             var res = pair[0].res;
             if (res.failed) {
               if (extra && extra.length) return { items: extra, within: r, partial: "OpenStreetMap did not answer, so only USDA Forest Service and researched OHV areas are shown. Use Retry to try OpenStreetMap again." };
@@ -221,8 +240,8 @@ window.TT_ACT_PAGES = (function () {
             return res;
           });
         },
-        info: function (it) { return osmInfo(it, [["operator", "Operator"], ["opening_hours", "Hours (OSM)"], ["fee", "Fee"], ["access", "Access"], ["sport", "Sport"]]); },
-        links: function (it) { var l = commonLinks(it, { onx: true, to: true }); if (it.usfs) l.push({ label: "Forest Service page", url: it.usfs }); return l; }
+        info: function (it) { return (it.knownNote ? [it.knownNote] : it.guide ? guideInfo(it) : []).concat(osmInfo(it, [["operator", "Operator"], ["opening_hours", "Hours (OSM)"], ["fee", "Fee"], ["access", "Access"], ["sport", "Sport"]])); },
+        links: function (it) { var l = it.guide || it.src ? srcLinks(it) : []; return l.concat(commonLinks(it, { onx: true, to: true })).concat(it.usfs ? [{ label: "Forest Service page", url: it.usfs }] : []); }
       },
       { key: "trails", label: "4x4 and ATV trails", limit: 15,
         note: "Named tracks in OpenStreetMap tagged 4WD only, open to ATVs or OHVs, or graded as very rough (grade 4 or 5). Distance is to the closest mapped part. Check the land manager for open seasons and vehicle rules.",

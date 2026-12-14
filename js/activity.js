@@ -287,7 +287,7 @@ window.TT_ACT = (function () {
     return '<article class="act-item' + (it.curated ? " curated" : "") + '" data-id="' + esc(it.id) + '">' +
       (grp.select ? grp.select(it) : "") +
       '<div class="act-item-body"><div class="act-item-top"><h3>' + esc(it.name) + '</h3><span class="act-dist">' + fmtMi(it.mi) + "</span></div>" +
-      '<div class="act-tags"><span class="tag' + (it.curated ? " trail" : "") + '">' + esc(it.kind) + "</span>" + (it.curated ? '<span class="tag gold">Researched</span>' : '<span class="tag">OpenStreetMap</span>') + (it.parts > 1 ? '<span class="tag">' + it.parts + " mapped segments</span>" : "") + "</div>" +
+      '<div class="act-tags"><span class="tag' + (it.curated ? " trail" : "") + '">' + esc(it.kind) + "</span>" + (it.curated ? '<span class="tag gold">Researched</span>' : '<span class="tag">' + (it.usfs != null ? "USDA Forest Service" : "OpenStreetMap") + '</span>') + (it.parts > 1 ? '<span class="tag">' + it.parts + " mapped segments</span>" : "") + "</div>" +
       (info.length ? '<p class="act-info">' + info.map(esc).join(" &middot; ") + "</p>" : "") + extra +
       '<div class="act-links">' + links.map(link).join(" &middot; ") + "</div></div></article>";
   }
@@ -377,6 +377,18 @@ window.TT_ACT = (function () {
       if (run !== S.run) return;
       if (res && res.items && !grp.noDedupe) res.items = tidyNames(dedupe(res.items));
       S.results[grp.key] = res;
+      /* A group may show fallback results first and hand back a promise for the slower lookup; merge it in when it settles. */
+      if (res && res.later && typeof res.later.then === "function") {
+        res.later.then(function (late) {
+          if (!late || run !== S.run || S.results[grp.key] !== res) return;
+          var merged = {};
+          for (var k in res) if (k !== "later") merged[k] = res[k];
+          for (var k2 in late) merged[k2] = late[k2];
+          if (late.items && !grp.noDedupe) merged.items = tidyNames(dedupe(late.items));
+          S.results[grp.key] = merged;
+          renderGroups(); if (S.page.render) S.page.render(S); drawMap(); refreshStatus(run);
+        });
+      }
     }, function (err) {
       if (run !== S.run) return;
       console.warn(grp.key, err);
