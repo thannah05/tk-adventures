@@ -165,7 +165,12 @@
     ]);
     panel.appendChild(titleBar("Sign in", "Save your rig, activity preferences and trip itineraries to your account."));
     panel.appendChild(form);
-    panel.appendChild(h("p", { class: "acct-fine", text: "Accounts are invite-only while TK Adventure Co. is in beta." }));
+    panel.appendChild(h("p", { class: "acct-fine", text: "Accounts are invite-only while TK Adventure Co. is in beta. Sign in here if you were given an account. You can search, plan trips and browse every page without an account." }));
+    var help = h("details", { class: "acct-forgot" }, [
+      h("summary", { text: "Forgot password?" }),
+      h("p", { class: "acct-fine", text: "Beta accounts use a username, so there is no reset email. Ask the person who invited you to TK Adventure Co. to reset your password." })
+    ]);
+    panel.appendChild(help);
   }
 
   /* ---------- signed in ---------- */

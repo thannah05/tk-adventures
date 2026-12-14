@@ -23,7 +23,18 @@ window.TT_LIMITS = (function () {
     var plan = status.tier === "pro" ? (CFG.PRO_NAME || "Pro") : "Free plan";
     return plan + " · GPX downloads: " + left(status.downloads_used, status.downloads_limit) + " · uploads: " + left(status.uploads_used, status.uploads_limit);
   }
+  /* While downloads need a login, say so on the download buttons. */
+  var DL_SEL = "[data-ogpx],[data-okmz],[data-dl]";
+  function labelButtons() {
+    var need = !!(A && A.enabled()) && !signedIn();
+    Array.prototype.forEach.call(document.querySelectorAll(DL_SEL), function (b) {
+      if (b._baseLabel == null) b._baseLabel = b.textContent;
+      var want = need && !/\(log in\)/.test(b._baseLabel) ? b._baseLabel + " (log in)" : b._baseLabel;
+      if (b.textContent !== want) b.textContent = want;
+    });
+  }
   function paint() {
+    labelButtons();
     Array.prototype.forEach.call(document.querySelectorAll("[data-gpx-quota]"), function (el) {
       el.textContent = quotaText();
       el.classList.toggle("is-low", !!status && status.tier !== "pro" && ((status.downloads_limit != null && status.downloads_used >= status.downloads_limit) || (status.uploads_limit != null && status.uploads_used >= status.uploads_limit)));
@@ -90,6 +101,7 @@ window.TT_LIMITS = (function () {
     }).catch(function () { return true; });
   }
 
+  if (window.MutationObserver) new MutationObserver(function () { labelButtons(); }).observe(document.documentElement, { childList: true, subtree: true });
   if (A) { A.onChange(function () { refresh(); }); document.addEventListener("DOMContentLoaded", function () { A.init().then(refresh, function () {}); paint(); }); }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
   return { guard: guard, canUpload: canUpload, refresh: refresh, paint: paint, status: function () { return status; } };

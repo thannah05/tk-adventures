@@ -167,3 +167,4 @@ body.acct-open{overflow:hidden}
 .ntf-item span,.ntf-item time{display:block;font-size:12px;color:var(--ink-soft);margin-top:2px;overflow-wrap:anywhere}
 .ntf-empty{padding:16px 14px;font-size:13px;color:var(--ink-mute)}
 @media(max-width:560px){.ntf-btn{width:36px;height:36px}}
+.acct-forgot{margin-top:10px}.acct-forgot summary{cursor:pointer;font-weight:600;font-size:13px}
