@@ -31,6 +31,8 @@
   var pending = null;  // { type, lat, lon, address }
 
   var dialog = document.getElementById("add-dialog");
+  var welcomeCardEl = document.getElementById("welcome-card");
+  var overlayBarEl = document.getElementById("overlay-bar");
   var addMenu = document.getElementById("add-menu");
   var addToggle = document.getElementById("btn-add-toggle");
   var dropHint = document.getElementById("drop-hint");
@@ -507,8 +509,13 @@
   /* ---------- Side panel list ---------- */
   function renderList() {
     myCount.textContent = String(places.length);
+    if (APP.refreshRadio) setTimeout(APP.refreshRadio, 0);
     if (!places.length) {
       myPlaces.hidden = true;
+      if (!APP.hasScan() && !APP.hasGPX()) {
+        welcomeCardEl.hidden = false;
+        overlayBarEl.hidden = true;
+      }
       APP.hidePanelIfIdle();
       return;
     }
