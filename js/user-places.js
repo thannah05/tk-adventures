@@ -242,28 +242,52 @@
     };
   }
 
+  var DEFAULT_NAMES = { pin: "Custom Pin", trailhead: "Custom Trailhead" };
+
   function openDetailsDialog(info, editingId) {
-    var t = TYPES[info.type];
     var existing = editingId ? find(editingId) : null;
-    var noteLabel = info.type === "trailhead" ? "Notes (parking, access, road conditions…)" : "Note (optional)";
+    var curType = existing ? existing.type : (info.type === "trailhead" ? "trailhead" : "pin");
+    function typeSwitch() {
+      if (editingId) return "";
+      return '<div class="ad-type" role="radiogroup" aria-label="Marker type">' +
+        ["pin", "trailhead"].map(function (k) {
+          return '<button type="button" class="ad-type-btn' + (k === curType ? " on" : "") + '" role="radio" aria-checked="' + (k === curType) + '" data-type="' + k + '"><span class="add-chip-ico ' + k + '" aria-hidden="true"></span>' + TYPES[k].label + '</button>';
+        }).join("") + '</div>';
+    }
     openDialog(
-      head((editingId ? "Edit " : "Name this ") + t.label.toLowerCase(), fmtCoord(info.lat, info.lon) + (info.address ? " · " + info.address : "")) +
+      head(editingId ? "Edit " + TYPES[curType].label.toLowerCase() : "Drop a pin", fmtCoord(info.lat, info.lon) + (info.address ? " · " + info.address : "")) +
       '<form class="ad-form" id="ad-details-form">' +
-        '<label for="ad-name">' + t.label + ' name</label>' +
-        '<input id="ad-name" type="text" maxlength="80" placeholder="' + (info.type === "trailhead" ? "e.g. Yankee Boy Basin Trailhead" : "e.g. Camp spot, Overlook") + '" value="' + esc(existing ? existing.name : (info.name || "")) + '" />' +
-        '<label for="ad-note">' + esc(noteLabel) + '</label>' +
+        typeSwitch() +
+        '<label for="ad-name" id="ad-name-label">' + TYPES[curType].label + ' name</label>' +
+        '<input id="ad-name" type="text" maxlength="80" value="' + esc(existing ? existing.name : (info.name || "")) + '" />' +
+        '<label for="ad-note" id="ad-note-label"></label>' +
         '<textarea id="ad-note" rows="3" maxlength="300">' + esc(existing ? existing.note : "") + '</textarea>' +
         '<div class="ad-actions">' +
           (editingId ? "" : '<button type="button" class="btn alt" data-act="close">Cancel</button>') +
-          '<button type="submit" class="btn gold">' + (editingId ? "Save" : "Add " + t.label) + '</button>' +
+          '<button type="submit" class="btn gold" id="ad-save">Save</button>' +
         '</div>' +
       '</form>'
     );
     var nameIn = document.getElementById("ad-name");
+    function paintType() {
+      document.getElementById("ad-name-label").textContent = TYPES[curType].label + " name";
+      nameIn.placeholder = DEFAULT_NAMES[curType] + (curType === "trailhead" ? " (or e.g. Yankee Boy Basin Trailhead)" : " (or e.g. Camp spot)");
+      document.getElementById("ad-note-label").textContent = curType === "trailhead" ? "Notes (parking, access, road conditions…)" : "Note (optional)";
+      if (!editingId) document.getElementById("ad-save").textContent = "Save " + TYPES[curType].label;
+      dialog.querySelectorAll(".ad-type-btn").forEach(function (b) {
+        var on = b.getAttribute("data-type") === curType;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-checked", on ? "true" : "false");
+      });
+    }
+    paintType();
+    dialog.querySelectorAll(".ad-type-btn").forEach(function (b) {
+      b.addEventListener("click", function () { curType = b.getAttribute("data-type"); paintType(); nameIn.focus(); });
+    });
     nameIn.focus();
     document.getElementById("ad-details-form").addEventListener("submit", function (e) {
       e.preventDefault();
-      var name = nameIn.value.trim() || t.label;
+      var name = nameIn.value.trim() || DEFAULT_NAMES[curType];
       var note = document.getElementById("ad-note").value.trim();
       closeDialog();
       if (editingId && existing) {
@@ -271,7 +295,7 @@
         save(); drawMarkers(); renderList();
         var mk = markers[editingId]; if (mk) mk.openPopup();
       } else {
-        addPlace({ type: info.type, name: name, note: note, address: info.address || "", lat: info.lat, lon: info.lon }, { fly: false, open: true });
+        addPlace({ type: curType, name: name, note: note, address: info.address || "", lat: info.lat, lon: info.lon }, { fly: false, open: true });
       }
     });
     dialog.onclick = function (e) {
@@ -283,14 +307,70 @@
   function beginDrop(type) {
     dropMode = type;
     dropHint.hidden = false;
-    dropHintText.textContent = "Click the map to place a " + TYPES[type].label.toLowerCase() + " (Esc to cancel)";
+    dropHintText.textContent = type === "pin"
+      ? "Click anywhere on the map to drop a pin \u00b7 Esc to cancel"
+      : "Click anywhere on the map to place a trailhead \u00b7 Esc to cancel";
     map.getContainer().classList.add("drop-cursor");
+    syncDropBtn();
   }
   function cancelDrop() {
     dropMode = null;
     dropHint.hidden = true;
     map.getContainer().classList.remove("drop-cursor");
+    syncDropBtn();
   }
+  var dropPinBtn = document.getElementById("btn-drop-pin");
+  function syncDropBtn() {
+    var on = dropMode === "pin";
+    dropPinBtn.classList.toggle("active", on);
+    dropPinBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  dropPinBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    setMenu(false);
+    if (dropMode === "pin") { cancelDrop(); return; }
+    beginDrop("pin");
+  });
+
+  /* Right-click (desktop) or long-press (mobile) opens the pin dialog at that spot. */
+  function openPinAt(latlng) {
+    if (!latlng) return;
+    cancelDrop();
+    setMenu(false);
+    map.closePopup();
+    openDetailsDialog({ type: "pin", lat: latlng.lat, lon: latlng.lng, address: "" });
+  }
+  map.on("contextmenu", function (e) {
+    if (e.originalEvent) e.originalEvent.preventDefault();
+    openPinAt(e.latlng);
+  });
+  (function longPress() {
+    var c = map.getContainer();
+    var timer = null, sx = 0, sy = 0, fired = false;
+    function clear() { if (timer) { clearTimeout(timer); timer = null; } }
+    c.addEventListener("touchstart", function (e) {
+      clear();
+      if (e.touches.length !== 1 || dropMode) return;
+      var t = e.touches[0];
+      sx = t.clientX; sy = t.clientY;
+      timer = setTimeout(function () {
+        timer = null;
+        fired = true;
+        var r = c.getBoundingClientRect();
+        openPinAt(map.containerPointToLatLng([sx - r.left, sy - r.top]));
+      }, 600);
+    }, { passive: true });
+    c.addEventListener("touchmove", function (e) {
+      if (!timer) return;
+      var t = e.touches[0];
+      if (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) clear();
+    }, { passive: true });
+    c.addEventListener("touchend", function (e) {
+      clear();
+      if (fired) { fired = false; e.preventDefault(); }
+    });
+    c.addEventListener("touchcancel", clear, { passive: true });
+  })();
   document.getElementById("btn-drop-cancel").addEventListener("click", cancelDrop);
   map.on("click", function (e) {
     if (!dropMode) return;
@@ -376,8 +456,27 @@
           popupAnchor: [0, -38]
         }),
         zIndexOffset: 900,
-        title: t.label + ": " + p.name
+        draggable: p.type !== "address",
+        autoPan: true,
+        title: t.label + ": " + p.name + (p.type !== "address" ? " (drag to move)" : "")
       }).bindPopup(popupHtml(p));
+      if (p.type !== "address") {
+        (function (place, marker) {
+          marker.on("dragend", function () {
+            var ll = marker.getLatLng();
+            place.lat = ll.lat; place.lon = ll.lng;
+            place.address = "";
+            save();
+            marker.setPopupContent(popupHtml(place));
+            renderList();
+            var scan = APP.pointScan();
+            if (scan && scan.id === place.id) {
+              scan.lat = ll.lat; scan.lon = ll.lng;
+              APP.refreshPanelHead();
+            }
+          });
+        })(p, mk);
+      }
       mk.addTo(layer);
       markers[p.id] = mk;
     });
