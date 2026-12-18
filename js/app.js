@@ -13,8 +13,90 @@
     search: "",
     selectedId: null,
     loading: false,
-    error: null
+    error: null,
+    /* Area scan centered on a user-added address/pin/trailhead (used when no GPX is loaded,
+       or when the user clicks "Scan area here" on one of their places). */
+    pointScan: null,
+    scanSeq: 0,
+    osmPlaces: [],
+    radioPlaces: [],
+    radioSeq: 0
   };
+
+  /* ---------- Ham & NOAA Radio (within 50 mi of the route, scanned address, and user places) ---------- */
+  function userPlacesList() {
+    return window.TK_USER_PLACES ? window.TK_USER_PLACES.list() : [];
+  }
+  function radioRefs() {
+    var refs = [];
+    if (state.gpx && state.gpx.sampledPoints) {
+      state.gpx.sampledPoints.forEach(function (p) { refs.push({ lat: p.lat, lon: p.lon, label: "route" }); });
+    }
+    if (state.pointScan && !state.gpx) refs.push({ lat: state.pointScan.lat, lon: state.pointScan.lon, label: state.pointScan.name });
+    userPlacesList().forEach(function (p) { refs.push({ lat: p.lat, lon: p.lon, label: p.name }); });
+    return refs;
+  }
+  function pinsOnlyMode() {
+    return !currentScanSource() && userPlacesList().length > 0;
+  }
+  function combinePlaces() {
+    state.places = state.osmPlaces.concat(state.radioPlaces);
+  }
+  function refreshRadio() {
+    if (!window.TK_RADIO) return;
+    var refs = radioRefs();
+    var seq = ++state.radioSeq;
+    if (!refs.length) {
+      state.radioPlaces = [];
+      combinePlaces();
+      if (!state.loading) {
+        drawPlaceOverlays();
+        renderOverlayTiles();
+        renderFilterPills();
+        renderPlaceList();
+      }
+      return;
+    }
+    window.TK_RADIO.findNearby(refs).then(function (items) {
+      if (seq !== state.radioSeq) return;
+      state.radioPlaces = items;
+      combinePlaces();
+      if (pinsOnlyMode()) showRadioOnlyWorkspace();
+      drawPlaceOverlays();
+      renderOverlayTiles();
+      renderFilterPills();
+      renderPlaceList();
+    }).catch(function (err) {
+      if (seq !== state.radioSeq) return;
+      console.warn("Radio data unavailable:", err);
+    });
+  }
+  function showRadioOnlyWorkspace() {
+    welcomeCard.hidden = true;
+    overlayBar.hidden = false;
+    areaPanel.hidden = false;
+    mobileDrawerBtn.hidden = false;
+    var kicker = document.getElementById("route-kicker");
+    kicker.textContent = "Your pins & places";
+    routeNameEl.textContent = "Ham & NOAA radio within 50 mi";
+    routeStatsEl.innerHTML = '<div class="stat-chip"><b>' + userPlacesList().length + '</b><span>saved place' + (userPlacesList().length === 1 ? '' : 's') + '</span></div>';
+    document.getElementById("btn-clear-route").hidden = true;
+    var sortEl = document.querySelector(".list-sort");
+    if (sortEl) sortEl.textContent = "Sorted by distance";
+    setTimeout(function () { map.invalidateSize(); }, 30);
+  }
+
+  function scanIsPoint() { return !!state.pointScan && (!state.gpx || state.pointScan.override); }
+  function pointSource(p) {
+    return {
+      bounds: { south: p.lat - 0.01, north: p.lat + 0.01, west: p.lon - 0.012, east: p.lon + 0.012 },
+      sampledPoints: [{ lat: p.lat, lon: p.lon }]
+    };
+  }
+  function currentScanSource() {
+    if (scanIsPoint()) return pointSource(state.pointScan);
+    return state.gpx;
+  }
 
   CATEGORIES.forEach(function (c) { state.activeOverlays[c.id] = true; });
 
@@ -95,7 +177,7 @@
   }
 
   function formatDist(mi) {
-    if (mi < 0.1) return "On route";
+    if (mi < 0.1) return scanIsPoint() ? "At center" : "On route";
     if (mi < 10) return mi.toFixed(1) + " mi";
     return Math.round(mi) + " mi";
   }
@@ -187,6 +269,10 @@
   }
 
   function fitToRoute() {
+    if (scanIsPoint() && !state.gpx) {
+      map.setView([state.pointScan.lat, state.pointScan.lon], 12);
+      return;
+    }
     if (!state.gpx) return;
     var b = state.gpx.bounds;
     var bounds = L.latLngBounds([b.south, b.west], [b.north, b.east]);
@@ -271,15 +357,28 @@
     });
   }
 
+  function radioDistText(p) {
+    var d = p.distanceMi < 10 ? p.distanceMi.toFixed(1) : String(Math.round(p.distanceMi));
+    var near = p.nearestLabel && p.nearestLabel !== "route" ? p.nearestLabel : (p.nearestLabel === "route" ? "route" : "your places");
+    return d + " mi from " + near;
+  }
+
   function makePopupHtml(p) {
     var cat = CAT_MAP[p.category];
     var parts = [];
-    parts.push('<div class="pop-cat" style="color:' + cat.color + '">' + esc(cat.label) + ' &middot; ' + esc(p.subtype) + '</div>');
+    parts.push('<div class="pop-cat" style="color:' + (p.category === "radio" ? RADIO_COLORS[p.radioKind] : cat.color) + '">' + (p.subtype === "Trailhead" ? "&#9650; Trailhead &middot; " : "") + (p.category === "radio" ? esc(p.subtype) : esc(cat.label) + (p.subtype === "Trailhead" ? "" : ' &middot; ' + esc(p.subtype))) + '</div>');
     parts.push('<div class="pop-title">' + esc(p.name) + '</div>');
-    parts.push('<div class="pop-sub">' + esc(formatDist(p.distanceMi)) + ' from route</div>');
+    if (p.category === "radio") {
+      parts.push('<div class="pop-sub">' + esc(radioDistText(p)) + '</div>');
+      parts.push('<div class="radio-rows">' + p.radioRows.map(function (r) { return '<div><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'; }).join("") + '</div>');
+    } else {
+    parts.push('<div class="pop-sub">' + esc(formatDist(p.distanceMi)) + (scanIsPoint() ? ' from center' : ' from route') + '</div>');
+    }
     if (p.hours) parts.push('<div class="pop-sub"><b>Hours:</b> ' + esc(p.hours) + '</div>');
-    if (p.address) parts.push('<div class="pop-sub">' + esc(p.address) + '</div>');
-    if (p.details.length) parts.push('<div class="pop-sub">' + esc(p.details.join(" · ")) + '</div>');
+    if (p.category !== "radio") {
+      if (p.address) parts.push('<div class="pop-sub">' + esc(p.address) + '</div>');
+      if (p.details.length) parts.push('<div class="pop-sub">' + esc(p.details.join(" · ")) + '</div>');
+    }
     var links = [
       '<a href="' + googleMapsUrl(p.lat, p.lon) + '" target="_blank" rel="noopener">Google Maps</a>',
       '<a href="' + appleMapsUrl(p.lat, p.lon, p.name) + '" target="_blank" rel="noopener">Apple Maps</a>'
@@ -289,6 +388,13 @@
     parts.push('<div class="pop-links">' + links.join("") + '</div>');
     return parts.join("");
   }
+
+  var RADIO_COLORS = { noaa: "#0e7490", ham: "#4338ca", gmrs: "#a16207" };
+  var RADIO_ICONS = {
+    noaa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3z"/><path d="M3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>',
+    ham: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V10"/><circle cx="12" cy="8" r="1.8"/><path d="M8.8 4.8a4.5 4.5 0 0 0 0 6.4"/><path d="M15.2 4.8a4.5 4.5 0 0 1 0 6.4"/></svg>',
+    gmrs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="8" width="10" height="13" rx="2"/><path d="M12 8V3"/><path d="M10 12h4"/></svg>'
+  };
 
   function drawPlaceOverlays() {
     CATEGORIES.forEach(function (c) { overlayGroups[c.id].clearLayers(); });
@@ -319,7 +425,7 @@
       var marker = L.marker([p.lat, p.lon], {
         icon: L.divIcon({
           className: "",
-          html: '<div class="tk-pin" style="--cat-color:' + cat.color + '">' + cat.icon + '</div>',
+          html: '<div class="tk-pin' + (p.category === "radio" ? " radio-" + p.radioKind : "") + '" style="--cat-color:' + (p.category === "radio" ? RADIO_COLORS[p.radioKind] : cat.color) + '">' + (p.category === "radio" ? RADIO_ICONS[p.radioKind] : cat.icon) + '</div>',
           iconSize: [28, 28],
           iconAnchor: [14, 14]
         })
@@ -368,7 +474,7 @@
       if (state.listFilter !== "all" && p.category !== state.listFilter) return false;
       if (state.listFilter === "all" && !state.activeOverlays[p.category]) return false;
       if (q) {
-        var hay = (p.name + " " + p.subtype + " " + p.address + " " + p.details.join(" ")).toLowerCase();
+        var hay = (p.name + " " + p.subtype + " " + p.address + " " + p.details.join(" ") + " " + (p.radioRows || []).map(function (r) { return r[1]; }).join(" ")).toLowerCase();
         if (hay.indexOf(q) < 0) return false;
       }
       return true;
@@ -400,12 +506,18 @@
       li.style.setProperty("--cat-bg", cat.bg);
 
       var metaLines = [];
+      var tagsHtml;
+      if (p.category === "radio") {
+        tagsHtml = '<div class="radio-rows">' + p.radioRows.map(function (r) { return '<div><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'; }).join("") +
+          '<div><span>Distance</span><b>' + esc(radioDistText(p)) + '</b></div></div>';
+      } else {
       if (p.hours) metaLines.push("<div>Hours: " + esc(p.hours) + "</div>");
       if (p.address) metaLines.push("<div>" + esc(p.address) + "</div>");
 
-      var tagsHtml = p.details.length
+      tagsHtml = p.details.length
         ? '<div class="pc-tags">' + p.details.map(function (d) { return '<span class="pc-tag">' + esc(d) + '</span>'; }).join("") + '</div>'
         : "";
+      }
 
       var links = [
         '<a href="' + googleMapsUrl(p.lat, p.lon) + '" target="_blank" rel="noopener">Google Maps</a>',
@@ -416,8 +528,8 @@
 
       li.innerHTML =
         '<div class="pc-top">' +
-          '<span class="pc-badge">' + esc(cat.shortLabel) + ' &middot; ' + esc(p.subtype) + '</span>' +
-          '<span class="pc-dist">' + esc(formatDist(p.distanceMi)) + '</span>' +
+          '<span class="pc-badge' + (p.subtype === "Trailhead" ? " trailhead" : "") + (p.category === "radio" ? " radio-" + p.radioKind : "") + '">' + (p.subtype === "Trailhead" ? "&#9650; Trailhead" : p.category === "radio" ? esc(p.subtype) : esc(cat.shortLabel) + ' &middot; ' + esc(p.subtype)) + '</span>' +
+          '<span class="pc-dist">' + esc(p.category === "radio" ? (p.distanceMi < 10 ? p.distanceMi.toFixed(1) : String(Math.round(p.distanceMi))) + " mi" : formatDist(p.distanceMi)) + '</span>' +
         '</div>' +
         '<h3 class="pc-name">' + esc(p.name) + '</h3>' +
         (metaLines.length ? '<div class="pc-meta">' + metaLines.join("") + '</div>' : "") +
@@ -491,23 +603,27 @@
   }
 
   function fetchOverlaysForCurrentGPX() {
-    if (!state.gpx) return;
+    var source = currentScanSource();
+    if (!source) return;
+    var seq = ++state.scanSeq;
     state.loading = true;
     state.error = null;
-    state.places = [];
+    state.osmPlaces = [];
+    combinePlaces();
     state.selectedId = null;
+    refreshRadio();
 
     setStatus("loading", "<span>Loading camp sites, trails, fuel, food, emergency &amp; must-see sites&hellip;</span>");
     renderOverlayTiles();
     renderFilterPills();
     renderPlaceList();
 
-    var currentGpx = state.gpx;
-    window.TK_OVERLAYS.fetchForGPX(currentGpx)
+    window.TK_OVERLAYS.fetchForGPX(source)
       .then(function (result) {
-        if (state.gpx !== currentGpx) return;
+        if (seq !== state.scanSeq) return;
         state.loading = false;
-        state.places = result.places;
+        state.osmPlaces = result.places;
+        combinePlaces();
         if (result.bbox.clipped) {
           setStatus("", "<span>Showing area highlights around the route center (long route capped for speed).</span>");
         } else {
@@ -519,7 +635,7 @@
         renderPlaceList();
       })
       .catch(function (err) {
-        if (state.gpx !== currentGpx) return;
+        if (seq !== state.scanSeq) return;
         state.loading = false;
         state.error = (err && err.message) || "Could not load area overlays.";
         setStatus(
@@ -537,6 +653,8 @@
     try {
       var parsed = window.TK_GPX.parse(xmlText, fileName);
       state.gpx = parsed;
+      if (state.pointScan) state.pointScan.override = false;
+      updatePanelHead();
       state.listFilter = "all";
       state.search = "";
       searchInput.value = "";
@@ -590,23 +708,131 @@
       });
   }
 
+  function setWorkspaceVisible(on) {
+    welcomeCard.hidden = on;
+    overlayBar.hidden = !on;
+    areaPanel.hidden = !on;
+    mobileDrawerBtn.hidden = !on;
+    if (!on) areaPanel.classList.remove("open");
+    setTimeout(function () { map.invalidateSize(); }, 30);
+  }
+
+  function updatePanelHead() {
+    var kicker = document.getElementById("route-kicker");
+    var fitBtn = document.getElementById("btn-fit-route");
+    var clearBtn = document.getElementById("btn-clear-route");
+    var sortEl = document.querySelector(".list-sort");
+    if (state.gpx && scanIsPoint()) {
+      kicker.textContent = "Area around " + (state.pointScan.typeLabel || "your place") + " (GPX kept on map)";
+      routeNameEl.textContent = state.pointScan.name;
+      fitBtn.title = fitBtn.ariaLabel = "Zoom to route";
+      clearBtn.title = clearBtn.ariaLabel = "Clear GPX";
+      clearBtn.hidden = false;
+    } else if (state.gpx) {
+      kicker.textContent = "GPX Route";
+      routeNameEl.textContent = state.gpx.name;
+      fitBtn.title = fitBtn.ariaLabel = "Zoom to route";
+      clearBtn.title = clearBtn.ariaLabel = "Clear GPX";
+      clearBtn.hidden = false;
+    } else if (state.pointScan) {
+      kicker.textContent = "Area around " + (state.pointScan.typeLabel || "your place");
+      routeNameEl.textContent = state.pointScan.name;
+      routeStatsEl.innerHTML = '<div class="stat-chip"><b>' + state.pointScan.lat.toFixed(4) + ", " + state.pointScan.lon.toFixed(4) + '</b><span>center</span></div>';
+      fitBtn.title = fitBtn.ariaLabel = "Zoom to area center";
+      clearBtn.title = clearBtn.ariaLabel = "Clear area scan";
+      clearBtn.hidden = false;
+    }
+    if (sortEl) sortEl.textContent = scanIsPoint() ? "Sorted by distance to center" : "Sorted by distance to route";
+  }
+
   function clearRoute() {
+    var hadGpx = !!state.gpx;
+    gpxLayerGroup.clearLayers();
     state.gpx = null;
+    state.osmPlaces = [];
     state.places = [];
     state.selectedId = null;
     state.loading = false;
-    gpxLayerGroup.clearLayers();
+    state.scanSeq++;
+    if (state.pointScan && !hadGpx) {
+      /* Clearing an address/place area scan (no GPX loaded). */
+      state.pointScan = null;
+    } else if (state.pointScan) {
+      /* Clearing the GPX falls back to the last address/place scan, if there is one. */
+      state.pointScan.override = false;
+      CATEGORIES.forEach(function (c) { overlayGroups[c.id].clearLayers(); });
+      updatePanelHead();
+      setWorkspaceVisible(true);
+      fetchOverlaysForCurrentGPX();
+      map.setView([state.pointScan.lat, state.pointScan.lon], 12);
+      return;
+    }
     CATEGORIES.forEach(function (c) { overlayGroups[c.id].clearLayers(); });
-    welcomeCard.hidden = false;
-    overlayBar.hidden = true;
-    areaPanel.hidden = true;
-    areaPanel.classList.remove("open");
-    mobileDrawerBtn.hidden = true;
+    setWorkspaceVisible(false);
+    document.getElementById("btn-clear-route").hidden = false;
+    if (window.TK_USER_PLACES) window.TK_USER_PLACES.onAreaCleared();
+    combinePlaces();
+    refreshRadio();
     setTimeout(function () {
       map.invalidateSize();
       map.setView([38.5, -106.8], 6);
     }, 30);
   }
+
+  /* Public hooks used by js/user-places.js */
+  window.TK_APP = {
+    map: map,
+    hasGPX: function () { return !!state.gpx; },
+    hasScan: function () { return !!currentScanSource(); },
+    pointScan: function () { return state.pointScan; },
+    scanIsPoint: scanIsPoint,
+    scanAround: function (place, opts) {
+      opts = opts || {};
+      state.pointScan = {
+        id: place.id, lat: place.lat, lon: place.lon, name: place.name,
+        typeLabel: place.typeLabel || "your place",
+        override: !!state.gpx
+      };
+      state.listFilter = "all";
+      CATEGORIES.forEach(function (c) { state.activeOverlays[c.id] = true; });
+      setWorkspaceVisible(true);
+      updatePanelHead();
+      if (opts.fly !== false) map.setView([place.lat, place.lon], Math.max(map.getZoom() > 11 ? map.getZoom() : 12, 12));
+      fetchOverlaysForCurrentGPX();
+    },
+    clearPointScan: function () {
+      state.pointScan = null;
+      if (state.gpx) { updatePanelHead(); fetchOverlaysForCurrentGPX(); return; }
+      clearRoute();
+    },
+    /* Called when the scanned place is removed. */
+    dropPointScanIf: function (id) {
+      if (state.pointScan && state.pointScan.id === id) {
+        state.pointScan = null;
+        if (state.gpx) { updatePanelHead(); fetchOverlaysForCurrentGPX(); }
+        else clearRoute();
+      }
+    },
+    showPanelForPlaces: function () {
+      /* Keep the welcome card, but let the side panel show "Your Pins & Places". */
+      if (!currentScanSource()) {
+        areaPanel.hidden = false;
+        mobileDrawerBtn.hidden = false;
+        setTimeout(function () { map.invalidateSize(); }, 30);
+      }
+    },
+    hidePanelIfIdle: function () {
+      if (pinsOnlyMode()) return;
+      if (!currentScanSource()) {
+        areaPanel.hidden = true;
+        mobileDrawerBtn.hidden = true;
+        areaPanel.classList.remove("open");
+      }
+    },
+    refreshPanelHead: updatePanelHead,
+    refreshRadio: refreshRadio,
+    pinsOnlyMode: pinsOnlyMode
+  };
 
   // Event wiring
   function openFilePicker() {
