@@ -31,8 +31,24 @@
     scanSeq: 0,
     osmPlaces: [],
     radioPlaces: [],
-    radioSeq: 0
+    radioSeq: 0,
+    ohvCatalog: [],
+    ohvPlaces: [],
+    ohvAllById: {},
+    fetchedOsmCats: {},
+    lazyAbort: null
   };
+
+  var OHV_NEARBY_MI = 100;
+  var OSM_CATS = window.TK_OVERLAYS.OSM_CATEGORIES || ["camp", "hiking", "ohv", "fuel", "poi", "emergency", "mustsee"];
+
+  function activeOsmCategories() {
+    return OSM_CATS.filter(function (id) { return !!state.activeOverlays[id]; });
+  }
+
+  function missingActiveOsmCategories() {
+    return activeOsmCategories().filter(function (id) { return !state.fetchedOsmCats[id]; });
+  }
 
   /* ---------- Ham & NOAA Radio (within 50 mi of route, scanned center, live pan center, and user places) ---------- */
   function userPlacesList() {
@@ -55,8 +71,35 @@
   function pinsOnlyMode() {
     return !currentScanSource() && !state.liveMode && userPlacesList().length > 0;
   }
+  function ohvRefs() {
+    var refs = radioRefs();
+    if (!refs.length && map) {
+      var c = map.getCenter();
+      if (c) refs.push({ lat: c.lat, lon: c.lng, label: "map center" });
+    }
+    return refs;
+  }
+
+  function rebuildOhvPlaces() {
+    if (!window.TK_OHV || !state.ohvCatalog.length) {
+      state.ohvPlaces = state.osmPlaces.filter(function (p) { return p.category === "ohv"; });
+      return;
+    }
+    var refs = ohvRefs();
+    var withDist = window.TK_OHV.withDistances(state.ohvCatalog, refs);
+    var liveOsmOhv = state.osmPlaces.filter(function (p) { return p.category === "ohv"; });
+    var merged = window.TK_OHV.dedupMerge(withDist, liveOsmOhv);
+    merged.sort(function (a, b) { return a.distanceMi - b.distanceMi; });
+    state.ohvAllById = {};
+    merged.forEach(function (p) { state.ohvAllById[p.id] = p; });
+    // Nearby list (within 100 mi of active center/route/pins) for the side panel
+    state.ohvPlaces = merged.filter(function (p) { return p.distanceMi <= OHV_NEARBY_MI; });
+  }
+
   function combinePlaces() {
-    state.places = state.osmPlaces.concat(state.radioPlaces);
+    rebuildOhvPlaces();
+    var nonOhvOsm = state.osmPlaces.filter(function (p) { return p.category !== "ohv"; });
+    state.places = nonOhvOsm.concat(state.ohvPlaces, state.radioPlaces);
   }
   function refreshRadio() {
     if (!window.TK_RADIO) return;
@@ -163,9 +206,34 @@
   basemaps.street.addTo(map);
 
   var gpxLayerGroup = L.layerGroup().addTo(map);
+  var trailLineGroup = L.layerGroup().addTo(map);
   var overlayGroups = {};
+
+  function createOverlayGroup(cat) {
+    if (typeof L.markerClusterGroup === "function") {
+      return L.markerClusterGroup({
+        chunkedLoading: true,
+        maxClusterRadius: cat.id === "ohv" ? 54 : 46,
+        spiderfyOnMaxZoom: true,
+        showCoverageOnHover: false,
+        disableClusteringAtZoom: 15,
+        iconCreateFunction: function (cluster) {
+          var count = cluster.getChildCount();
+          var cls = "tk-cluster" + (count >= 50 ? " lg" : "");
+          var sz = count >= 50 ? 40 : 34;
+          return L.divIcon({
+            html: '<div class="' + cls + '" style="--cat-color:' + cat.color + '">' + count + '</div>',
+            className: "tk-cluster-wrap",
+            iconSize: [sz, sz]
+          });
+        }
+      }).addTo(map);
+    }
+    return L.layerGroup().addTo(map);
+  }
+
   CATEGORIES.forEach(function (c) {
-    overlayGroups[c.id] = L.layerGroup().addTo(map);
+    overlayGroups[c.id] = createOverlayGroup(c);
   });
 
   // Lookup maps for bidirectional sync
@@ -303,9 +371,19 @@
       website: p.website || "",
       address: p.address || "",
       description: p.description || "",
+      operator: p.operator || "",
+      vehicles: p.vehicles || [],
+      fee: p.fee || "",
+      access: p.access || "",
+      source: p.source || "",
       specs: p.specs || [],
       radioRows: p.radioRows || [],
-      media: p.media || {}
+      media: p.media || {
+        image: p.image || "",
+        wikimedia_commons: p.wikimedia_commons || "",
+        wikipedia: p.wikipedia || "",
+        wikidata: p.wikidata || ""
+      }
     };
   }
 
@@ -497,11 +575,73 @@
     });
   }
 
+  function fetchMissingOsmCategories(catsToFetch) {
+    var missing = (catsToFetch || []).filter(function (id) {
+      return OSM_CATS.indexOf(id) >= 0 && !state.fetchedOsmCats[id];
+    });
+    if (!missing.length) return;
+    var hasSource = currentScanSource() || state.lastLoadedCenter;
+    if (!hasSource) return;
+
+    if (state.lazyAbort) {
+      try { state.lazyAbort.abort(); } catch (e) {}
+    }
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    state.lazyAbort = ctrl;
+    var seq = state.scanSeq;
+    setLivePill("loading", "Loading " + missing.map(function (id) { return (CAT_MAP[id] && CAT_MAP[id].shortLabel) || id; }).join(", ") + "…", false);
+
+    var req;
+    if (state.liveCenter && !currentScanSource()) {
+      req = window.TK_OVERLAYS.fetchForCenter(state.liveCenter.lat, state.liveCenter.lon, {
+        radiusMi: 23,
+        categories: missing,
+        signal: ctrl ? ctrl.signal : undefined
+      });
+    } else if (currentScanSource()) {
+      req = window.TK_OVERLAYS.fetchForGPX(currentScanSource(), {
+        radiusMi: scanIsPoint() ? 23 : 14,
+        categories: missing,
+        signal: ctrl ? ctrl.signal : undefined
+      });
+    } else if (state.lastLoadedCenter) {
+      req = window.TK_OVERLAYS.fetchForCenter(state.lastLoadedCenter.lat, state.lastLoadedCenter.lon, {
+        radiusMi: 23,
+        categories: missing,
+        signal: ctrl ? ctrl.signal : undefined
+      });
+    } else {
+      return;
+    }
+
+    req.then(function (result) {
+      if (seq !== state.scanSeq) return;
+      missing.forEach(function (c) { state.fetchedOsmCats[c] = true; });
+      // Replace any old entries for these categories and append fresh ones
+      var freshSet = {};
+      missing.forEach(function (c) { freshSet[c] = true; });
+      state.osmPlaces = state.osmPlaces.filter(function (p) { return !freshSet[p.category]; }).concat(result.places);
+      combinePlaces();
+      setLivePill("live", "Live · updates past 20 mi", false);
+      drawPlaceOverlays();
+      renderOverlayTiles();
+      renderFilterPills();
+      renderPlaceList();
+    }).catch(function (err) {
+      if (window.TK_OVERLAYS.isAbortError(err) || seq !== state.scanSeq) return;
+      setLivePill("live", "Live · updates past 20 mi", false);
+      console.warn("Lazy overlay load failed:", err);
+    });
+  }
+
   function toggleOverlay(catId) {
     state.activeOverlays[catId] = !state.activeOverlays[catId];
     syncOverlayLayers();
     renderOverlayTiles();
     renderPlaceList();
+    if (state.activeOverlays[catId] && !state.loading) {
+      fetchMissingOsmCategories([catId]);
+    }
   }
 
   function setAllOverlays(on) {
@@ -509,6 +649,9 @@
     syncOverlayLayers();
     renderOverlayTiles();
     renderPlaceList();
+    if (on && !state.loading) {
+      fetchMissingOsmCategories(missingActiveOsmCategories());
+    }
   }
 
   function syncOverlayLayers() {
@@ -518,14 +661,43 @@
       if (shouldShow && !map.hasLayer(grp)) grp.addTo(map);
       if (!shouldShow && map.hasLayer(grp)) map.removeLayer(grp);
     });
+    var showTrails = !!state.activeOverlays.hiking;
+    if (showTrails && !map.hasLayer(trailLineGroup)) trailLineGroup.addTo(map);
+    if (!showTrails && map.hasLayer(trailLineGroup)) map.removeLayer(trailLineGroup);
+  }
+
+  function makeMarkerForPlace(p) {
+    var vis = placeVisual(p);
+    var extraCls = "";
+    if (p.category === "radio") extraCls = " radio-" + p.radioKind;
+    else if (p.category === "poi" && p.poiKind) extraCls = " poi-" + p.poiKind;
+    else if (p.category === "ohv") extraCls = " ohv-pin";
+
+    var marker = L.marker([p.lat, p.lon], {
+      icon: L.divIcon({
+        className: "",
+        html: '<div class="tk-pin' + extraCls + '" style="--cat-color:' + vis.color + '">' + vis.icon + '</div>',
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      }),
+      title: p.name
+    });
+
+    marker.on("click", function () {
+      selectPlace(p.id, false);
+    });
+    return marker;
   }
 
   function drawPlaceOverlays() {
     CATEGORIES.forEach(function (c) { overlayGroups[c.id].clearLayers(); });
+    trailLineGroup.clearLayers();
     markersById = {};
     trailsById = {};
 
+    // Render all non-OHV places in state.places
     state.places.forEach(function (p) {
+      if (p.category === "ohv") return;
       var vis = placeVisual(p);
       var grp = overlayGroups[p.category];
 
@@ -539,32 +711,33 @@
             dashArray: "6 5"
           });
           pl.on("click", function () { selectPlace(p.id, false); });
-          pl.addTo(grp);
+          pl.addTo(trailLineGroup);
           trailLayers.push(pl);
         });
         trailsById[p.id] = trailLayers;
       }
 
-      var extraCls = "";
-      if (p.category === "radio") extraCls = " radio-" + p.radioKind;
-      else if (p.category === "poi" && p.poiKind) extraCls = " poi-" + p.poiKind;
-
-      var marker = L.marker([p.lat, p.lon], {
-        icon: L.divIcon({
-          className: "",
-          html: '<div class="tk-pin' + extraCls + '" style="--cat-color:' + vis.color + '">' + vis.icon + '</div>',
-          iconSize: [28, 28],
-          iconAnchor: [14, 14]
-        }),
-        title: p.name
-      });
-
-      marker.on("click", function () {
-        selectPlace(p.id, false);
-      });
-      marker.addTo(grp);
+      var marker = makeMarkerForPlace(p);
+      grp.addLayer(marker);
       markersById[p.id] = marker;
     });
+
+    // Render ALL nationwide verified OHV parks + merged live OSM OHV parks into clustered OHV layer
+    var ohvIds = Object.keys(state.ohvAllById);
+    if (ohvIds.length) {
+      var ohvMarkers = [];
+      for (var i = 0; i < ohvIds.length; i++) {
+        var op = state.ohvAllById[ohvIds[i]];
+        var om = makeMarkerForPlace(op);
+        markersById[op.id] = om;
+        ohvMarkers.push(om);
+      }
+      if (typeof overlayGroups.ohv.addLayers === "function") {
+        overlayGroups.ohv.addLayers(ohvMarkers);
+      } else {
+        ohvMarkers.forEach(function (m) { overlayGroups.ohv.addLayer(m); });
+      }
+    }
 
     syncOverlayLayers();
   }
@@ -588,6 +761,7 @@
           state.activeOverlays[state.listFilter] = true;
           syncOverlayLayers();
           renderOverlayTiles();
+          if (!state.loading) fetchMissingOsmCategories([state.listFilter]);
         }
         renderFilterPills();
         renderPlaceList();
@@ -595,20 +769,38 @@
     });
   }
 
+  function matchesQuery(p, q) {
+    var hay = (
+      p.name + " " + p.subtype + " " + (p.poiKind || "") + " " + p.address + " " +
+      (p.state || "") + " " + (p.stateName || "") + " " + (p.operator || "") + " " +
+      (p.details || []).join(" ") + " " + (p.radioRows || []).map(function (r) { return r[1]; }).join(" ")
+    ).toLowerCase();
+    return hay.indexOf(q) >= 0;
+  }
+
   function visiblePlaces() {
     var q = state.search.trim().toLowerCase();
-    return state.places.filter(function (p) {
+    var pool = state.places;
+    // When searching (or filtering specifically to OHV with a query), include all nationwide OHV parks
+    if (q && (state.listFilter === "all" || state.listFilter === "ohv") && state.activeOverlays.ohv) {
+      var seen = {};
+      var expanded = [];
+      state.places.forEach(function (p) { seen[p.id] = true; expanded.push(p); });
+      Object.keys(state.ohvAllById).forEach(function (id) {
+        if (!seen[id]) expanded.push(state.ohvAllById[id]);
+      });
+      pool = expanded;
+    }
+    var filtered = pool.filter(function (p) {
       if (state.listFilter !== "all" && p.category !== state.listFilter) return false;
       if (state.listFilter === "all" && !state.activeOverlays[p.category]) return false;
-      if (q) {
-        var hay = (
-          p.name + " " + p.subtype + " " + (p.poiKind || "") + " " + p.address + " " +
-          p.details.join(" ") + " " + (p.radioRows || []).map(function (r) { return r[1]; }).join(" ")
-        ).toLowerCase();
-        if (hay.indexOf(q) < 0) return false;
-      }
+      if (q && !matchesQuery(p, q)) return false;
       return true;
     });
+    if (q) {
+      filtered.sort(function (a, b) { return a.distanceMi - b.distanceMi; });
+    }
+    return filtered;
   }
 
   function renderPlaceList() {
@@ -617,7 +809,7 @@
     listSummaryEl.textContent = list.length + (list.length === 1 ? " place" : " places") + " shown";
     mobileDrawerLabel.textContent = "Area Guide (" + total + ")";
 
-    if (state.loading) {
+    if (state.loading && !list.length) {
       placeListEl.innerHTML = '<li class="place-empty">Scanning the area&hellip;</li>';
       return;
     }
@@ -653,6 +845,7 @@
       if (p.subtype === "Trailhead") badgeCls += " trailhead";
       if (p.category === "radio") badgeCls += " radio-" + p.radioKind;
       if (p.category === "poi" && p.poiKind) badgeCls += " poi-" + p.poiKind;
+      if (p.category === "ohv") badgeCls += " ohv-badge";
 
       var links = [
         '<a href="' + googleMapsUrl(p.lat, p.lon) + '" target="_blank" rel="noopener">Google Maps</a>',
@@ -684,9 +877,11 @@
 
   function selectPlace(id, panMap) {
     state.selectedId = id;
-    var place = null;
-    for (var i = 0; i < state.places.length; i++) {
-      if (state.places[i].id === id) { place = state.places[i]; break; }
+    var place = state.ohvAllById[id] || null;
+    if (!place) {
+      for (var i = 0; i < state.places.length; i++) {
+        if (state.places[i].id === id) { place = state.places[i]; break; }
+      }
     }
     if (!place) return;
 
@@ -712,8 +907,16 @@
         syncOverlayLayers();
         renderOverlayTiles();
       }
-      state.suppressMoveUntil = Date.now() + 800;
-      map.setView([place.lat, place.lon], Math.max(map.getZoom(), 13), { animate: true });
+      state.suppressMoveUntil = Date.now() + 900;
+      var targetMarker = markersById[id];
+      var grp = overlayGroups[place.category];
+      if (targetMarker && grp && typeof grp.zoomToShowLayer === "function" && map.hasLayer(grp)) {
+        grp.zoomToShowLayer(targetMarker, function () {
+          map.setView([place.lat, place.lon], Math.max(map.getZoom(), 12), { animate: true });
+        });
+      } else {
+        map.setView([place.lat, place.lon], Math.max(map.getZoom(), 12), { animate: true });
+      }
       areaPanel.classList.remove("open");
       mobileDrawerBtn.setAttribute("aria-expanded", "false");
     }
@@ -765,12 +968,15 @@
     renderFilterPills();
     renderPlaceList();
 
+    var reqCats = activeOsmCategories();
+    state.fetchedOsmCats = {};
     var radiusMi = scanIsPoint() ? 23 : 14;
-    window.TK_OVERLAYS.fetchForGPX(source, { radiusMi: radiusMi, signal: ctrl ? ctrl.signal : undefined })
+    window.TK_OVERLAYS.fetchForGPX(source, { radiusMi: radiusMi, categories: reqCats, signal: ctrl ? ctrl.signal : undefined })
       .then(function (result) {
         if (seq !== state.scanSeq) return;
         state.loading = false;
         state.osmPlaces = result.places;
+        reqCats.forEach(function (c) { state.fetchedOsmCats[c] = true; });
         state.lastLoadedCenter = { lat: result.bbox.centerLat, lon: result.bbox.centerLon };
         combinePlaces();
         if (result.bbox.clipped) {
@@ -823,11 +1029,14 @@
     renderFilterPills();
     renderPlaceList();
 
-    window.TK_OVERLAYS.fetchForCenter(lat, lon, { radiusMi: 23, signal: ctrl ? ctrl.signal : undefined })
+    var reqCats = activeOsmCategories();
+    state.fetchedOsmCats = {};
+    window.TK_OVERLAYS.fetchForCenter(lat, lon, { radiusMi: 23, categories: reqCats, signal: ctrl ? ctrl.signal : undefined })
       .then(function (result) {
         if (seq !== state.scanSeq) return;
         state.loading = false;
         state.osmPlaces = result.places;
+        reqCats.forEach(function (c) { state.fetchedOsmCats[c] = true; });
         state.lastLoadedCenter = { lat: lat, lon: lon };
         combinePlaces();
         setStatus("", "");
@@ -1198,10 +1407,28 @@
     if (fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
   });
 
+  var searchTimer = null;
   searchInput.addEventListener("input", function () {
-    state.search = searchInput.value;
-    renderPlaceList();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () {
+      state.search = searchInput.value;
+      renderPlaceList();
+    }, 120);
   });
+
+  // Load nationwide verified U.S. OHV & Off-Road Parks immediately so pins are ready at any zoom
+  if (window.TK_OHV) {
+    window.TK_OHV.loadAll().then(function (parks) {
+      state.ohvCatalog = parks;
+      combinePlaces();
+      drawPlaceOverlays();
+      renderOverlayTiles();
+      renderFilterPills();
+      renderPlaceList();
+    }).catch(function (err) {
+      console.warn("OHV parks dataset unavailable:", err);
+    });
+  }
 
   mobileDrawerBtn.addEventListener("click", function () {
     var open = areaPanel.classList.toggle("open");

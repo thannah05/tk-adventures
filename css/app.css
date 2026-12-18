@@ -1006,8 +1006,8 @@ body {
 @media (max-width:760px){.add-control{flex-direction:column;align-items:flex-start}.add-menu{top:calc(100% + 6px)}}
 
 /* 7th overlay tile: Ham & NOAA Radio */
-.overlay-bar{max-width:940px}
-.overlay-tiles{grid-template-columns:repeat(7, minmax(0, 1fr))}
+.overlay-bar{max-width:1060px}
+.overlay-tiles{grid-template-columns:repeat(8, minmax(0, 1fr))}
 .radio-rows{margin-top:6px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12px}
 .radio-rows>div{display:contents}
 .radio-rows span{color:var(--ink-mute)}
@@ -1016,7 +1016,7 @@ body {
 .pc-badge.radio-ham{color:#4338ca;background:#e0e7ff}
 .pc-badge.radio-gmrs{color:#a16207;background:#fef3c7}
 .tk-pin.radio-noaa,.tk-pin.radio-ham,.tk-pin.radio-gmrs{border-radius:8px}
-@media (max-width:960px){.overlay-tiles{grid-template-columns:repeat(4, minmax(0, 1fr))}}
+@media (max-width:1100px){.overlay-tiles{grid-template-columns:repeat(4, minmax(0, 1fr))}}
 @media (max-width:760px){.overlay-tiles{grid-template-columns:repeat(4, minmax(0, 1fr))}}
 
 
@@ -1445,4 +1445,39 @@ body {
     border-radius: 18px;
   }
   .im-hero { height: 156px; }
+}
+
+
+/* ========== 8th Overlay (OHV & Off-Road) + Marker Clustering ========== */
+.tk-cluster {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--cat-color, #9a3412);
+  color: #fff;
+  font: 700 12px/1 var(--font, "Outfit", system-ui, sans-serif);
+  border: 2.5px solid #fff;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.28);
+  transition: transform 0.14s ease;
+}
+.tk-cluster:hover {
+  transform: scale(1.08);
+}
+.tk-cluster.lg {
+  width: 40px;
+  height: 40px;
+  font-size: 13px;
+}
+.tk-cluster-wrap {
+  background: transparent;
+  border: none;
+}
+.pc-badge.ohv-badge {
+  color: #9a3412;
+  background: #ffedd5;
+}
+.tk-pin.ohv-pin {
+  border-radius: 9px;
 }

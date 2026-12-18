@@ -341,8 +341,21 @@
 
   function renderInfoRows(item) {
     var rows = [];
+    if (item.operator) {
+      rows.push({ label: "Agency", html: esc(item.operator) });
+    }
+    if (item.vehicles && item.vehicles.length) {
+      rows.push({ label: "Vehicles", html: esc(item.vehicles.join(" · ")) });
+    }
+    if (item.fee) {
+      var feeTxt = item.fee === "yes" ? "Day-use / entry fee" : item.fee === "no" ? "Free" : item.fee;
+      rows.push({ label: "Fee", html: esc(feeTxt) });
+    }
+    if (item.access && item.access !== "yes" && item.access !== "open") {
+      rows.push({ label: "Access", html: esc(item.access) });
+    }
     if (item.address && item.address !== item.name) {
-      rows.push({ label: "Address", html: esc(item.address) });
+      rows.push({ label: "Location", html: esc(item.address) });
     }
     if (item.hours) {
       rows.push({ label: "Hours", html: esc(item.hours) });
@@ -354,6 +367,9 @@
       rows.push({ label: "Website", html: '<a href="' + esc(item.website) + '" target="_blank" rel="noopener">' + esc(shortUrl(item.website)) + ' &nearr;</a>' });
     }
     rows.push({ label: "Coordinates", html: '<span class="im-mono">' + item.lat.toFixed(5) + ", " + item.lon.toFixed(5) + '</span>' });
+    if (item.source) {
+      rows.push({ label: "Source", html: esc(item.source) });
+    }
     return rows.map(function (r) {
       return '<div class="im-row"><span class="im-row-k">' + esc(r.label) + '</span><span class="im-row-v">' + r.html + '</span></div>';
     }).join("");

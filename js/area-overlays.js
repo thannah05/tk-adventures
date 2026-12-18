@@ -14,7 +14,8 @@
     "https://overpass.private.coffee/api/interpreter"
   ];
 
-  var CACHE_PREFIX = "tk_gpx_area_v2:";
+  var CACHE_PREFIX = "tk_gpx_area_v3:";
+  var OSM_CATEGORIES = ["camp", "hiking", "ohv", "fuel", "poi", "emergency", "mustsee"];
   var preferredEndpoint = null;
 
   var CATEGORIES = [
@@ -33,6 +34,14 @@
       color: "#d97706",
       bg: "#fef3c7",
       icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="M13 7l-3 5 3 3 1 6"/><path d="M10 12l-3 4-2 5"/><path d="M13 9l4 2 2-2"/></svg>'
+    },
+    {
+      id: "ohv",
+      label: "OHV & Off-Road",
+      shortLabel: "OHV",
+      color: "#9a3412",
+      bg: "#ffedd5",
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14l2-5h9l4 3h3v4h-2"/><path d="M7 16h8"/><circle cx="6.5" cy="17" r="2.5"/><circle cx="17.5" cy="17" r="2.5"/><path d="M9 9V6h4l2 3"/></svg>'
     },
     {
       id: "fuel",
@@ -144,9 +153,22 @@
     ].join(",");
   }
 
-  function buildOverpassQuery(b) {
+  function normalizeCategories(cats) {
+    if (!Array.isArray(cats)) return OSM_CATEGORIES.slice();
+    var seen = {};
+    var out = [];
+    cats.forEach(function (c) {
+      if (OSM_CATEGORIES.indexOf(c) >= 0 && !seen[c]) {
+        seen[c] = true;
+        out.push(c);
+      }
+    });
+    out.sort();
+    return out;
+  }
+
+  function buildOverpassQuery(b, cats) {
     var box = b.south.toFixed(5) + "," + b.west.toFixed(5) + "," + b.north.toFixed(5) + "," + b.east.toFixed(5);
-    // Keep named trail polyline geometry to an inner ~10-mile box around center so Overpass stays fast
     var cLat = (b.south + b.north) / 2;
     var cLon = (b.west + b.east) / 2;
     var cosLat = Math.max(0.25, Math.cos((cLat * Math.PI) / 180));
@@ -159,39 +181,50 @@
       (cLon + inLon).toFixed(5)
     ].join(",");
 
-    return [
-      "[out:json][timeout:16];",
-      "(",
-      // 1. Camp sites
-      '  nw["tourism"~"^(camp_site|caravan_site|alpine_hut|wilderness_hut)$"](' + box + ');',
-      // 2. Hiking trailheads
-      '  nw["highway"="trailhead"](' + box + ');',
-      '  node["information"="trailhead"](' + box + ');',
-      // 3. Fuel stops
-      '  nw["amenity"="fuel"](' + box + ');',
-      // 4a. Points of Interest: Restaurants
-      '  nw["amenity"~"^(restaurant|fast_food|cafe|pub|bar|diner|food_court)$"]["name"](' + box + ');',
-      // 4b. Points of Interest: Repair shops
-      '  nw["shop"~"^(car_repair|motorcycle_repair|bicycle_repair|tyres|car_parts|atv)$"](' + box + ');',
-      '  nw["amenity"="car_repair"](' + box + ');',
-      '  nw["craft"~"^(car_repair|mechanic)$"](' + box + ');',
-      '  nw["service:vehicle:repair"="yes"](' + box + ');',
-      // 5. Emergency services
-      '  nw["amenity"~"^(hospital|clinic|police|fire_station|ranger_station)$"](' + box + ');',
-      '  nw["healthcare"~"^(hospital|clinic|urgent_care)$"](' + box + ');',
-      '  nw["emergency"~"^(mountain_rescue|ambulance_station)$"](' + box + ');',
-      // 6. Must-see sites
-      '  nw["tourism"~"^(viewpoint|attraction|museum)$"](' + box + ');',
-      '  nw["waterway"="waterfall"](' + box + ');',
-      '  nw["natural"~"^(hot_spring|arch|cave_entrance)$"](' + box + ');',
-      '  node["natural"="peak"]["name"]["ele"](' + box + ');',
-      '  nw["historic"~"^(monument|memorial|ruins|mine|ghost_town|castle)$"]["name"](' + box + ');',
-      ");",
-      "out center qt;",
-      // 2b. Named hiking trail ways with polyline geometry (inner box)
-      'way["highway"~"^(path|footway)$"]["name"](' + innerBox + ');',
-      "out geom qt 30;"
-    ].join("\n");
+    var has = {};
+    cats.forEach(function (c) { has[c] = true; });
+
+    var clauses = [];
+    if (has.camp) {
+      clauses.push('  nw["tourism"~"^(camp_site|caravan_site|alpine_hut|wilderness_hut)$"](' + box + ');');
+    }
+    if (has.hiking) {
+      clauses.push('  nw["highway"="trailhead"](' + box + ');');
+      clauses.push('  node["information"="trailhead"](' + box + ');');
+    }
+    if (has.ohv) {
+      clauses.push('  nw["leisure"="offroad_park"](' + box + ');');
+      clauses.push('  nw["sport"~"^(motocross|atv|4x4|offroad|off_road)$"]["name"](' + box + ');');
+    }
+    if (has.fuel) {
+      clauses.push('  nw["amenity"="fuel"](' + box + ');');
+    }
+    if (has.poi) {
+      clauses.push('  nw["amenity"~"^(restaurant|fast_food|cafe|pub|bar|diner|food_court)$"]["name"](' + box + ');');
+      clauses.push('  nw["shop"~"^(car_repair|motorcycle_repair|bicycle_repair|tyres|car_parts|atv)$"](' + box + ');');
+      clauses.push('  nw["amenity"="car_repair"](' + box + ');');
+      clauses.push('  nw["craft"~"^(car_repair|mechanic)$"](' + box + ');');
+      clauses.push('  nw["service:vehicle:repair"="yes"](' + box + ');');
+    }
+    if (has.emergency) {
+      clauses.push('  nw["amenity"~"^(hospital|clinic|police|fire_station|ranger_station)$"](' + box + ');');
+      clauses.push('  nw["healthcare"~"^(hospital|clinic|urgent_care)$"](' + box + ');');
+      clauses.push('  nw["emergency"~"^(mountain_rescue|ambulance_station)$"](' + box + ');');
+    }
+    if (has.mustsee) {
+      clauses.push('  nw["tourism"~"^(viewpoint|attraction|museum)$"](' + box + ');');
+      clauses.push('  nw["waterway"="waterfall"](' + box + ');');
+      clauses.push('  nw["natural"~"^(hot_spring|arch|cave_entrance)$"](' + box + ');');
+      clauses.push('  node["natural"="peak"]["name"]["ele"](' + box + ');');
+      clauses.push('  nw["historic"~"^(monument|memorial|ruins|mine|ghost_town|castle)$"]["name"](' + box + ');');
+    }
+
+    var lines = ["[out:json][timeout:14];", "("].concat(clauses, [");", "out center qt 260;"]);
+    if (has.hiking) {
+      lines.push('way["highway"~"^(path|footway)$"]["name"](' + innerBox + ');');
+      lines.push("out geom qt 25;");
+    }
+    return lines.join("\n");
   }
 
   function isAbortError(err) {
@@ -249,6 +282,67 @@
       });
   }
 
+  function raceTwoEndpoints(urlA, urlB, query, timeoutMs, externalSignal) {
+    if (!urlB) {
+      return fetchEndpoint(urlA, query, timeoutMs, externalSignal).then(function (json) {
+        return { json: json, url: urlA };
+      });
+    }
+    return new Promise(function (resolve, reject) {
+      var ctrlA = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var ctrlB = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var settled = false;
+      var failures = 0;
+      var lastErr = null;
+
+      var onExtAbort = function () {
+        if (ctrlA) ctrlA.abort();
+        if (ctrlB) ctrlB.abort();
+      };
+      if (externalSignal) {
+        if (externalSignal.aborted) {
+          var ab = new Error("Request canceled");
+          ab.name = "AbortError";
+          return reject(ab);
+        }
+        externalSignal.addEventListener("abort", onExtAbort, { once: true });
+      }
+
+      function cleanup() {
+        if (externalSignal) externalSignal.removeEventListener("abort", onExtAbort);
+      }
+
+      function runOne(url, myCtrl, otherCtrl) {
+        fetchEndpoint(url, query, timeoutMs, myCtrl ? myCtrl.signal : externalSignal)
+          .then(function (json) {
+            if (settled) return;
+            settled = true;
+            if (otherCtrl) { try { otherCtrl.abort(); } catch (e) {} }
+            cleanup();
+            resolve({ json: json, url: url });
+          })
+          .catch(function (err) {
+            if (settled) return;
+            if (externalSignal && externalSignal.aborted) {
+              settled = true;
+              cleanup();
+              return reject(err);
+            }
+            lastErr = err;
+            failures++;
+            if (failures >= 2) {
+              settled = true;
+              cleanup();
+              reject(lastErr);
+            }
+          });
+      }
+
+      runOne(urlA, ctrlA, ctrlB);
+      runOne(urlB, ctrlB, ctrlA);
+    });
+  }
+
   function fetchWithFallback(query, externalSignal) {
     var urls = ENDPOINTS.slice();
     if (preferredEndpoint) {
@@ -256,7 +350,7 @@
     }
     var idx = 0;
     var lastErr = null;
-    function next() {
+    function nextPair() {
       if (externalSignal && externalSignal.aborted) {
         var ab = new Error("Request canceled");
         ab.name = "AbortError";
@@ -265,17 +359,20 @@
       if (idx >= urls.length) {
         return Promise.reject(lastErr || new Error("All OpenStreetMap Overpass servers are busy. Please retry."));
       }
-      var url = urls[idx++];
-      return fetchEndpoint(url, query, 20000, externalSignal).then(function (json) {
-        preferredEndpoint = url;
-        return json;
-      }).catch(function (err) {
-        if (externalSignal && externalSignal.aborted) throw err;
-        lastErr = err;
-        return next();
-      });
+      var urlA = urls[idx++];
+      var urlB = idx < urls.length ? urls[idx++] : null;
+      return raceTwoEndpoints(urlA, urlB, query, 16000, externalSignal)
+        .then(function (win) {
+          preferredEndpoint = win.url;
+          return win.json;
+        })
+        .catch(function (err) {
+          if (externalSignal && externalSignal.aborted) throw err;
+          lastErr = err;
+          return nextPair();
+        });
     }
-    return next();
+    return nextPair();
   }
 
   function titleCase(str) {
@@ -313,6 +410,17 @@
       else if (t.shop === "atv") rSub = "ATV / Powersports";
       else if (t.craft === "mechanic") rSub = "Mechanic";
       return { category: "poi", poiKind: "repair", subtype: rSub };
+    }
+
+    // 2c. Live OHV / Off-Road Parks
+    if (
+      t.leisure === "offroad_park" ||
+      (/^(motocross|atv|4x4|offroad|off_road)$/.test((t.sport || "").toLowerCase()) && t.name)
+    ) {
+      var oSub = (t.sport || "").toLowerCase() === "motocross" ? "Motocross Park"
+        : (t.sport || "").toLowerCase() === "atv" ? "ATV / UTV Park"
+        : "Off-Road Park";
+      return { category: "ohv", subtype: oSub };
     }
 
     // 3. Fuel stops
@@ -605,8 +713,14 @@
 
   function fetchForSource(source, opts) {
     opts = opts || {};
+    var cats = normalizeCategories(opts.categories);
     var bbox = computeSearchBbox(source.bounds, opts.radiusMi);
-    var cacheKey = CACHE_PREFIX + bboxKey(bbox);
+    if (!cats.length) {
+      return Promise.resolve({ places: [], bbox: bbox, categories: [], fromCache: true });
+    }
+    var catSet = {};
+    cats.forEach(function (c) { catSet[c] = true; });
+    var cacheKey = CACHE_PREFIX + bboxKey(bbox) + "|" + cats.join(",");
 
     try {
       var cached = sessionStorage.getItem(cacheKey);
@@ -614,22 +728,24 @@
         var parsed = JSON.parse(cached);
         if (parsed && Array.isArray(parsed.elements)) {
           return Promise.resolve({
-            places: processElements(parsed.elements, source.sampledPoints),
+            places: processElements(parsed.elements, source.sampledPoints).filter(function (p) { return !!catSet[p.category]; }),
             bbox: bbox,
+            categories: cats,
             fromCache: true
           });
         }
       }
     } catch (e) { /* ignore storage errors */ }
 
-    var query = buildOverpassQuery(bbox);
+    var query = buildOverpassQuery(bbox, cats);
     return fetchWithFallback(query, opts.signal).then(function (json) {
       try {
         sessionStorage.setItem(cacheKey, JSON.stringify({ elements: json.elements, at: Date.now() }));
       } catch (e) { /* quota exceeded is fine */ }
       return {
-        places: processElements(json.elements, source.sampledPoints),
+        places: processElements(json.elements, source.sampledPoints).filter(function (p) { return !!catSet[p.category]; }),
         bbox: bbox,
+        categories: cats,
         fromCache: false
       };
     });
@@ -637,7 +753,7 @@
 
   function fetchAreaOverlays(gpxData, opts) {
     opts = opts || {};
-    return fetchForSource(gpxData, { radiusMi: opts.radiusMi || 14, signal: opts.signal });
+    return fetchForSource(gpxData, { radiusMi: opts.radiusMi || 14, signal: opts.signal, categories: opts.categories });
   }
 
   function fetchForCenter(lat, lon, opts) {
@@ -647,12 +763,13 @@
       sampledPoints: [{ lat: lat, lon: lon }]
     };
     // Generous ~26-mile radius so moving within a 20-mile buffer uses loaded data smoothly
-    return fetchForSource(source, { radiusMi: opts.radiusMi || 23, signal: opts.signal });
+    return fetchForSource(source, { radiusMi: opts.radiusMi || 23, signal: opts.signal, categories: opts.categories });
   }
 
   window.TK_OVERLAYS = {
     CATEGORIES: CATEGORIES,
     CAT_MAP: CAT_MAP,
+    OSM_CATEGORIES: OSM_CATEGORIES,
     POI_SUB: POI_SUB,
     isAbortError: isAbortError,
     fetchForGPX: fetchAreaOverlays,
