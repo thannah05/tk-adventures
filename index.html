@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TK Adventure Co. — GPX Area Map</title>
-  <meta name="description" content="Upload a GPX file to see everything you need in the area: camp sites, hiking trails, fuel stops, food stops, emergency services, and must-see sites." />
-  <meta property="og:title" content="TK Adventure Co. — GPX Area Map" />
-  <meta property="og:description" content="Upload a GPX route and explore camp sites, hiking trails, fuel, food, emergency services, and must-see sites in the area." />
+  <title>TK Adventure Co. — Interactive GPX &amp; Area Map</title>
+  <meta name="description" content="Explore the interactive area map or upload a GPX file to see camp sites, hiking trails, fuel stops, restaurants &amp; repair shops, emergency services, must-see sites, and Ham &amp; NOAA radio." />
+  <meta property="og:title" content="TK Adventure Co. — Interactive GPX &amp; Area Map" />
+  <meta property="og:description" content="Pan the live map or upload a GPX route to explore camp sites, hiking trails, fuel, restaurants, repair shops, emergency services, must-see sites, and Ham &amp; NOAA radio." />
   <meta property="og:image" content="assets/og-tk-adventure-co.jpg" />
   <link rel="icon" href="assets/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
@@ -74,7 +74,14 @@
         <button type="button" class="bm-btn" data-basemap="satellite" aria-pressed="false">Satellite</button>
       </div>
 
-      <!-- Prominent 6-category Overlay Tile Bar (shown once a GPX is loaded) -->
+      <!-- Compact Live Map Status Pill -->
+      <div class="live-pill" id="live-pill" hidden role="status" aria-live="polite">
+        <span class="live-dot" id="live-pill-dot" aria-hidden="true"></span>
+        <span class="live-pill-text" id="live-pill-text">Live &middot; updates past 20 mi</span>
+        <button type="button" class="live-pill-retry" id="live-pill-retry" hidden>Retry</button>
+      </div>
+
+      <!-- Prominent 7-category Overlay Tile Bar -->
       <div class="overlay-bar" id="overlay-bar" hidden>
         <div class="overlay-bar-head">
           <span class="overlay-bar-title">Area Overlays</span>
@@ -87,17 +94,19 @@
         <div class="overlay-tiles" id="overlay-tiles" role="group" aria-label="Area overlay layers"></div>
       </div>
 
-      <!-- Welcome drag-and-drop card (shown before a GPX is loaded) -->
+      <!-- Welcome drag-and-drop card (non-blocking: pan/zoom the map right around it or click Explore Live Map) -->
       <div class="welcome-backdrop" id="welcome-card">
         <div class="welcome-card" id="welcome-dropzone">
+          <button type="button" class="welcome-close" id="btn-close-welcome" aria-label="Dismiss welcome card and explore map">&times;</button>
           <div class="welcome-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           </div>
-          <h1>Drop a GPX file to map the area</h1>
-          <p class="welcome-sub">See your route and everything you need nearby in one place.</p>
+          <h1>Drop a GPX file or pan the live map</h1>
+          <p class="welcome-sub">See your route and everything nearby — pan past 20 miles to auto-update.</p>
           <div class="welcome-actions">
             <button type="button" class="btn gold" id="btn-upload-welcome">Choose GPX File</button>
-            <button type="button" class="btn alt" id="btn-sample-welcome">Try Sample GPX (Alpine Loop)</button>
+            <button type="button" class="btn alt" id="btn-sample-welcome">Sample GPX</button>
+            <button type="button" class="btn alt" id="btn-explore-welcome">Explore Live Map</button>
           </div>
           <div class="welcome-or"><span>or start from a place</span></div>
           <div class="add-quick" role="group" aria-label="Add to map">
@@ -109,12 +118,12 @@
             <span class="wcat" style="--c:#15803d">Camp sites</span>
             <span class="wcat" style="--c:#d97706">Hiking trails</span>
             <span class="wcat" style="--c:#2563eb">Fuel stops</span>
-            <span class="wcat" style="--c:#ea580c">Food stops</span>
+            <span class="wcat" style="--c:#ea580c">Points of Interest</span>
             <span class="wcat" style="--c:#dc2626">Emergency services</span>
             <span class="wcat" style="--c:#7c3aed">Must-see sites</span>
             <span class="wcat" style="--c:#0e7490">Ham &amp; NOAA radio</span>
           </div>
-          <p class="welcome-note">Runs 100% in your browser &middot; Supports tracks, routes, and waypoints</p>
+          <p class="welcome-note">Runs 100% in your browser &middot; Click any map marker for photos &amp; details</p>
         </div>
       </div>
 
@@ -162,14 +171,14 @@
       <div class="panel-controls">
         <div class="search-wrap">
           <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="search" id="place-search" placeholder="Search places, trails, fuel, food..." aria-label="Search area places" />
+          <input type="search" id="place-search" placeholder="Search places, restaurants, repair, trails, radio..." aria-label="Search area places" />
         </div>
         <div class="filter-pills" id="filter-pills" role="tablist" aria-label="Filter by category"></div>
       </div>
 
       <div class="panel-list-head">
         <span id="list-summary">Everything in the area</span>
-        <span class="list-sort">Sorted by distance to route</span>
+        <span class="list-sort">Sorted by distance</span>
       </div>
 
       <ul class="place-list" id="place-list"></ul>
@@ -195,9 +204,8 @@
   <script src="js/gpx-parser.js"></script>
   <script src="js/area-overlays.js"></script>
   <script src="js/radio.js"></script>
+  <script src="js/item-modal.js"></script>
   <script src="js/app.js"></script>
   <script src="js/user-places.js"></script>
-
-  <!-- Add / edit place dialog -->
 </body>
 </html>

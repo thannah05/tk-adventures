@@ -172,7 +172,7 @@
   function openSearchDialog(type, preset) {
     var t = TYPES[type];
     var intro = type === "address"
-      ? (APP.hasGPX() ? "Adds an address marker. Your GPX overlays stay as they are; use “Scan area here” to switch." : "Drops an address marker and loads all 6 area overlays around it.")
+      ? (APP.hasGPX() ? "Adds an address marker. Your GPX overlays stay as they are; use “Scan area here” to switch." : "Drops an address marker and loads all area overlays around it.")
       : "Type an address, town, landmark, or “lat, lng” coordinates.";
     openDialog(
       head(type === "address" ? "Add an address" : "Add a " + t.label.toLowerCase() + " by location", intro) +
@@ -295,7 +295,7 @@
       if (editingId && existing) {
         existing.name = name; existing.note = note;
         save(); drawMarkers(); renderList();
-        var mk = markers[editingId]; if (mk) mk.openPopup();
+        openPlaceModal(existing);
       } else {
         addPlace({ type: curType, name: name, note: note, address: info.address || "", lat: info.lat, lon: info.lon }, { fly: false, open: true });
       }
@@ -395,11 +395,10 @@
     if (p.type === "address" && !APP.hasGPX()) {
       scanHere(p);
     } else if (opts.open !== false || p.type === "address") {
-      var mk = markers[p.id];
-      if (mk) mk.openPopup();
+      openPlaceModal(p);
     }
     if (p.type === "address" && APP.hasGPX()) {
-      var m2 = markers[p.id]; if (m2) m2.openPopup();
+      openPlaceModal(p);
     }
   }
 
@@ -444,6 +443,35 @@
     return html;
   }
 
+  function openPlaceModal(p) {
+    if (!APP.openUserPlaceModal) return;
+    var t = TYPES[p.type];
+    var scan = APP.pointScan();
+    var isCenter = !!(scan && scan.id === p.id && APP.scanIsPoint());
+    var bgMap = { address: "#ccfbf1", pin: "#fee2e2", trailhead: "#fef3c7" };
+    APP.openUserPlaceModal({
+      id: "user:" + p.id,
+      userPlaceId: p.id,
+      userPlaceType: p.type,
+      isUserPlace: true,
+      isScanCenter: isCenter,
+      name: p.name,
+      category: p.type === "trailhead" ? "hiking" : "mustsee",
+      subtype: "Your " + t.label,
+      badgeText: "Your " + t.label,
+      accentColor: t.color,
+      accentBg: bgMap[p.type] || "#f1f5f9",
+      accentIcon: t.icon,
+      lat: p.lat,
+      lon: p.lon,
+      address: p.address || "",
+      note: p.note || "",
+      description: p.note || "",
+      specs: [],
+      media: {}
+    });
+  }
+
   function drawMarkers() {
     layer.clearLayers();
     markers = {};
@@ -461,7 +489,10 @@
         draggable: p.type !== "address",
         autoPan: true,
         title: t.label + ": " + p.name + (p.type !== "address" ? " (drag to move)" : "")
-      }).bindPopup(popupHtml(p));
+      });
+      (function (place) {
+        mk.on("click", function () { openPlaceModal(place); });
+      })(p);
       if (p.type !== "address") {
         (function (place, marker) {
           marker.on("dragend", function () {
@@ -469,7 +500,7 @@
             place.lat = ll.lat; place.lon = ll.lng;
             place.address = "";
             save();
-            marker.setPopupContent(popupHtml(place));
+            if (window.TK_ITEM_MODAL && window.TK_ITEM_MODAL.currentId() === "user:" + place.id) openPlaceModal(place);
             renderList();
             var scan = APP.pointScan();
             if (scan && scan.id === place.id) {
@@ -491,9 +522,9 @@
     var p = find(id);
     if (!p) return;
     var act = b.getAttribute("data-up");
-    if (act === "scan") { map.closePopup(); scanHere(p); }
-    else if (act === "remove") { map.closePopup(); removePlace(id); }
-    else if (act === "edit") { map.closePopup(); openDetailsDialog(p, id); }
+    if (act === "scan") { map.closePopup(); if (APP.closeItemModal) APP.closeItemModal(); scanHere(p); }
+    else if (act === "remove") { map.closePopup(); if (APP.closeItemModal) APP.closeItemModal(); removePlace(id); }
+    else if (act === "edit") { map.closePopup(); if (APP.closeItemModal) APP.closeItemModal(); openDetailsDialog(p, id); }
     else if (act === "focus") { focusPlace(id); }
   });
 
@@ -502,8 +533,7 @@
     if (!p) return;
     document.getElementById("area-panel").classList.remove("open");
     map.setView([p.lat, p.lon], Math.max(map.getZoom(), 13));
-    var mk = markers[id];
-    if (mk) mk.openPopup();
+    openPlaceModal(p);
   }
 
   /* ---------- Side panel list ---------- */
@@ -512,7 +542,7 @@
     if (APP.refreshRadio) setTimeout(APP.refreshRadio, 0);
     if (!places.length) {
       myPlaces.hidden = true;
-      if (!APP.hasScan() && !APP.hasGPX()) {
+      if (!APP.hasScan() && !APP.hasGPX() && !(APP.isLiveMode && APP.isLiveMode())) {
         welcomeCardEl.hidden = false;
         overlayBarEl.hidden = true;
       }
