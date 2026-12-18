@@ -173,3 +173,9 @@ body.acct-open{overflow:hidden}
 .fav-sec h3{display:flex;align-items:center;gap:8px}
 .fav-total{background:var(--t-char,#171717);color:#fff;border-radius:999px;font:600 11px var(--font,inherit);padding:1px 8px}
 .fav-sec .fav-item .btn.danger:hover{border-color:#b91c1c;color:#b91c1c}
+
+/* V2 Phase 3: account-type badge (Research / Club / Master) */
+.acct-type-badge{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;font:700 10.5px var(--font,inherit);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line-strong);background:var(--paper-2);color:var(--ink-soft)}
+.acct-type-badge.acct-type-club{background:var(--sage-soft);color:var(--pine-mid);border-color:var(--pine-mid)}
+.acct-type-badge.acct-type-master{background:var(--t-char,#171717);color:var(--gold-bright,#fff);border-color:var(--t-char,#171717)}
+.acct-type-note{font-size:12px;color:var(--ink-mute);margin:-6px 0 4px}
