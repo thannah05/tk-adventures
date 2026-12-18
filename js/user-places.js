@@ -88,37 +88,93 @@
     return String(display || "").split(",").slice(0, 2).join(",").trim();
   }
 
+  var US_BBOX = "-179.5,18.5,-66.5,71.5";
+
+  function formatPhotonFeature(f) {
+    var p = (f && f.properties) || {};
+    var g = (f && f.geometry && f.geometry.coordinates) || [];
+    var lon = parseFloat(g[0]), lat = parseFloat(g[1]);
+    if (!isFinite(lat) || !isFinite(lon)) return null;
+    if (p.countrycode && String(p.countrycode).toUpperCase() !== "US") return null;
+    var street = [p.housenumber, p.street].filter(Boolean).join(" ").trim();
+    var primary = p.name || street || p.city || p.town || p.village || p.county || p.state || "";
+    var parts = [primary];
+    if (street && street !== primary) parts.push(street);
+    var locality = p.city || p.town || p.village || p.locality || "";
+    if (locality && locality !== primary) parts.push(locality);
+    if (p.state && p.state !== primary) parts.push(p.state);
+    if (p.postcode) parts.push(p.postcode);
+    var display = parts.filter(Boolean).join(", ");
+    if (!display) return null;
+    return { lat: lat, lon: lon, name: primary || shortName(display), display: display };
+  }
+
+  function fetchJsonWithTimeout(url, ms) {
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, ms || 6000);
+    return fetch(url, { headers: { Accept: "application/json" }, signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .finally(function () { clearTimeout(timer); });
+  }
+
+  function geocodePhoton(q) {
+    var c = map ? map.getCenter() : null;
+    var bias = (c && isFinite(c.lat) && isFinite(c.lng))
+      ? "&lat=" + c.lat.toFixed(4) + "&lon=" + c.lng.toFixed(4)
+      : "";
+    var u = "https://photon.komoot.io/api/?q=" + encodeURIComponent(q) +
+      "&limit=6&lang=en&bbox=" + US_BBOX + bias;
+    return fetchJsonWithTimeout(u, 5500).then(function (j) {
+      var feats = (j && Array.isArray(j.features)) ? j.features : [];
+      return feats.map(formatPhotonFeature).filter(Boolean);
+    });
+  }
+
+  function geocodeNominatim(q) {
+    var u = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=0&countrycodes=us&limit=6&q=" + encodeURIComponent(q);
+    return fetchJsonWithTimeout(u, 10000).then(function (arr) {
+      return (arr || []).map(function (x) {
+        return { lat: parseFloat(x.lat), lon: parseFloat(x.lon), name: x.name || shortName(x.display_name), display: x.display_name };
+      }).filter(function (x) { return isFinite(x.lat) && isFinite(x.lon); });
+    });
+  }
+
   function geocode(q) {
     var coords = parseCoords(q);
     if (coords) {
-      var url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&lat=" + coords.lat + "&lon=" + coords.lon;
-      return fetch(url, { headers: { Accept: "application/json" } })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .catch(function () { return null; })
+      var pUrl = "https://photon.komoot.io/reverse?lat=" + coords.lat + "&lon=" + coords.lon + "&lang=en";
+      return fetchJsonWithTimeout(pUrl, 4500)
         .then(function (j) {
-          var label = j && j.display_name ? j.display_name : "";
+          var hit = j && j.features && j.features[0] ? formatPhotonFeature(j.features[0]) : null;
+          if (hit && hit.display) return hit.display;
+          throw new Error("no photon reverse");
+        })
+        .catch(function () {
+          var nUrl = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&lat=" + coords.lat + "&lon=" + coords.lon;
+          return fetchJsonWithTimeout(nUrl, 6000)
+            .then(function (j) { return (j && j.display_name) || ""; })
+            .catch(function () { return ""; });
+        })
+        .then(function (label) {
           return [{ lat: coords.lat, lon: coords.lon, name: fmtCoord(coords.lat, coords.lon), display: label || "Coordinates " + fmtCoord(coords.lat, coords.lon), coords: true }];
         });
     }
-    var u = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=0&limit=5&q=" + encodeURIComponent(q);
-    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 12000);
-    return fetch(u, { headers: { Accept: "application/json" }, signal: ctrl ? ctrl.signal : undefined })
-      .then(function (r) {
-        if (!r.ok) throw new Error("Address search failed (HTTP " + r.status + "). Try again in a moment.");
-        return r.json();
+    return geocodePhoton(q)
+      .then(function (hits) {
+        if (hits && hits.length) return hits;
+        return geocodeNominatim(q);
       })
-      .then(function (arr) {
-        return (arr || []).map(function (x) {
-          return { lat: parseFloat(x.lat), lon: parseFloat(x.lon), name: x.name || shortName(x.display_name), display: x.display_name };
-        }).filter(function (x) { return isFinite(x.lat) && isFinite(x.lon); });
+      .catch(function () {
+        return geocodeNominatim(q);
       })
       .catch(function (e) {
         if (e && e.name === "AbortError") throw new Error("Address search timed out. Check your connection and try again.");
-        if (e && /HTTP/.test(e.message)) throw e;
+        if (e && /HTTP/.test(e.message)) throw new Error("Address search failed (" + e.message + "). Try again in a moment.");
         throw new Error("Could not reach the address search. Check your connection and try again.");
-      })
-      .finally(function () { clearTimeout(timer); });
+      });
   }
 
   /* ---------- Add menu ---------- */
