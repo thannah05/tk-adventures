@@ -36,7 +36,8 @@
     ohvPlaces: [],
     ohvAllById: {},
     fetchedOsmCats: {},
-    lazyAbort: null
+    lazyAbort: null,
+    clubEvents: []
   };
 
   var OHV_NEARBY_MI = 100;
@@ -99,7 +100,8 @@
   function combinePlaces() {
     rebuildOhvPlaces();
     var nonOhvOsm = state.osmPlaces.filter(function (p) { return p.category !== "ohv"; });
-    state.places = nonOhvOsm.concat(state.ohvPlaces, state.radioPlaces);
+    // V2 Phase 5: public club events are nationwide (not tied to the 20-mile scan radius)
+    state.places = nonOhvOsm.concat(state.ohvPlaces, state.radioPlaces, state.clubEvents);
   }
   function refreshRadio() {
     if (!window.TK_RADIO) return;
@@ -315,7 +317,11 @@
   };
 
   function placeVisual(p) {
-    var cat = CAT_MAP[p.category];
+    var cat = CAT_MAP[p.category] || CAT_MAP.mustsee;
+    if (p.category === "club") {
+      var cc = p.clubColor || cat.color;
+      return { color: cc, bg: cat.bg, icon: cat.icon, badge: "Club Event · " + (p.clubName || "Club") };
+    }
     if (p.category === "radio") {
       return {
         color: RADIO_COLORS[p.radioKind] || cat.color,
@@ -390,8 +396,38 @@
         wikimedia_commons: p.wikimedia_commons || "",
         wikipedia: p.wikipedia || "",
         wikidata: p.wikidata || ""
-      }
+      },
+      isClubEvent: p.category === "club",
+      clubId: p.clubId || "",
+      clubName: p.clubName || "",
+      clubLogoUrl: p.clubLogoUrl || "",
+      clubInitials: p.clubInitials || "",
+      clubColor: p.clubColor || "",
+      vehicleFocus: p.vehicleFocus || "",
+      contactLink: p.contactLink || "",
+      eventDate: p.eventDate || "",
+      endDate: p.endDate || "",
+      dateText: p.dateText || "",
+      startTime: p.startTime || "",
+      startTimeText: p.startTimeText || "",
+      meetingPoint: p.meetingPoint || "",
+      destination: p.destination || "",
+      trail: p.trail || "",
+      difficulty: p.difficulty || "",
+      difficultyLabel: p.difficultyLabel || ""
     };
+  }
+
+  /* V2 Phase 5: club-colored circular logo pin (logo image, or club initials when no logo / load fails) */
+  function clubPinHtml(p) {
+    var color = /^#[0-9a-fA-F]{6}$/.test(String(p.clubColor || "")) ? p.clubColor : "#2563eb";
+    var initials = esc(p.clubInitials || "TK");
+    var logo = p.clubLogoUrl && /^(https?:|data:image\/)/i.test(p.clubLogoUrl)
+      ? '<img class="tk-club-logo" src="' + esc(p.clubLogoUrl) + '" alt="" draggable="false" onerror="this.parentNode.classList.add(&quot;no-logo&quot;);this.remove();" />'
+      : "";
+    return '<div class="tk-club-pin' + (logo ? "" : " no-logo") + '" style="--club-color:' + color + '" data-club-event="' + esc(p.eventId || "") + '">' +
+      '<span class="tk-club-initials" aria-hidden="true">' + initials + '</span>' + logo +
+    '</div>';
   }
 
   // Render GPX on Map
@@ -571,7 +607,7 @@
       btn.innerHTML =
         '<div class="ov-tile-top">' +
           '<span class="ov-ico" aria-hidden="true">' + cat.icon + '</span>' +
-          '<span class="ov-count">' + (state.loading ? "&hellip;" : counts[cat.id]) + '</span>' +
+          '<span class="ov-count">' + ((state.loading && cat.id !== "club") ? "&hellip;" : counts[cat.id]) + '</span>' +
         '</div>' +
         '<span class="ov-label">' + esc(cat.label) + '</span>';
 
@@ -680,15 +716,29 @@
     else if (p.category === "poi" && p.poiKind) extraCls = " poi-" + p.poiKind;
     else if (p.category === "ohv") extraCls = " ohv-pin";
 
-    var marker = L.marker([p.lat, p.lon], {
-      icon: L.divIcon({
-        className: "",
-        html: '<div class="tk-pin' + extraCls + '" style="--cat-color:' + vis.color + '">' + vis.icon + '</div>',
-        iconSize: [28, 28],
-        iconAnchor: [14, 14]
-      }),
-      title: p.name
-    });
+    var marker;
+    if (p.category === "club") {
+      marker = L.marker([p.lat, p.lon], {
+        icon: L.divIcon({
+          className: "tk-club-pin-wrap",
+          html: clubPinHtml(p),
+          iconSize: [42, 42],
+          iconAnchor: [21, 21]
+        }),
+        title: (p.clubName ? p.clubName + " · " : "") + p.name,
+        zIndexOffset: 400
+      });
+    } else {
+      marker = L.marker([p.lat, p.lon], {
+        icon: L.divIcon({
+          className: "",
+          html: '<div class="tk-pin' + extraCls + '" style="--cat-color:' + vis.color + '">' + vis.icon + '</div>',
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        }),
+        title: p.name
+      });
+    }
 
     marker.on("click", function () {
       selectPlace(p.id, false);
@@ -746,6 +796,20 @@
       }
     }
 
+    syncOverlayLayers();
+  }
+
+  /* V2 Phase 5: redraw only the Club Events layer (used when the route is cleared and
+     the other overlay groups are emptied). */
+  function drawClubEventMarkers() {
+    var grp = overlayGroups.club;
+    if (!grp) return;
+    grp.clearLayers();
+    state.clubEvents.forEach(function (p) {
+      var m = makeMarkerForPlace(p);
+      markersById[p.id] = m;
+      grp.addLayer(m);
+    });
     syncOverlayLayers();
   }
 
@@ -818,7 +882,7 @@
   var photoPreloadLastStart = 0;
 
   function schedulePhotoPreload(p) {
-    if (!p || p.category === "radio" || !window.TK_ITEM_MODAL || !window.TK_ITEM_MODAL.preload) return;
+    if (!p || p.category === "radio" || p.category === "club" || !window.TK_ITEM_MODAL || !window.TK_ITEM_MODAL.preload) return;
     if (photoPreloaded[p.id]) return;
     if (photoPreloadQueue.length >= 6) return;
     photoPreloaded[p.id] = true;
@@ -873,7 +937,11 @@
 
       var metaLines = [];
       var tagsHtml;
-      if (p.category === "radio") {
+      if (p.category === "club") {
+        tagsHtml = '<div class="pc-tags club-tags">' + (p.details || []).map(function (d, i) {
+          return '<span class="pc-tag' + (i === 1 && p.difficulty ? " club-diff diff-" + esc(p.difficulty) : "") + '">' + esc(d) + '</span>';
+        }).join("") + '</div>';
+      } else if (p.category === "radio") {
         tagsHtml = '<div class="radio-rows">' + p.radioRows.map(function (r) { return '<div><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'; }).join("") +
           '<div><span>Distance</span><b>' + esc(radioDistText(p)) + '</b></div></div>';
       } else {
@@ -890,6 +958,7 @@
       if (p.category === "radio") badgeCls += " radio-" + p.radioKind;
       if (p.category === "poi" && p.poiKind) badgeCls += " poi-" + p.poiKind;
       if (p.category === "ohv") badgeCls += " ohv-badge";
+      if (p.category === "club") badgeCls += " club-badge";
 
       var links = [
         '<a href="' + googleMapsUrl(p.lat, p.lon) + '" target="_blank" rel="noopener">Google Maps</a>',
@@ -901,7 +970,9 @@
       li.innerHTML =
         '<div class="pc-top">' +
           '<span class="' + badgeCls + '">' + esc(vis.badge) + '</span>' +
-          '<span class="pc-dist">' + esc(p.category === "radio" ? (p.distanceMi < 10 ? p.distanceMi.toFixed(1) : String(Math.round(p.distanceMi))) + " mi" : formatDist(p.distanceMi)) + '</span>' +
+          '<span class="pc-dist">' + (p.category === "club" && p.clubLogoUrl
+            ? '<img class="pc-club-logo" src="' + esc(p.clubLogoUrl) + '" alt="" onerror="this.remove();" />'
+            : "") + esc(p.category === "club" ? (p.startTimeText || "") : p.category === "radio" ? (p.distanceMi < 10 ? p.distanceMi.toFixed(1) : String(Math.round(p.distanceMi))) + " mi" : formatDist(p.distanceMi)) + '</span>' +
         '</div>' +
         '<h3 class="pc-name">' + esc(p.name) + '</h3>' +
         (metaLines.length ? '<div class="pc-meta">' + metaLines.join("") + '</div>' : "") +
@@ -912,7 +983,7 @@
         if (e.target && e.target.closest("a")) return;
         selectPlace(p.id, true);
       });
-      if (p.category !== "radio") {
+      if (p.category !== "radio" && p.category !== "club") {
         // Warm the photo cache/image shortly after hover or keyboard focus so the popup opens ready
         var warm = function () {
           if (li._tkWarmTimer) return;
@@ -956,7 +1027,7 @@
     Object.keys(markersById).forEach(function (k) {
       var el = markersById[k].getElement();
       if (el) {
-        var pin = el.querySelector(".tk-pin");
+        var pin = el.querySelector(".tk-pin, .tk-club-pin");
         if (pin) pin.classList.toggle("selected", k === id);
       }
     });
@@ -1362,6 +1433,7 @@
     if (window.TK_USER_PLACES) window.TK_USER_PLACES.onAreaCleared();
     combinePlaces();
     refreshRadio();
+    drawClubEventMarkers(); // V2 Phase 5: club runs stay on the map after clearing
     setTimeout(function () {
       map.invalidateSize();
       state.suppressMoveUntil = Date.now() + 900;
@@ -1513,6 +1585,21 @@
       renderPlaceList();
     }, 120);
   });
+
+  // V2 Phase 5: public Club Events overlay (nationwide, refreshed on tk:club-events-changed)
+  function applyClubEvents() {
+    var CE = window.TK_CLUB_EVENTS;
+    state.clubEvents = CE ? CE.list() : [];
+    combinePlaces();
+    drawPlaceOverlays();
+    renderOverlayTiles();
+    renderFilterPills();
+    renderPlaceList();
+  }
+  if (window.TK_CLUB_EVENTS) {
+    window.TK_CLUB_EVENTS.onChange(applyClubEvents);
+    if (window.TK_CLUB_EVENTS.isLoaded()) applyClubEvents();
+  }
 
   // Load nationwide verified U.S. OHV & Off-Road Parks immediately so pins are ready at any zoom
   if (window.TK_OHV) {

@@ -761,9 +761,102 @@
     }).join("") + '</div>';
   }
 
+  /* ---------- V2 Phase 5: Club Event popup ---------- */
+  function isClubEvent(item) {
+    return !!item && (item.category === "club" || item.isClubEvent === true);
+  }
+
+  function clubLogoHtml(item, cls) {
+    var color = /^#[0-9a-fA-F]{6}$/.test(String(item.clubColor || "")) ? item.clubColor : "#2563eb";
+    var initials = esc(item.clubInitials || "TK");
+    var url = String(item.clubLogoUrl || "");
+    var img = /^(https?:|data:image\/)/i.test(url)
+      ? '<img class="' + cls + '-img" src="' + esc(url) + '" alt="' + esc(item.clubName || "Club") + ' logo" onerror="this.parentNode.classList.add(&quot;no-logo&quot;);this.remove();" />'
+      : "";
+    return '<span class="' + cls + (img ? "" : " no-logo") + '" style="--club-color:' + color + '">' +
+      '<span class="' + cls + '-initials" aria-hidden="true">' + initials + '</span>' + img + '</span>';
+  }
+
+  function clubRow(label, valueHtml) {
+    if (!valueHtml) return "";
+    return '<div class="im-row"><span class="im-row-k">' + esc(label) + '</span><span class="im-row-v">' + valueHtml + '</span></div>';
+  }
+
+  function openClubEvent(item) {
+    ensureDom();
+    openItem = item;
+    openSeq++;
+    var color = /^#[0-9a-fA-F]{6}$/.test(String(item.clubColor || "")) ? item.clubColor : (item.accentColor || "#2563eb");
+    var lat = Number(item.lat), lon = Number(item.lon);
+    var dateText = item.dateText || "";
+    var timeText = item.startTimeText || "";
+    var diff = item.difficultyLabel || "";
+    var dest = [item.destination, item.trail].filter(function (x, i, arr) { return x && arr.indexOf(x) === i; }).join(" · ");
+    var contact = String(item.contactLink || "");
+    var contactHtml = "";
+    if (/^mailto:/i.test(contact)) contactHtml = '<a href="' + esc(contact) + '">Email the club</a>';
+    else if (/^https?:\/\//i.test(contact)) contactHtml = '<a href="' + esc(contact) + '" target="_blank" rel="noopener">' + esc(shortUrl(contact)) + ' &nearr;</a>';
+
+    var pills =
+      (dateText ? '<span class="ce-pop-pill ce-pop-date">' + esc(dateText) + (item.endDate && item.endDate !== item.eventDate ? ' <small>multi-day</small>' : '') + '</span>' : "") +
+      (timeText ? '<span class="ce-pop-pill">Starts ' + esc(timeText) + '</span>' : "") +
+      (diff ? '<span class="ce-pop-pill ce-pop-diff diff-' + esc(item.difficulty || "") + '">' + esc(diff) + '</span>' : "");
+
+    var rows =
+      clubRow("Date", dateText ? esc(dateText) : "") +
+      clubRow("Start time", timeText ? esc(timeText) : "") +
+      clubRow("Meeting point", item.meetingPoint ? esc(item.meetingPoint) : "") +
+      clubRow("Trail / destination", dest ? esc(dest) : "") +
+      clubRow("Vehicles", item.vehicleFocus ? esc(item.vehicleFocus) : "") +
+      clubRow("Club contact", contactHtml) +
+      (isFinite(lat) && isFinite(lon) ? clubRow("Coordinates", '<span class="im-mono">' + lat.toFixed(5) + ", " + lon.toFixed(5) + '</span>') : "");
+
+    modalEl.innerHTML =
+      '<div class="im-hero im-hero-club" id="im-hero" style="--club-color:' + color + '">' +
+        '<div class="ce-pop-hero">' +
+          '<span class="ce-pop-hero-flag" aria-hidden="true"></span>' +
+          clubLogoHtml(item, "ce-pop-logo") +
+          '<div class="ce-pop-hero-club">' +
+            '<span class="ce-pop-kicker">Club Event</span>' +
+            '<span class="ce-pop-club-name">' + esc(item.clubName || "Club") + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="im-close" id="im-close-btn" aria-label="Close details">&times;</button>' +
+      '</div>' +
+      '<div class="im-body im-body-club">' +
+        '<div class="im-head-row">' +
+          '<span class="im-badge ce-pop-club-badge" style="--im-c:' + color + ';--im-bg:#f8fafc">' + esc(item.clubName || "Club") + '</span>' +
+          (item.state ? '<span class="im-dist">' + esc(item.stateName || item.state) + '</span>' : "") +
+        '</div>' +
+        '<h3 class="im-title" id="item-modal-title">' + esc(item.name) + '</h3>' +
+        (pills ? '<div class="ce-pop-pills">' + pills + '</div>' : "") +
+        (item.description ? '<div class="im-desc" id="im-desc">' + esc(item.description) + '</div>' : "") +
+        '<div class="im-rows">' + rows + '</div>' +
+        favoriteButtonHtml(item) +
+        '<div class="im-actions">' +
+          '<a class="btn gold sm" href="' + googleMapsUrl(lat, lon) + '" target="_blank" rel="noopener">Google Maps</a>' +
+          '<a class="btn alt sm" href="' + appleMapsUrl(lat, lon, item.name) + '" target="_blank" rel="noopener">Apple Maps</a>' +
+          (contactHtml && /^https?:/i.test(contact) ? '<a class="btn alt sm" href="' + esc(contact) + '" target="_blank" rel="noopener">Club link</a>' : "") +
+        '</div>' +
+      '</div>';
+
+    scrimEl.hidden = false;
+    modalEl.hidden = false;
+    modalEl.classList.remove("item-modal-radio");
+    modalEl.classList.add("item-modal-club");
+    var closeBtn = document.getElementById("im-close-btn");
+    if (closeBtn) closeBtn.addEventListener("click", close);
+    wireFavoriteButton(item);
+  }
+
   function open(item, opts) {
     opts = opts || {};
     ensureDom();
+    modalEl.classList.remove("item-modal-club");
+    if (isClubEvent(item)) {
+      openClubEvent(item);
+      return;
+    }
     openItem = item;
     var seq = ++openSeq;
 
@@ -926,7 +1019,7 @@
   }
 
   function preload(item) {
-    if (!item || isRadio(item)) return Promise.resolve(null);
+    if (!item || isRadio(item) || isClubEvent(item)) return Promise.resolve(null);
     return fetchMediaForItem(item).then(function (m) {
       if (m && m.url) warmImage(m.url);
       return m;
