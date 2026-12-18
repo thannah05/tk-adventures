@@ -1481,3 +1481,108 @@ body {
 .tk-pin.ohv-pin {
   border-radius: 9px;
 }
+
+/* ========== V2 Phase 1: Photo-first popups for non-radio POIs ========== */
+.im-hero.im-hero-photo {
+  height: 232px;
+  background: #0f172a;
+}
+.im-photo {
+  object-fit: cover;
+  object-position: center;
+}
+.im-photo.im-photo-in {
+  animation: tk-photo-fade 0.38s ease-out both;
+}
+@keyframes tk-photo-fade {
+  from { opacity: 0; transform: scale(1.025); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .im-photo.im-photo-in { animation: none; }
+}
+a.im-credit {
+  text-decoration: none;
+  max-width: calc(100% - 130px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+a.im-credit:hover { text-decoration: underline; }
+.im-photos-on-photo {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  margin-top: 0;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+/* Illustrated category hero (shown when no free photo exists) */
+.im-hero-fallback.im-hero-art {
+  display: block;
+  padding: 0;
+  background: #0f172a;
+  overflow: hidden;
+}
+.im-hero-art .im-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.im-hero-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0) 45%, rgba(15, 23, 42, 0.62) 100%);
+  pointer-events: none;
+}
+.im-hero-caption {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 190px);
+}
+.im-hero-art .im-hero-badge-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  flex: none;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+}
+.im-hero-art .im-hero-badge-ico svg { width: 17px; height: 17px; }
+.im-hero-art .im-hero-cat-tag {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.im-hero-art .im-google-photos-pill {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  margin-top: 0;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+/* Radio: details-first card, no photo hero */
+.item-modal-radio .im-body-radio {
+  position: relative;
+  padding-top: 18px;
+}
+.im-close.im-close-inline {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+.item-modal-radio .im-head-row { padding-right: 40px; }
+
+@media (max-width: 720px) {
+  .im-hero.im-hero-photo { height: 200px; }
+}
