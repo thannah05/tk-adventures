@@ -44,6 +44,25 @@
     <section class="map-stage" aria-label="Interactive GPX map">
       <div id="map"></div>
 
+      <!-- Add to Map control -->
+      <div class="add-control" id="add-control">
+        <button type="button" class="add-control-btn" id="btn-add-toggle" aria-expanded="false" aria-controls="add-menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Add to Map</span>
+        </button>
+        <div class="add-menu" id="add-menu" hidden role="menu">
+          <button type="button" role="menuitem" data-add="address"><span class="add-chip-ico address" aria-hidden="true"></span><span><b>Address</b><small>Search an address, town, or coordinates</small></span></button>
+          <button type="button" role="menuitem" data-add="pin"><span class="add-chip-ico pin" aria-hidden="true"></span><span><b>Pin</b><small>Click the map or type a location</small></span></button>
+          <button type="button" role="menuitem" data-add="trailhead"><span class="add-chip-ico trailhead" aria-hidden="true"></span><span><b>Trailhead</b><small>Mark a trailhead with access notes</small></span></button>
+        </div>
+      </div>
+
+      <!-- Drop-mode hint -->
+      <div class="drop-hint" id="drop-hint" hidden role="status">
+        <span id="drop-hint-text">Click the map to place a pin</span>
+        <button type="button" class="mini-link" id="btn-drop-cancel">Cancel</button>
+      </div>
+
       <!-- Basemap switcher -->
       <div class="basemap-bar" role="group" aria-label="Map style">
         <button type="button" class="bm-btn on" data-basemap="street" aria-pressed="true">Street</button>
@@ -76,6 +95,12 @@
             <button type="button" class="btn gold" id="btn-upload-welcome">Choose GPX File</button>
             <button type="button" class="btn alt" id="btn-sample-welcome">Try Sample GPX (Alpine Loop)</button>
           </div>
+          <div class="welcome-or"><span>or start from a place</span></div>
+          <div class="add-quick" role="group" aria-label="Add to map">
+            <button type="button" class="add-chip" data-add="address"><span class="add-chip-ico address" aria-hidden="true"></span>Add Address</button>
+            <button type="button" class="add-chip" data-add="pin"><span class="add-chip-ico pin" aria-hidden="true"></span>Drop Pin</button>
+            <button type="button" class="add-chip" data-add="trailhead"><span class="add-chip-ico trailhead" aria-hidden="true"></span>Add Trailhead</button>
+          </div>
           <div class="welcome-cats" aria-label="Included area overlays">
             <span class="wcat" style="--c:#15803d">Camp sites</span>
             <span class="wcat" style="--c:#d97706">Hiking trails</span>
@@ -99,7 +124,7 @@
       <div class="panel-top">
         <div class="route-head">
           <div class="route-title-wrap">
-            <span class="kicker">GPX Route</span>
+            <span class="kicker" id="route-kicker">GPX Route</span>
             <h2 id="route-name">Route</h2>
           </div>
           <div class="route-head-btns">
@@ -118,6 +143,16 @@
       </div>
 
       <div class="panel-status" id="panel-status" role="status" hidden></div>
+
+      <section class="my-places" id="my-places" aria-label="Your pins and places" hidden>
+        <div class="my-places-head">
+          <button type="button" class="my-places-toggle" id="my-places-toggle" aria-expanded="true" aria-controls="my-places-list">
+            <span>Your Pins &amp; Places</span> <span class="my-places-count" id="my-places-count">0</span>
+          </button>
+          <button type="button" class="mini-link" id="btn-my-places-clear">Clear all</button>
+        </div>
+        <ul class="my-places-list" id="my-places-list"></ul>
+      </section>
 
       <div class="panel-controls">
         <div class="search-wrap">
@@ -147,6 +182,7 @@
   <!-- Toast notification -->
   <div class="toast" id="toast" role="alert" hidden></div>
 
+  <dialog class="add-dialog" id="add-dialog" aria-labelledby="add-dialog-title"></dialog>
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="js/config.js"></script>
   <script src="js/auth.js"></script>
@@ -154,5 +190,8 @@
   <script src="js/gpx-parser.js"></script>
   <script src="js/area-overlays.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/user-places.js"></script>
+
+  <!-- Add / edit place dialog -->
 </body>
 </html>

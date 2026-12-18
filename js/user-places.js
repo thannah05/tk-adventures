@@ -1,0 +1,494 @@
+/* TK Adventure Co. — user-added Addresses, Pins, and Trailheads.
+   Adds an "Add to Map" control, an add/edit dialog with OpenStreetMap Nominatim geocoding,
+   map-click drop mode, distinct markers, and a "Your Pins & Places" list saved in localStorage. */
+(function () {
+  "use strict";
+  var APP = window.TK_APP;
+  if (!APP || !APP.map) return;
+  var map = APP.map;
+  var STORE_KEY = "tk_user_places_v1";
+  var SCAN_KEY = "tk_user_places_scan_v1";
+
+  var TYPES = {
+    address: {
+      label: "Address", color: "#0f766e",
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>'
+    },
+    pin: {
+      label: "Pin", color: "#c8102e",
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>'
+    },
+    trailhead: {
+      label: "Trailhead", color: "#7c4a12",
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"/><path d="M6 5h11l-2 3.5L17 12H6"/></svg>'
+    }
+  };
+
+  var places = load();
+  var markers = {};
+  var layer = L.layerGroup().addTo(map);
+  var dropMode = null; // "pin" | "trailhead"
+  var pending = null;  // { type, lat, lon, address }
+
+  var dialog = document.getElementById("add-dialog");
+  var addMenu = document.getElementById("add-menu");
+  var addToggle = document.getElementById("btn-add-toggle");
+  var dropHint = document.getElementById("drop-hint");
+  var dropHintText = document.getElementById("drop-hint-text");
+  var myPlaces = document.getElementById("my-places");
+  var myList = document.getElementById("my-places-list");
+  var myCount = document.getElementById("my-places-count");
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function gUrl(lat, lon) { return "https://www.google.com/maps/dir/?api=1&destination=" + lat.toFixed(6) + "," + lon.toFixed(6); }
+  function aUrl(lat, lon, name) { return "https://maps.apple.com/?daddr=" + lat.toFixed(6) + "," + lon.toFixed(6) + "&q=" + encodeURIComponent(name || "Destination"); }
+  function fmtCoord(lat, lon) { return lat.toFixed(5) + ", " + lon.toFixed(5); }
+  function uid() { return "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (p) {
+        return p && TYPES[p.type] && isFinite(p.lat) && isFinite(p.lon);
+      }).map(function (p) {
+        return { id: String(p.id || uid()), type: p.type, name: String(p.name || TYPES[p.type].label), note: String(p.note || ""), address: String(p.address || ""), lat: +p.lat, lon: +p.lon };
+      });
+    } catch (e) { return []; }
+  }
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(places)); } catch (e) { /* storage unavailable */ }
+  }
+  function saveScan(id) {
+    try { if (id) localStorage.setItem(SCAN_KEY, id); else localStorage.removeItem(SCAN_KEY); } catch (e) {}
+  }
+  function loadScan() {
+    try { return localStorage.getItem(SCAN_KEY); } catch (e) { return null; }
+  }
+  function find(id) {
+    for (var i = 0; i < places.length; i++) if (places[i].id === id) return places[i];
+    return null;
+  }
+
+  /* ---------- Geocoding ---------- */
+  function parseCoords(text) {
+    var m = String(text || "").trim().match(/^\(?\s*(-?\d{1,2}(?:\.\d+)?)\s*[, ]\s*(-?\d{1,3}(?:\.\d+)?)\s*\)?$/);
+    if (!m) return null;
+    var lat = parseFloat(m[1]), lon = parseFloat(m[2]);
+    if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+    return { lat: lat, lon: lon };
+  }
+
+  function shortName(display) {
+    return String(display || "").split(",").slice(0, 2).join(",").trim();
+  }
+
+  function geocode(q) {
+    var coords = parseCoords(q);
+    if (coords) {
+      var url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&lat=" + coords.lat + "&lon=" + coords.lon;
+      return fetch(url, { headers: { Accept: "application/json" } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; })
+        .then(function (j) {
+          var label = j && j.display_name ? j.display_name : "";
+          return [{ lat: coords.lat, lon: coords.lon, name: fmtCoord(coords.lat, coords.lon), display: label || "Coordinates " + fmtCoord(coords.lat, coords.lon), coords: true }];
+        });
+    }
+    var u = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=0&limit=5&q=" + encodeURIComponent(q);
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 12000);
+    return fetch(u, { headers: { Accept: "application/json" }, signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) {
+        if (!r.ok) throw new Error("Address search failed (HTTP " + r.status + "). Try again in a moment.");
+        return r.json();
+      })
+      .then(function (arr) {
+        return (arr || []).map(function (x) {
+          return { lat: parseFloat(x.lat), lon: parseFloat(x.lon), name: x.name || shortName(x.display_name), display: x.display_name };
+        }).filter(function (x) { return isFinite(x.lat) && isFinite(x.lon); });
+      })
+      .catch(function (e) {
+        if (e && e.name === "AbortError") throw new Error("Address search timed out. Check your connection and try again.");
+        if (e && /HTTP/.test(e.message)) throw e;
+        throw new Error("Could not reach the address search. Check your connection and try again.");
+      })
+      .finally(function () { clearTimeout(timer); });
+  }
+
+  /* ---------- Add menu ---------- */
+  function setMenu(open) {
+    addMenu.hidden = !open;
+    addToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  addToggle.addEventListener("click", function (e) { e.stopPropagation(); setMenu(addMenu.hidden); });
+  document.addEventListener("click", function (e) {
+    if (!addMenu.hidden && !e.target.closest("#add-control")) setMenu(false);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      if (!addMenu.hidden) setMenu(false);
+      if (dropMode) cancelDrop();
+    }
+  });
+  document.querySelectorAll("[data-add]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setMenu(false);
+      startAdd(btn.getAttribute("data-add"));
+    });
+  });
+
+  function startAdd(type) {
+    cancelDrop();
+    if (type === "address") openSearchDialog("address");
+    else openChoiceDialog(type);
+  }
+
+  /* ---------- Dialog ---------- */
+  function openDialog(html) {
+    dialog.innerHTML = html;
+    if (!dialog.open) {
+      if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
+    }
+  }
+  function closeDialog() {
+    if (dialog.open && dialog.close) dialog.close(); else dialog.removeAttribute("open");
+    dialog.innerHTML = "";
+  }
+  dialog.addEventListener("click", function (e) { if (e.target === dialog) closeDialog(); });
+  dialog.addEventListener("cancel", function () { setTimeout(function () { dialog.innerHTML = ""; }, 0); });
+
+  function head(title, sub) {
+    return '<div class="ad-head"><div><h2 id="add-dialog-title">' + esc(title) + '</h2>' +
+      (sub ? '<p class="ad-sub">' + esc(sub) + '</p>' : "") + '</div>' +
+      '<button type="button" class="ad-x" data-act="close" aria-label="Close">&times;</button></div>';
+  }
+
+  function openSearchDialog(type, preset) {
+    var t = TYPES[type];
+    var intro = type === "address"
+      ? (APP.hasGPX() ? "Adds an address marker. Your GPX overlays stay as they are; use “Scan area here” to switch." : "Drops an address marker and loads all 6 area overlays around it.")
+      : "Type an address, town, landmark, or “lat, lng” coordinates.";
+    openDialog(
+      head(type === "address" ? "Add an address" : "Add a " + t.label.toLowerCase() + " by location", intro) +
+      '<form class="ad-form" id="ad-search-form">' +
+        '<label for="ad-query">Address, place, or coordinates</label>' +
+        '<div class="ad-row">' +
+          '<input id="ad-query" type="text" autocomplete="off" placeholder="e.g. 123 Main St, Ouray CO · Red River NM · 38.02, -107.67" value="' + esc(preset || "") + '" />' +
+          '<button type="submit" class="btn gold" id="ad-search-btn">Find</button>' +
+        '</div>' +
+      '</form>' +
+      '<div class="ad-results" id="ad-results" role="status"></div>'
+    );
+    var form = document.getElementById("ad-search-form");
+    var input = document.getElementById("ad-query");
+    var results = document.getElementById("ad-results");
+    var btn = document.getElementById("ad-search-btn");
+    input.focus();
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var q = input.value.trim();
+      if (!q) { results.innerHTML = '<p class="ad-msg err">Enter an address, town, landmark, or coordinates.</p>'; input.focus(); return; }
+      btn.disabled = true;
+      results.innerHTML = '<p class="ad-msg loading">Searching…</p>';
+      geocode(q).then(function (list) {
+        btn.disabled = false;
+        if (!list.length) {
+          results.innerHTML = '<p class="ad-msg err">No matches found for “' + esc(q) + '”. Try adding a city or state, or enter “lat, lng”.</p>';
+          return;
+        }
+        results.innerHTML = '<p class="ad-msg">' + (list.length === 1 ? "1 match" : list.length + " matches — pick one") + '</p>' +
+          '<ul class="ad-match-list">' + list.map(function (m, i) {
+            return '<li><button type="button" class="ad-match" data-i="' + i + '"><span class="add-chip-ico ' + type + '" aria-hidden="true"></span><span><b>' + esc(m.name) + '</b><small>' + esc(m.display) + '</small></span></button></li>';
+          }).join("") + '</ul>';
+        results.querySelectorAll(".ad-match").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var m = list[+b.getAttribute("data-i")];
+            if (type === "address") {
+              closeDialog();
+              addPlace({ type: "address", name: m.coords ? (shortName(m.display) || m.name) : m.name, note: "", address: m.display, lat: m.lat, lon: m.lon }, { fly: true });
+            } else {
+              openDetailsDialog({ type: type, lat: m.lat, lon: m.lon, address: m.display, name: "" });
+            }
+          });
+        });
+      }).catch(function (err) {
+        btn.disabled = false;
+        results.innerHTML = '<p class="ad-msg err">' + esc(err.message) + '</p>';
+      });
+    });
+    dialog.onclick = function (e) {
+      if (e.target === dialog) closeDialog();
+      if (e.target.closest('[data-act="close"]')) closeDialog();
+    };
+  }
+
+  function openChoiceDialog(type) {
+    var t = TYPES[type];
+    openDialog(
+      head("Add a " + t.label.toLowerCase(), type === "trailhead" ? "Mark a trailhead on the map, with optional parking or access notes." : "Place a custom pin and give it a name and note.") +
+      '<div class="ad-choice">' +
+        '<button type="button" class="ad-choice-btn" data-act="click-map"><span class="add-chip-ico ' + type + '" aria-hidden="true"></span><span><b>Click on the map</b><small>Then click where the ' + t.label.toLowerCase() + ' goes</small></span></button>' +
+        '<button type="button" class="ad-choice-btn" data-act="by-address"><span class="add-chip-ico address" aria-hidden="true"></span><span><b>Enter an address or coordinates</b><small>Search by street, town, or “lat, lng”</small></span></button>' +
+      '</div>'
+    );
+    dialog.onclick = function (e) {
+      if (e.target === dialog || e.target.closest('[data-act="close"]')) { closeDialog(); return; }
+      if (e.target.closest('[data-act="click-map"]')) { closeDialog(); beginDrop(type); return; }
+      if (e.target.closest('[data-act="by-address"]')) { openSearchDialog(type); }
+    };
+  }
+
+  function openDetailsDialog(info, editingId) {
+    var t = TYPES[info.type];
+    var existing = editingId ? find(editingId) : null;
+    var noteLabel = info.type === "trailhead" ? "Notes (parking, access, road conditions…)" : "Note (optional)";
+    openDialog(
+      head((editingId ? "Edit " : "Name this ") + t.label.toLowerCase(), fmtCoord(info.lat, info.lon) + (info.address ? " · " + info.address : "")) +
+      '<form class="ad-form" id="ad-details-form">' +
+        '<label for="ad-name">' + t.label + ' name</label>' +
+        '<input id="ad-name" type="text" maxlength="80" placeholder="' + (info.type === "trailhead" ? "e.g. Yankee Boy Basin Trailhead" : "e.g. Camp spot, Overlook") + '" value="' + esc(existing ? existing.name : (info.name || "")) + '" />' +
+        '<label for="ad-note">' + esc(noteLabel) + '</label>' +
+        '<textarea id="ad-note" rows="3" maxlength="300">' + esc(existing ? existing.note : "") + '</textarea>' +
+        '<div class="ad-actions">' +
+          (editingId ? "" : '<button type="button" class="btn alt" data-act="close">Cancel</button>') +
+          '<button type="submit" class="btn gold">' + (editingId ? "Save" : "Add " + t.label) + '</button>' +
+        '</div>' +
+      '</form>'
+    );
+    var nameIn = document.getElementById("ad-name");
+    nameIn.focus();
+    document.getElementById("ad-details-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var name = nameIn.value.trim() || t.label;
+      var note = document.getElementById("ad-note").value.trim();
+      closeDialog();
+      if (editingId && existing) {
+        existing.name = name; existing.note = note;
+        save(); drawMarkers(); renderList();
+        var mk = markers[editingId]; if (mk) mk.openPopup();
+      } else {
+        addPlace({ type: info.type, name: name, note: note, address: info.address || "", lat: info.lat, lon: info.lon }, { fly: false, open: true });
+      }
+    });
+    dialog.onclick = function (e) {
+      if (e.target === dialog || e.target.closest('[data-act="close"]')) closeDialog();
+    };
+  }
+
+  /* ---------- Drop mode ---------- */
+  function beginDrop(type) {
+    dropMode = type;
+    dropHint.hidden = false;
+    dropHintText.textContent = "Click the map to place a " + TYPES[type].label.toLowerCase() + " (Esc to cancel)";
+    map.getContainer().classList.add("drop-cursor");
+  }
+  function cancelDrop() {
+    dropMode = null;
+    dropHint.hidden = true;
+    map.getContainer().classList.remove("drop-cursor");
+  }
+  document.getElementById("btn-drop-cancel").addEventListener("click", cancelDrop);
+  map.on("click", function (e) {
+    if (!dropMode) return;
+    var type = dropMode;
+    cancelDrop();
+    openDetailsDialog({ type: type, lat: e.latlng.lat, lon: e.latlng.lng, address: "" });
+  });
+
+  /* ---------- Places ---------- */
+  function addPlace(p, opts) {
+    opts = opts || {};
+    p.id = uid();
+    places.push(p);
+    save();
+    drawMarkers();
+    renderList();
+    if (opts.fly !== false || p.type === "address") {
+      map.setView([p.lat, p.lon], p.type === "address" ? 12 : Math.max(map.getZoom(), 12));
+    }
+    if (p.type === "address" && !APP.hasGPX()) {
+      scanHere(p);
+    } else if (opts.open !== false || p.type === "address") {
+      var mk = markers[p.id];
+      if (mk) mk.openPopup();
+    }
+    if (p.type === "address" && APP.hasGPX()) {
+      var m2 = markers[p.id]; if (m2) m2.openPopup();
+    }
+  }
+
+  function scanHere(p) {
+    APP.scanAround({ id: p.id, lat: p.lat, lon: p.lon, name: p.name, typeLabel: TYPES[p.type].label.toLowerCase() }, { fly: false });
+    saveScan(p.id);
+    drawMarkers();
+    renderList();
+  }
+
+  function removePlace(id) {
+    var p = find(id);
+    if (!p) return;
+    places = places.filter(function (x) { return x.id !== id; });
+    save();
+    if (loadScan() === id) saveScan(null);
+    APP.dropPointScanIf(id);
+    drawMarkers();
+    renderList();
+  }
+
+  function popupHtml(p) {
+    var t = TYPES[p.type];
+    var scan = APP.pointScan();
+    var isCenter = scan && scan.id === p.id && APP.scanIsPoint();
+    var html = '<div class="pop-cat" style="color:' + t.color + '">Your ' + t.label + '</div>' +
+      '<div class="pop-title">' + esc(p.name) + '</div>' +
+      (p.note ? '<div class="pop-sub up-note">' + esc(p.note) + '</div>' : "") +
+      (p.address && p.address !== p.name ? '<div class="pop-sub">' + esc(p.address) + '</div>' : "") +
+      '<div class="pop-sub up-coords">' + fmtCoord(p.lat, p.lon) + '</div>' +
+      '<div class="pop-links">' +
+        '<a href="' + gUrl(p.lat, p.lon) + '" target="_blank" rel="noopener">Google Maps</a>' +
+        '<a href="' + aUrl(p.lat, p.lon, p.name) + '" target="_blank" rel="noopener">Apple Maps</a>' +
+      '</div>' +
+      '<div class="up-pop-actions">' +
+        (isCenter
+          ? '<span class="up-center-tag">Area scanned here</span>'
+          : '<button type="button" class="btn gold sm" data-up="scan" data-id="' + p.id + '">Scan area here</button>') +
+        (p.type !== "address" ? '<button type="button" class="btn alt sm" data-up="edit" data-id="' + p.id + '">Edit</button>' : "") +
+        '<button type="button" class="btn alt sm" data-up="remove" data-id="' + p.id + '">Remove</button>' +
+      '</div>';
+    return html;
+  }
+
+  function drawMarkers() {
+    layer.clearLayers();
+    markers = {};
+    places.forEach(function (p) {
+      var t = TYPES[p.type];
+      var mk = L.marker([p.lat, p.lon], {
+        icon: L.divIcon({
+          className: "",
+          html: '<div class="up-marker ' + p.type + '" style="--c:' + t.color + '"><span>' + t.icon + '</span></div>',
+          iconSize: [34, 42],
+          iconAnchor: [17, 40],
+          popupAnchor: [0, -38]
+        }),
+        zIndexOffset: 900,
+        title: t.label + ": " + p.name
+      }).bindPopup(popupHtml(p));
+      mk.addTo(layer);
+      markers[p.id] = mk;
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-up]");
+    if (!b) return;
+    var id = b.getAttribute("data-id");
+    var p = find(id);
+    if (!p) return;
+    var act = b.getAttribute("data-up");
+    if (act === "scan") { map.closePopup(); scanHere(p); }
+    else if (act === "remove") { map.closePopup(); removePlace(id); }
+    else if (act === "edit") { map.closePopup(); openDetailsDialog(p, id); }
+    else if (act === "focus") { focusPlace(id); }
+  });
+
+  function focusPlace(id) {
+    var p = find(id);
+    if (!p) return;
+    document.getElementById("area-panel").classList.remove("open");
+    map.setView([p.lat, p.lon], Math.max(map.getZoom(), 13));
+    var mk = markers[id];
+    if (mk) mk.openPopup();
+  }
+
+  /* ---------- Side panel list ---------- */
+  function renderList() {
+    myCount.textContent = String(places.length);
+    if (!places.length) {
+      myPlaces.hidden = true;
+      APP.hidePanelIfIdle();
+      return;
+    }
+    myPlaces.hidden = false;
+    APP.showPanelForPlaces();
+    var scan = APP.pointScan();
+    myList.innerHTML = places.map(function (p) {
+      var t = TYPES[p.type];
+      var isCenter = scan && scan.id === p.id && APP.scanIsPoint();
+      return '<li class="up-item" data-id="' + p.id + '">' +
+        '<button type="button" class="up-main" data-up="focus" data-id="' + p.id + '">' +
+          '<span class="up-badge ' + p.type + '" style="--c:' + t.color + '"><span class="up-badge-ico">' + t.icon + '</span>' + t.label + '</span>' +
+          '<b>' + esc(p.name) + '</b>' +
+          (p.note ? '<small>' + esc(p.note) + '</small>' : (p.address && p.address !== p.name ? '<small>' + esc(p.address) + '</small>' : "")) +
+          '<small class="up-coords">' + fmtCoord(p.lat, p.lon) + (isCenter ? ' · <span class="up-center-tag">Area center</span>' : "") + '</small>' +
+        '</button>' +
+        '<div class="up-actions">' +
+          (isCenter ? "" : '<button type="button" class="mini-link" data-up="scan" data-id="' + p.id + '">Scan area here</button>') +
+          '<a class="mini-link" href="' + gUrl(p.lat, p.lon) + '" target="_blank" rel="noopener">Google</a>' +
+          '<a class="mini-link" href="' + aUrl(p.lat, p.lon, p.name) + '" target="_blank" rel="noopener">Apple</a>' +
+          (p.type !== "address" ? '<button type="button" class="mini-link" data-up="edit" data-id="' + p.id + '">Edit</button>' : "") +
+          '<button type="button" class="mini-link danger" data-up="remove" data-id="' + p.id + '">Remove</button>' +
+        '</div>' +
+      '</li>';
+    }).join("");
+  }
+
+  var collapsed = false;
+  document.getElementById("my-places-toggle").addEventListener("click", function () {
+    collapsed = !collapsed;
+    myList.hidden = collapsed;
+    this.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    myPlaces.classList.toggle("collapsed", collapsed);
+  });
+  document.getElementById("btn-my-places-clear").addEventListener("click", function () {
+    var btn = this;
+    if (!btn.classList.contains("armed")) {
+      btn.classList.add("armed");
+      btn.textContent = "Confirm clear all";
+      setTimeout(function () { btn.classList.remove("armed"); btn.textContent = "Clear all"; }, 4000);
+      return;
+    }
+    btn.classList.remove("armed"); btn.textContent = "Clear all";
+    var scan = APP.pointScan();
+    places = [];
+    save();
+    saveScan(null);
+    map.closePopup();
+    if (scan) APP.dropPointScanIf(scan.id);
+    drawMarkers();
+    renderList();
+  });
+
+  APP.onAreaCleared = function () {
+    saveScan(null);
+    renderList();
+  };
+
+  /* Re-render list badges when scans change (center tag) */
+  map.on("popupopen", function () { /* popups are rebuilt on drawMarkers */ });
+
+  /* ---------- Init ---------- */
+  drawMarkers();
+  renderList();
+  // Restore the last address/place area scan after a refresh (no GPX is loaded on page load).
+  var scanId = loadScan();
+  var scanPlace = scanId && find(scanId);
+  if (scanPlace && !APP.hasGPX()) {
+    APP.scanAround({ id: scanPlace.id, lat: scanPlace.lat, lon: scanPlace.lon, name: scanPlace.name, typeLabel: TYPES[scanPlace.type].label.toLowerCase() });
+    renderList();
+  }
+
+  window.TK_USER_PLACES = {
+    list: function () { return places.slice(); },
+    onAreaCleared: APP.onAreaCleared,
+    refresh: function () { drawMarkers(); renderList(); }
+  };
+
+  // Keep "Area center" tag in sync after scans triggered elsewhere (e.g. GPX cleared).
+  var origRefresh = APP.refreshPanelHead;
+  APP.refreshPanelHead = function () { origRefresh(); renderList(); };
+})();
