@@ -168,3 +168,8 @@ body.acct-open{overflow:hidden}
 .ntf-empty{padding:16px 14px;font-size:13px;color:var(--ink-mute)}
 @media(max-width:560px){.ntf-btn{width:36px;height:36px}}
 .acct-forgot{margin-top:10px}.acct-forgot summary{cursor:pointer;font-weight:600;font-size:13px}
+
+/* V2 Phase 2: My Favorites (replaces Saved itineraries) */
+.fav-sec h3{display:flex;align-items:center;gap:8px}
+.fav-total{background:var(--t-char,#171717);color:#fff;border-radius:999px;font:600 11px var(--font,inherit);padding:1px 8px}
+.fav-sec .fav-item .btn.danger:hover{border-color:#b91c1c;color:#b91c1c}

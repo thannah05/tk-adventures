@@ -381,6 +381,10 @@
       photoUrl: p.photoUrl || "",
       photoCredit: p.photoCredit || "",
       photoCreditUrl: p.photoCreditUrl || "",
+      state: p.state || "",
+      stateName: p.stateName || "",
+      city: p.city || "",
+      region: p.region || "",
       media: p.media || {
         image: p.image || "",
         wikimedia_commons: p.wikimedia_commons || "",
@@ -1366,8 +1370,46 @@
   }
 
   /* Public hooks used by js/user-places.js */
+  /* V2 Phase 2: open a saved favorite. Uses the live place when it is loaded
+     (keeps distance, visuals), otherwise the stored snapshot. */
+  function showFavorite(fav, snapshotItem) {
+    var key = String((fav && fav.item_key) || "");
+    var live = state.ohvAllById[key] || null;
+    if (!live) {
+      for (var i = 0; i < state.places.length; i++) {
+        if (state.places[i].id === key) { live = state.places[i]; break; }
+      }
+    }
+    var lat = Number(fav.lat), lon = Number(fav.lon);
+    setWorkspaceVisible(true);
+    if (live && live.category && state.activeOverlays[live.category] === false) {
+      state.activeOverlays[live.category] = true;
+      syncOverlayLayers();
+      renderOverlayTiles();
+    }
+    state.suppressMoveUntil = Date.now() + 900;
+    map.setView([lat, lon], Math.max(map.getZoom(), 13), { animate: true });
+    areaPanel.classList.remove("open");
+    mobileDrawerBtn.setAttribute("aria-expanded", "false");
+    if (!window.TK_ITEM_MODAL) return;
+    var item;
+    if (live) {
+      item = buildModalItem(live);
+    } else {
+      item = snapshotItem || {};
+      if (!item.accentColor) {
+        var vis = placeVisual({ category: CAT_MAP[item.category] ? item.category : "mustsee", poiKind: item.poiKind, subtype: item.subtype });
+        item.accentColor = vis.color; item.accentBg = vis.bg; item.accentIcon = vis.icon;
+        if (!item.badgeText) item.badgeText = vis.badge;
+      }
+    }
+    item.item_key = key;
+    window.TK_ITEM_MODAL.open(item);
+  }
+
   window.TK_APP = {
     map: map,
+    showFavorite: showFavorite,
     hasGPX: function () { return !!state.gpx; },
     hasScan: function () { return !!currentScanSource() || state.liveMode; },
     isLiveMode: function () { return state.liveMode; },
