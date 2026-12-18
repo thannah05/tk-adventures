@@ -26,7 +26,7 @@
 
   var places = load();
   var markers = {};
-  var layer = L.layerGroup().addTo(map);
+  var markerList = [];
   var dropMode = null; // "pin" | "trailhead"
   var pending = null;  // { type, lat, lon, address }
 
@@ -441,7 +441,7 @@
   }
   map.on("contextmenu", function (e) {
     if (e.originalEvent) e.originalEvent.preventDefault();
-    openPinAt(e.latlng);
+    openPinAt(e && (e.lngLat || e.latlng));
   });
   (function longPress() {
     var c = map.getContainer();
@@ -473,9 +473,11 @@
   document.getElementById("btn-drop-cancel").addEventListener("click", cancelDrop);
   map.on("click", function (e) {
     if (!dropMode) return;
+    var ll = e && (e.lngLat || e.latlng);
+    if (!ll) return;
     var type = dropMode;
     cancelDrop();
-    openDetailsDialog({ type: type, lat: e.latlng.lat, lon: e.latlng.lng, address: "" });
+    openDetailsDialog({ type: type, lat: ll.lat, lon: ll.lng, address: "" });
   });
 
   /* ---------- Places ---------- */
@@ -570,30 +572,31 @@
   }
 
   function drawMarkers() {
-    layer.clearLayers();
+    markerList.forEach(function (m) { m.remove(); });
+    markerList = [];
     markers = {};
     places.forEach(function (p) {
       var t = TYPES[p.type];
-      var mk = L.marker([p.lat, p.lon], {
-        icon: L.divIcon({
-          className: "",
-          html: '<div class="up-marker ' + p.type + '" style="--c:' + t.color + '"><span>' + t.icon + '</span></div>',
-          iconSize: [34, 42],
-          iconAnchor: [17, 40],
-          popupAnchor: [0, -38]
-        }),
-        zIndexOffset: 900,
-        draggable: p.type !== "address",
-        autoPan: true,
-        title: t.label + ": " + p.name + (p.type !== "address" ? " (drag to move)" : "")
-      });
-      (function (place) {
-        mk.on("click", function () { openPlaceModal(place); });
-      })(p);
+      var el = document.createElement("div");
+      el.className = "up-marker-wrap";
+      el.innerHTML = '<div class="up-marker ' + p.type + '" style="--c:' + t.color + '"><span>' + t.icon + '</span></div>';
+      el.title = t.label + ": " + p.name + (p.type !== "address" ? " (drag to move)" : "");
+      var mk = new maplibregl.Marker({
+        element: el,
+        anchor: "bottom",
+        draggable: p.type !== "address"
+      }).setLngLat([p.lon, p.lat]).addTo(map);
+      (function (place, markerEl) {
+        markerEl.addEventListener("click", function (ev) {
+          if (dropMode) return;
+          ev.stopPropagation();
+          openPlaceModal(place);
+        });
+      })(p, el);
       if (p.type !== "address") {
         (function (place, marker) {
           marker.on("dragend", function () {
-            var ll = marker.getLatLng();
+            var ll = marker.getLngLat();
             place.lat = ll.lat; place.lon = ll.lng;
             place.address = "";
             save();
@@ -607,7 +610,7 @@
           });
         })(p, mk);
       }
-      mk.addTo(layer);
+      markerList.push(mk);
       markers[p.id] = mk;
     });
   }
