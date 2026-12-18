@@ -5,7 +5,10 @@
    Each event is kept only while it falls inside its club's rolling display window
    (local dates):  (end_date || event_date) >= today  AND  event_date <= today + event_window_days.
    Listens for "tk:club-events-changed" (dispatched by js/club-events.js after a club
-   saves branding/window or adds, edits, publishes, unpublishes or deletes an event). */
+   saves branding/window or adds, edits, publishes, unpublishes or deletes an event, and by
+   js/master-admin.js after the master approves/suspends a club, removes a logo, or
+   publishes, unpublishes or deletes an event). Events of clubs whose status is not
+   'active' (pending / suspended) are never shown. */
 (function () {
   "use strict";
 
@@ -17,7 +20,7 @@
   var CHANGED_EVENT = "tk:club-events-changed";
 
   var SELECT = "id,club_id,title,event_date,end_date,start_time,meeting_point,destination,trail,difficulty,description,status,lat,lon,state," +
-    "clubs(id,name,logo_path,map_color,event_window_days,vehicle_focus,contact_link)";
+    "clubs(id,name,status,logo_path,map_color,event_window_days,vehicle_focus,contact_link)";
 
   var DIFFICULTY_LABELS = { easy: "Easy", moderate: "Moderate", difficult: "Difficult", extreme: "Extreme" };
   var VEHICLE_LABELS = {
@@ -122,6 +125,9 @@
     var lat = Number(row.lat), lon = Number(row.lon);
     if (!isFinite(lat) || !isFinite(lon)) return null;
     if (row.status && row.status !== "published") return null;
+    // Defense in depth: pending or suspended clubs never appear on the public map
+    // (RLS already hides them from non-members; master/members may still receive them).
+    if (club.status && club.status !== "active") return null;
     var win = club.event_window_days;
     if (!inWindow(row, win, todayIso)) return null;
 
