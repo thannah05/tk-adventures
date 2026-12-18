@@ -82,6 +82,15 @@
       color: "#0e7490",
       bg: "#cffafe",
       icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><circle cx="12" cy="7" r="2"/><path d="M8.5 3.5a5 5 0 0 0 0 7"/><path d="M15.5 3.5a5 5 0 0 1 0 7"/><path d="M5.5 1a9 9 0 0 0 0 12"/><path d="M18.5 1a9 9 0 0 1 0 12"/></svg>'
+    },
+    {
+      /* V2 Phase 5: public club runs from Supabase (js/club-events-overlay.js), nationwide like OHV parks */
+      id: "club",
+      label: "Club Events",
+      shortLabel: "Club Events",
+      color: "#be185d",
+      bg: "#fce7f3",
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/><circle cx="17.5" cy="17.5" r="3.5"/></svg>'
     }
   ];
 

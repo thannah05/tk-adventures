@@ -104,6 +104,14 @@
   var bodyHost = null;
   var mapPickCleanup = null;
 
+  /* V2 Phase 5: tell the public Club Events map overlay to reload after a club changes
+     branding / rolling window or adds, edits, publishes, unpublishes or deletes an event. */
+  function notifyMapOverlay(reason) {
+    try {
+      window.dispatchEvent(new CustomEvent("tk:club-events-changed", { detail: { reason: reason || "" } }));
+    } catch (e) { /* older browsers: overlay still refreshes on next page load */ }
+  }
+
   function canAccess() {
     if (!uid()) return false;
     return !!(ACC.isMaster() || ACC.isClub() || state.officerClubIds.length > 0);
@@ -580,6 +588,7 @@
           if (oldPath && oldPath !== path) db().storage.from("club-logos").remove([oldPath]);
           club.logo_path = res.data.logo_path;
           state.logoCacheBust[club.id] = Date.now();
+          notifyMapOverlay("logo");
           setStatus(logoStatus, "Club logo updated.", "ok");
           paintBody();
         }).catch(function (e) {
@@ -599,6 +608,7 @@
           if (res.error) throw res.error;
           if (oldPath) db().storage.from("club-logos").remove([oldPath]);
           club.logo_path = null;
+          notifyMapOverlay("logo");
           setStatus(logoStatus, "Logo removed.", "ok");
           paintBody();
         }).catch(function (e) { setStatus(logoStatus, errMsg(e), "err"); });
@@ -715,6 +725,7 @@
             if (res.error) throw res.error;
             club.map_color = res.data.map_color;
             club.event_window_days = res.data.event_window_days;
+            notifyMapOverlay("branding");
             setStatus(status, "Branding & rolling window saved.", "ok");
             paintBody();
           }).catch(function (e) {
@@ -1029,6 +1040,7 @@
         state.formOpen = false;
         state.editingId = null;
         state.formDraft = null;
+        notifyMapOverlay("event-saved");
         return loadActivities(club.id);
       }).catch(function (err) {
         setStatus(statusEl, errMsg(err), "err");
@@ -1176,6 +1188,7 @@
               db().from("club_activities").update({ status: next }).eq("id", ev.id).then(function (res) {
                 if (res.error) throw res.error;
                 ev.status = next;
+                notifyMapOverlay("event-status");
                 paintBody();
               }).catch(function (e) {
                 state.error = errMsg(e);
@@ -1196,6 +1209,7 @@
                   if (res.error) throw res.error;
                   state.confirmDeleteId = null;
                   state.activities = state.activities.filter(function (x) { return x.id !== ev.id; });
+                  notifyMapOverlay("event-deleted");
                   paintBody();
                 }).catch(function (e) {
                   state.error = errMsg(e);

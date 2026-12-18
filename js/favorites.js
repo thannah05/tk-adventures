@@ -149,7 +149,11 @@
     ["id", "name", "category", "poiKind", "subtype", "badgeText", "accentColor", "accentBg", "accentIcon",
       "address", "website", "phone", "hours", "description", "note", "operator", "fee", "access", "source",
       "state", "stateName", "city", "region", "photoUrl", "photoCredit", "photoCreditUrl", "osmUrl",
-      "isUserPlace", "userPlaceId", "userPlaceType"].forEach(function (k) {
+      "isUserPlace", "userPlaceId", "userPlaceType",
+      /* V2 Phase 5 club event fields so a saved club run reopens with its club layout */
+      "isClubEvent", "clubId", "clubName", "clubLogoUrl", "clubInitials", "clubColor", "vehicleFocus", "contactLink",
+      "eventDate", "endDate", "dateText", "startTime", "startTimeText", "meetingPoint", "destination", "trail",
+      "difficulty", "difficultyLabel"].forEach(function (k) {
       var v = item[k];
       if (v == null || v === "" || (Array.isArray(v) && !v.length)) return;
       snap[k] = v;
@@ -301,7 +305,7 @@
 
   /* ---------- presentation helpers ---------- */
   var CAT_LABELS = { ohv: "OHV & Off-Road", camp: "Camp site", hiking: "Hiking", fuel: "Fuel", poi: "Point of interest",
-    emergency: "Emergency", mustsee: "Must-see", radio: "Radio", user: "Your place", gpx: "GPX point" };
+    emergency: "Emergency", mustsee: "Must-see", radio: "Radio", club: "Club Event", user: "Your place", gpx: "GPX point" };
   function categoryLabel(r) {
     var s = r.snapshot || {};
     if (s.subtype) return s.subtype;
