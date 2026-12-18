@@ -2,260 +2,157 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TK Adventure Co. — outdoors trip planner</title>
-  <meta name="description" content="TK Adventure Co. is a destination-driven outdoors trip planner. Search a place, pick trails, parks, and lakes, build an itinerary, and export a GPX." />
-  <link rel="canonical" href="https://thannah05.github.io/tk-adventures/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TK Adventure Co. — GPX Area Map</title>
+  <meta name="description" content="Upload a GPX file to see everything you need in the area: camp sites, hiking trails, fuel stops, food stops, emergency services, and must-see sites." />
+  <meta property="og:title" content="TK Adventure Co. — GPX Area Map" />
+  <meta property="og:description" content="Upload a GPX route and explore camp sites, hiking trails, fuel, food, emergency services, and must-see sites in the area." />
+  <meta property="og:image" content="assets/og-tk-adventure-co.jpg" />
+  <link rel="icon" href="assets/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
-  <link rel="icon" href="assets/favicon.ico" sizes="48x48 32x32 16x16" />
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
-  <meta name="theme-color" content="#1b1b1b" />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://thannah05.github.io/tk-adventures/" />
-  <meta property="og:title" content="TK Adventure Co. — outdoors trip planner" />
-  <meta property="og:description" content="Search a place, pick trails, parks, and lakes, build an itinerary, and export a GPX." />
-  <meta property="og:image" content="https://thannah05.github.io/tk-adventures/assets/og-tk-adventure-co.jpg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="TK Adventure Co. logo: a pickup and a Jeep in front of mountains, with the tagline Explore, Crawl, Camp" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="TK Adventure Co. — outdoors trip planner" />
-  <meta name="twitter:description" content="Search a place, pick trails, parks, and lakes, build an itinerary, and export a GPX." />
-  <meta name="twitter:image" content="https://thannah05.github.io/tk-adventures/assets/og-tk-adventure-co.jpg" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Outfit:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="css/app.css" />
   <link rel="stylesheet" href="css/account.css" />
-  <link rel="stylesheet" href="css/home.css" />
-  <link rel="stylesheet" href="css/theme.css" />
-  <script>
-    /* Send leftover planner deep links (hashes and ?dest=) to planner.html. */
-    (function () {
-      var hashes = {
-        "top-plan": 1, "map-panel": 1, "weather-outlook": 1, "guide-card": 1,
-        "plan-card": 1, "clubs-card": 1, "import-panel": 1, "gpx-panel": 1,
-        "trails-card": 1, "overland-card": 1, "eat-card": 1, "wx-now-card": 1,
-        "stay-card": 1, "brew-card": 1, "offroad-card": 1, "stateparks-card": 1,
-        "natparks-card": 1, "lakes-card": 1, "hiking-card": 1
-      };
-      var hash = (location.hash || "").replace(/^#/, "");
-      var dest = false;
-      try { dest = new URLSearchParams(location.search).has("dest"); } catch (e) {}
-      if (dest || hashes[hash]) {
-        location.replace("planner.html" + location.search + location.hash);
-      }
-    })();
-  </script>
 </head>
 <body>
-  <header class="hero">
-    <div class="hero-photo" aria-hidden="true">
-      <picture>
-        <source media="(max-width: 700px)" type="image/webp" srcset="assets/tk-header-mobile-900-red.webp" />
-        <source media="(max-width: 700px)" srcset="assets/tk-header-mobile-900-red.jpg" />
-        <source type="image/webp" srcset="assets/tk-header-1280-red.webp 1280w, assets/tk-header-1600-red.webp 1600w" sizes="100vw" />
-        <img src="assets/tk-header-1600-red.jpg" srcset="assets/tk-header-1280-red.jpg 1280w, assets/tk-header-1600-red.jpg 1600w" sizes="100vw" alt="" width="1600" height="900" />
-      </picture>
-    </div>
-    <div class="hero-shade" aria-hidden="true"></div>
-    <div class="top-bar">
-      <a class="brand" href="./" aria-label="TK Adventure Co. home">
-        <img class="brand-logo" src="assets/tk-adventure-co-wordmark-white.png" width="242" height="44" alt="TK Adventure Co." />
-      </a>
-      <nav class="nav" aria-label="Site">
-        <a class="active" href="./">Home</a>
-        <a href="planner.html">Plan</a>
-        <a href="offroad.html">Off-road</a>
-        <a href="overland.html">Overland</a>
-        <a href="camping.html">Camping</a>
-        <a href="clubs.html">Clubs</a>
-        <a href="#plans">Plans</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
-      </nav>
+  <header class="app-header">
+    <a class="brand" href="./" aria-label="TK Adventure Co. home">
+      <img src="assets/tk-adventure-co-wordmark-white.png" alt="TK Adventure Co." height="28" />
+    </a>
+    <div class="head-actions">
+      <button type="button" class="btn gold sm" id="btn-upload-header">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Upload GPX</span>
+      </button>
+      <button type="button" class="btn ghost sm" id="btn-sample-header">Sample GPX</button>
       <div class="head-right">
-        <span class="beta-chip">Beta</span>
-        <button type="button" class="acct-btn" id="acct-btn" aria-haspopup="dialog" aria-controls="acct-panel" aria-label="Log in">
+        <button type="button" class="acct-btn" id="acct-btn" aria-haspopup="dialog">
           <span class="acct-btn-av" aria-hidden="true"></span>
           <span class="acct-btn-txt">Log in</span>
         </button>
       </div>
     </div>
-    <div class="hero-copy">
-      <picture class="hero-logo">
-        <source media="(max-width: 700px)" type="image/webp" srcset="assets/tk-adventure-co-logo-white-720.webp" />
-        <img src="assets/tk-adventure-co-logo-white-1200.webp" width="1200" height="686" alt="TK Adventure Co. Explore, Crawl, Camp. A pickup and a Jeep in front of mountains." fetchpriority="high" />
-      </picture>
-      <h1>Plan the trip. Share the trail.</h1>
-      <p class="hero-lead">Search a city, a pin, or a trailhead. We build a weekend or a week around parks, lakes, hiking, and off-road routes, then export a GPX you can take with you.</p>
-      <div class="hero-cta">
-        <a class="btn gold" href="planner.html">Start planning</a>
-        <button type="button" class="btn ghost" data-acct-open>Log in</button>
-      </div>
-      <div class="pills">
-        <a class="pill" href="offroad.html">Off-road</a>
-        <a class="pill" href="overland.html">Overland</a>
-        <a class="pill" href="camping.html">Camping</a>
-        <a class="pill" href="clubs.html">Club events</a>
-      </div>
-    </div>
-    <p class="hero-credit">Photo: Tyler Hannah's Jeep on a San Juan mountain road. &copy; Tyler Hannah.</p>
   </header>
 
+  <input type="file" id="gpx-file-input" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden />
 
-  <section class="home-section">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <div class="kicker">How it works</div>
-          <h2>From a destination to a day-by-day plan</h2>
-        </div>
-      </div>
-      <div class="features">
-        <article class="card feature">
-          <div class="ico pine" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.2" fill="currentColor" stroke="none"/></svg>
-          </div>
-          <h3>Search a place</h3>
-          <p>City, city and state, coordinates, or a dropped pin. The planner retargets every section to that destination.</p>
-        </article>
-        <article class="card feature">
-          <div class="ico" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19c4-8 12-8 16 0"/><path d="M8 19l2-9 2 4 2-7 2 12"/></svg>
-          </div>
-          <h3>Pick the trails</h3>
-          <p>Off-road, overland, hiking, parks, and lakes. Your rig and activity type decide which trails stay on the list.</p>
-        </article>
-        <article class="card feature">
-          <div class="ico pine" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 11h16"/></svg>
-          </div>
-          <h3>Build the itinerary</h3>
-          <p>Stack lodging, fuel, trails, and meals into a weekend or a week. Export a GPX from your stay through each selected trail.</p>
-        </article>
-        <article class="card feature">
-          <div class="ico" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V8"/><path d="M7 12l5-5 5 5"/><path d="M5 20h14"/></svg>
-          </div>
-          <h3>Check in after</h3>
-          <p>Post a trail report with conditions, a rating, and photos so the next person knows what they are driving or hiking into.</p>
-        </article>
-      </div>
-    </div>
-  </section>
+  <main class="workspace" id="workspace">
+    <section class="map-stage" aria-label="Interactive GPX map">
+      <div id="map"></div>
 
-  <section class="home-section">
-    <div class="wrap split">
-      <div>
-        <div class="section-head">
-          <div>
-            <div class="kicker">Destinations</div>
-            <h2>A look at the planner</h2>
-            <p class="lede">Four researched areas already in the planner. Open one to start a trip around that destination.</p>
+      <!-- Basemap switcher -->
+      <div class="basemap-bar" role="group" aria-label="Map style">
+        <button type="button" class="bm-btn on" data-basemap="street" aria-pressed="true">Street</button>
+        <button type="button" class="bm-btn" data-basemap="topo" aria-pressed="false">Topo</button>
+        <button type="button" class="bm-btn" data-basemap="satellite" aria-pressed="false">Satellite</button>
+      </div>
+
+      <!-- Prominent 6-category Overlay Tile Bar (shown once a GPX is loaded) -->
+      <div class="overlay-bar" id="overlay-bar" hidden>
+        <div class="overlay-bar-head">
+          <span class="overlay-bar-title">Area Overlays</span>
+          <div class="overlay-bar-quick">
+            <button type="button" class="mini-link" id="btn-overlays-all">All</button>
+            <span class="sep" aria-hidden="true">&middot;</span>
+            <button type="button" class="mini-link" id="btn-overlays-none">None</button>
           </div>
         </div>
-        <div class="dest-grid">
-          <a class="card dest-card" href="planner.html?dest=ouray">
-            <div class="dest-media"><img class="scene" src="assets/scene-pass.svg" alt="" /><h3>Ouray, Colorado</h3></div>
-            <div class="body">
-              <p>Alpine Loop · Engineer Pass · Cinnamon Pass</p>
-              <span class="dest-go">Open in planner &rarr;</span>
-            </div>
-          </a>
-          <a class="card dest-card" href="planner.html?dest=moab">
-            <div class="dest-media"><img class="scene" src="assets/scene-desert.svg" alt="" /><h3>Moab, Utah</h3></div>
-            <div class="body">
-              <p>Gemini Bridges · Poison Spider · Shafer Trail</p>
-              <span class="dest-go">Open in planner &rarr;</span>
-            </div>
-          </a>
-          <a class="card dest-card" href="planner.html?dest=paloduro">
-            <div class="dest-media"><img class="scene" src="assets/scene-canyon.svg" alt="" /><h3>Palo Duro, Texas</h3></div>
-            <div class="body">
-              <p>Canyon rims · state park hiking · Amarillo stays</p>
-              <span class="dest-go">Open in planner &rarr;</span>
-            </div>
-          </a>
-          <a class="card dest-card" href="planner.html?dest=hotsprings">
-            <div class="dest-media"><img class="scene" src="assets/scene-lake.svg" alt="" /><h3>Hot Springs, Arkansas</h3></div>
-            <div class="body">
-              <p>Lakes · fishing · nearby trails and camping</p>
-              <span class="dest-go">Open in planner &rarr;</span>
-            </div>
-          </a>
-        </div>
-
+        <div class="overlay-tiles" id="overlay-tiles" role="group" aria-label="Area overlay layers"></div>
       </div>
-    </div>
-  </section>
 
-  <section class="home-section" id="community" aria-label="Club events and trail sharing">
-    <div class="wrap">
-      <div class="teaser-row">
-        <article class="card teaser-card" id="club-events-teaser">
-          <div class="kicker">Club events</div>
-          <h2 class="display">Club events</h2>
-          <p>Verified off-road and outdoors clubs near Ouray, Moab, Palo Duro and Amarillo, and Hot Springs, with dated upcoming events and a source for every date.</p>
-          <p><a class="teaser-link" href="clubs.html">See club events &rarr;</a></p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="home-section" id="plans" aria-label="Plans">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <div class="kicker">Plans</div>
-          <h2>Free during the beta</h2>
-          <p class="lede">Searching, planning, and the activity pages are free.</p>
+      <!-- Welcome drag-and-drop card (shown before a GPX is loaded) -->
+      <div class="welcome-backdrop" id="welcome-card">
+        <div class="welcome-card" id="welcome-dropzone">
+          <div class="welcome-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <h1>Drop a GPX file to map the area</h1>
+          <p class="welcome-sub">See your route and everything you need nearby in one place.</p>
+          <div class="welcome-actions">
+            <button type="button" class="btn gold" id="btn-upload-welcome">Choose GPX File</button>
+            <button type="button" class="btn alt" id="btn-sample-welcome">Try Sample GPX (Alpine Loop)</button>
+          </div>
+          <div class="welcome-cats" aria-label="Included area overlays">
+            <span class="wcat" style="--c:#15803d">Camp sites</span>
+            <span class="wcat" style="--c:#d97706">Hiking trails</span>
+            <span class="wcat" style="--c:#2563eb">Fuel stops</span>
+            <span class="wcat" style="--c:#ea580c">Food stops</span>
+            <span class="wcat" style="--c:#dc2626">Emergency services</span>
+            <span class="wcat" style="--c:#7c3aed">Must-see sites</span>
+          </div>
+          <p class="welcome-note">Runs 100% in your browser &middot; Supports tracks, routes, and waypoints</p>
         </div>
       </div>
-      <div class="plans-row">
-        <article class="card plan-card" id="plan-free">
-          <h3>Free</h3>
-          <p class="plan-price">$0</p>
-          <ul>
-            <li>Destination search, trails, parks, camping, weather, and the trip planner</li>
-            <li>3 GPX downloads per profile</li>
-            <li>3 GPX uploads per profile</li>
-          </ul>
-        </article>
-      </div>
-    </div>
-  </section>
 
-  <section class="home-section" id="about">
-    <div class="wrap about-grid">
-      <div class="card about-card shadow">
-        <div class="kicker">About us</div>
-        <h2 class="display">Built for the trip you actually take</h2>
-        <p>TK Adventure Co. is a destination-driven outdoors planner created by Tyler Hannah. It started as a way to line up real off-road and overland days — and grew into a tool for state and national parks, lakes, hiking, and the clubs that gather around them.</p>
-        <p>The planner searches a place, pulls nearby trails and services, and exports a GPX. This site is the public face of that planner, with a path toward trail reports and shared trips.</p>
-        <p>We keep itineraries honest, research the clubs we list, and leave space for people to report what is actually on the trail.</p>
-      </div>
-      <div class="card contact-card shadow" id="contact">
-        <div class="kicker">Contact us</div>
-        <h2 class="display">Say hello</h2>
-        <p>Questions about the planner, a partnership, or something you spotted on the site? We would like to hear from you.</p>
-        <p class="contact-soon">Contact info coming soon.</p>
-      </div>
-    </div>
-  </section>
+      <!-- Mobile panel toggle -->
+      <button type="button" class="mobile-drawer-btn" id="mobile-drawer-btn" hidden aria-expanded="false" aria-controls="area-panel">
+        <span id="mobile-drawer-label">Area Guide</span>
+      </button>
+    </section>
 
-  <footer class="home-foot">
-    <div class="foot-row">
-      <p><strong>TK Adventure Co.</strong> is a beta outdoors trip planner. Listings are a starting point, not recommendations.</p>
-      <p>Header photo &copy; Tyler Hannah.</p>
-    </div>
-    <p class="foot-meta" style="margin-top:14px"><a href="planner.html">Open the planner</a> &middot; <a href="offroad.html">Off-road</a> &middot; <a href="overland.html">Overland</a> &middot; <a href="camping.html">Camping</a> &middot; <a href="clubs.html">Clubs</a> &middot; <a href="safety.html">Safety</a> &middot; <a href="#contact">Partner with us</a> &middot; <a href="https://github.com/thannah05/tk-adventures">GitHub repository</a> &middot; &copy; 2026 TK Adventure Co.</p>
-  </footer>
+    <!-- Side Panel: Route Stats + Everything in the Area -->
+    <aside class="area-panel" id="area-panel" aria-label="Everything in the area" hidden>
+      <div class="panel-top">
+        <div class="route-head">
+          <div class="route-title-wrap">
+            <span class="kicker">GPX Route</span>
+            <h2 id="route-name">Route</h2>
+          </div>
+          <div class="route-head-btns">
+            <button type="button" class="icon-btn" id="btn-fit-route" title="Zoom to route" aria-label="Zoom to route">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
+            <button type="button" class="icon-btn" id="btn-clear-route" title="Clear GPX" aria-label="Clear GPX">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <button type="button" class="icon-btn mobile-only" id="btn-close-panel" title="Close panel" aria-label="Close panel">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="route-stats" id="route-stats"></div>
+      </div>
 
+      <div class="panel-status" id="panel-status" role="status" hidden></div>
+
+      <div class="panel-controls">
+        <div class="search-wrap">
+          <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="place-search" placeholder="Search places, trails, fuel, food..." aria-label="Search area places" />
+        </div>
+        <div class="filter-pills" id="filter-pills" role="tablist" aria-label="Filter by category"></div>
+      </div>
+
+      <div class="panel-list-head">
+        <span id="list-summary">Everything in the area</span>
+        <span class="list-sort">Sorted by distance to route</span>
+      </div>
+
+      <ul class="place-list" id="place-list"></ul>
+    </aside>
+  </main>
+
+  <!-- Full-window drag-and-drop overlay -->
+  <div class="drop-scrim" id="drop-scrim" hidden>
+    <div class="drop-scrim-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <span>Drop your .gpx file to map the area</span>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="alert" hidden></div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
   <script src="js/config.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/account.js"></script>
-  <script src="js/home.js"></script>
-  <script src="js/site-nav.js"></script>
+  <script src="js/gpx-parser.js"></script>
+  <script src="js/area-overlays.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
