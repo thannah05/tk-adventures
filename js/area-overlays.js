@@ -195,6 +195,8 @@
     if (has.ohv) {
       clauses.push('  nw["leisure"="offroad_park"](' + box + ');');
       clauses.push('  nw["sport"~"^(motocross|atv|4x4|offroad|off_road)$"]["name"](' + box + ');');
+      clauses.push('  nw["leisure"~"^(park|recreation_ground)$"]["name"~"OHV|ORV|Off.?Road|Offroad|SVRA|ATV Park",i](' + box + ');');
+      clauses.push('  nw["tourism"]["name"~"OHV|ORV|Off.?Road|Offroad|SVRA",i](' + box + ');');
     }
     if (has.fuel) {
       clauses.push('  nw["amenity"="fuel"](' + box + ');');
@@ -415,10 +417,15 @@
     // 2c. Live OHV / Off-Road Parks
     if (
       t.leisure === "offroad_park" ||
-      (/^(motocross|atv|4x4|offroad|off_road)$/.test((t.sport || "").toLowerCase()) && t.name)
+      (/^(motocross|atv|4x4|offroad|off_road)$/.test((t.sport || "").toLowerCase()) && t.name) ||
+      ((t.leisure === "park" || t.leisure === "recreation_ground" || t.tourism) &&
+        t.name && /\b(OHV|ORV|SVRA)\b|Off[- ]?Road|Offroad|ATV Park/i.test(t.name) &&
+        !/\b(repair|sales|rental|shop|store|dealer|school|hotel|motel)\b/i.test(t.name))
     ) {
       var oSub = (t.sport || "").toLowerCase() === "motocross" ? "Motocross Park"
         : (t.sport || "").toLowerCase() === "atv" ? "ATV / UTV Park"
+        : /\bSVRA\b/i.test(t.name || "") ? "SVRA"
+        : /\b(OHV|ORV)\b/i.test(t.name || "") ? "OHV Area"
         : "Off-Road Park";
       return { category: "ohv", subtype: oSub };
     }
