@@ -431,9 +431,10 @@
     document.body.appendChild(bar);
 
     function onMapClick(e) {
-      if (!e || !e.latlng) return;
-      var lat = Number(e.latlng.lat.toFixed(5));
-      var lon = Number(e.latlng.lng.toFixed(5));
+      var ll = e && (e.lngLat || e.latlng);
+      if (!ll) return;
+      var lat = Number(ll.lat.toFixed(5));
+      var lon = Number(ll.lng.toFixed(5));
       stopMapPick();
       if (!state.formDraft) state.formDraft = emptyDraft();
       state.formDraft.lat = lat;

@@ -183,64 +183,27 @@
   var livePillTextEl = document.getElementById("live-pill-text");
   var livePillRetryBtn = document.getElementById("live-pill-retry");
 
-  // Initialize Leaflet Map
-  var map = L.map("map", {
-    center: [38.5, -106.8],
-    zoom: 6,
-    zoomControl: true
-  });
-
-  var basemaps = {
-    street: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    }),
-    topo: L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
-      maxZoom: 17,
-      attribution: 'Map data: &copy; OpenStreetMap, SRTM | Style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a>'
-    }),
-    satellite: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-      maxZoom: 18,
-      attribution: "Tiles &copy; Esri"
-    })
-  };
-  var activeBasemap = "street";
-  basemaps.street.addTo(map);
-
-  var gpxLayerGroup = L.layerGroup().addTo(map);
-  var trailLineGroup = L.layerGroup().addTo(map);
-  var overlayGroups = {};
-
-  function createOverlayGroup(cat) {
-    if (typeof L.markerClusterGroup === "function") {
-      return L.markerClusterGroup({
-        chunkedLoading: true,
-        maxClusterRadius: cat.id === "ohv" ? 54 : 46,
-        spiderfyOnMaxZoom: true,
-        showCoverageOnHover: false,
-        disableClusteringAtZoom: 15,
-        iconCreateFunction: function (cluster) {
-          var count = cluster.getChildCount();
-          var cls = "tk-cluster" + (count >= 50 ? " lg" : "");
-          var sz = count >= 50 ? 40 : 34;
-          return L.divIcon({
-            html: '<div class="' + cls + '" style="--cat-color:' + cat.color + '">' + count + '</div>',
-            className: "tk-cluster-wrap",
-            iconSize: [sz, sz]
-          });
-        }
-      }).addTo(map);
+  function findPlaceById(id) {
+    if (state.ohvAllById[id]) return state.ohvAllById[id];
+    for (var i = 0; i < state.places.length; i++) {
+      if (state.places[i].id === id) return state.places[i];
     }
-    return L.layerGroup().addTo(map);
+    return null;
   }
 
-  CATEGORIES.forEach(function (c) {
-    overlayGroups[c.id] = createOverlayGroup(c);
+  // Initialize MapLibre GL JS v5 Engine (Vector Street, USGS Topo, Esri Satellite, 3D Terrain)
+  var engine = window.TK_MAP_ENGINE.create({
+    container: "map",
+    center: [-106.8, 38.5],
+    zoom: 5.5,
+    categories: CATEGORIES,
+    onSelectPlace: function (id) { selectPlace(id, false); },
+    onHoverPlace: function (id) {
+      var p = findPlaceById(id);
+      if (p) schedulePhotoPreload(p);
+    }
   });
-
-  // Lookup maps for bidirectional sync
-  var markersById = {};
-  var trailsById = {};
+  var map = engine.map;
 
   function esc(str) {
     return String(str || "")
@@ -292,20 +255,35 @@
   }
 
   // Basemap switcher
-  document.querySelectorAll(".bm-btn").forEach(function (btn) {
+  function syncBasemapButtons(key) {
+    document.querySelectorAll(".bm-btn[data-basemap]").forEach(function (b) {
+      var on = b.getAttribute("data-basemap") === key;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  document.querySelectorAll(".bm-btn[data-basemap]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var key = btn.getAttribute("data-basemap");
-      if (!basemaps[key] || key === activeBasemap) return;
-      map.removeLayer(basemaps[activeBasemap]);
-      basemaps[key].addTo(map);
-      activeBasemap = key;
-      document.querySelectorAll(".bm-btn").forEach(function (b) {
-        var on = b === btn;
-        b.classList.toggle("on", on);
-        b.setAttribute("aria-pressed", on ? "true" : "false");
-      });
+      if (!key || key === engine.getBasemap()) return;
+      engine.setBasemap(key);
+      syncBasemapButtons(key);
     });
   });
+
+  // 3D Terrain toggle
+  var btn3dToggle = document.getElementById("btn-3d-toggle");
+  function sync3dButton(on) {
+    if (!btn3dToggle) return;
+    btn3dToggle.classList.toggle("on", !!on);
+    btn3dToggle.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  if (btn3dToggle) {
+    btn3dToggle.addEventListener("click", function () {
+      var on = engine.toggle3D();
+      sync3dButton(on);
+    });
+  }
 
   /* ---------- Styling helpers for POI & Radio ---------- */
   var RADIO_COLORS = { noaa: "#0e7490", ham: "#4338ca", gmrs: "#a16207" };
@@ -430,115 +408,100 @@
     '</div>';
   }
 
-  // Render GPX on Map
+  // Render GPX on MapLibre Map
   function drawGPX(gpx) {
-    gpxLayerGroup.clearLayers();
-    gpx.lines.forEach(function (line) {
-      var latlngs = line.map(function (pt) { return [pt.lat, pt.lon]; });
-      L.polyline(latlngs, {
-        color: "#ffffff",
-        weight: 7,
-        opacity: 0.9,
-        lineJoin: "round",
-        lineCap: "round"
-      }).addTo(gpxLayerGroup);
-      L.polyline(latlngs, {
-        color: "#c8102e",
-        weight: 4,
-        opacity: 0.98,
-        lineJoin: "round",
-        lineCap: "round"
-      }).addTo(gpxLayerGroup);
+    engine.clearGPX();
+    var lineFeatures = gpx.lines.map(function (line, i) {
+      return {
+        type: "Feature",
+        geometry: {
+          type: "LineString",
+          coordinates: line.map(function (pt) { return [pt.lon, pt.lat]; })
+        },
+        properties: { idx: i }
+      };
     });
+    engine.setGPXLines(lineFeatures);
 
     if (gpx.startPoint) {
-      var sMk = L.marker([gpx.startPoint.lat, gpx.startPoint.lon], {
-        icon: L.divIcon({
-          className: "",
-          html: '<div class="tk-end-pin start" title="Start">S</div>',
-          iconSize: [22, 22],
-          iconAnchor: [11, 11]
-        }),
-        zIndexOffset: 600
-      }).addTo(gpxLayerGroup);
-      sMk.on("click", function () {
-        if (window.TK_ITEM_MODAL) {
-          window.TK_ITEM_MODAL.open({
-            id: "gpx:start",
-            name: "Route Start — " + gpx.name,
-            category: "hiking",
-            subtype: "GPX Route Start",
-            badgeText: "GPX Route · Start",
-            accentColor: "#15803d",
-            accentBg: "#dcfce7",
-            accentIcon: CAT_MAP.hiking.icon,
-            lat: gpx.startPoint.lat,
-            lon: gpx.startPoint.lon,
-            distanceText: "0 mi"
-          });
+      engine.addGPXMarker(
+        gpx.startPoint.lon,
+        gpx.startPoint.lat,
+        '<div class="tk-end-pin start" title="Start">S</div>',
+        { anchor: "center" },
+        function () {
+          if (window.TK_ITEM_MODAL) {
+            window.TK_ITEM_MODAL.open({
+              id: "gpx:start",
+              name: "Route Start — " + gpx.name,
+              category: "hiking",
+              subtype: "GPX Route Start",
+              badgeText: "GPX Route · Start",
+              accentColor: "#15803d",
+              accentBg: "#dcfce7",
+              accentIcon: CAT_MAP.hiking.icon,
+              lat: gpx.startPoint.lat,
+              lon: gpx.startPoint.lon,
+              distanceText: "0 mi"
+            });
+          }
         }
-      });
+      );
     }
 
     if (gpx.endPoint && gpx.lines.length) {
       var sameAsStart = gpx.startPoint &&
         window.TK_GPX.haversineMiles(gpx.startPoint.lat, gpx.startPoint.lon, gpx.endPoint.lat, gpx.endPoint.lon) < 0.08;
       if (!sameAsStart) {
-        var eMk = L.marker([gpx.endPoint.lat, gpx.endPoint.lon], {
-          icon: L.divIcon({
-            className: "",
-            html: '<div class="tk-end-pin end" title="End">E</div>',
-            iconSize: [22, 22],
-            iconAnchor: [11, 11]
-          }),
-          zIndexOffset: 600
-        }).addTo(gpxLayerGroup);
-        eMk.on("click", function () {
-          if (window.TK_ITEM_MODAL) {
-            window.TK_ITEM_MODAL.open({
-              id: "gpx:end",
-              name: "Route End — " + gpx.name,
-              category: "hiking",
-              subtype: "GPX Route End",
-              badgeText: "GPX Route · End",
-              accentColor: "#c8102e",
-              accentBg: "#fee2e2",
-              accentIcon: CAT_MAP.hiking.icon,
-              lat: gpx.endPoint.lat,
-              lon: gpx.endPoint.lon
-            });
+        engine.addGPXMarker(
+          gpx.endPoint.lon,
+          gpx.endPoint.lat,
+          '<div class="tk-end-pin end" title="End">E</div>',
+          { anchor: "center" },
+          function () {
+            if (window.TK_ITEM_MODAL) {
+              window.TK_ITEM_MODAL.open({
+                id: "gpx:end",
+                name: "Route End — " + gpx.name,
+                category: "hiking",
+                subtype: "GPX Route End",
+                badgeText: "GPX Route · End",
+                accentColor: "#c8102e",
+                accentBg: "#fee2e2",
+                accentIcon: CAT_MAP.hiking.icon,
+                lat: gpx.endPoint.lat,
+                lon: gpx.endPoint.lon
+              });
+            }
           }
-        });
+        );
       }
     }
 
     gpx.waypoints.forEach(function (wp, idx) {
-      var wMk = L.marker([wp.lat, wp.lon], {
-        icon: L.divIcon({
-          className: "",
-          html: '<div class="tk-wpt-pin"></div>',
-          iconSize: [14, 14],
-          iconAnchor: [7, 7]
-        }),
-        zIndexOffset: 500
-      }).addTo(gpxLayerGroup);
-      wMk.on("click", function () {
-        if (window.TK_ITEM_MODAL) {
-          window.TK_ITEM_MODAL.open({
-            id: "gpx:wpt:" + idx,
-            name: wp.name || "GPX Waypoint",
-            category: "mustsee",
-            subtype: "GPX Waypoint",
-            badgeText: "GPX Waypoint",
-            accentColor: "#171717",
-            accentBg: "#f3f4f6",
-            accentIcon: CAT_MAP.mustsee.icon,
-            lat: wp.lat,
-            lon: wp.lon,
-            description: wp.desc || ""
-          });
+      engine.addGPXMarker(
+        wp.lon,
+        wp.lat,
+        '<div class="tk-wpt-pin"></div>',
+        { anchor: "center" },
+        function () {
+          if (window.TK_ITEM_MODAL) {
+            window.TK_ITEM_MODAL.open({
+              id: "gpx:wpt:" + idx,
+              name: wp.name || "GPX Waypoint",
+              category: "mustsee",
+              subtype: "GPX Waypoint",
+              badgeText: "GPX Waypoint",
+              accentColor: "#171717",
+              accentBg: "#f3f4f6",
+              accentIcon: CAT_MAP.mustsee.icon,
+              lat: wp.lat,
+              lon: wp.lon,
+              description: wp.desc || ""
+            });
+          }
         }
-      });
+      );
     });
 
     fitToRoute();
@@ -559,8 +522,11 @@
     }
     state.suppressMoveUntil = Date.now() + 900;
     var b = state.gpx.bounds;
-    var bounds = L.latLngBounds([b.south, b.west], [b.north, b.east]);
-    map.fitBounds(bounds, { paddingTopLeft: [40, 40], paddingBottomRight: [40, 130], maxZoom: 14 });
+    map.fitBounds([[b.west, b.south], [b.east, b.north]], {
+      padding: { top: 40, bottom: 130, left: 40, right: 40 },
+      maxZoom: 14,
+      duration: 500
+    });
   }
 
   function renderRouteStats(gpx) {
@@ -699,116 +665,74 @@
 
   function syncOverlayLayers() {
     CATEGORIES.forEach(function (c) {
-      var grp = overlayGroups[c.id];
-      var shouldShow = !!state.activeOverlays[c.id];
-      if (shouldShow && !map.hasLayer(grp)) grp.addTo(map);
-      if (!shouldShow && map.hasLayer(grp)) map.removeLayer(grp);
+      engine.setOverlayVisibility(c.id, !!state.activeOverlays[c.id]);
     });
-    var showTrails = !!state.activeOverlays.hiking;
-    if (showTrails && !map.hasLayer(trailLineGroup)) trailLineGroup.addTo(map);
-    if (!showTrails && map.hasLayer(trailLineGroup)) map.removeLayer(trailLineGroup);
   }
 
-  function makeMarkerForPlace(p) {
+  function placeToGeoFeature(p) {
     var vis = placeVisual(p);
-    var extraCls = "";
-    if (p.category === "radio") extraCls = " radio-" + p.radioKind;
-    else if (p.category === "poi" && p.poiKind) extraCls = " poi-" + p.poiKind;
-    else if (p.category === "ohv") extraCls = " ohv-pin";
-
-    var marker;
-    if (p.category === "club") {
-      marker = L.marker([p.lat, p.lon], {
-        icon: L.divIcon({
-          className: "tk-club-pin-wrap",
-          html: clubPinHtml(p),
-          iconSize: [42, 42],
-          iconAnchor: [21, 21]
-        }),
-        title: (p.clubName ? p.clubName + " · " : "") + p.name,
-        zIndexOffset: 400
-      });
-    } else {
-      marker = L.marker([p.lat, p.lon], {
-        icon: L.divIcon({
-          className: "",
-          html: '<div class="tk-pin' + extraCls + '" style="--cat-color:' + vis.color + '">' + vis.icon + '</div>',
-          iconSize: [28, 28],
-          iconAnchor: [14, 14]
-        }),
-        title: p.name
-      });
-    }
-
-    marker.on("click", function () {
-      selectPlace(p.id, false);
-    });
-    return marker;
+    return {
+      type: "Feature",
+      geometry: { type: "Point", coordinates: [p.lon, p.lat] },
+      properties: {
+        id: p.id,
+        name: p.name || "",
+        category: p.category,
+        color: vis.color
+      }
+    };
   }
 
   function drawPlaceOverlays() {
-    CATEGORIES.forEach(function (c) { overlayGroups[c.id].clearLayers(); });
-    trailLineGroup.clearLayers();
-    markersById = {};
-    trailsById = {};
+    var buckets = {};
+    CATEGORIES.forEach(function (c) {
+      if (c.id !== "club") buckets[c.id] = [];
+    });
+    var trailFeatures = [];
 
-    // Render all non-OHV places in state.places
+    // Collect all non-OHV, non-Club places in state.places into GeoJSON buckets
     state.places.forEach(function (p) {
-      if (p.category === "ohv") return;
-      var vis = placeVisual(p);
-      var grp = overlayGroups[p.category];
-
-      if (p.category === "hiking" && p.lines && p.lines.length) {
-        var trailLayers = [];
-        p.lines.forEach(function (seg) {
-          var pl = L.polyline(seg, {
-            color: vis.color,
-            weight: 3,
-            opacity: 0.85,
-            dashArray: "6 5"
-          });
-          pl.on("click", function () { selectPlace(p.id, false); });
-          pl.addTo(trailLineGroup);
-          trailLayers.push(pl);
-        });
-        trailsById[p.id] = trailLayers;
+      if (p.category === "ohv" || p.category === "club") return;
+      if (!isFinite(p.lat) || !isFinite(p.lon)) return;
+      if (buckets[p.category]) {
+        buckets[p.category].push(placeToGeoFeature(p));
       }
-
-      var marker = makeMarkerForPlace(p);
-      grp.addLayer(marker);
-      markersById[p.id] = marker;
+      if (p.category === "hiking" && p.lines && p.lines.length) {
+        p.lines.forEach(function (seg) {
+          if (seg && seg.length >= 2) {
+            trailFeatures.push({
+              type: "Feature",
+              geometry: {
+                type: "LineString",
+                coordinates: seg.map(function (pt) { return [pt[1], pt[0]]; })
+              },
+              properties: { id: p.id, name: p.name || "" }
+            });
+          }
+        });
+      }
     });
 
-    // Render ALL nationwide verified OHV parks + merged live OSM OHV parks into clustered OHV layer
+    // Collect ALL nationwide verified OHV parks + merged live OSM OHV parks into clustered OHV source
     var ohvIds = Object.keys(state.ohvAllById);
-    if (ohvIds.length) {
-      var ohvMarkers = [];
-      for (var i = 0; i < ohvIds.length; i++) {
-        var op = state.ohvAllById[ohvIds[i]];
-        var om = makeMarkerForPlace(op);
-        markersById[op.id] = om;
-        ohvMarkers.push(om);
-      }
-      if (typeof overlayGroups.ohv.addLayers === "function") {
-        overlayGroups.ohv.addLayers(ohvMarkers);
-      } else {
-        ohvMarkers.forEach(function (m) { overlayGroups.ohv.addLayer(m); });
+    for (var i = 0; i < ohvIds.length; i++) {
+      var op = state.ohvAllById[ohvIds[i]];
+      if (op && isFinite(op.lat) && isFinite(op.lon)) {
+        buckets.ohv.push(placeToGeoFeature(op));
       }
     }
 
-    syncOverlayLayers();
+    Object.keys(buckets).forEach(function (catId) {
+      engine.setCategoryFeatures(catId, buckets[catId]);
+    });
+    engine.setTrailFeatures(trailFeatures);
+    drawClubEventMarkers();
   }
 
-  /* V2 Phase 5: redraw only the Club Events layer (used when the route is cleared and
-     the other overlay groups are emptied). */
+  /* V2 Phase 5: redraw Club Events HTML logo/initials markers */
   function drawClubEventMarkers() {
-    var grp = overlayGroups.club;
-    if (!grp) return;
-    grp.clearLayers();
-    state.clubEvents.forEach(function (p) {
-      var m = makeMarkerForPlace(p);
-      markersById[p.id] = m;
-      grp.addLayer(m);
+    engine.setClubEventMarkers(state.clubEvents, clubPinHtml, function (p) {
+      selectPlace(p.id, false);
     });
     syncOverlayLayers();
   }
@@ -1024,13 +948,7 @@
       }
     });
 
-    Object.keys(markersById).forEach(function (k) {
-      var el = markersById[k].getElement();
-      if (el) {
-        var pin = el.querySelector(".tk-pin, .tk-club-pin");
-        if (pin) pin.classList.toggle("selected", k === id);
-      }
-    });
+    engine.setSelectedPlace(place, placeVisual(place).color);
 
     if (panMap) {
       if (!state.activeOverlays[place.category]) {
@@ -1039,15 +957,7 @@
         renderOverlayTiles();
       }
       state.suppressMoveUntil = Date.now() + 900;
-      var targetMarker = markersById[id];
-      var grp = overlayGroups[place.category];
-      if (targetMarker && grp && typeof grp.zoomToShowLayer === "function" && map.hasLayer(grp)) {
-        grp.zoomToShowLayer(targetMarker, function () {
-          map.setView([place.lat, place.lon], Math.max(map.getZoom(), 12), { animate: true });
-        });
-      } else {
-        map.setView([place.lat, place.lon], Math.max(map.getZoom(), 12), { animate: true });
-      }
+      map.setView([place.lat, place.lon], Math.max(map.getZoom(), 12.5), { animate: true });
       areaPanel.classList.remove("open");
       mobileDrawerBtn.setAttribute("aria-expanded", "false");
     }
@@ -1403,7 +1313,7 @@
     var hadGpx = !!state.gpx;
     abortInFlightPan();
     if (window.TK_ITEM_MODAL) window.TK_ITEM_MODAL.close();
-    gpxLayerGroup.clearLayers();
+    engine.clearGPX();
     state.gpx = null;
     state.osmPlaces = [];
     state.places = [];
@@ -1418,7 +1328,7 @@
       state.pointScan = null;
     } else if (state.pointScan) {
       state.pointScan.override = false;
-      CATEGORIES.forEach(function (c) { overlayGroups[c.id].clearLayers(); });
+      engine.clearAllOverlays();
       updatePanelHead();
       setWorkspaceVisible(true);
       fetchOverlaysForCurrentGPX();
@@ -1427,17 +1337,17 @@
       return;
     }
 
-    CATEGORIES.forEach(function (c) { overlayGroups[c.id].clearLayers(); });
+    engine.clearAllOverlays();
     setWorkspaceVisible(false);
     document.getElementById("btn-clear-route").hidden = false;
     if (window.TK_USER_PLACES) window.TK_USER_PLACES.onAreaCleared();
     combinePlaces();
     refreshRadio();
-    drawClubEventMarkers(); // V2 Phase 5: club runs stay on the map after clearing
+    drawPlaceOverlays(); // Keep nationwide OHV parks & Club Events intact after clearing GPX
     setTimeout(function () {
       map.invalidateSize();
       state.suppressMoveUntil = Date.now() + 900;
-      map.setView([38.5, -106.8], 6);
+      map.setView([38.5, -106.8], 5.5);
     }, 30);
   }
 
@@ -1481,6 +1391,11 @@
 
   window.TK_APP = {
     map: map,
+    engine: engine,
+    setBasemap: function (key) { engine.setBasemap(key); syncBasemapButtons(key); },
+    getBasemap: function () { return engine.getBasemap(); },
+    set3D: function (on, opts3d) { var res = engine.set3D(on, opts3d); sync3dButton(res); return res; },
+    is3D: function () { return engine.is3D(); },
     showFavorite: showFavorite,
     hasGPX: function () { return !!state.gpx; },
     hasScan: function () { return !!currentScanSource() || state.liveMode; },

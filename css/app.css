@@ -1869,3 +1869,79 @@ a.im-credit:hover { text-decoration: underline; }
 }
 @media (max-width: 1100px) { .overlay-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .overlay-tiles { display: flex; overflow-x: auto; } }
+
+
+/* ========== Post-V2 Phase 7: MapLibre GL JS 3D Terrain & Vector Basemap ========== */
+.bm-sep {
+  width: 1px;
+  height: 18px;
+  align-self: center;
+  margin: 0 3px;
+  background: rgba(255, 255, 255, 0.22);
+}
+.bm-btn.bm-3d {
+  letter-spacing: 0.04em;
+  font-weight: 700;
+}
+.bm-btn.bm-3d.on {
+  background: linear-gradient(180deg, #f59e0b, #d97706);
+  color: #111827;
+}
+
+/* MapLibre NavigationControl styled to match TK Adventure Co. dark glass controls */
+.maplibregl-ctrl-top-left {
+  top: 12px;
+  left: 12px;
+}
+.maplibregl-ctrl-top-left .maplibregl-ctrl {
+  margin: 0;
+}
+.maplibregl-ctrl-group {
+  background: rgba(23, 23, 23, 0.88) !important;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--shadow-soft) !important;
+  overflow: hidden;
+}
+.maplibregl-ctrl-group button {
+  width: 32px !important;
+  height: 32px !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+.maplibregl-ctrl-group button:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(1) brightness(1.15);
+}
+
+/* Position Add to Map + Drop Pin cleanly beside the top-left NavigationControl */
+.add-control {
+  top: 12px;
+  left: 54px;
+}
+@media (max-width: 760px) {
+  .add-control {
+    top: 12px;
+    left: 52px;
+  }
+}
+
+/* MapLibre drop-pin crosshair cursor & user-place marker stacking */
+.maplibregl-map.drop-cursor,
+.maplibregl-map.drop-cursor .maplibregl-canvas-container,
+.maplibregl-map.drop-cursor .maplibregl-canvas {
+  cursor: crosshair !important;
+}
+.up-marker-wrap {
+  width: 34px;
+  height: 42px;
+  z-index: 20;
+}
+.tk-club-pin-wrap {
+  z-index: 15;
+}
+.tk-gpx-marker-wrap {
+  z-index: 18;
+}
