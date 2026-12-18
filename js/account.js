@@ -54,6 +54,26 @@
   }
   function errMsg(e) { return (e && e.message) ? A.friendly(e) : "Something went wrong. Try again."; }
 
+  /* ---------- V2 Phase 3: account types ----------
+     'individual' = research individual (default), 'club' = club/company, 'master' = owner.
+     Signed out, or before the profile loads, the type is null. */
+  var ACCOUNT_TYPES = { individual: "Research", club: "Club", master: "Master" };
+  function getAccountType() {
+    if (!uid() || !data.profile) return null;
+    var t = data.profile.account_type;
+    return Object.prototype.hasOwnProperty.call(ACCOUNT_TYPES, t) ? t : "individual";
+  }
+  function isMaster() { return getAccountType() === "master"; }
+  function isClub() { return getAccountType() === "club"; }
+  function isIndividual() { return getAccountType() === "individual"; }
+  /* Research (individual) accounts cannot share photos. Profile pictures and favorites are unaffected. */
+  function canSharePhotos() { var t = getAccountType(); return t === "club" || t === "master"; }
+  function accountTypeLabel() { var t = getAccountType(); return t ? ACCOUNT_TYPES[t] : ""; }
+  var TYPE_HELPERS = {
+    getAccountType: getAccountType, isMaster: isMaster, isClub: isClub,
+    isIndividual: isIndividual, canSharePhotos: canSharePhotos, accountTypeLabel: accountTypeLabel
+  };
+
   /* ---------- header button ---------- */
   function mountHeaderButton() {
     var existing = document.getElementById("acct-btn");
@@ -198,7 +218,16 @@
   /* ---------- signed in ---------- */
   function renderAccount(user) {
     var name = (data.profile && data.profile.display_name) || userLabel(user);
-    panel.appendChild(titleBar("Your account", user.email));
+    var head = titleBar("Your account", user.email);
+    var type = getAccountType();
+    if (type) {
+      head.querySelector("h2").insertAdjacentElement("afterend",
+        h("span", { class: "acct-type-badge acct-type-" + type, text: ACCOUNT_TYPES[type], title: "Account type: " + ACCOUNT_TYPES[type] }));
+    }
+    panel.appendChild(head);
+    if (type === "individual") {
+      panel.appendChild(h("p", { class: "acct-type-note", text: "Photo sharing is disabled for research accounts. Your profile picture and favorites stay available." }));
+    }
     var body = h("div", { class: "acct-body" });
     panel.appendChild(body);
     body.appendChild(profileSection(user, name));
@@ -387,6 +416,8 @@
   }
   window.TT_ACCOUNT = {
     open: openPanel, close: closePanel,
+    getAccountType: getAccountType, isMaster: isMaster, isClub: isClub,
+    isIndividual: isIndividual, canSharePhotos: canSharePhotos, accountTypeLabel: accountTypeLabel,
     h: h, db: db, uid: uid, section: section, setStatus: setStatus, errMsg: errMsg,
     registerSection: function (fn) {
       extraSections.push(fn);
@@ -398,6 +429,7 @@
     },
     isOpen: function () { return !!(overlay && !overlay.hidden); }
   };
+  Object.keys(TYPE_HELPERS).forEach(function (k) { A[k] = TYPE_HELPERS[k]; });
   /* Standalone GPX app: legacy club-manage/notify extras are not loaded here. */
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
