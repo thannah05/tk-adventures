@@ -3,13 +3,141 @@
    1. Direct OSM image URL or Wikimedia Commons file/category
    2. OSM wikipedia / wikidata tag (Wikipedia REST summary API: thumbnail + extract)
    3. Tight nearby Wikipedia / Wikimedia Commons geosearch (~250m)
-   4. Graceful styled category visual header fallback (zero broken images) + "View photos on Google" link. */
+   4. Graceful styled category visual header fallback (zero broken images) + "View photos on Google" link.
+
+   V2 Phase 1 — photo-first popups for every non-radio item:
+   - Pre-resolved photoUrl / photoCredit (e.g. OHV catalog) render immediately with no network wait.
+   - Persistent localStorage cache (tk_photo_cache_v1): 14-day TTL for hits, 3-day TTL for misses,
+     max 300 entries with least-recently-used eviction.
+   - Tailored illustrated category/subtype hero banners (inline SVG, no external assets) when no
+     free photo exists, keeping the "View photos on Google" action.
+   - preload(item) warms the cache + image ahead of a click (used by side-list hover/focus).
+   - Ham / GMRS / NOAA radio items (category === "radio") stay details-first: no hero, no lookup. */
 (function () {
   "use strict";
 
-  var photoCache = {};
+  var photoCache = {}; // in-memory (per page load), also de-dupes concurrent lookups
+  var inflight = {};
+  var STORE_KEY = "tk_photo_cache_v1";
+  var HIT_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+  var MISS_TTL_MS = 3 * 24 * 60 * 60 * 1000;
+  var MAX_ENTRIES = 300;
+  var preloadedImages = {};
   var openItem = null;
   var openSeq = 0;
+
+
+  /* ---------- Persistent photo cache (localStorage) ---------- */
+  function storage() {
+    try {
+      if (typeof localStorage === "undefined" || !localStorage) return null;
+      return localStorage;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function readStore() {
+    var st = storage();
+    if (!st) return {};
+    try {
+      var raw = st.getItem(STORE_KEY);
+      var obj = raw ? JSON.parse(raw) : {};
+      return obj && typeof obj === "object" && !Array.isArray(obj) ? obj : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function writeStore(obj) {
+    var st = storage();
+    if (!st) return;
+    try {
+      st.setItem(STORE_KEY, JSON.stringify(obj));
+    } catch (e) {
+      // Quota exceeded: drop the oldest half and retry once
+      try {
+        var keys = Object.keys(obj).sort(function (a, b) { return (obj[a].a || 0) - (obj[b].a || 0); });
+        keys.slice(0, Math.ceil(keys.length / 2)).forEach(function (k) { delete obj[k]; });
+        st.setItem(STORE_KEY, JSON.stringify(obj));
+      } catch (e2) { /* storage unavailable; memory cache still works */ }
+    }
+  }
+
+  function cacheKey(item) {
+    if (item.id) return String(item.id);
+    return "xy:" + Number(item.lat).toFixed(5) + "," + Number(item.lon).toFixed(5) + ":" + String(item.name || "");
+  }
+
+  function cacheGet(key) {
+    var store = readStore();
+    var ent = store[key];
+    if (!ent || typeof ent !== "object") return null;
+    var now = Date.now();
+    var ttl = ent.m && ent.m.url ? HIT_TTL_MS : MISS_TTL_MS;
+    if (!ent.t || now - ent.t > ttl) {
+      delete store[key];
+      writeStore(store);
+      return null;
+    }
+    ent.a = now;
+    writeStore(store);
+    return ent.m || null;
+  }
+
+  function cachePut(key, media) {
+    var store = readStore();
+    var now = Date.now();
+    store[key] = {
+      t: now,
+      a: now,
+      m: {
+        url: media.url || "",
+        credit: media.credit || "",
+        creditUrl: media.creditUrl || "",
+        extract: media.extract || "",
+        wikiUrl: media.wikiUrl || ""
+      }
+    };
+    // Drop expired entries first, then evict least-recently-used until within the cap
+    Object.keys(store).forEach(function (k) {
+      var e = store[k];
+      var ttl = e && e.m && e.m.url ? HIT_TTL_MS : MISS_TTL_MS;
+      if (!e || !e.t || now - e.t > ttl) delete store[k];
+    });
+    var keys = Object.keys(store);
+    if (keys.length > MAX_ENTRIES) {
+      keys.sort(function (a, b) { return (store[a].a || 0) - (store[b].a || 0); });
+      keys.slice(0, keys.length - MAX_ENTRIES).forEach(function (k) { delete store[k]; });
+    }
+    writeStore(store);
+  }
+
+  function isRadio(item) {
+    return !!item && item.category === "radio";
+  }
+
+  function preResolvedPhoto(item) {
+    var url = String(item.photoUrl || "").trim();
+    if (!/^https:\/\//i.test(url)) return null;
+    return {
+      url: url,
+      credit: item.photoCredit || "",
+      creditUrl: item.photoCreditUrl || "",
+      extract: "",
+      wikiUrl: ""
+    };
+  }
+
+  function warmImage(url) {
+    if (!url || preloadedImages[url] || typeof Image === "undefined") return;
+    try {
+      var img = new Image();
+      img.decoding = "async";
+      img.src = url;
+      preloadedImages[url] = img;
+    } catch (e) { /* ignore */ }
+  }
 
   function esc(str) {
     return String(str == null ? "" : str)
@@ -204,7 +332,35 @@
   }
 
   function fetchMediaForItem(item) {
-    if (photoCache[item.id]) return Promise.resolve(photoCache[item.id]);
+    if (isRadio(item)) return Promise.resolve({ url: "", credit: "", extract: "", wikiUrl: "" });
+
+    // Pre-resolved catalog photo (e.g. data/ohv-parks.json): instant, no network, no cache needed
+    var pre = preResolvedPhoto(item);
+    if (pre) return Promise.resolve(pre);
+
+    var key = cacheKey(item);
+    if (photoCache[key]) return Promise.resolve(photoCache[key]);
+    var stored = cacheGet(key);
+    if (stored) {
+      photoCache[key] = stored;
+      return Promise.resolve(stored);
+    }
+    if (inflight[key]) return inflight[key];
+
+    var p = lookupMediaForItem(item).then(function (out) {
+      photoCache[key] = out;
+      cachePut(key, out);
+      delete inflight[key];
+      return out;
+    }, function () {
+      delete inflight[key];
+      return { url: "", credit: "", extract: "", wikiUrl: "" };
+    });
+    inflight[key] = p;
+    return p;
+  }
+
+  function lookupMediaForItem(item) {
 
     var media = item.media || {};
     var chain = Promise.resolve(null);
@@ -212,9 +368,9 @@
     // 1. Direct OSM image URL or Wikimedia Commons tag
     if (media.image) {
       var imgStr = String(media.image).trim();
-      if (/^https:\/\//i.test(imgStr)) {
+      if (/^https:\/\//i.test(imgStr) && /\.(jpe?g|png|webp)(\?.*)?$/i.test(imgStr)) {
         chain = Promise.resolve({ url: imgStr, credit: "Photo via OpenStreetMap", extract: "" });
-      } else if (/^File:/i.test(imgStr)) {
+      } else if (/^(File:|[^\/:]+\.(jpe?g|png|webp))$/i.test(imgStr) && !/^https?:/i.test(imgStr)) {
         chain = resolveCommonsFile(imgStr);
       }
     }
@@ -288,9 +444,7 @@
     });
 
     return chain.then(function (finalRes) {
-      var out = finalRes || { url: "", credit: "", extract: "", wikiUrl: "" };
-      photoCache[item.id] = out;
-      return out;
+      return finalRes || { url: "", credit: "", extract: "", wikiUrl: "" };
     });
   }
 
@@ -325,18 +479,237 @@
     });
   }
 
+  /* ---------- Illustrated category hero artwork (inline SVG, no external files) ---------- */
+  function artKind(item) {
+    if (item.isUserPlace) return "user";
+    if (/^gpx:/i.test(String(item.id || "")) || /^GPX\b/i.test(String(item.subtype || ""))) return "gpx";
+    if (item.category === "poi") return item.poiKind === "repair" ? "repair" : "restaurant";
+    var c = String(item.category || "");
+    if (/^(ohv|camp|hiking|fuel|emergency|mustsee)$/.test(c)) return c;
+    return "default";
+  }
+
+  var ART_LABELS = {
+    restaurant: "Restaurant",
+    repair: "Repair & Service",
+    ohv: "OHV & Off-Road",
+    camp: "Camping",
+    hiking: "Trail",
+    fuel: "Fuel",
+    emergency: "Emergency",
+    mustsee: "Must-See",
+    user: "Your Place",
+    gpx: "GPX Route",
+    "default": "Place"
+  };
+
+  function svgWrap(inner) {
+    return '<svg class="im-art" viewBox="0 0 640 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' + inner + '</svg>';
+  }
+
+  function pines(x0, base, scale, color) {
+    var out = "";
+    for (var i = 0; i < 5; i++) {
+      var x = x0 + i * 34 * scale;
+      var h = (52 + (i % 3) * 14) * scale;
+      var w = 16 * scale;
+      out += '<path d="M' + x + ' ' + base + ' L' + x + ' ' + (base - h * 0.35) + ' L' + (x - w) + ' ' + (base - h * 0.35) +
+        ' L' + x + ' ' + (base - h) + ' L' + (x + w) + ' ' + (base - h * 0.35) + ' L' + x + ' ' + (base - h * 0.35) + ' Z" fill="' + color + '"/>';
+    }
+    return out;
+  }
+
+  var ART = {
+    restaurant: function () {
+      return svgWrap(
+        '<defs><linearGradient id="tkA-rest" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c2d12"/><stop offset="1" stop-color="#c2410c"/></linearGradient></defs>' +
+        '<rect width="640" height="280" fill="url(#tkA-rest)"/>' +
+        '<circle cx="520" cy="70" r="120" fill="#fb923c" opacity="0.18"/>' +
+        '<circle cx="90" cy="240" r="90" fill="#fde68a" opacity="0.10"/>' +
+        // table
+        '<rect x="0" y="214" width="640" height="66" fill="#431407" opacity="0.55"/>' +
+        '<path d="M0 214 H640" stroke="#fed7aa" stroke-opacity="0.35" stroke-width="2"/>' +
+        // plate
+        '<ellipse cx="320" cy="206" rx="150" ry="34" fill="#fff7ed"/>' +
+        '<ellipse cx="320" cy="202" rx="118" ry="24" fill="#ffedd5" stroke="#fdba74" stroke-width="2"/>' +
+        // burger
+        '<path d="M262 196 C262 160 378 160 378 196 Z" fill="#f59e0b"/>' +
+        '<rect x="258" y="194" width="124" height="10" rx="5" fill="#65a30d"/>' +
+        '<rect x="260" y="202" width="120" height="12" rx="5" fill="#78350f"/>' +
+        '<path d="M260 214 H380 L374 224 H266 Z" fill="#fbbf24"/>' +
+        '<circle cx="292" cy="176" r="2.5" fill="#fef3c7"/><circle cx="320" cy="170" r="2.5" fill="#fef3c7"/><circle cx="346" cy="177" r="2.5" fill="#fef3c7"/>' +
+        // fork & knife
+        '<g stroke="#ffedd5" stroke-width="5" stroke-linecap="round" fill="none"><path d="M150 120 V226"/><path d="M140 120 V150 Q150 160 160 150 V120"/></g>' +
+        '<path d="M486 120 Q500 130 496 170 L488 172 V226" stroke="#ffedd5" stroke-width="5" stroke-linecap="round" fill="none"/>' +
+        // steam
+        '<g stroke="#fed7aa" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.7"><path d="M300 140 q-8 -12 0 -24 q8 -12 0 -24"/><path d="M326 144 q-8 -12 0 -24 q8 -12 0 -24"/><path d="M352 140 q-8 -12 0 -24 q8 -12 0 -24"/></g>'
+      );
+    },
+    repair: function () {
+      return svgWrap(
+        '<defs><linearGradient id="tkA-rep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e293b"/><stop offset="1" stop-color="#334155"/></linearGradient></defs>' +
+        '<rect width="640" height="280" fill="url(#tkA-rep)"/>' +
+        // garage door
+        '<rect x="200" y="56" width="240" height="170" rx="6" fill="#475569"/>' +
+        '<g stroke="#334155" stroke-width="3"><path d="M200 90 H440"/><path d="M200 124 H440"/><path d="M200 158 H440"/><path d="M200 192 H440"/></g>' +
+        '<rect x="200" y="56" width="240" height="170" rx="6" fill="none" stroke="#94a3b8" stroke-width="4"/>' +
+        '<rect x="0" y="226" width="640" height="54" fill="#0f172a"/>' +
+        // tire
+        '<circle cx="118" cy="196" r="44" fill="#0b1220" stroke="#1f2937" stroke-width="6"/>' +
+        '<circle cx="118" cy="196" r="20" fill="#94a3b8"/><circle cx="118" cy="196" r="7" fill="#334155"/>' +
+        // wrench
+        '<g transform="translate(520 150) rotate(-35)"><rect x="-7" y="-60" width="14" height="120" rx="7" fill="#f59e0b"/>' +
+        '<path d="M-22 -78 h14 v16 h16 v-16 h14 v22 a22 22 0 0 1 -44 0 Z" fill="#f59e0b"/>' +
+        '<circle cx="0" cy="62" r="16" fill="#f59e0b"/><circle cx="0" cy="62" r="7" fill="#1e293b"/></g>' +
+        // gear
+        '<g transform="translate(78 70)" fill="#38bdf8" opacity="0.85"><circle r="24"/><circle r="10" fill="#1e293b"/>' +
+        '<g>' + [0, 60, 120, 180, 240, 300].map(function (d) { return '<rect x="-6" y="-32" width="12" height="14" rx="2" transform="rotate(' + d + ')"/>'; }).join("") + '</g></g>'
+      );
+    },
+    ohv: function () {
+      return svgWrap(
+        '<defs><linearGradient id="tkA-ohv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="0.55" stop-color="#ea580c"/><stop offset="1" stop-color="#9a3412"/></linearGradient></defs>' +
+        '<rect width="640" height="280" fill="url(#tkA-ohv)"/>' +
+        '<circle cx="500" cy="78" r="38" fill="#fef3c7" opacity="0.9"/>' +
+        '<path d="M0 190 Q120 120 250 180 T520 160 T640 180 V280 H0 Z" fill="#c2410c"/>' +
+        '<path d="M0 226 Q160 176 320 222 T640 206 V280 H0 Z" fill="#7c2d12"/>' +
+        // tire tracks
+        '<g stroke="#fcd34d" stroke-width="3" stroke-dasharray="10 9" fill="none" opacity="0.55"><path d="M20 270 Q200 230 380 262 T640 246"/><path d="M20 258 Q200 218 380 250 T640 234"/></g>' +
+        // jeep silhouette
+        '<g transform="translate(230 128)" fill="#1c1917">' +
+        '<path d="M8 62 V40 Q8 30 20 30 H52 L70 8 H150 L164 30 H190 Q202 30 202 44 V62 Z"/>' +
+        '<path d="M78 16 H112 V30 H66 Z" fill="#fdba74"/><path d="M120 16 H146 L156 30 H120 Z" fill="#fdba74"/>' +
+        '<circle cx="50" cy="66" r="22" fill="#0c0a09"/><circle cx="50" cy="66" r="9" fill="#a8a29e"/>' +
+        '<circle cx="162" cy="66" r="22" fill="#0c0a09"/><circle cx="162" cy="66" r="9" fill="#a8a29e"/>' +
+        '<rect x="196" y="40" width="10" height="8" fill="#fde68a"/></g>' +
+        // dust
+        '<g fill="#fed7aa" opacity="0.45"><circle cx="214" cy="206" r="10"/><circle cx="196" cy="198" r="7"/><circle cx="180" cy="208" r="5"/></g>'
+      );
+    },
+    camp: function () {
+      return svgWrap(
+        '<defs><linearGradient id="tkA-camp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1d3a"/><stop offset="1" stop-color="#1e3a5f"/></linearGradient></defs>' +
+        '<rect width="640" height="280" fill="url(#tkA-camp)"/>' +
+        '<circle cx="520" cy="64" r="26" fill="#fef9c3"/>' +
+        '<g fill="#fef9c3" opacity="0.8"><circle cx="80" cy="40" r="2"/><circle cx="150" cy="70" r="1.6"/><circle cx="230" cy="34" r="2"/><circle cx="330" cy="58" r="1.6"/><circle cx="420" cy="30" r="2"/><circle cx="590" cy="110" r="1.6"/><circle cx="40" cy="100" r="1.5"/></g>' +
+        '<path d="M0 200 L120 110 L220 190 L330 96 L450 196 L540 130 L640 200 V280 H0 Z" fill="#16324f"/>' +
+        '<path d="M0 230 Q200 200 420 228 T640 220 V280 H0 Z" fill="#0f2a1e"/>' +
+        pines(20, 236, 1, "#0b3b2a") + pines(470, 238, 1, "#0b3b2a") +
+        // tent
+        '<g transform="translate(250 140)"><path d="M70 0 L0 100 H140 Z" fill="#f97316"/><path d="M70 0 L70 100 H140 Z" fill="#c2410c"/><path d="M70 40 L44 100 H96 Z" fill="#431407"/><path d="M70 0 L52 -14 M70 0 L90 -14" stroke="#fed7aa" stroke-width="3"/></g>' +
+        // campfire
+        '<g transform="translate(440 214)"><path d="M-16 18 L16 8 M-16 8 L16 18" stroke="#78350f" stroke-width="5" stroke-linecap="round"/><path d="M0 -22 C10 -8 14 0 8 12 C4 18 -6 18 -9 10 C-12 2 -4 -6 0 -22 Z" fill="#fbbf24"/><path d="M1 -10 C5 -3 6 2 3 8 C1 11 -3 11 -4 6 C-5 1 0 -3 1 -10 Z" fill="#fef3c7"/></g>'
+      );
+    },
+    hiking: function () {
+      return svgWrap(
+        '<defs><linearGradient id="tkA-hike" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bae6fd"/><stop offset="1" stop-color="#e0f2fe"/></linearGradient></defs>' +
+        '<rect width="640" height="280" fill="url(#tkA-hike)"/>' +
+        '<circle cx="110" cy="62" r="28" fill="#fde68a"/>' +
+        '<path d="M0 210 L150 70 L250 170 L360 50 L500 190 L580 120 L640 180 V280 H0 Z" fill="#64748b"/>' +
+        '<path d="M126 92 L150 70 L176 96 L160 90 L150 100 L140 90 Z M338 72 L360 50 L384 76 L368 70 L360 80 L350 70 Z" fill="#f8fafc"/>' +
+        '<path d="M0 230 L180 140 L300 220 L430 130 L640 230 V280 H0 Z" fill="#166534"/>' +
+        '<path d="M300 280 Q330 230 300 200 Q280 176 340 160" stroke="#fef3c7" stroke-width="16" fill="none" stroke-linecap="round" opacity="0.9"/>' +
+        pines(20, 262, 1.1, "#14532d") + pines(490, 266, 1.1, "#14532d") +
+        // trail sign
+        '<g transform="translate(404 150)"><rect x="-3" y="0" width="6" height="90" fill="#78350f"/><path d="M0 8 H58 L70 20 L58 32 H0 Z" fill="#a16207"/><path d="M0 40 H-50 L-62 52 L-50 64 H0 Z" fill="#a16207"/></g>'
+      );
+    },
+    fuel: function () {
+      return svgWrap(
+        '<defs><linearGradient id="tkA-fuel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#134e4a"/></linearGradient></defs>' +
+        '<rect width="640" height="280" fill="url(#tkA-fuel)"/>' +
+        '<circle cx="90" cy="60" r="110" fill="#5eead4" opacity="0.12"/>' +
+        '<rect x="0" y="228" width="640" height="52" fill="#042f2e"/>' +
+        // pump
+        '<g transform="translate(250 60)"><rect x="0" y="0" width="110" height="170" rx="10" fill="#f8fafc"/><rect x="0" y="0" width="110" height="26" rx="10" fill="#f97316"/>' +
+        '<rect x="16" y="42" width="78" height="46" rx="5" fill="#134e4a"/><rect x="26" y="54" width="44" height="8" rx="3" fill="#5eead4"/><rect x="26" y="68" width="30" height="8" rx="3" fill="#5eead4" opacity="0.7"/>' +
+        '<rect x="16" y="104" width="78" height="50" rx="5" fill="#e2e8f0"/>' +
+        '<path d="M110 60 H134 Q146 60 146 74 V150 Q146 166 160 160" stroke="#0f172a" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+        '<rect x="150" y="118" width="16" height="44" rx="4" fill="#0f172a" transform="rotate(-20 158 140)"/></g>' +
+        // jerry can
+        '<g transform="translate(430 150)"><rect x="0" y="14" width="64" height="66" rx="6" fill="#dc2626"/><rect x="10" y="0" width="30" height="16" rx="3" fill="#991b1b"/><path d="M8 30 L56 64 M56 30 L8 64" stroke="#991b1b" stroke-width="4"/></g>'
+      );
+    },
+    emergency: function () {
+      return svgWrap(
+        '<defs><linearGradient id="tkA-emg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#991b1b"/><stop offset="1" stop-color="#450a0a"/></linearGradient></defs>' +
+        '<rect width="640" height="280" fill="url(#tkA-emg)"/>' +
+        '<g stroke="#fecaca" stroke-opacity="0.12" stroke-width="18"><path d="M-40 280 L200 -40"/><path d="M120 320 L360 0"/><path d="M300 320 L540 0"/><path d="M480 320 L720 0"/></g>' +
+        // heartbeat line
+        '<path d="M0 150 H200 L220 110 L240 190 L262 70 L284 210 L304 150 H640" stroke="#fecaca" stroke-width="5" fill="none" stroke-linejoin="round" opacity="0.75"/>' +
+        // shield with cross
+        '<g transform="translate(440 50)"><path d="M60 0 L116 20 V78 C116 120 90 150 60 164 C30 150 4 120 4 78 V20 Z" fill="#f8fafc"/><path d="M48 44 H72 V70 H98 V94 H72 V120 H48 V94 H22 V70 H48 Z" fill="#dc2626"/></g>'
+      );
+    },
+    mustsee: function () {
+      return svgWrap(
+        '<defs><linearGradient id="tkA-must" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#312e81"/><stop offset="0.6" stop-color="#7c3aed"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs>' +
+        '<rect width="640" height="280" fill="url(#tkA-must)"/>' +
+        '<circle cx="470" cy="120" r="46" fill="#fde68a" opacity="0.95"/>' +
+        '<path d="M0 220 L110 120 L190 190 L300 90 L420 210 L520 140 L640 220 V280 H0 Z" fill="#4c1d95" opacity="0.85"/>' +
+        '<path d="M0 246 Q180 214 360 244 T640 236 V280 H0 Z" fill="#2e1065"/>' +
+        // camera
+        '<g transform="translate(120 118)"><rect x="0" y="18" width="140" height="92" rx="12" fill="#f8fafc"/><path d="M40 18 L52 0 H90 L102 18 Z" fill="#f8fafc"/><circle cx="70" cy="64" r="30" fill="#312e81"/><circle cx="70" cy="64" r="18" fill="#7c3aed"/><circle cx="62" cy="56" r="6" fill="#ddd6fe"/><circle cx="122" cy="36" r="5" fill="#f59e0b"/></g>' +
+        // star
+        '<path d="M330 40 l7 16 17 2 -13 12 4 17 -15 -9 -15 9 4 -17 -13 -12 17 -2 Z" fill="#fde68a" opacity="0.9"/>'
+      );
+    },
+    user: function () {
+      return svgWrap(
+        '<defs><linearGradient id="tkA-user" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#115e59"/></linearGradient>' +
+        '<pattern id="tkA-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0 H0 V40" fill="none" stroke="#99f6e4" stroke-opacity="0.14" stroke-width="1.5"/></pattern></defs>' +
+        '<rect width="640" height="280" fill="url(#tkA-user)"/><rect width="640" height="280" fill="url(#tkA-grid)"/>' +
+        '<path d="M40 230 C160 200 180 90 320 120 S500 220 610 60" stroke="#fcd34d" stroke-width="5" stroke-dasharray="12 10" fill="none" stroke-linecap="round"/>' +
+        '<circle cx="40" cy="230" r="9" fill="#fcd34d"/><circle cx="610" cy="60" r="9" fill="#fcd34d"/>' +
+        // pin
+        '<g transform="translate(320 132)"><ellipse cx="0" cy="70" rx="26" ry="7" fill="#042f2e" opacity="0.45"/><path d="M0 66 C-34 22 -40 6 -40 -10 A40 40 0 1 1 40 -10 C40 6 34 22 0 66 Z" fill="#ef4444" stroke="#fff" stroke-width="4"/><circle cx="0" cy="-10" r="15" fill="#fff"/></g>'
+      );
+    },
+    gpx: function () {
+      return svgWrap(
+        '<defs><linearGradient id="tkA-gpx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14532d"/><stop offset="1" stop-color="#1e293b"/></linearGradient></defs>' +
+        '<rect width="640" height="280" fill="url(#tkA-gpx)"/>' +
+        '<path d="M0 210 L140 120 L260 200 L380 110 L520 200 L640 150 V280 H0 Z" fill="#0f3b25" opacity="0.8"/>' +
+        '<path d="M60 220 C140 120 220 240 320 150 S480 80 580 120" stroke="#ffffff" stroke-width="12" fill="none" stroke-linecap="round" opacity="0.9"/>' +
+        '<path d="M60 220 C140 120 220 240 320 150 S480 80 580 120" stroke="#dc2626" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+        '<circle cx="60" cy="220" r="16" fill="#16a34a" stroke="#fff" stroke-width="4"/>' +
+        '<circle cx="580" cy="120" r="16" fill="#dc2626" stroke="#fff" stroke-width="4"/>' +
+        '<g fill="#fde68a"><circle cx="210" cy="186" r="6"/><circle cx="400" cy="112" r="6"/></g>'
+      );
+    }
+  };
+  ART["default"] = ART.mustsee;
+
+  function artSvg(item) {
+    var k = artKind(item);
+    return (ART[k] || ART["default"])();
+  }
+
   function visualHeaderHtml(item, stateClass) {
     var color = item.accentColor || "#334155";
     var icon = item.accentIcon || "";
-    var label = item.badgeText || item.subtype || "Location";
+    var kind = artKind(item);
+    var label = item.badgeText || item.subtype || ART_LABELS[kind] || "Location";
     return (
-      '<div class="im-hero-fallback ' + (stateClass || "") + '" style="--im-c:' + esc(color) + '">' +
-        '<div class="im-hero-pattern" aria-hidden="true"></div>' +
-        '<div class="im-hero-badge-ico" aria-hidden="true">' + icon + '</div>' +
-        '<span class="im-hero-cat-tag">' + esc(label) + '</span>' +
+      '<div class="im-hero-fallback im-hero-art im-art-' + kind + " " + (stateClass || "") + '" style="--im-c:' + esc(color) + '">' +
+        artSvg(item) +
+        '<div class="im-hero-shade" aria-hidden="true"></div>' +
+        '<div class="im-hero-caption">' +
+          (icon ? '<span class="im-hero-badge-ico" aria-hidden="true">' + icon + '</span>' : "") +
+          '<span class="im-hero-cat-tag">' + esc(label) + '</span>' +
+        '</div>' +
         '<a class="im-google-photos-pill" href="' + googlePhotosUrl(item) + '" target="_blank" rel="noopener">View photos on Google &nearr;</a>' +
       '</div>'
     );
+  }
+
+  function creditHtml(media) {
+    if (!media || !media.credit) return "";
+    if (media.creditUrl && /^https:\/\//i.test(media.creditUrl)) {
+      return '<a class="im-credit" href="' + esc(media.creditUrl) + '" target="_blank" rel="noopener">' + esc(media.credit) + '</a>';
+    }
+    return '<span class="im-credit">' + esc(media.credit) + '</span>';
   }
 
   function renderInfoRows(item) {
@@ -413,12 +786,24 @@
         '</div>';
     }
 
-    modalEl.innerHTML =
-      '<div class="im-hero" id="im-hero">' +
-        visualHeaderHtml(item, "loading") +
+    var radio = isRadio(item);
+    var pre = radio ? null : preResolvedPhoto(item);
+    var cached = null;
+    if (!radio && !pre) {
+      var ck = cacheKey(item);
+      cached = photoCache[ck] || null;
+    }
+    var heroHtml = radio ? "" : (
+      '<div class="im-hero im-hero-photo" id="im-hero">' +
+        visualHeaderHtml(item, (pre || (cached && cached.url)) ? "" : "loading") +
         '<button type="button" class="im-close" id="im-close-btn" aria-label="Close details">&times;</button>' +
-      '</div>' +
-      '<div class="im-body">' +
+      '</div>'
+    );
+
+    modalEl.innerHTML =
+      heroHtml +
+      '<div class="im-body' + (radio ? " im-body-radio" : "") + '">' +
+        (radio ? '<button type="button" class="im-close im-close-inline" id="im-close-btn" aria-label="Close details">&times;</button>' : "") +
         '<div class="im-head-row">' +
           '<span class="im-badge" style="--im-c:' + esc(color) + ';--im-bg:' + esc(bg) + '">' + esc(item.badgeText || item.subtype || "Place") + '</span>' +
           distHtml +
@@ -437,11 +822,15 @@
 
     scrimEl.hidden = false;
     modalEl.hidden = false;
+    modalEl.classList.toggle("item-modal-radio", radio);
 
     var closeBtn = document.getElementById("im-close-btn");
     if (closeBtn) closeBtn.addEventListener("click", close);
 
-    // Fetch photo + Wikipedia summary asynchronously
+    // Radio stays details-first: no photo lookup at all
+    if (radio) return;
+
+    // Fetch photo + Wikipedia summary asynchronously (instant if pre-resolved or cached)
     fetchMediaForItem(item).then(function (media) {
       if (seq !== openSeq || !openItem || openItem.id !== item.id) return;
       var heroEl = document.getElementById("im-hero");
@@ -467,8 +856,9 @@
           if (seq !== openSeq || !openItem || openItem.id !== item.id) return;
           if (!img.naturalWidth) return;
           heroEl.innerHTML =
-            '<img class="im-photo" src="' + esc(media.url) + '" alt="' + esc(item.name) + '" />' +
-            (media.credit ? '<span class="im-credit">' + esc(media.credit) + '</span>' : "") +
+            '<img class="im-photo im-photo-in" src="' + esc(media.url) + '" alt="' + esc(item.name) + '" />' +
+            creditHtml(media) +
+            '<a class="im-google-photos-pill im-photos-on-photo" href="' + googlePhotosUrl(item) + '" target="_blank" rel="noopener">More photos &nearr;</a>' +
             '<button type="button" class="im-close" id="im-close-btn" aria-label="Close details">&times;</button>';
           var cb = document.getElementById("im-close-btn");
           if (cb) cb.addEventListener("click", close);
@@ -491,9 +881,19 @@
     }
   }
 
+  function preload(item) {
+    if (!item || isRadio(item)) return Promise.resolve(null);
+    return fetchMediaForItem(item).then(function (m) {
+      if (m && m.url) warmImage(m.url);
+      return m;
+    }).catch(function () { return null; });
+  }
+
   window.TK_ITEM_MODAL = {
     open: open,
     close: close,
+    preload: preload,
+    artKind: artKind,
     isOpen: function () { return !!openItem; },
     currentId: function () { return openItem ? openItem.id : null; }
   };

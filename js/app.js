@@ -378,6 +378,9 @@
       source: p.source || "",
       specs: p.specs || [],
       radioRows: p.radioRows || [],
+      photoUrl: p.photoUrl || "",
+      photoCredit: p.photoCredit || "",
+      photoCreditUrl: p.photoCreditUrl || "",
       media: p.media || {
         image: p.image || "",
         wikimedia_commons: p.wikimedia_commons || "",
@@ -803,6 +806,43 @@
     return filtered;
   }
 
+  // Throttled photo preloading: at most 2 lookups in flight, small gap between starts,
+  // and each place is only preloaded once per page load.
+  var photoPreloadQueue = [];
+  var photoPreloadActive = 0;
+  var photoPreloaded = {};
+  var photoPreloadLastStart = 0;
+
+  function schedulePhotoPreload(p) {
+    if (!p || p.category === "radio" || !window.TK_ITEM_MODAL || !window.TK_ITEM_MODAL.preload) return;
+    if (photoPreloaded[p.id]) return;
+    if (photoPreloadQueue.length >= 6) return;
+    photoPreloaded[p.id] = true;
+    photoPreloadQueue.push(p);
+    pumpPhotoPreload();
+  }
+
+  function pumpPhotoPreload() {
+    if (photoPreloadActive >= 2 || !photoPreloadQueue.length) return;
+    var wait = Math.max(0, 250 - (Date.now() - photoPreloadLastStart));
+    if (wait > 0) {
+      setTimeout(pumpPhotoPreload, wait);
+      return;
+    }
+    var p = photoPreloadQueue.shift();
+    photoPreloadActive++;
+    photoPreloadLastStart = Date.now();
+    var item;
+    try { item = buildModalItem(p); } catch (e) { item = null; }
+    Promise.resolve(item ? window.TK_ITEM_MODAL.preload(item) : null)
+      .catch(function () { return null; })
+      .then(function () {
+        photoPreloadActive--;
+        pumpPhotoPreload();
+      });
+    pumpPhotoPreload();
+  }
+
   function renderPlaceList() {
     var list = visiblePlaces();
     var total = state.places.length;
@@ -868,6 +908,22 @@
         if (e.target && e.target.closest("a")) return;
         selectPlace(p.id, true);
       });
+      if (p.category !== "radio") {
+        // Warm the photo cache/image shortly after hover or keyboard focus so the popup opens ready
+        var warm = function () {
+          if (li._tkWarmTimer) return;
+          li._tkWarmTimer = setTimeout(function () {
+            li._tkWarmTimer = null;
+            schedulePhotoPreload(p);
+          }, 140);
+        };
+        var cancelWarm = function () {
+          if (li._tkWarmTimer) { clearTimeout(li._tkWarmTimer); li._tkWarmTimer = null; }
+        };
+        li.addEventListener("pointerenter", warm);
+        li.addEventListener("pointerleave", cancelWarm);
+        li.addEventListener("focusin", warm);
+      }
       frag.appendChild(li);
     });
 

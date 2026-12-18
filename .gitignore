@@ -13,3 +13,7 @@ npm-debug.log*
 .netlify/
 .surge/
 .env
+
+# Enrichment lookup cache (regenerated)
+tools/.ohv-photo-cache.json
+__pycache__/
