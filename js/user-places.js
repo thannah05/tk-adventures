@@ -90,23 +90,44 @@
 
   var US_BBOX = "-179.5,18.5,-66.5,71.5";
 
+  function parseZip(text) {
+    var m = String(text || "").trim().match(/^(\d{5})(?:-\d{4})?$/);
+    return m ? m[1] : null;
+  }
+
+  function looksLikeCityQuery(text) {
+    var s = String(text || "").trim();
+    if (!s || /^\d/.test(s)) return false;
+    return /^[A-Za-z .'-]+(?:,\s*[A-Za-z .'-]+)?$/.test(s);
+  }
+
   function formatPhotonFeature(f) {
     var p = (f && f.properties) || {};
     var g = (f && f.geometry && f.geometry.coordinates) || [];
     var lon = parseFloat(g[0]), lat = parseFloat(g[1]);
     if (!isFinite(lat) || !isFinite(lon)) return null;
     if (p.countrycode && String(p.countrycode).toUpperCase() !== "US") return null;
+    var isPostcode = p.osm_value === "postcode" || p.type === "postcode";
+    var isPlace = /^(city|town|village|hamlet|suburb|locality|district|county|state)$/.test(String(p.type || p.osm_value || ""));
     var street = [p.housenumber, p.street].filter(Boolean).join(" ").trim();
-    var primary = p.name || street || p.city || p.town || p.village || p.county || p.state || "";
+    var locality = p.city || p.town || p.village || p.locality || "";
+    var primary = p.name || street || locality || p.county || p.state || "";
+    if (isPostcode) {
+      var zip = p.postcode || p.name || "";
+      var zipParts = [zip, locality, p.county && !locality ? p.county : "", p.state].filter(Boolean);
+      var zipDisplay = zipParts.join(", ");
+      var zipTitle = locality ? locality + (p.state ? ", " + p.state : "") + " " + zip : zip + (p.state ? ", " + p.state : "");
+      return { lat: lat, lon: lon, name: zipTitle || zip, display: zipDisplay || zip, postcode: zip, isPostcode: true, isPlace: true };
+    }
     var parts = [primary];
     if (street && street !== primary) parts.push(street);
-    var locality = p.city || p.town || p.village || p.locality || "";
     if (locality && locality !== primary) parts.push(locality);
     if (p.state && p.state !== primary) parts.push(p.state);
-    if (p.postcode) parts.push(p.postcode);
+    if (p.postcode && p.postcode !== primary) parts.push(p.postcode);
     var display = parts.filter(Boolean).join(", ");
     if (!display) return null;
-    return { lat: lat, lon: lon, name: primary || shortName(display), display: display };
+    var title = (isPlace && p.state && primary !== p.state) ? primary + ", " + p.state : (primary || shortName(display));
+    return { lat: lat, lon: lon, name: title, display: display, postcode: p.postcode || "", isPostcode: false, isPlace: isPlace };
   }
 
   function fetchJsonWithTimeout(url, ms) {
@@ -120,21 +141,37 @@
       .finally(function () { clearTimeout(timer); });
   }
 
-  function geocodePhoton(q) {
-    var c = map ? map.getCenter() : null;
+  function geocodePhoton(q, opts) {
+    opts = opts || {};
+    var c = (!opts.noBias && map) ? map.getCenter() : null;
     var bias = (c && isFinite(c.lat) && isFinite(c.lng))
       ? "&lat=" + c.lat.toFixed(4) + "&lon=" + c.lng.toFixed(4)
       : "";
+    var limit = opts.zip ? 10 : 8;
     var u = "https://photon.komoot.io/api/?q=" + encodeURIComponent(q) +
-      "&limit=6&lang=en&bbox=" + US_BBOX + bias;
+      "&limit=" + limit + "&lang=en&bbox=" + US_BBOX + bias;
     return fetchJsonWithTimeout(u, 5500).then(function (j) {
       var feats = (j && Array.isArray(j.features)) ? j.features : [];
-      return feats.map(formatPhotonFeature).filter(Boolean);
+      var hits = feats.map(formatPhotonFeature).filter(Boolean);
+      if (opts.zip) {
+        var exact = hits.filter(function (h) { return h.isPostcode && h.postcode === opts.zip; });
+        var anyZip = exact.length ? exact : hits.filter(function (h) { return h.postcode === opts.zip; });
+        return anyZip.slice(0, 6);
+      }
+      if (opts.preferPlace) {
+        var placesOnly = hits.filter(function (h) { return h.isPlace; });
+        var rest = hits.filter(function (h) { return !h.isPlace; });
+        hits = placesOnly.concat(rest);
+      }
+      return hits.slice(0, 6);
     });
   }
 
-  function geocodeNominatim(q) {
-    var u = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=0&countrycodes=us&limit=6&q=" + encodeURIComponent(q);
+  function geocodeNominatim(q, opts) {
+    opts = opts || {};
+    var u = opts.zip
+      ? "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=0&countrycodes=us&limit=6&postalcode=" + encodeURIComponent(opts.zip)
+      : "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=0&countrycodes=us&limit=6&q=" + encodeURIComponent(q);
     return fetchJsonWithTimeout(u, 10000).then(function (arr) {
       return (arr || []).map(function (x) {
         return { lat: parseFloat(x.lat), lon: parseFloat(x.lon), name: x.name || shortName(x.display_name), display: x.display_name };
@@ -162,18 +199,22 @@
           return [{ lat: coords.lat, lon: coords.lon, name: fmtCoord(coords.lat, coords.lon), display: label || "Coordinates " + fmtCoord(coords.lat, coords.lon), coords: true }];
         });
     }
-    return geocodePhoton(q)
+    var zip = parseZip(q);
+    var isCity = !zip && looksLikeCityQuery(q);
+    var hasState = /,/.test(q);
+    var opts = { zip: zip, preferPlace: isCity, noBias: !!(zip || hasState) };
+    return geocodePhoton(zip || q, opts)
       .then(function (hits) {
         if (hits && hits.length) return hits;
-        return geocodeNominatim(q);
+        return geocodeNominatim(q, opts);
       })
       .catch(function () {
-        return geocodeNominatim(q);
+        return geocodeNominatim(q, opts);
       })
       .catch(function (e) {
-        if (e && e.name === "AbortError") throw new Error("Address search timed out. Check your connection and try again.");
-        if (e && /HTTP/.test(e.message)) throw new Error("Address search failed (" + e.message + "). Try again in a moment.");
-        throw new Error("Could not reach the address search. Check your connection and try again.");
+        if (e && e.name === "AbortError") throw new Error("Location search timed out. Check your connection and try again.");
+        if (e && /HTTP/.test(e.message)) throw new Error("Location search failed (" + e.message + "). Try again in a moment.");
+        throw new Error("Could not reach the location search. Check your connection and try again.");
       });
   }
 
@@ -228,14 +269,14 @@
   function openSearchDialog(type, preset) {
     var t = TYPES[type];
     var intro = type === "address"
-      ? (APP.hasGPX() ? "Adds an address marker. Your GPX overlays stay as they are; use “Scan area here” to switch." : "Drops an address marker and loads all area overlays around it.")
-      : "Type an address, town, landmark, or “lat, lng” coordinates.";
+      ? (APP.hasGPX() ? "Centers the map on a city, ZIP code, or address. Your GPX overlays stay as they are; use “Scan area here” to switch." : "Centers the map on a city, ZIP code, or address and loads area overlays around it.")
+      : "Type a city, ZIP code, street address, landmark, or “lat, lng” coordinates.";
     openDialog(
-      head(type === "address" ? "Add an address" : "Add a " + t.label.toLowerCase() + " by location", intro) +
+      head(type === "address" ? "Search city or ZIP code" : "Add a " + t.label.toLowerCase() + " by location", intro) +
       '<form class="ad-form" id="ad-search-form">' +
-        '<label for="ad-query">Address, place, or coordinates</label>' +
+        '<label for="ad-query">City, ZIP code, address, or coordinates</label>' +
         '<div class="ad-row">' +
-          '<input id="ad-query" type="text" autocomplete="off" placeholder="e.g. 123 Main St, Ouray CO · Red River NM · 38.02, -107.67" value="' + esc(preset || "") + '" />' +
+          '<input id="ad-query" type="text" autocomplete="off" placeholder="e.g. Austin, TX · 76426 · Ouray CO · 38.02, -107.67" value="' + esc(preset || "") + '" />' +
           '<button type="submit" class="btn gold" id="ad-search-btn">Find</button>' +
         '</div>' +
       '</form>' +
@@ -249,7 +290,7 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var q = input.value.trim();
-      if (!q) { results.innerHTML = '<p class="ad-msg err">Enter an address, town, landmark, or coordinates.</p>'; input.focus(); return; }
+      if (!q) { results.innerHTML = '<p class="ad-msg err">Enter a city, 5-digit ZIP code, address, or coordinates.</p>'; input.focus(); return; }
       btn.disabled = true;
       results.innerHTML = '<p class="ad-msg loading">Searching…</p>';
       geocode(q).then(function (list) {
