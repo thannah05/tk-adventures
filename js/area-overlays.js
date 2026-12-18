@@ -1,19 +1,20 @@
-/* Live OpenStreetMap Overpass area guide for the 6 required categories:
-   camp, hiking, fuel, food, emergency, mustsee.
-   Includes multi-endpoint fallback, sessionStorage caching, deduplication, and trail geometry support. */
+/* Live OpenStreetMap Overpass area guide for all categories:
+   camp, hiking, fuel, poi (restaurants & repair shops), emergency, mustsee, plus radio.
+   Includes multi-endpoint fallback, AbortController cancellation, sessionStorage caching,
+   generous ~26-mile center loading for smooth 20-mile panning buffer, deduplication, and rich OSM tags. */
 (function () {
   "use strict";
 
   var ENDPOINTS = [
-    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     "https://overpass-api.de/api/interpreter",
-    "https://maps.vk.com/osm/tools/overpass/api/interpreter",
     "https://lz4.overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    "https://maps.vk.com/osm/tools/overpass/api/interpreter",
     "https://overpass.private.coffee/api/interpreter"
   ];
 
-  var CACHE_PREFIX = "tk_gpx_area_v1:";
+  var CACHE_PREFIX = "tk_gpx_area_v2:";
   var preferredEndpoint = null;
 
   var CATEGORIES = [
@@ -42,9 +43,9 @@
       icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17"/><path d="M3 10h12"/><path d="M15 12h2a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h0V9l-3-3"/><path d="M2 22h14"/></svg>'
     },
     {
-      id: "food",
-      label: "Food stops",
-      shortLabel: "Food",
+      id: "poi",
+      label: "Points of Interest",
+      shortLabel: "POI",
       color: "#ea580c",
       bg: "#ffedd5",
       icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>'
@@ -75,16 +76,32 @@
     }
   ];
 
+  var POI_SUB = {
+    restaurant: {
+      label: "Restaurant",
+      color: "#ea580c",
+      bg: "#ffedd5",
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>'
+    },
+    repair: {
+      label: "Repair Shop",
+      color: "#334155",
+      bg: "#e2e8f0",
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>'
+    }
+  };
+
   var CAT_MAP = {};
   CATEGORIES.forEach(function (c) { CAT_MAP[c.id] = c; });
 
-  function computeSearchBbox(bounds) {
-    // Buffer ~6 miles (~0.087 deg lat) around the route; cap total span so Overpass stays fast
+  function computeSearchBbox(bounds, radiusMi) {
     var centerLat = (bounds.south + bounds.north) / 2;
     var centerLon = (bounds.west + bounds.east) / 2;
     var cosLat = Math.max(0.25, Math.cos((centerLat * Math.PI) / 180));
 
-    var padLat = 0.085; // ~5.9 mi
+    // Default buffer: ~26 miles for center/live pans so a 20-mile pan buffer uses loaded data smoothly;
+    // for GPX routes, pad at least ~12 miles around the route bounds.
+    var padLat = (radiusMi || 12) / 69.0;
     var padLon = padLat / cosLat;
 
     var south = bounds.south - padLat;
@@ -92,8 +109,8 @@
     var west = bounds.west - padLon;
     var east = bounds.east + padLon;
 
-    var maxSpanLat = 0.72; // ~50 mi tall max
-    var maxSpanLon = 0.95 / cosLat;
+    var maxSpanLat = 0.70; // ~58 mi tall max so Overpass stays responsive
+    var maxSpanLon = 0.92 / cosLat;
     var clipped = false;
 
     if (north - south > maxSpanLat) {
@@ -112,6 +129,8 @@
       west: Math.max(-179.9, west),
       north: Math.min(89.9, north),
       east: Math.min(179.9, east),
+      centerLat: centerLat,
+      centerLon: centerLon,
       clipped: clipped
     };
   }
@@ -127,46 +146,81 @@
 
   function buildOverpassQuery(b) {
     var box = b.south.toFixed(5) + "," + b.west.toFixed(5) + "," + b.north.toFixed(5) + "," + b.east.toFixed(5);
+    // Keep named trail polyline geometry to an inner ~10-mile box around center so Overpass stays fast
+    var cLat = (b.south + b.north) / 2;
+    var cLon = (b.west + b.east) / 2;
+    var cosLat = Math.max(0.25, Math.cos((cLat * Math.PI) / 180));
+    var inLat = Math.min((b.north - b.south) / 2, 10 / 69.0);
+    var inLon = Math.min((b.east - b.west) / 2, (10 / 69.0) / cosLat);
+    var innerBox = [
+      (cLat - inLat).toFixed(5),
+      (cLon - inLon).toFixed(5),
+      (cLat + inLat).toFixed(5),
+      (cLon + inLon).toFixed(5)
+    ].join(",");
+
     return [
-      "[out:json][timeout:20];",
+      "[out:json][timeout:16];",
       "(",
       // 1. Camp sites
-      '  nwr["tourism"~"^(camp_site|caravan_site|alpine_hut|wilderness_hut)$"](' + box + ');',
+      '  nw["tourism"~"^(camp_site|caravan_site|alpine_hut|wilderness_hut)$"](' + box + ');',
       // 2. Hiking trailheads
-      '  nwr["highway"="trailhead"](' + box + ');',
+      '  nw["highway"="trailhead"](' + box + ');',
       '  node["information"="trailhead"](' + box + ');',
       // 3. Fuel stops
-      '  nwr["amenity"="fuel"](' + box + ');',
-      // 4. Food stops
-      '  nwr["amenity"~"^(restaurant|cafe|fast_food|pub|bar|diner|food_court)$"]["name"](' + box + ');',
-      '  nwr["shop"~"^(supermarket|convenience|grocery|general)$"]["name"](' + box + ');',
+      '  nw["amenity"="fuel"](' + box + ');',
+      // 4a. Points of Interest: Restaurants
+      '  nw["amenity"~"^(restaurant|fast_food|cafe|pub|bar|diner|food_court)$"]["name"](' + box + ');',
+      // 4b. Points of Interest: Repair shops
+      '  nw["shop"~"^(car_repair|motorcycle_repair|bicycle_repair|tyres|car_parts|atv)$"](' + box + ');',
+      '  nw["amenity"="car_repair"](' + box + ');',
+      '  nw["craft"~"^(car_repair|mechanic)$"](' + box + ');',
+      '  nw["service:vehicle:repair"="yes"](' + box + ');',
       // 5. Emergency services
-      '  nwr["amenity"~"^(hospital|clinic|police|fire_station|ranger_station)$"](' + box + ');',
-      '  nwr["healthcare"~"^(hospital|clinic|urgent_care)$"](' + box + ');',
-      '  nwr["emergency"~"^(mountain_rescue|ambulance_station)$"](' + box + ');',
+      '  nw["amenity"~"^(hospital|clinic|police|fire_station|ranger_station)$"](' + box + ');',
+      '  nw["healthcare"~"^(hospital|clinic|urgent_care)$"](' + box + ');',
+      '  nw["emergency"~"^(mountain_rescue|ambulance_station)$"](' + box + ');',
       // 6. Must-see sites
-      '  nwr["tourism"~"^(viewpoint|attraction|museum)$"](' + box + ');',
-      '  nwr["waterway"="waterfall"](' + box + ');',
-      '  nwr["natural"~"^(hot_spring|arch|cave_entrance)$"](' + box + ');',
+      '  nw["tourism"~"^(viewpoint|attraction|museum)$"](' + box + ');',
+      '  nw["waterway"="waterfall"](' + box + ');',
+      '  nw["natural"~"^(hot_spring|arch|cave_entrance)$"](' + box + ');',
       '  node["natural"="peak"]["name"]["ele"](' + box + ');',
-      '  nwr["historic"~"^(monument|memorial|ruins|mine|ghost_town|castle)$"]["name"](' + box + ');',
+      '  nw["historic"~"^(monument|memorial|ruins|mine|ghost_town|castle)$"]["name"](' + box + ');',
       ");",
       "out center qt;",
-      // 2b. Named hiking trail ways with polyline geometry
-      'way["highway"~"^(path|footway)$"]["name"](' + box + ');',
-      "out geom qt 45;"
+      // 2b. Named hiking trail ways with polyline geometry (inner box)
+      'way["highway"~"^(path|footway)$"]["name"](' + innerBox + ');',
+      "out geom qt 30;"
     ].join("\n");
   }
 
-  function fetchEndpoint(url, query, timeoutMs) {
+  function isAbortError(err) {
+    return !!(err && (err.name === "AbortError" || err.code === 20));
+  }
+
+  function fetchEndpoint(url, query, timeoutMs, externalSignal) {
+    if (externalSignal && externalSignal.aborted) {
+      var ab = new Error("Request canceled");
+      ab.name = "AbortError";
+      return Promise.reject(ab);
+    }
     var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, timeoutMs || 25000);
+    var timedOut = false;
+    var onExternalAbort = function () { if (ctrl) ctrl.abort(); };
+    if (externalSignal && ctrl) externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+
+    var timer = setTimeout(function () {
+      timedOut = true;
+      if (ctrl) ctrl.abort();
+    }, timeoutMs || 24000);
+
     var opts = {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "Accept": "application/json, */*" },
       body: "data=" + encodeURIComponent(query)
     };
     if (ctrl) opts.signal = ctrl.signal;
+
     return fetch(url, opts)
       .then(function (r) {
         if (!r.ok) throw new Error("Overpass HTTP " + r.status);
@@ -185,10 +239,17 @@
         }
         return json;
       })
-      .finally(function () { clearTimeout(timer); });
+      .catch(function (err) {
+        if (timedOut) throw new Error("Overpass request timed out");
+        throw err;
+      })
+      .finally(function () {
+        clearTimeout(timer);
+        if (externalSignal && ctrl) externalSignal.removeEventListener("abort", onExternalAbort);
+      });
   }
 
-  function fetchWithFallback(query) {
+  function fetchWithFallback(query, externalSignal) {
     var urls = ENDPOINTS.slice();
     if (preferredEndpoint) {
       urls = [preferredEndpoint].concat(urls.filter(function (u) { return u !== preferredEndpoint; }));
@@ -196,14 +257,20 @@
     var idx = 0;
     var lastErr = null;
     function next() {
+      if (externalSignal && externalSignal.aborted) {
+        var ab = new Error("Request canceled");
+        ab.name = "AbortError";
+        return Promise.reject(ab);
+      }
       if (idx >= urls.length) {
         return Promise.reject(lastErr || new Error("All OpenStreetMap Overpass servers are busy. Please retry."));
       }
       var url = urls[idx++];
-      return fetchEndpoint(url, query, 25000).then(function (json) {
+      return fetchEndpoint(url, query, 20000, externalSignal).then(function (json) {
         preferredEndpoint = url;
         return json;
       }).catch(function (err) {
+        if (externalSignal && externalSignal.aborted) throw err;
         lastErr = err;
         return next();
       });
@@ -230,6 +297,24 @@
       return { category: "emergency", subtype: titleCase(eType) };
     }
 
+    // 4b. Points of Interest: Repair shops (check before fuel so service stations with repair are caught cleanly unless primary amenity is fuel)
+    var isRepair =
+      /^(car_repair|motorcycle_repair|bicycle_repair|tyres|car_parts|atv)$/.test(t.shop || "") ||
+      t.amenity === "car_repair" ||
+      /^(car_repair|mechanic)$/.test(t.craft || "") ||
+      (t["service:vehicle:repair"] === "yes" && t.amenity !== "fuel");
+
+    if (isRepair) {
+      var rSub = "Auto Repair";
+      if (t.shop === "motorcycle_repair") rSub = "Motorcycle Repair";
+      else if (t.shop === "bicycle_repair") rSub = "Bike Repair";
+      else if (t.shop === "tyres") rSub = "Tire Shop";
+      else if (t.shop === "car_parts") rSub = "Auto Parts";
+      else if (t.shop === "atv") rSub = "ATV / Powersports";
+      else if (t.craft === "mechanic") rSub = "Mechanic";
+      return { category: "poi", poiKind: "repair", subtype: rSub };
+    }
+
     // 3. Fuel stops
     if (t.amenity === "fuel") {
       return { category: "fuel", subtype: t.brand ? t.brand + " Fuel" : "Gas Station" };
@@ -250,7 +335,6 @@
       t.route === "hiking" ||
       ((t.highway === "path" || t.highway === "footway") && t.name)
     ) {
-      // Skip mundane city sidewalks/crosswalks
       if (t.footway === "sidewalk" || t.footway === "crossing") return null;
       var hSub = (t.highway === "trailhead" || t.information === "trailhead")
         ? "Trailhead"
@@ -258,15 +342,12 @@
       return { category: "hiking", subtype: hSub };
     }
 
-    // 4. Food stops
-    if (
-      /^(restaurant|cafe|fast_food|pub|bar|diner|food_court)$/.test(t.amenity || "") ||
-      /^(supermarket|convenience|grocery|general)$/.test(t.shop || "")
-    ) {
+    // 4a. Points of Interest: Restaurants
+    if (/^(restaurant|fast_food|cafe|pub|bar|diner|food_court)$/.test(t.amenity || "")) {
       var fSub = t.cuisine
-        ? titleCase(t.cuisine.split(";")[0])
-        : titleCase(t.amenity || t.shop);
-      return { category: "food", subtype: fSub };
+        ? titleCase(t.cuisine.split(";")[0]) + " " + (t.amenity === "cafe" ? "Cafe" : t.amenity === "bar" || t.amenity === "pub" ? titleCase(t.amenity) : "Restaurant")
+        : titleCase(t.amenity);
+      return { category: "poi", poiKind: "restaurant", subtype: fSub };
     }
 
     // 6. Must-see sites
@@ -331,6 +412,28 @@
     return Math.round(m * 3.28084).toLocaleString() + " ft";
   }
 
+  function formatAddress(t) {
+    var street = [t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" ");
+    var cityState = [t["addr:city"], t["addr:state"]].filter(Boolean).join(", ");
+    var tail = [cityState, t["addr:postcode"]].filter(Boolean).join(" ");
+    return [street, tail].filter(Boolean).join(", ");
+  }
+
+  function extractRepairServices(t) {
+    var list = [];
+    if (t["service:vehicle:repair"] === "yes") list.push("General repair");
+    if (t["service:vehicle:tyres"] === "yes" || t.shop === "tyres") list.push("Tires");
+    if (t["service:vehicle:oil_change"] === "yes") list.push("Oil change");
+    if (t["service:vehicle:brakes"] === "yes") list.push("Brakes");
+    if (t["service:vehicle:electrical"] === "yes") list.push("Electrical");
+    if (t["service:vehicle:diagnostics"] === "yes") list.push("Diagnostics");
+    if (t["service:vehicle:towing"] === "yes") list.push("Towing");
+    if (t["service:bicycle:repair"] === "yes" || t.shop === "bicycle_repair") list.push("Bicycle repair");
+    if (t.shop === "motorcycle_repair") list.push("Motorcycle service");
+    if (t.shop === "atv") list.push("ATV / UTV service");
+    return list;
+  }
+
   function processElements(elements, sampledRoutePoints) {
     var raw = [];
     var seenOsm = {};
@@ -349,7 +452,13 @@
       var t = el.tags || {};
       var name = String(t.name || t.brand || t.operator || "").trim();
       if (!name) {
-        if (cls.category === "fuel" || cls.category === "camp" || cls.category === "emergency" || cls.category === "mustsee") {
+        if (
+          cls.category === "fuel" ||
+          cls.category === "camp" ||
+          cls.category === "emergency" ||
+          cls.category === "mustsee" ||
+          cls.poiKind === "repair"
+        ) {
           name = cls.subtype;
         } else {
           return;
@@ -361,26 +470,54 @@
         : 0;
 
       var details = [];
-      if (t.operator && t.operator !== name) details.push("Operator: " + t.operator);
-      if (t.fee === "yes") details.push("Fee required");
-      else if (t.fee === "no") details.push("Free");
+      var specs = [];
+
+      if (cls.poiKind === "restaurant") {
+        if (t.cuisine) {
+          var cClean = t.cuisine.split(";").map(titleCase).join(", ");
+          details.push(cClean);
+          specs.push(["Cuisine", cClean]);
+        }
+        if (t.outdoor_seating === "yes") { details.push("Outdoor seating"); specs.push(["Seating", "Outdoor seating"]); }
+        if (t.takeaway === "yes") details.push("Takeout");
+        if (t.delivery === "yes") details.push("Delivery");
+        if (t["diet:vegetarian"] === "yes") specs.push(["Diet", "Vegetarian options"]);
+      } else if (cls.poiKind === "repair") {
+        var rSvcs = extractRepairServices(t);
+        if (rSvcs.length) {
+          details.push(rSvcs.slice(0, 3).join(", "));
+          specs.push(["Services", rSvcs.join(", ")]);
+        }
+        if (t.brand && t.brand !== name) specs.push(["Brand", t.brand]);
+      }
+
+      if (t.operator && t.operator !== name) {
+        details.push("Operator: " + t.operator);
+        specs.push(["Operator", t.operator]);
+      }
+      if (t.fee === "yes") { details.push("Fee required"); specs.push(["Fee", "Required"]); }
+      else if (t.fee === "no") { details.push("Free"); specs.push(["Fee", "Free"]); }
+      if (t.capacity) { details.push("Capacity: " + t.capacity); specs.push(["Capacity", String(t.capacity)]); }
       if (t.ele) {
         var ft = formatEleFt(t.ele);
-        if (ft) details.push("Elev. " + ft);
+        if (ft) { details.push("Elev. " + ft); specs.push(["Elevation", ft]); }
       }
-      if (t.sac_scale) details.push("Grade: " + titleCase(t.sac_scale));
-      if (t.drinking_water === "yes") details.push("Water available");
-      if (t.toilets === "yes") details.push("Restrooms");
-      if (t.tents === "yes" && t.caravans === "yes") details.push("Tents & RVs");
-      else if (t.tents === "yes") details.push("Tent camping");
-      else if (t.caravans === "yes") details.push("RV camping");
+      if (t.sac_scale) { details.push("Grade: " + titleCase(t.sac_scale)); specs.push(["Trail grade", titleCase(t.sac_scale)]); }
+      if (t.surface) specs.push(["Surface", titleCase(t.surface)]);
+      if (t.distance) specs.push(["Trail length", String(t.distance)]);
+      if (t.drinking_water === "yes") { details.push("Water available"); specs.push(["Water", "Available"]); }
+      if (t.toilets === "yes") { details.push("Restrooms"); specs.push(["Restrooms", "Available"]); }
+      if (t.tents === "yes" && t.caravans === "yes") { details.push("Tents & RVs"); specs.push(["Camping", "Tents & RVs"]); }
+      else if (t.tents === "yes") { details.push("Tent camping"); specs.push(["Camping", "Tents"]); }
+      else if (t.caravans === "yes") { details.push("RV camping"); specs.push(["Camping", "RVs"]); }
 
-      var addr = [t["addr:housenumber"], t["addr:street"], t["addr:city"]].filter(Boolean).join(" ");
+      var addr = formatAddress(t);
 
       raw.push({
         id: cls.category + ":" + el.type + ":" + el.id,
         osmId: key,
         category: cls.category,
+        poiKind: cls.poiKind || null,
         subtype: cls.subtype,
         name: name,
         lat: geo.lat,
@@ -391,12 +528,20 @@
         phone: t.phone || t["contact:phone"] || "",
         website: normalizeWebsite(t.website || t["contact:website"] || t.url || ""),
         address: addr,
+        description: t.description || "",
         details: details,
+        specs: specs,
+        media: {
+          image: t.image || "",
+          wikimedia_commons: t.wikimedia_commons || "",
+          wikipedia: t.wikipedia || "",
+          wikidata: t.wikidata || ""
+        },
         osmUrl: "https://www.openstreetmap.org/" + key
       });
     });
 
-    // Sort by distance from route first, preferring richer records (with geometry/details)
+    // Sort by distance from route/center first, preferring richer records
     raw.sort(function (a, b) {
       if (a.category === b.category && a.name.toLowerCase() === b.name.toLowerCase()) {
         return (b.lines.length - a.lines.length) || (a.distanceMi - b.distanceMi);
@@ -417,8 +562,7 @@
           var d = window.TK_GPX.haversineMiles(prev.lat, prev.lon, item.lat, item.lon);
           var threshold = item.category === "hiking" ? 0.6 : 0.12;
           if (d < threshold) {
-            // Merge trail geometry into the kept hiking record so multi-segment trails render whole
-            if (item.lines.length) {
+            if (item.category === "hiking" && item.lines.length) {
               prev.lines = prev.lines.concat(item.lines);
             }
             if (item.distanceMi < prev.distanceMi) prev.distanceMi = item.distanceMi;
@@ -434,12 +578,22 @@
       deduped.push(item);
     });
 
-    // Cap per-category to keep map & list snappy (nearest to route kept)
-    var LIMITS = { camp: 60, hiking: 80, fuel: 40, food: 80, emergency: 40, mustsee: 70 };
+    // Cap per-category (and balance restaurants & repair shops inside POI so neither crowds out the other)
+    var LIMITS = { camp: 60, hiking: 80, fuel: 45, emergency: 40, mustsee: 70 };
+    var POI_LIMITS = { restaurant: 55, repair: 40 };
     var counts = {};
+    var poiCounts = { restaurant: 0, repair: 0 };
     var capped = [];
     deduped.sort(function (a, b) { return a.distanceMi - b.distanceMi; });
     deduped.forEach(function (item) {
+      if (item.category === "poi") {
+        var pk = item.poiKind || "restaurant";
+        poiCounts[pk] = (poiCounts[pk] || 0) + 1;
+        if (poiCounts[pk] <= (POI_LIMITS[pk] || 40)) {
+          capped.push(item);
+        }
+        return;
+      }
       counts[item.category] = (counts[item.category] || 0) + 1;
       if (counts[item.category] <= (LIMITS[item.category] || 60)) {
         capped.push(item);
@@ -449,8 +603,9 @@
     return capped;
   }
 
-  function fetchAreaOverlays(gpxData) {
-    var bbox = computeSearchBbox(gpxData.bounds);
+  function fetchForSource(source, opts) {
+    opts = opts || {};
+    var bbox = computeSearchBbox(source.bounds, opts.radiusMi);
     var cacheKey = CACHE_PREFIX + bboxKey(bbox);
 
     try {
@@ -459,7 +614,7 @@
         var parsed = JSON.parse(cached);
         if (parsed && Array.isArray(parsed.elements)) {
           return Promise.resolve({
-            places: processElements(parsed.elements, gpxData.sampledPoints),
+            places: processElements(parsed.elements, source.sampledPoints),
             bbox: bbox,
             fromCache: true
           });
@@ -468,21 +623,39 @@
     } catch (e) { /* ignore storage errors */ }
 
     var query = buildOverpassQuery(bbox);
-    return fetchWithFallback(query).then(function (json) {
+    return fetchWithFallback(query, opts.signal).then(function (json) {
       try {
         sessionStorage.setItem(cacheKey, JSON.stringify({ elements: json.elements, at: Date.now() }));
       } catch (e) { /* quota exceeded is fine */ }
       return {
-        places: processElements(json.elements, gpxData.sampledPoints),
+        places: processElements(json.elements, source.sampledPoints),
         bbox: bbox,
         fromCache: false
       };
     });
   }
 
+  function fetchAreaOverlays(gpxData, opts) {
+    opts = opts || {};
+    return fetchForSource(gpxData, { radiusMi: opts.radiusMi || 14, signal: opts.signal });
+  }
+
+  function fetchForCenter(lat, lon, opts) {
+    opts = opts || {};
+    var source = {
+      bounds: { south: lat - 0.005, north: lat + 0.005, west: lon - 0.005, east: lon + 0.005 },
+      sampledPoints: [{ lat: lat, lon: lon }]
+    };
+    // Generous ~26-mile radius so moving within a 20-mile buffer uses loaded data smoothly
+    return fetchForSource(source, { radiusMi: opts.radiusMi || 23, signal: opts.signal });
+  }
+
   window.TK_OVERLAYS = {
     CATEGORIES: CATEGORIES,
     CAT_MAP: CAT_MAP,
-    fetchForGPX: fetchAreaOverlays
+    POI_SUB: POI_SUB,
+    isAbortError: isAbortError,
+    fetchForGPX: fetchAreaOverlays,
+    fetchForCenter: fetchForCenter
   };
 })();
