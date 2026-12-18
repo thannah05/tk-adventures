@@ -1586,3 +1586,137 @@ a.im-credit:hover { text-decoration: underline; }
 @media (max-width: 720px) {
   .im-hero.im-hero-photo { height: 200px; }
 }
+
+/* ---------- V2 Phase 2: Save favorite button in the item popup ---------- */
+.im-fav-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.im-fav-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1.5px solid #e11d48;
+  background: #fff;
+  color: #be123c;
+  border-radius: 999px;
+  padding: 6px 14px 6px 11px;
+  font: 600 13px var(--font, inherit);
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, transform .1s ease;
+}
+.im-fav-btn:hover { background: #fff1f2; }
+.im-fav-btn:active { transform: scale(.97); }
+.im-fav-btn:focus-visible { outline: 2px solid #e11d48; outline-offset: 2px; }
+.im-fav-btn:disabled { opacity: .6; cursor: progress; }
+.im-fav-btn .im-fav-ico { font-size: 17px; line-height: 1; }
+.im-fav-btn.saved { background: #e11d48; color: #fff; }
+.im-fav-btn.saved:hover { background: #be123c; }
+.im-fav-msg { font-size: 12px; color: var(--ink-soft, #475569); }
+.im-fav-msg.err { color: #b91c1c; }
+
+/* ---------- V2 Phase 2: side panel Places / Favorites tabs ---------- */
+.panel-view-tabs {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper, #fff);
+}
+.panel-view-tab {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--paper-2, #f8fafc);
+  color: var(--ink-soft, #475569);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font: 600 12.5px var(--font, inherit);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.panel-view-tab.on { background: var(--t-char, #171717); border-color: var(--t-char, #171717); color: #fff; }
+.panel-view-tab:focus-visible { outline: 2px solid #e11d48; outline-offset: 2px; }
+.panel-view-count {
+  background: #e11d48;
+  color: #fff;
+  border-radius: 999px;
+  font-size: 11px;
+  padding: 0 6px;
+  min-width: 18px;
+  text-align: center;
+}
+.area-panel.show-favorites > :not(.panel-view-tabs):not(.panel-favorites) { display: none !important; }
+.panel-favorites {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 10px 12px 16px;
+}
+.panel-favorites[hidden] { display: none; }
+.panel-favorites-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font: 700 12px var(--font, inherit);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-soft, #475569);
+  margin-bottom: 8px;
+}
+.fav-side-sub { font-weight: 500; letter-spacing: 0; text-transform: none; font-size: 12px; }
+
+/* ---------- V2 Phase 2: state-by-state favorites list (shared) ---------- */
+.fav-groups { display: flex; flex-direction: column; gap: 8px; }
+.fav-state {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper, #fff);
+  overflow: hidden;
+}
+.fav-state-head {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--paper-2, #f8fafc);
+  font: 700 14px var(--font, inherit);
+  color: var(--ink, #0f172a);
+}
+.fav-state-head::-webkit-details-marker { display: none; }
+.fav-state-head::before { content: "\25B8"; font-size: 11px; color: var(--ink-soft, #475569); transition: transform .15s ease; }
+.fav-state[open] > .fav-state-head::before { transform: rotate(90deg); }
+.fav-state-name { flex: 1 1 auto; }
+.fav-state-count {
+  background: var(--t-char, #171717);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 11px;
+  padding: 1px 8px;
+}
+.fav-list { list-style: none; margin: 0; padding: 6px 8px 8px; display: flex; flex-direction: column; gap: 6px; }
+.fav-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 8px;
+  border-radius: 9px;
+}
+.fav-item:hover { background: var(--paper-2, #f8fafc); }
+.fav-item-main { display: flex; flex-direction: column; min-width: 0; flex: 1 1 150px; }
+.fav-item-main b { font-size: 13.5px; overflow-wrap: anywhere; }
+.fav-item-main span { font-size: 12px; color: var(--ink-soft, #475569); }
+.fav-item-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.fav-item .btn.sm { width: auto; }
+.fav-empty { font-size: 13px; color: var(--ink-soft, #475569); margin: 4px 0; }
+.fav-empty.fav-err { color: #b91c1c; }
+.fav-signin { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.fav-signin .btn { width: auto; }

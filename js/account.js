@@ -1,4 +1,4 @@
-/* TK Adventure Co. accounts UI: sign in, profile, rig, activity preferences, saved itineraries.
+/* TK Adventure Co. accounts UI: sign in, profile, rig, activity preferences, saved favorites.
    Needs js/auth.js and a configured Supabase project. With empty keys it adds nothing to the page. */
 (function () {
   "use strict";
@@ -25,7 +25,7 @@
   ];
 
   var overlay = null, panel = null, lastFocus = null, headBtn = null;
-  var data = { profile: null, rig: null, prefs: [], itins: [], avatarUrl: "" };
+  var data = { profile: null, rig: null, prefs: [], avatarUrl: "" };
   var loadedFor = null;
   var extraSections = [];
 
@@ -129,6 +129,28 @@
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
+  /* Re-render the open account panel, but never throw away text the user is
+     typing (e.g. while a favorites list refresh arrives). */
+  function rerenderPreservingEdits() {
+    if (!panel) return;
+    var a = document.activeElement;
+    if (uid() && a && panel.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "file") {
+      renderPending = true;
+      if (!a.__tkRerender) {
+        a.__tkRerender = true;
+        a.addEventListener("blur", function () {
+          setTimeout(function () {
+            if (renderPending && overlay && !overlay.hidden) { renderPending = false; rerenderPreservingEdits(); }
+          }, 0);
+        });
+      }
+      return;
+    }
+    renderPending = false;
+    render();
+  }
+  var renderPending = false;
+
   function render() {
     if (!panel) return;
     panel.textContent = "";
@@ -163,7 +185,7 @@
       h("label", { for: "acct-pass", text: "Password" }), pass,
       btn, status
     ]);
-    panel.appendChild(titleBar("Sign in", "Save your rig, activity preferences and trip itineraries to your account."));
+    panel.appendChild(titleBar("Sign in", "Save your rig, activity preferences and favorite parks and places to your account."));
     panel.appendChild(form);
     panel.appendChild(h("p", { class: "acct-fine", text: "Accounts are invite-only while TK Adventure Co. is in beta. Sign in here if you were given an account. You can search, plan trips and browse every page without an account." }));
     var help = h("details", { class: "acct-forgot" }, [
@@ -182,7 +204,6 @@
     body.appendChild(profileSection(user, name));
     body.appendChild(rigSection());
     body.appendChild(prefsSection());
-    body.appendChild(itinerarySection());
     extraSections.forEach(function (fn) {
       try { var el = fn(user); if (el) body.appendChild(el); } catch (e) { console.error("account section failed", e); }
     });
@@ -315,155 +336,19 @@
     return section("Activity preferences", "Pick as many as you like.", [wrap, save, status]);
   }
 
-  /* itineraries */
-  function currentItinerary() {
-    var T = window.TrailTrip;
-    if (!T || !T.state || !T.state.dest) return null;
-    var s = T.state, d = s.dest;
-    return {
-      v: 1,
-      dest: { name: d.name, state: d.state, display: d.display, lat: d.lat, lon: d.lon, source: d.source, packId: d.packId || null, radiusMi: d.radiusMi },
-      acts: Object.assign({}, s.acts),
-      length: s.length,
-      mode: s.mode,
-      picks: (s.picks || []).slice(),
-      tripStops: (s.tripStops || []).slice()
-    };
-  }
-  function destName(it) {
-    var d = it && it.dest;
-    return d ? (d.display || (d.name && d.state ? d.name + ", " + d.state : d.name) || "Unknown destination") : "Unknown destination";
-  }
-  function summary(row) {
-    var it = row.data || {};
-    var n = (it.tripStops || []).length, p = (it.picks || []).length;
-    var bits = [destName(it), n + " stop" + (n === 1 ? "" : "s") + " on trip"];
-    if (p) bits.push(p + " selected");
-    return bits.join(" \u00b7 ");
-  }
-  function itinerarySection() {
-    var status = h("p", { class: "acct-status", role: "status" });
-    var list = h("ul", { class: "acct-list" });
-    var nameIn = h("input", { id: "itin-name", type: "text", maxlength: "80", placeholder: "Name this itinerary, like Ouray weekend" });
-    var saveBtn = h("button", { type: "button", class: "btn", text: "Save current trip", onclick: function () {
-      var it = currentItinerary();
-      var name = nameIn.value.trim();
-      if (!it) { setStatus(status, "Load a destination on the planner first.", "err"); return; }
-      if (!name) { setStatus(status, "Give the itinerary a name.", "err"); nameIn.focus(); return; }
-      saveBtn.disabled = true;
-      db().from("itineraries").insert({ user_id: uid(), name: name, data: it }).select().single().then(function (res) {
-        if (res.error) throw res.error;
-        data.itins.unshift(res.data);
-        nameIn.value = "";
-        paintList();
-        setStatus(status, "Saved \u201c" + name + "\u201d.", "ok");
-      }).catch(function (e) { setStatus(status, errMsg(e), "err"); }).then(function () { saveBtn.disabled = false; });
-    } });
-
-    function paintList() {
-      list.textContent = "";
-      if (!data.itins.length) { list.appendChild(h("li", { class: "acct-empty", text: "No saved itineraries yet." })); return; }
-      data.itins.forEach(function (row) { list.appendChild(itemRow(row)); });
-    }
-    function itemRow(row) {
-      var li = h("li", { class: "acct-item" });
-      function view() {
-        li.textContent = "";
-        var del = h("button", { type: "button", class: "btn alt sm danger", text: "Delete", onclick: function () {
-          del.textContent = "Confirm delete";
-          del.classList.add("armed");
-          del.onclick = function () {
-            del.disabled = true;
-            db().from("itineraries").delete().eq("id", row.id).then(function (res) {
-              if (res.error) throw res.error;
-              data.itins = data.itins.filter(function (r) { return r.id !== row.id; });
-              paintList();
-              setStatus(status, "Deleted.", "ok");
-            }).catch(function (e) { del.disabled = false; setStatus(status, errMsg(e), "err"); });
-          };
-          setTimeout(function () { if (li.contains(del) && !del.disabled) view(); }, 5000);
-        } });
-        li.appendChild(h("div", { class: "acct-item-main" }, [
-          h("b", { text: row.name }),
-          h("span", { text: summary(row) })
-        ]));
-        li.appendChild(h("div", { class: "acct-item-btns" }, [
-          h("button", { type: "button", class: "btn sm", text: "Load", onclick: function () { loadItinerary(row, status); } }),
-          h("button", { type: "button", class: "btn alt sm", text: "Rename", onclick: edit }),
-          del
-        ]));
-      }
-      function edit() {
-        li.textContent = "";
-        var inp = h("input", { type: "text", maxlength: "80", "aria-label": "New itinerary name", value: row.name });
-        function commit() {
-          var v = inp.value.trim();
-          if (!v) { setStatus(status, "Give the itinerary a name.", "err"); return; }
-          db().from("itineraries").update({ name: v }).eq("id", row.id).select().single().then(function (res) {
-            if (res.error) throw res.error;
-            row.name = res.data.name; row.updated_at = res.data.updated_at;
-            setStatus(status, "Renamed.", "ok"); view();
-          }).catch(function (e) { setStatus(status, errMsg(e), "err"); });
-        }
-        inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); commit(); } else if (e.key === "Escape") { e.stopPropagation(); view(); } });
-        li.appendChild(h("div", { class: "acct-item-main" }, [inp]));
-        li.appendChild(h("div", { class: "acct-item-btns" }, [
-          h("button", { type: "button", class: "btn sm", text: "Save", onclick: commit }),
-          h("button", { type: "button", class: "btn alt sm", text: "Cancel", onclick: view })
-        ]));
-        inp.focus(); inp.select();
-      }
-      view();
-      return li;
-    }
-    paintList();
-    return section("Saved itineraries", "Saves the current destination, activities, trip length, mode, and the stops you selected or added to your trip.", [
-      h("label", { for: "itin-name", text: "Itinerary name" }), nameIn, saveBtn, status, list
-    ]);
-  }
-
-  function loadItinerary(row, status) {
-    var T = window.TrailTrip, it = row.data || {};
-    if (!T || !T.applyDestination || !it.dest || !it.dest.lat) { setStatus(status, "This itinerary can't be loaded on this page.", "err"); return; }
-    setStatus(status, "Loading \u201c" + row.name + "\u201d\u2026");
-    var s = T.state;
-    if (it.acts) Object.keys(s.acts).forEach(function (k) { if (k in it.acts) s.acts[k] = !!it.acts[k]; });
-    if (it.length) s.length = it.length;
-    if (it.mode) s.mode = it.mode;
-    var dest = Object.assign({}, it.dest);
-    T.applyDestination(dest).then(function () {
-      var cat = T.getCatalog ? T.getCatalog() : null;
-      function keep(arr) { return (arr || []).filter(function (k) { return typeof k === "string" && (!cat || cat[k]); }); }
-      var trip = keep(it.tripStops), picks = keep(it.picks);
-      var lost = (it.tripStops || []).length + (it.picks || []).length - trip.length - picks.length;
-      s.tripStops = trip; s.picks = picks;
-      if (T.persistPicks) T.persistPicks();
-      if (T.syncSwitches) T.syncSwitches();
-      T.renderAll();
-      var di = document.getElementById("dest");
-      if (di) di.value = destName(it);
-      setStatus(status, "Loaded \u201c" + row.name + "\u201d." + (lost > 0 ? " " + lost + " saved stop" + (lost === 1 ? "" : "s") + " could not be matched in the current place lists." : ""), lost > 0 ? "" : "ok");
-      closePanel();
-      var card = document.getElementById("plan-card");
-      if (card) { card.open = true; card.scrollIntoView({ behavior: "smooth", block: "start" }); }
-    }).catch(function (e) { setStatus(status, errMsg(e), "err"); });
-  }
-
   /* ---------- data loading ---------- */
   function loadAccountData() {
     var id = uid();
-    if (!id) { data = { profile: null, rig: null, prefs: [], itins: [], avatarUrl: "" }; loadedFor = null; return Promise.resolve(); }
+    if (!id) { data = { profile: null, rig: null, prefs: [], avatarUrl: "" }; loadedFor = null; return Promise.resolve(); }
     var c = db();
     return Promise.all([
       c.from("profiles").select("*").eq("id", id).maybeSingle(),
       c.from("rigs").select("*").eq("user_id", id).maybeSingle(),
-      c.from("preferences").select("*").eq("user_id", id).maybeSingle(),
-      c.from("itineraries").select("*").order("updated_at", { ascending: false })
+      c.from("preferences").select("*").eq("user_id", id).maybeSingle()
     ]).then(function (r) {
       data.profile = r[0].data || null;
       data.rig = r[1].data || null;
       data.prefs = (r[2].data && r[2].data.activities) || [];
-      data.itins = r[3].data || [];
       var failed = r.filter(function (x) { return x.error; })[0];
       if (failed) console.error("TK Adventure Co. account load:", failed.error);
       return signedAvatar(data.profile && data.profile.avatar_path);
@@ -480,7 +365,7 @@
          arrives; testers may already be typing. Rebuild when signed in (to
          show account data) or when the sign-in fields are not on screen. */
       if (overlay && !overlay.hidden) {
-        if (uid() || !panel.querySelector("#acct-user")) render();
+        if (uid() || !panel.querySelector("#acct-user")) rerenderPreservingEdits();
       }
     });
   }
@@ -505,8 +390,13 @@
     h: h, db: db, uid: uid, section: section, setStatus: setStatus, errMsg: errMsg,
     registerSection: function (fn) {
       extraSections.push(fn);
-      if (overlay && !overlay.hidden && A.user()) render();
-    }
+      if (overlay && !overlay.hidden && A.user()) rerenderPreservingEdits();
+    },
+    /* Lets extra sections (My Favorites) refresh the open panel in place. */
+    refresh: function () {
+      if (overlay && !overlay.hidden && A.user()) rerenderPreservingEdits();
+    },
+    isOpen: function () { return !!(overlay && !overlay.hidden); }
   };
   /* Standalone GPX app: legacy club-manage/notify extras are not loaded here. */
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

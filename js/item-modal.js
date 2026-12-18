@@ -813,6 +813,7 @@
         renderSpecs(item) +
         '<div class="im-rows">' + renderInfoRows(item) + '</div>' +
         customActionsHtml +
+        favoriteButtonHtml(item) +
         '<div class="im-actions">' +
           '<a class="btn gold sm" href="' + googleMapsUrl(item.lat, item.lon) + '" target="_blank" rel="noopener">Google Maps</a>' +
           '<a class="btn alt sm" href="' + appleMapsUrl(item.lat, item.lon, item.name) + '" target="_blank" rel="noopener">Apple Maps</a>' +
@@ -826,6 +827,7 @@
 
     var closeBtn = document.getElementById("im-close-btn");
     if (closeBtn) closeBtn.addEventListener("click", close);
+    wireFavoriteButton(item);
 
     // Radio stays details-first: no photo lookup at all
     if (radio) return;
@@ -868,6 +870,48 @@
         };
         img.src = media.url;
       }
+    });
+  }
+
+  /* ---------- V2 Phase 2: Save favorite (heart) button ---------- */
+  function favoriteButtonHtml(item) {
+    var F = window.TK_FAVORITES;
+    if (!F || !F.canFavorite || !F.canFavorite(item)) return "";
+    var key = F.buildItemKey(item);
+    var saved = F.isFavorite(key);
+    return '<div class="im-fav-row">' +
+      '<button type="button" class="im-fav-btn' + (saved ? " saved" : "") + '" id="im-fav-btn" data-fav-key="' + esc(key) + '" aria-pressed="' + (saved ? "true" : "false") + '">' +
+        '<span class="im-fav-ico" aria-hidden="true">' + (saved ? "♥" : "♡") + '</span>' +
+        '<span class="im-fav-label">' + (saved ? "Saved" : "Save") + '</span>' +
+      '</button>' +
+      '<span class="im-fav-msg" id="im-fav-msg" role="status"></span>' +
+    '</div>';
+  }
+
+  function wireFavoriteButton(item) {
+    var btn = modalEl && modalEl.querySelector("#im-fav-btn");
+    var F = window.TK_FAVORITES;
+    if (!btn || !F) return;
+    btn.addEventListener("click", function () {
+      var msg = modalEl.querySelector("#im-fav-msg");
+      if (msg) { msg.textContent = ""; msg.className = "im-fav-msg"; }
+      btn.disabled = true;
+      F.toggleFavorite(item).then(function (res) {
+        btn.disabled = false;
+        if (!msg) return;
+        if (res && res.needsSignIn) {
+          msg.textContent = "Sign in to save favorites.";
+        } else if (res && res.error) {
+          msg.textContent = res.error;
+          msg.className = "im-fav-msg err";
+        } else if (res && res.saved) {
+          var row = res.row || {};
+          msg.textContent = "Saved to My Favorites" + (row.state ? " · " + F.stateName(row.state) : "") + ".";
+        } else {
+          msg.textContent = "Removed from My Favorites.";
+        }
+        F.syncModalButtons();
+      });
     });
   }
 
