@@ -531,24 +531,52 @@
     }
 
     function setClubEventMarkers(places, htmlFn, onClick) {
-      clearClubMarkers();
       var show = !!overlayVis.club;
+      var nextIds = {};
       (places || []).forEach(function (p) {
         if (!isFinite(p.lat) || !isFinite(p.lon)) return;
+        nextIds[p.id] = true;
+        var html = htmlFn(p);
+        var title = (p.clubName ? p.clubName + " · " : "") + p.name;
+        var existing = clubMarkers[p.id];
+        if (existing) {
+          existing.place = p;
+          existing.onClick = onClick;
+          existing.marker.setLngLat([p.lon, p.lat]);
+          if (existing.html !== html) {
+            existing.el.innerHTML = html;
+            existing.html = html;
+          }
+          existing.el.title = title;
+          if (show && !existing.onMap) {
+            existing.marker.addTo(map);
+            existing.onMap = true;
+          } else if (!show && existing.onMap) {
+            existing.marker.remove();
+            existing.onMap = false;
+          }
+          return;
+        }
         var el = document.createElement("div");
         el.className = "tk-club-pin-wrap";
-        el.innerHTML = htmlFn(p);
-        el.title = (p.clubName ? p.clubName + " · " : "") + p.name;
+        el.innerHTML = html;
+        el.title = title;
         el.style.cursor = "pointer";
         el.addEventListener("click", function (ev) {
           if (isPickMode()) return;
           ev.stopPropagation();
-          onClick(p);
+          var item = clubMarkers[p.id];
+          if (item && item.onClick) item.onClick(item.place);
         });
         var mk = new maplibregl.Marker({ element: el, anchor: "center" })
           .setLngLat([p.lon, p.lat]);
         if (show) mk.addTo(map);
-        clubMarkers[p.id] = { marker: mk, el: el, place: p };
+        clubMarkers[p.id] = { marker: mk, el: el, place: p, html: html, onClick: onClick, onMap: show };
+      });
+      Object.keys(clubMarkers).forEach(function (k) {
+        if (nextIds[k]) return;
+        clubMarkers[k].marker.remove();
+        delete clubMarkers[k];
       });
     }
 
@@ -557,8 +585,13 @@
       if (catId === "club") {
         Object.keys(clubMarkers).forEach(function (k) {
           var item = clubMarkers[k];
-          if (visible) item.marker.addTo(map);
-          else item.marker.remove();
+          if (visible && !item.onMap) {
+            item.marker.addTo(map);
+            item.onMap = true;
+          } else if (!visible && item.onMap) {
+            item.marker.remove();
+            item.onMap = false;
+          }
         });
         return;
       }

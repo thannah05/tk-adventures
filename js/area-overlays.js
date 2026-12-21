@@ -1,7 +1,7 @@
-/* Live OpenStreetMap Overpass area guide for all categories:
+/* Live OpenStreetMap area guide for all categories:
    camp, hiking, fuel, poi (restaurants & repair shops), emergency, mustsee, plus radio.
-   Includes multi-endpoint fallback, AbortController cancellation, sessionStorage caching,
-   generous ~26-mile center loading for smooth 20-mile panning buffer, deduplication, and rich OSM tags. */
+   Primary path: 0.25° grid cells from the Supabase map-cells Edge Function, cached in IndexedDB.
+   Direct Overpass remains a silent fallback if that function is unreachable or errors out. */
 (function () {
   "use strict";
 
@@ -727,27 +727,37 @@
     return capped;
   }
 
-  function fetchForSource(source, opts) {
-    opts = opts || {};
-    var cats = normalizeCategories(opts.categories);
-    var bbox = computeSearchBbox(source.bounds, opts.radiusMi);
-    if (!cats.length) {
-      return Promise.resolve({ places: [], bbox: bbox, categories: [], fromCache: true });
-    }
-    var catSet = {};
-    cats.forEach(function (c) { catSet[c] = true; });
-    var cacheKey = CACHE_PREFIX + bboxKey(bbox) + "|" + cats.join(",");
+  function placesFromCellResult(result, sampledPoints) {
+    var elements = (result && result.places) || [];
+    return processElements(elements, sampledPoints);
+  }
 
+  function resultBbox(source, cells) {
+    var b = source.bounds || {};
+    var centerLat = source.sampledPoints && source.sampledPoints[0] ? source.sampledPoints[0].lat : ((b.south + b.north) / 2);
+    var centerLon = source.sampledPoints && source.sampledPoints[0] ? source.sampledPoints[0].lon : ((b.west + b.east) / 2);
+    return {
+      south: b.south, west: b.west, north: b.north, east: b.east,
+      centerLat: centerLat, centerLon: centerLon, clipped: false, cells: cells || []
+    };
+  }
+
+  function overpassFallback(source, opts, bbox) {
+    if (window.TK_MAP_CELLS && window.TK_MAP_CELLS.noteFallback) window.TK_MAP_CELLS.noteFallback();
+    var cats = OSM_CATEGORIES.slice();
+    var cacheKey = CACHE_PREFIX + bboxKey(bbox) + "|all";
     try {
       var cached = sessionStorage.getItem(cacheKey);
       if (cached) {
         var parsed = JSON.parse(cached);
         if (parsed && Array.isArray(parsed.elements)) {
           return Promise.resolve({
-            places: processElements(parsed.elements, source.sampledPoints).filter(function (p) { return !!catSet[p.category]; }),
+            places: processElements(parsed.elements, source.sampledPoints),
+            elements: parsed.elements,
             bbox: bbox,
             categories: cats,
-            fromCache: true
+            fromCache: true,
+            fallback: true
           });
         }
       }
@@ -759,27 +769,105 @@
         sessionStorage.setItem(cacheKey, JSON.stringify({ elements: json.elements, at: Date.now() }));
       } catch (e) { /* quota exceeded is fine */ }
       return {
-        places: processElements(json.elements, source.sampledPoints).filter(function (p) { return !!catSet[p.category]; }),
+        places: processElements(json.elements, source.sampledPoints),
+        elements: json.elements,
         bbox: bbox,
         categories: cats,
-        fromCache: false
+        fromCache: false,
+        fallback: true
       };
     });
   }
 
+  function fetchForSource(source, opts) {
+    opts = opts || {};
+    var bbox = computeSearchBbox(source.bounds, opts.radiusMi);
+    var cellsApi = window.TK_MAP_CELLS;
+    var viewBounds = opts.bounds || source.bounds;
+    var cells = [];
+    if (cellsApi) {
+      cells = cellsApi.cellsForBounds(viewBounds, {
+        centerLat: bbox.centerLat,
+        centerLon: bbox.centerLon,
+        padDeg: opts.padDeg
+      });
+    }
+
+    function emitProgress(partial) {
+      if (!opts.onProgress) return;
+      opts.onProgress({
+        places: placesFromCellResult(partial, source.sampledPoints),
+        elements: (partial && partial.places) || [],
+        bbox: resultBbox(source, cells),
+        categories: OSM_CATEGORIES.slice(),
+        fromCache: !!partial.fromCache,
+        partial: !!partial.partial
+      });
+    }
+
+    if (cellsApi && cells.length) {
+      return cellsApi.loadCells(cells, {
+        signal: opts.signal,
+        force: !!opts.force,
+        onProgress: emitProgress
+      }).then(function (result) {
+        return {
+          places: placesFromCellResult(result, source.sampledPoints),
+          elements: (result && result.places) || [],
+          bbox: resultBbox(source, cells),
+          categories: OSM_CATEGORIES.slice(),
+          fromCache: !!result.fromCache,
+          cells: cells
+        };
+      }).catch(function (err) {
+        if (isAbortError(err) || (opts.signal && opts.signal.aborted)) throw err;
+        return overpassFallback(source, opts, bbox);
+      });
+    }
+
+    if (cellsApi && !cells.length) {
+      return Promise.resolve({
+        places: [],
+        elements: [],
+        bbox: resultBbox(source, cells),
+        categories: OSM_CATEGORIES.slice(),
+        fromCache: true
+      });
+    }
+
+    return overpassFallback(source, opts, bbox);
+  }
+
   function fetchAreaOverlays(gpxData, opts) {
     opts = opts || {};
-    return fetchForSource(gpxData, { radiusMi: opts.radiusMi || 14, signal: opts.signal, categories: opts.categories });
+    return fetchForSource(gpxData, {
+      radiusMi: opts.radiusMi || 14,
+      signal: opts.signal,
+      categories: opts.categories,
+      bounds: opts.bounds || gpxData.bounds,
+      onProgress: opts.onProgress,
+      force: opts.force
+    });
   }
 
   function fetchForCenter(lat, lon, opts) {
     opts = opts || {};
+    var bounds = opts.bounds || {
+      south: lat - 0.18, north: lat + 0.18, west: lon - 0.22, east: lon + 0.22
+    };
     var source = {
-      bounds: { south: lat - 0.005, north: lat + 0.005, west: lon - 0.005, east: lon + 0.005 },
+      bounds: bounds,
       sampledPoints: [{ lat: lat, lon: lon }]
     };
-    // Generous ~26-mile radius so moving within a 20-mile buffer uses loaded data smoothly
-    return fetchForSource(source, { radiusMi: opts.radiusMi || 23, signal: opts.signal, categories: opts.categories });
+    return fetchForSource(source, {
+      radiusMi: opts.radiusMi || 12,
+      signal: opts.signal,
+      categories: opts.categories,
+      bounds: bounds,
+      padDeg: opts.padDeg,
+      onProgress: opts.onProgress,
+      force: opts.force
+    });
   }
 
   window.TK_OVERLAYS = {
@@ -788,6 +876,7 @@
     OSM_CATEGORIES: OSM_CATEGORIES,
     POI_SUB: POI_SUB,
     isAbortError: isAbortError,
+    processElements: processElements,
     fetchForGPX: fetchAreaOverlays,
     fetchForCenter: fetchForCenter
   };

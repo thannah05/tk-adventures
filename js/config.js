@@ -16,6 +16,12 @@ var SUPABASE_ANON_KEY = "sb_publishable_NnGT8BfNynXJK38dlLyvJw_geN0gWWn";
 window.TT_CONFIG.SUPABASE_URL = SUPABASE_URL;
 window.TT_CONFIG.SUPABASE_ANON_KEY = SUPABASE_ANON_KEY;
 
+/* Shared OSM grid-cell cache (supabase/functions/map-cells). No auth header is required.
+   forceFunctionRegion keeps the function next to the us-west-2 database. */
+window.TT_CONFIG.MAP_CELLS_URL = SUPABASE_URL
+  ? (SUPABASE_URL.replace(/\/+$/, "") + "/functions/v1/map-cells?forceFunctionRegion=us-west-2")
+  : "";
+
 /* GPX limits by plan. The database (supabase/gpx_limits.sql, table tk_plan_limits) is the source of truth for enforcement;
    these two numbers are only the fallback text shown when the database cannot be reached.
    To change the free plan limits, change both here and the free row in tk_plan_limits. */
