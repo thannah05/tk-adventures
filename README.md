@@ -16,11 +16,21 @@ A clean, fast, GPX-first web app for GitHub Pages (`https://thannah05.github.io/
 - **Existing Login System Preserved**: Keeps the existing Supabase authentication (`js/config.js`, `js/auth.js`, `js/account.js`, `css/account.css`) intact so existing accounts sign in and manage profiles seamlessly.
 
 ## Map cell cache (Supabase)
-The live map reads OSM places from `POST /functions/v1/map-cells` on the TKA project. Source files:
+Fuel stops, restaurants, and repair shops still load from `POST /functions/v1/map-cells` on the TKA project. Source files:
 - `supabase/map_cells.sql` — `public.map_cells` table, RLS, and hit-counter RPC
 - `supabase/functions/map-cells/index.ts` — Edge Function (`verify_jwt: false`)
 
 The browser stores whole cells (`"x:y"`) in IndexedDB and never persists cells marked `retry`.
+
+## Pre-loaded outdoor places (Supabase)
+Camp sites, hiking trailheads/trails, OHV, emergency, and must-see places are stored nationwide in `public.outdoor_places` so the first view is instant anywhere in the US. The map reads them with `outdoor_places_for_cells`. If that table is empty or unreachable, those categories fall back to the map-cells cache and then Overpass.
+
+Source files:
+- `supabase/outdoor_places.sql` — tables, RLS, read RPC, and atomic import commit
+- `tools/import-outdoor-places.py` — Geofabrik extract → classify → thin peaks/trails → upload
+- `.github/workflows/outdoor-places-refresh.yml` — refresh every three days; live rows change only after a successful import
+
+Named peaks are capped at 12 per 0.25° cell and named trail lines at 25 per cell so the database stays inside the free-tier size limit.
 
 ## Local testing
 Serve the repo root with any static HTTP server:

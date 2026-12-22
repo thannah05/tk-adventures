@@ -17,3 +17,5 @@ npm-debug.log*
 # Enrichment lookup cache (regenerated)
 tools/.ohv-photo-cache.json
 __pycache__/
+*.osm.pbf
+tools/.outdoor-import/

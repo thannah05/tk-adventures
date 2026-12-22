@@ -1,7 +1,8 @@
 /* Live OpenStreetMap area guide for all categories:
    camp, hiking, fuel, poi (restaurants & repair shops), emergency, mustsee, plus radio.
-   Primary path: 0.25° grid cells from the Supabase map-cells Edge Function, cached in IndexedDB.
-   Direct Overpass remains a silent fallback if that function is unreachable or errors out. */
+   Outdoor categories load from pre-loaded Supabase outdoor_places.
+   Fuel / restaurants / repair stay on the 0.25° map-cells cache.
+   Direct Overpass remains a silent fallback if those sources are unreachable. */
 (function () {
   "use strict";
 
@@ -806,18 +807,83 @@
     }
 
     if (cellsApi && cells.length) {
-      return cellsApi.loadCells(cells, {
-        signal: opts.signal,
-        force: !!opts.force,
-        onProgress: emitProgress
-      }).then(function (result) {
+      var outdoorApi = window.TK_OUTDOOR_PLACES;
+      var outdoorPromise = outdoorApi
+        ? outdoorApi.loadCells(cells, { signal: opts.signal }).catch(function (err) {
+            if (isAbortError(err) || (opts.signal && opts.signal.aborted)) throw err;
+            return null;
+          })
+        : Promise.resolve(null);
+
+      return Promise.all([
+        outdoorPromise,
+        cellsApi.loadCells(cells, {
+          signal: opts.signal,
+          force: !!opts.force,
+          onProgress: function (partial) {
+            if (!opts.onProgress) return;
+            emitProgress(partial);
+          }
+        }).catch(function (err) {
+          if (isAbortError(err) || (opts.signal && opts.signal.aborted)) throw err;
+          return { error: err };
+        })
+      ]).then(function (pair) {
+        var outdoor = pair[0];
+        var cached = pair[1];
+        if (cached && cached.error) {
+          if (outdoor && outdoor.places && outdoor.places.length) {
+            return overpassFallback(source, opts, bbox).then(function (fallback) {
+              var amenity = outdoorApi.amenityPlaces(fallback.elements || []);
+              var merged = (outdoor.places || []).concat(amenity);
+              return {
+                places: processElements(merged, source.sampledPoints),
+                elements: merged,
+                bbox: resultBbox(source, cells),
+                categories: OSM_CATEGORIES.slice(),
+                fromCache: !!outdoor.fromCache,
+                cells: cells,
+                outdoorPreload: true
+              };
+            }).catch(function () {
+              return {
+                places: placesFromCellResult(outdoor, source.sampledPoints),
+                elements: outdoor.places || [],
+                bbox: resultBbox(source, cells),
+                categories: OSM_CATEGORIES.slice(),
+                fromCache: !!outdoor.fromCache,
+                cells: cells,
+                outdoorPreload: true
+              };
+            });
+          }
+          throw cached.error;
+        }
+        var amenity = outdoorApi ? outdoorApi.amenityPlaces((cached && cached.places) || []) : ((cached && cached.places) || []);
+        var outdoorPlaces = (outdoor && outdoor.places && outdoor.places.length)
+          ? outdoor.places
+          : ((cached && cached.places) || []).filter(function (el) {
+              return outdoorApi ? outdoorApi.isOutdoorPlace(el) : true;
+            });
+        var merged = outdoorPlaces.concat(amenity);
+        if (opts.onProgress) {
+          opts.onProgress({
+            places: processElements(merged, source.sampledPoints),
+            elements: merged,
+            bbox: resultBbox(source, cells),
+            categories: OSM_CATEGORIES.slice(),
+            fromCache: !!(outdoor && outdoor.fromCache),
+            partial: false
+          });
+        }
         return {
-          places: placesFromCellResult(result, source.sampledPoints),
-          elements: (result && result.places) || [],
+          places: processElements(merged, source.sampledPoints),
+          elements: merged,
           bbox: resultBbox(source, cells),
           categories: OSM_CATEGORIES.slice(),
-          fromCache: !!result.fromCache,
-          cells: cells
+          fromCache: !!(cached && cached.fromCache && outdoor && outdoor.fromCache),
+          cells: cells,
+          outdoorPreload: !!(outdoor && outdoor.places && outdoor.places.length)
         };
       }).catch(function (err) {
         if (isAbortError(err) || (opts.signal && opts.signal.aborted)) throw err;

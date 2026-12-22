@@ -22,6 +22,11 @@ window.TT_CONFIG.MAP_CELLS_URL = SUPABASE_URL
   ? (SUPABASE_URL.replace(/\/+$/, "") + "/functions/v1/map-cells?forceFunctionRegion=us-west-2")
   : "";
 
+/* Pre-loaded US outdoor places (camp, hiking, OHV, emergency, must-see). */
+window.TT_CONFIG.OUTDOOR_PLACES_RPC = SUPABASE_URL
+  ? (SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/outdoor_places_for_cells")
+  : "";
+
 /* GPX limits by plan. The database (supabase/gpx_limits.sql, table tk_plan_limits) is the source of truth for enforcement;
    these two numbers are only the fallback text shown when the database cannot be reached.
    To change the free plan limits, change both here and the free row in tk_plan_limits. */
