@@ -30,6 +30,8 @@
     suppressMoveUntil: 0,
     scanSeq: 0,
     osmPlaces: [],
+    osmRawElements: [],
+    loadedCellKeys: {},
     radioPlaces: [],
     radioSeq: 0,
     ohvCatalog: [],
@@ -584,63 +586,56 @@
     });
   }
 
-  function fetchMissingOsmCategories(catsToFetch) {
-    var missing = (catsToFetch || []).filter(function (id) {
-      return OSM_CATS.indexOf(id) >= 0 && !state.fetchedOsmCats[id];
+  function markAllOsmCatsFetched() {
+    OSM_CATS.forEach(function (id) { state.fetchedOsmCats[id] = true; });
+  }
+
+  function rememberLoadedCells(result) {
+    var cells = (result && result.bbox && result.bbox.cells) || (result && result.cells) || [];
+    cells.forEach(function (c) {
+      if (c && isFinite(c.x) && isFinite(c.y)) state.loadedCellKeys[c.x + ":" + c.y] = true;
     });
-    if (!missing.length) return;
-    var hasSource = currentScanSource() || state.lastLoadedCenter;
-    if (!hasSource) return;
+  }
 
-    if (state.lazyAbort) {
-      try { state.lazyAbort.abort(); } catch (e) {}
+  function applyOsmPlaces(result, sampledPoints) {
+    if (result && Array.isArray(result.elements)) state.osmRawElements = result.elements;
+    if (result && Array.isArray(result.places)) {
+      state.osmPlaces = result.places;
+    } else if (state.osmRawElements.length && window.TK_OVERLAYS.processElements) {
+      state.osmPlaces = window.TK_OVERLAYS.processElements(state.osmRawElements, sampledPoints || []);
     }
-    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    state.lazyAbort = ctrl;
-    var seq = state.scanSeq;
-    setLivePill("loading", "Loading " + missing.map(function (id) { return (CAT_MAP[id] && CAT_MAP[id].shortLabel) || id; }).join(", ") + "…", false);
+    markAllOsmCatsFetched();
+    rememberLoadedCells(result);
+    combinePlaces();
+  }
 
-    var req;
-    if (state.liveCenter && !currentScanSource()) {
-      req = window.TK_OVERLAYS.fetchForCenter(state.liveCenter.lat, state.liveCenter.lon, {
-        radiusMi: 23,
-        categories: missing,
-        signal: ctrl ? ctrl.signal : undefined
-      });
-    } else if (currentScanSource()) {
-      req = window.TK_OVERLAYS.fetchForGPX(currentScanSource(), {
-        radiusMi: scanIsPoint() ? 23 : 14,
-        categories: missing,
-        signal: ctrl ? ctrl.signal : undefined
-      });
-    } else if (state.lastLoadedCenter) {
-      req = window.TK_OVERLAYS.fetchForCenter(state.lastLoadedCenter.lat, state.lastLoadedCenter.lon, {
-        radiusMi: 23,
-        categories: missing,
-        signal: ctrl ? ctrl.signal : undefined
-      });
-    } else {
-      return;
+  function viewportBounds() {
+    var b = map.getBounds();
+    return { south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast() };
+  }
+
+  function viewportCells() {
+    if (!window.TK_MAP_CELLS) return [];
+    return window.TK_MAP_CELLS.cellsForMap(map);
+  }
+
+  function viewportCellsCovered() {
+    var cells = viewportCells();
+    if (!cells.length) return false;
+    for (var i = 0; i < cells.length; i++) {
+      if (!state.loadedCellKeys[cells[i].x + ":" + cells[i].y]) return false;
     }
+    return true;
+  }
 
-    req.then(function (result) {
-      if (seq !== state.scanSeq) return;
-      missing.forEach(function (c) { state.fetchedOsmCats[c] = true; });
-      // Replace any old entries for these categories and append fresh ones
-      var freshSet = {};
-      missing.forEach(function (c) { freshSet[c] = true; });
-      state.osmPlaces = state.osmPlaces.filter(function (p) { return !freshSet[p.category]; }).concat(result.places);
-      combinePlaces();
-      setLivePill("live", "Live · updates past 20 mi", false);
-      drawPlaceOverlays();
-      renderOverlayTiles();
-      renderFilterPills();
-      renderPlaceList();
-    }).catch(function (err) {
-      if (window.TK_OVERLAYS.isAbortError(err) || seq !== state.scanSeq) return;
-      setLivePill("live", "Live · updates past 20 mi", false);
-      console.warn("Lazy overlay load failed:", err);
-    });
+  function resortOsmPlaces(lat, lon) {
+    if (!state.osmRawElements.length || !window.TK_OVERLAYS.processElements) return;
+    state.osmPlaces = window.TK_OVERLAYS.processElements(state.osmRawElements, [{ lat: lat, lon: lon }]);
+    combinePlaces();
+    drawPlaceOverlays();
+    renderOverlayTiles();
+    renderFilterPills();
+    renderPlaceList();
   }
 
   function toggleOverlay(catId) {
@@ -648,9 +643,6 @@
     syncOverlayLayers();
     renderOverlayTiles();
     renderPlaceList();
-    if (state.activeOverlays[catId] && !state.loading) {
-      fetchMissingOsmCategories([catId]);
-    }
   }
 
   function setAllOverlays(on) {
@@ -658,9 +650,6 @@
     syncOverlayLayers();
     renderOverlayTiles();
     renderPlaceList();
-    if (on && !state.loading) {
-      fetchMissingOsmCategories(missingActiveOsmCategories());
-    }
   }
 
   function syncOverlayLayers() {
@@ -756,7 +745,6 @@
           state.activeOverlays[state.listFilter] = true;
           syncOverlayLayers();
           renderOverlayTiles();
-          if (!state.loading) fetchMissingOsmCategories([state.listFilter]);
         }
         renderFilterPills();
         renderPlaceList();
@@ -994,11 +982,9 @@
     state.panAbort = ctrl;
 
     var seq = ++state.scanSeq;
-    state.loading = true;
+    state.loading = !state.osmPlaces.length;
     state.error = null;
     state.liveCenter = null;
-    state.osmPlaces = [];
-    combinePlaces();
     state.selectedId = null;
     if (window.TK_ITEM_MODAL) window.TK_ITEM_MODAL.close();
     refreshRadio();
@@ -1009,23 +995,31 @@
     renderFilterPills();
     renderPlaceList();
 
-    var reqCats = activeOsmCategories();
-    state.fetchedOsmCats = {};
     var radiusMi = scanIsPoint() ? 23 : 14;
-    window.TK_OVERLAYS.fetchForGPX(source, { radiusMi: radiusMi, categories: reqCats, signal: ctrl ? ctrl.signal : undefined })
+    window.TK_OVERLAYS.fetchForGPX(source, {
+      radiusMi: radiusMi,
+      signal: ctrl ? ctrl.signal : undefined,
+      onProgress: function (partial) {
+        if (seq !== state.scanSeq) return;
+        applyOsmPlaces(partial, source.sampledPoints);
+        state.loading = false;
+        drawPlaceOverlays();
+        renderOverlayTiles();
+        renderFilterPills();
+        renderPlaceList();
+      }
+    })
       .then(function (result) {
         if (seq !== state.scanSeq) return;
         state.loading = false;
-        state.osmPlaces = result.places;
-        reqCats.forEach(function (c) { state.fetchedOsmCats[c] = true; });
+        applyOsmPlaces(result, source.sampledPoints);
         state.lastLoadedCenter = { lat: result.bbox.centerLat, lon: result.bbox.centerLon };
-        combinePlaces();
         if (result.bbox.clipped) {
           setStatus("", "<span>Showing area highlights around the route center (long route capped for speed).</span>");
         } else {
           setStatus("", "");
         }
-        setLivePill("live", "Live · updates past 20 mi", false);
+        setLivePill("live", "Live · cached cells", false);
         drawPlaceOverlays();
         renderOverlayTiles();
         renderFilterPills();
@@ -1047,7 +1041,7 @@
       });
   }
 
-  /* ---------- Interactive Live Panning with 20-Mile Buffer ---------- */
+  /* ---------- Interactive Live Panning with grid-cell cache ---------- */
   function fetchOverlaysForLiveCenter(lat, lon, opts) {
     opts = opts || {};
     abortInFlightPan();
@@ -1057,31 +1051,44 @@
     var seq = ++state.scanSeq;
     state.liveMode = true;
     state.liveCenter = { lat: lat, lon: lon };
-    state.loading = true;
+    state.loading = !state.osmPlaces.length;
     state.error = null;
     state.selectedId = null;
 
     setWorkspaceVisible(true);
     updatePanelHead();
     setLivePill("loading", "Updating area…", false);
-    setStatus("loading", "<span>Updating overlays for this area (23 mi scan · 20 mi buffer)&hellip;</span>");
+    setStatus("loading", "<span>Updating overlays for this area&hellip;</span>");
     refreshRadio();
     renderOverlayTiles();
     renderFilterPills();
     renderPlaceList();
 
-    var reqCats = activeOsmCategories();
-    state.fetchedOsmCats = {};
-    window.TK_OVERLAYS.fetchForCenter(lat, lon, { radiusMi: 23, categories: reqCats, signal: ctrl ? ctrl.signal : undefined })
+    var bounds = viewportBounds();
+    window.TK_OVERLAYS.fetchForCenter(lat, lon, {
+      bounds: bounds,
+      signal: ctrl ? ctrl.signal : undefined,
+      force: !!opts.force,
+      onProgress: function (partial) {
+        if (seq !== state.scanSeq) return;
+        applyOsmPlaces(partial, [{ lat: lat, lon: lon }]);
+        state.loading = false;
+        drawPlaceOverlays();
+        renderOverlayTiles();
+        renderFilterPills();
+        renderPlaceList();
+      }
+    })
       .then(function (result) {
         if (seq !== state.scanSeq) return;
         state.loading = false;
-        state.osmPlaces = result.places;
-        reqCats.forEach(function (c) { state.fetchedOsmCats[c] = true; });
+        applyOsmPlaces(result, [{ lat: lat, lon: lon }]);
+        viewportCells().forEach(function (cell) {
+          state.loadedCellKeys[cell.x + ":" + cell.y] = true;
+        });
         state.lastLoadedCenter = { lat: lat, lon: lon };
-        combinePlaces();
         setStatus("", "");
-        setLivePill("live", "Live · updates past 20 mi", false);
+        setLivePill("live", "Live · cached cells", false);
         drawPlaceOverlays();
         renderOverlayTiles();
         renderFilterPills();
@@ -1123,7 +1130,7 @@
       var c = map.getCenter();
       fetchOverlaysForLiveCenter(c.lat, c.lng);
     } else {
-      setLivePill("live", "Live · updates past 20 mi", false);
+      setLivePill("live", "Live · cached cells", false);
     }
   }
 
@@ -1138,7 +1145,7 @@
 
     if (Date.now() < state.suppressMoveUntil) {
       if (map.getZoom() >= MIN_LIVE_ZOOM && state.lastLoadedCenter && !state.loading) {
-        setLivePill("live", "Live · updates past 20 mi", false);
+        setLivePill("live", "Live · cached cells", false);
       }
       return;
     }
@@ -1150,21 +1157,28 @@
     }
 
     var c = map.getCenter();
-    if (state.lastLoadedCenter) {
+    if (currentScanSource() && state.lastLoadedCenter && !state.liveCenter) {
       var distMi = window.TK_GPX.haversineMiles(
         state.lastLoadedCenter.lat, state.lastLoadedCenter.lon,
         c.lat, c.lng
       );
       if (distMi <= BUFFER_MI) {
-        if (!state.loading) {
-          var rounded = Math.round(distMi);
-          setLivePill("live", rounded >= 1 ? ("Live · " + rounded + "/20 mi buffer") : "Live · updates past 20 mi", false);
-        }
+        if (!state.loading) setLivePill("live", "Live · cached cells", false);
         return;
       }
     }
 
-    // Moved beyond the 20-mile buffer (or first load at zoom >= 8) -> auto-refresh!
+    if (viewportCellsCovered()) {
+      if (!state.loading) {
+        state.liveCenter = { lat: c.lat, lon: c.lng };
+        state.lastLoadedCenter = { lat: c.lat, lon: c.lng };
+        resortOsmPlaces(c.lat, c.lng);
+        if (window.TK_MAP_CELLS) window.TK_MAP_CELLS.prefetchNeighbors(viewportCells());
+        setLivePill("live", "Live · cached cells", false);
+      }
+      return;
+    }
+
     fetchOverlaysForLiveCenter(c.lat, c.lng);
   }
 
@@ -1270,7 +1284,7 @@
       routeNameEl.textContent = "Current Map Area";
       routeStatsEl.innerHTML =
         '<div class="stat-chip"><b>' + state.liveCenter.lat.toFixed(3) + ", " + state.liveCenter.lon.toFixed(3) + '</b><span>center</span></div>' +
-        '<div class="stat-chip"><b>20 mi</b><span>pan buffer</span></div>';
+        '<div class="stat-chip"><b>0.25°</b><span>grid cells</span></div>';
       fitBtn.title = fitBtn.ariaLabel = "Recenter scanned area";
       clearBtn.title = clearBtn.ariaLabel = "Return to welcome";
       clearBtn.hidden = false;
@@ -1296,7 +1310,7 @@
     } else if (state.liveMode) {
       kicker.textContent = "Live Interactive Map";
       routeNameEl.textContent = "Pan & zoom to explore";
-      routeStatsEl.innerHTML = '<div class="stat-chip"><b>20 mi</b><span>auto-update buffer</span></div>';
+      routeStatsEl.innerHTML = '<div class="stat-chip"><b>0.25°</b><span>cached grid cells</span></div>';
       fitBtn.title = fitBtn.ariaLabel = "Zoom to default region";
       clearBtn.title = clearBtn.ariaLabel = "Return to welcome";
       clearBtn.hidden = false;
@@ -1463,7 +1477,9 @@
         lastLoadedCenter: state.lastLoadedCenter,
         loading: state.loading,
         scanSeq: state.scanSeq,
-        placeCount: state.places.length
+        placeCount: state.places.length,
+        loadedCellKeys: Object.keys(state.loadedCellKeys),
+        cellStats: window.TK_MAP_CELLS ? window.TK_MAP_CELLS.stats : null
       };
     }
   };
