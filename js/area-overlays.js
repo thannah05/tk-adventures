@@ -808,27 +808,91 @@
 
     if (cellsApi && cells.length) {
       var outdoorApi = window.TK_OUTDOOR_PLACES;
+      var latestOutdoor = null;
+      var latestAmenity = [];
+      var outdoorReady = false;
+      var amenityReady = false;
+
+      function mergedElements() {
+        var outdoorPlaces = (latestOutdoor && latestOutdoor.places && latestOutdoor.places.length)
+          ? latestOutdoor.places
+          : [];
+        return outdoorPlaces.concat(latestAmenity);
+      }
+
+      function emitMerged(partial) {
+        if (!opts.onProgress) return;
+        var merged = mergedElements();
+        opts.onProgress({
+          places: processElements(merged, source.sampledPoints),
+          elements: merged,
+          bbox: resultBbox(source, cells),
+          categories: OSM_CATEGORIES.slice(),
+          fromCache: !!(latestOutdoor && latestOutdoor.fromCache),
+          partial: !!partial,
+          outdoorPreload: !!(latestOutdoor && latestOutdoor.places && latestOutdoor.places.length)
+        });
+      }
+
       var outdoorPromise = outdoorApi
-        ? outdoorApi.loadCells(cells, { signal: opts.signal }).catch(function (err) {
+        ? outdoorApi.loadCells(cells, {
+            signal: opts.signal,
+            onProgress: function (partial) {
+              latestOutdoor = partial;
+              outdoorReady = true;
+              emitMerged(true);
+            }
+          }).then(function (result) {
+            latestOutdoor = result;
+            outdoorReady = true;
+            emitMerged(!amenityReady);
+            return result;
+          }).catch(function (err) {
             if (isAbortError(err) || (opts.signal && opts.signal.aborted)) throw err;
+            outdoorReady = true;
             return null;
           })
         : Promise.resolve(null);
 
-      return Promise.all([
-        outdoorPromise,
-        cellsApi.loadCells(cells, {
-          signal: opts.signal,
-          force: !!opts.force,
-          onProgress: function (partial) {
-            if (!opts.onProgress) return;
-            emitProgress(partial);
+      var cellsPromise = cellsApi.loadCells(cells, {
+        signal: opts.signal,
+        force: !!opts.force,
+        onProgress: function (partial) {
+          latestAmenity = outdoorApi
+            ? outdoorApi.amenityPlaces((partial && partial.places) || [])
+            : ((partial && partial.places) || []);
+          if (!latestOutdoor || !latestOutdoor.places || !latestOutdoor.places.length) {
+            latestOutdoor = {
+              places: ((partial && partial.places) || []).filter(function (el) {
+                return outdoorApi ? outdoorApi.isOutdoorPlace(el) : true;
+              }),
+              fromCache: !!(partial && partial.fromCache)
+            };
           }
-        }).catch(function (err) {
-          if (isAbortError(err) || (opts.signal && opts.signal.aborted)) throw err;
-          return { error: err };
-        })
-      ]).then(function (pair) {
+          amenityReady = !partial.partial;
+          emitMerged(true);
+        }
+      }).then(function (result) {
+        latestAmenity = outdoorApi
+          ? outdoorApi.amenityPlaces((result && result.places) || [])
+          : ((result && result.places) || []);
+        if (!latestOutdoor || !latestOutdoor.places || !latestOutdoor.places.length) {
+          latestOutdoor = {
+            places: ((result && result.places) || []).filter(function (el) {
+              return outdoorApi ? outdoorApi.isOutdoorPlace(el) : true;
+            }),
+            fromCache: !!(result && result.fromCache)
+          };
+        }
+        amenityReady = true;
+        emitMerged(!outdoorReady);
+        return result;
+      }).catch(function (err) {
+        if (isAbortError(err) || (opts.signal && opts.signal.aborted)) throw err;
+        return { error: err };
+      });
+
+      return Promise.all([outdoorPromise, cellsPromise]).then(function (pair) {
         var outdoor = pair[0];
         var cached = pair[1];
         if (cached && cached.error) {
@@ -859,23 +923,7 @@
           }
           throw cached.error;
         }
-        var amenity = outdoorApi ? outdoorApi.amenityPlaces((cached && cached.places) || []) : ((cached && cached.places) || []);
-        var outdoorPlaces = (outdoor && outdoor.places && outdoor.places.length)
-          ? outdoor.places
-          : ((cached && cached.places) || []).filter(function (el) {
-              return outdoorApi ? outdoorApi.isOutdoorPlace(el) : true;
-            });
-        var merged = outdoorPlaces.concat(amenity);
-        if (opts.onProgress) {
-          opts.onProgress({
-            places: processElements(merged, source.sampledPoints),
-            elements: merged,
-            bbox: resultBbox(source, cells),
-            categories: OSM_CATEGORIES.slice(),
-            fromCache: !!(outdoor && outdoor.fromCache),
-            partial: false
-          });
-        }
+        var merged = mergedElements();
         return {
           places: processElements(merged, source.sampledPoints),
           elements: merged,

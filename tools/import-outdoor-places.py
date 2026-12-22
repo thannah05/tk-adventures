@@ -75,7 +75,7 @@ FILTERS = [
     "nwr/historic=monument,memorial,ruins,mine,ghost_town,castle",
 ]
 
-GEOFABRIK = "https://download.geofabrik.de/north-america/us/{state}-latest.osm.pbf"
+GEOFABRIK = "https://download.geofabrik.de/north-america/us/{state}/{state}-latest.osm.pbf"
 USER_AGENT = "TKAdventureCo-outdoor-import/1.0 (+https://github.com/thannah05/tk-adventures)"
 
 
@@ -425,10 +425,12 @@ def upload_function(conn: sqlite3.Connection, endpoint: str, secret: str, source
         result = http_json(endpoint, {"action": "commit", "source": source, "notes": f"rows={sent}"}, headers, timeout=180)
         return result
     except Exception:
-        try:
-            http_json(endpoint, {"action": "abort"}, headers)
-        except Exception:
-            pass
+        # Keep staging if every row uploaded and only commit failed, so the swap can be retried.
+        if sent < 1:
+            try:
+                http_json(endpoint, {"action": "abort"}, headers)
+            except Exception:
+                pass
         raise
 
 
@@ -472,6 +474,12 @@ def upload_rest(conn: sqlite3.Connection, supabase_url: str, service_key: str, s
             if len(batch) >= 250:
                 flush()
         flush()
+        http_json(
+            base + "/rest/v1/rpc/outdoor_places_prepare_staging",
+            {},
+            {k: v for k, v in headers.items() if k != "Prefer"},
+            timeout=180,
+        )
         result = http_json(
             base + "/rest/v1/rpc/outdoor_places_commit_import",
             {"p_source": source, "p_notes": f"rows={sent}"},
@@ -507,6 +515,10 @@ def parse_args():
     p.add_argument("--keep-downloads", action="store_true")
     p.add_argument("--skip-if-fresh-hours", type=float, default=0,
                    help="Exit 0 without importing when live data is newer than this many hours")
+    p.add_argument("--resume", action="store_true",
+                   help="Keep an existing sqlite staging file and skip states already recorded")
+    p.add_argument("--from-sqlite", action="store_true",
+                   help="Skip extract and upload the existing thinned sqlite file")
     return p.parse_args()
 
 
@@ -529,9 +541,11 @@ def main() -> int:
     work = args.work_dir or tempfile.mkdtemp(prefix="tk-outdoor-")
     os.makedirs(work, exist_ok=True)
     db_path = os.path.join(work, "outdoor_places.sqlite")
-    if os.path.exists(db_path):
+    if os.path.exists(db_path) and not args.resume and not args.from_sqlite:
         os.remove(db_path)
     conn = open_db(db_path)
+    conn.execute("create table if not exists done_states (state text primary key)")
+    conn.commit()
 
     supabase_url = os.environ.get("SUPABASE_URL", "https://wzfiregeeecuymziwjji.supabase.co")
     anon_key = os.environ.get("SUPABASE_ANON_KEY", "")
@@ -544,10 +558,36 @@ def main() -> int:
                 return 0
 
     t0 = time.time()
+    if args.from_sqlite:
+        summary = counts(conn)
+        print("Counts:", json.dumps(summary), flush=True)
+        source = "geofabrik-us-states " + datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        if args.upload == "function":
+            secret = os.environ.get("OUTDOOR_IMPORT_SECRET", "")
+            endpoint = os.environ.get(
+                "OUTDOOR_IMPORT_URL",
+                supabase_url.rstrip("/") + "/functions/v1/outdoor-places-import?forceFunctionRegion=us-west-2",
+            )
+            if not secret:
+                raise SystemExit("OUTDOOR_IMPORT_SECRET is required for --upload function")
+            result = upload_function(conn, endpoint, secret, source)
+            print("Commit:", json.dumps(result), flush=True)
+        elif args.upload == "rest":
+            service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+            if not service_key:
+                raise SystemExit("SUPABASE_SERVICE_ROLE_KEY is required for --upload rest")
+            result = upload_rest(conn, supabase_url, service_key, source)
+            print("Commit:", json.dumps(result), flush=True)
+        print(f"Done in {time.time() - t0:.0f}s", flush=True)
+        return 0
+
     for i, state in enumerate(states, 1):
         url = GEOFABRIK.format(state=state)
         src = os.path.join(work, f"{state}.osm.pbf")
         filtered = os.path.join(work, f"{state}-outdoor.osm.pbf")
+        if args.resume and conn.execute("select 1 from done_states where state = ?", (state,)).fetchone():
+            print(f"[{i}/{len(states)}] {state}: already extracted", flush=True)
+            continue
         print(f"[{i}/{len(states)}] {state}: download", flush=True)
         download(url, src)
         print(f"[{i}/{len(states)}] {state}: filter", flush=True)
@@ -555,6 +595,8 @@ def main() -> int:
         print(f"[{i}/{len(states)}] {state}: extract", flush=True)
         kept = extract_places(filtered, conn)
         print(f"[{i}/{len(states)}] {state}: kept {kept} candidate rows", flush=True)
+        conn.execute("insert or replace into done_states(state) values (?)", (state,))
+        conn.commit()
         if not args.keep_downloads:
             for path in (src, filtered):
                 try:

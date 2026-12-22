@@ -64,6 +64,12 @@ async function insertBatch(rows: unknown[]) {
 }
 
 async function commitImport(source: string, notes: string | null) {
+  const prep = await fetch(SUPABASE_URL + "/rest/v1/rpc/outdoor_places_prepare_staging", {
+    method: "POST",
+    headers: dbHeaders(),
+    body: "{}",
+  });
+  if (!prep.ok) throw new Error("prepare " + prep.status + " " + (await prep.text()).slice(0, 300));
   const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/outdoor_places_commit_import", {
     method: "POST",
     headers: dbHeaders(),

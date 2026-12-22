@@ -224,7 +224,7 @@ declare
   hiking_n integer;
   emergency_n integer;
   mustsee_n integer;
-  counts jsonb;
+  count_map jsonb;
 begin
   select count(*) into staging_count from public.outdoor_places_staging;
   select count(*) into camp_n from public.outdoor_places_staging where category = 'camp';
@@ -237,36 +237,84 @@ begin
       staging_count, camp_n, hiking_n, emergency_n, mustsee_n;
   end if;
 
-  select jsonb_object_agg(category, n) into counts
+  select jsonb_object_agg(category, n) into count_map
     from (
       select category, count(*)::integer as n
         from public.outdoor_places_staging
        group by category
     ) s;
 
-  truncate public.outdoor_places;
-  insert into public.outdoor_places (
-    osm_type, osm_id, category, subtype, name, lat, lon, cell_x, cell_y, ele_m, tags, geometry, imported_at
-  )
-  select osm_type, osm_id, category, subtype, name, lat, lon, cell_x, cell_y, ele_m, tags, geometry, imported_at
-    from public.outdoor_places_staging;
+  -- Rename-swap is atomic and avoids statement timeouts on a 400k-row copy.
+  -- Indexes are created by outdoor_places_prepare_staging() before this call.
+  alter table public.outdoor_places rename to outdoor_places_old;
+  alter table public.outdoor_places_staging rename to outdoor_places;
+  alter table public.outdoor_places_old rename to outdoor_places_staging;
+
+  alter table public.outdoor_places enable row level security;
+  revoke all on table public.outdoor_places from public, anon, authenticated;
+  grant select on table public.outdoor_places to anon, authenticated;
+  grant all on table public.outdoor_places to service_role;
+  drop policy if exists outdoor_places_public_read on public.outdoor_places;
+  create policy outdoor_places_public_read on public.outdoor_places
+    for select to anon, authenticated
+    using (true);
+
+  truncate public.outdoor_places_staging;
+  alter table public.outdoor_places_staging enable row level security;
+  revoke all on table public.outdoor_places_staging from public, anon, authenticated;
+  grant all on table public.outdoor_places_staging to service_role;
+  drop policy if exists outdoor_places_public_read on public.outdoor_places_staging;
+
+  alter table public.outdoor_places drop constraint if exists outdoor_places_osm_type;
+  alter table public.outdoor_places add constraint outdoor_places_osm_type check (osm_type in ('node', 'way'));
+  alter table public.outdoor_places drop constraint if exists outdoor_places_category;
+  alter table public.outdoor_places add constraint outdoor_places_category check (category in ('camp', 'hiking', 'ohv', 'emergency', 'mustsee'));
+  alter table public.outdoor_places drop constraint if exists outdoor_places_name_len;
+  alter table public.outdoor_places add constraint outdoor_places_name_len check (char_length(name) between 1 and 200);
+  alter table public.outdoor_places drop constraint if exists outdoor_places_lat;
+  alter table public.outdoor_places add constraint outdoor_places_lat check (lat between 17.5 and 72.5);
+  alter table public.outdoor_places drop constraint if exists outdoor_places_lon;
+  alter table public.outdoor_places add constraint outdoor_places_lon check (lon between -180 and -64.5);
+  alter table public.outdoor_places drop constraint if exists outdoor_places_cell;
+  alter table public.outdoor_places add constraint outdoor_places_cell check (
+    cell_x between -720 and -261 and cell_y between 72 and 287
+  );
+  alter table public.outdoor_places drop constraint if exists outdoor_places_tags_object;
+  alter table public.outdoor_places add constraint outdoor_places_tags_object check (jsonb_typeof(tags) = 'object');
+  alter table public.outdoor_places drop constraint if exists outdoor_places_geometry_array;
+  alter table public.outdoor_places add constraint outdoor_places_geometry_array check (geometry is null or jsonb_typeof(geometry) = 'array');
 
   update public.outdoor_places_meta
      set imported_at = now(),
          place_count = staging_count,
-         counts = coalesce(counts, '{}'::jsonb),
+         counts = coalesce(count_map, '{}'::jsonb),
          source = p_source,
          notes = p_notes
    where id = 1;
 
-  truncate public.outdoor_places_staging;
-
-  return jsonb_build_object('place_count', staging_count, 'counts', counts, 'imported_at', now());
+  return jsonb_build_object('place_count', staging_count, 'counts', count_map, 'imported_at', now());
 end;
 $$;
 
 revoke all on function public.outdoor_places_commit_import(text, text) from public, anon, authenticated;
 grant execute on function public.outdoor_places_commit_import(text, text) to service_role;
+
+create or replace function public.outdoor_places_prepare_staging()
+returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  create index if not exists outdoor_places_staging_cell_idx
+    on public.outdoor_places_staging (cell_x, cell_y);
+  create index if not exists outdoor_places_staging_cell_cat_idx
+    on public.outdoor_places_staging (cell_x, cell_y, category);
+end;
+$$;
+
+revoke all on function public.outdoor_places_prepare_staging() from public, anon, authenticated;
+grant execute on function public.outdoor_places_prepare_staging() to service_role;
 
 create or replace function public.outdoor_places_reset_staging()
 returns void
