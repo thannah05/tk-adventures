@@ -1,7 +1,8 @@
 /* Live OpenStreetMap area guide for all categories:
    camp, hiking, fuel, poi (restaurants & repair shops), emergency, mustsee, plus radio.
-   Primary path: 0.25° grid cells from the Supabase map-cells Edge Function, cached in IndexedDB.
-   Direct Overpass remains a silent fallback if that function is unreachable or errors out. */
+   Outdoor categories load from pre-loaded Supabase outdoor_places.
+   Fuel / restaurants / repair stay on the 0.25° map-cells cache.
+   Direct Overpass remains a silent fallback if those sources are unreachable. */
 (function () {
   "use strict";
 
@@ -806,18 +807,131 @@
     }
 
     if (cellsApi && cells.length) {
-      return cellsApi.loadCells(cells, {
-        signal: opts.signal,
-        force: !!opts.force,
-        onProgress: emitProgress
-      }).then(function (result) {
-        return {
-          places: placesFromCellResult(result, source.sampledPoints),
-          elements: (result && result.places) || [],
+      var outdoorApi = window.TK_OUTDOOR_PLACES;
+      var latestOutdoor = null;
+      var latestAmenity = [];
+      var outdoorReady = false;
+      var amenityReady = false;
+
+      function mergedElements() {
+        var outdoorPlaces = (latestOutdoor && latestOutdoor.places && latestOutdoor.places.length)
+          ? latestOutdoor.places
+          : [];
+        return outdoorPlaces.concat(latestAmenity);
+      }
+
+      function emitMerged(partial) {
+        if (!opts.onProgress) return;
+        var merged = mergedElements();
+        opts.onProgress({
+          places: processElements(merged, source.sampledPoints),
+          elements: merged,
           bbox: resultBbox(source, cells),
           categories: OSM_CATEGORIES.slice(),
-          fromCache: !!result.fromCache,
-          cells: cells
+          fromCache: !!(latestOutdoor && latestOutdoor.fromCache),
+          partial: !!partial,
+          outdoorPreload: !!(latestOutdoor && latestOutdoor.places && latestOutdoor.places.length)
+        });
+      }
+
+      var outdoorPromise = outdoorApi
+        ? outdoorApi.loadCells(cells, {
+            signal: opts.signal,
+            onProgress: function (partial) {
+              latestOutdoor = partial;
+              outdoorReady = true;
+              emitMerged(true);
+            }
+          }).then(function (result) {
+            latestOutdoor = result;
+            outdoorReady = true;
+            emitMerged(!amenityReady);
+            return result;
+          }).catch(function (err) {
+            if (isAbortError(err) || (opts.signal && opts.signal.aborted)) throw err;
+            outdoorReady = true;
+            return null;
+          })
+        : Promise.resolve(null);
+
+      var cellsPromise = cellsApi.loadCells(cells, {
+        signal: opts.signal,
+        force: !!opts.force,
+        onProgress: function (partial) {
+          latestAmenity = outdoorApi
+            ? outdoorApi.amenityPlaces((partial && partial.places) || [])
+            : ((partial && partial.places) || []);
+          if (!latestOutdoor || !latestOutdoor.places || !latestOutdoor.places.length) {
+            latestOutdoor = {
+              places: ((partial && partial.places) || []).filter(function (el) {
+                return outdoorApi ? outdoorApi.isOutdoorPlace(el) : true;
+              }),
+              fromCache: !!(partial && partial.fromCache)
+            };
+          }
+          amenityReady = !partial.partial;
+          emitMerged(true);
+        }
+      }).then(function (result) {
+        latestAmenity = outdoorApi
+          ? outdoorApi.amenityPlaces((result && result.places) || [])
+          : ((result && result.places) || []);
+        if (!latestOutdoor || !latestOutdoor.places || !latestOutdoor.places.length) {
+          latestOutdoor = {
+            places: ((result && result.places) || []).filter(function (el) {
+              return outdoorApi ? outdoorApi.isOutdoorPlace(el) : true;
+            }),
+            fromCache: !!(result && result.fromCache)
+          };
+        }
+        amenityReady = true;
+        emitMerged(!outdoorReady);
+        return result;
+      }).catch(function (err) {
+        if (isAbortError(err) || (opts.signal && opts.signal.aborted)) throw err;
+        return { error: err };
+      });
+
+      return Promise.all([outdoorPromise, cellsPromise]).then(function (pair) {
+        var outdoor = pair[0];
+        var cached = pair[1];
+        if (cached && cached.error) {
+          if (outdoor && outdoor.places && outdoor.places.length) {
+            return overpassFallback(source, opts, bbox).then(function (fallback) {
+              var amenity = outdoorApi.amenityPlaces(fallback.elements || []);
+              var merged = (outdoor.places || []).concat(amenity);
+              return {
+                places: processElements(merged, source.sampledPoints),
+                elements: merged,
+                bbox: resultBbox(source, cells),
+                categories: OSM_CATEGORIES.slice(),
+                fromCache: !!outdoor.fromCache,
+                cells: cells,
+                outdoorPreload: true
+              };
+            }).catch(function () {
+              return {
+                places: placesFromCellResult(outdoor, source.sampledPoints),
+                elements: outdoor.places || [],
+                bbox: resultBbox(source, cells),
+                categories: OSM_CATEGORIES.slice(),
+                fromCache: !!outdoor.fromCache,
+                cells: cells,
+                outdoorPreload: true
+              };
+            });
+          }
+          throw cached.error;
+        }
+        var merged = mergedElements();
+        return {
+          places: processElements(merged, source.sampledPoints),
+          elements: merged,
+          bbox: resultBbox(source, cells),
+          categories: OSM_CATEGORIES.slice(),
+          fromCache: !!(cached && cached.fromCache && outdoor && outdoor.fromCache),
+          cells: cells,
+          outdoorPreload: !!(outdoor && outdoor.places && outdoor.places.length)
         };
       }).catch(function (err) {
         if (isAbortError(err) || (opts.signal && opts.signal.aborted)) throw err;

@@ -1,0 +1,42 @@
+name: Outdoor places refresh
+
+# Rebuilds the pre-loaded US outdoor map places in Supabase every three days.
+# The live table is replaced only after a complete import succeeds.
+# Radio data stays on the separate monthly radio-refresh workflow.
+on:
+  schedule:
+    - cron: "17 9 * * *"   # daily 09:17 UTC; the importer skips unless data is >= 3 days old
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: outdoor-places-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install osmium
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y osmium-tool
+          pip install osmium
+      - name: Refresh outdoor places
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "Set GitHub secrets SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY before this workflow can write."
+            exit 1
+          fi
+          python3 tools/import-outdoor-places.py --upload rest --skip-if-fresh-hours 72

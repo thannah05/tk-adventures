@@ -1,0 +1,639 @@
+#!/usr/bin/env python3
+"""Pre-load US outdoor OSM places into Supabase public.outdoor_places.
+
+Downloads Geofabrik state extracts, keeps camp / hiking / OHV / emergency / must-see
+features, thins named peaks and named trail lines per 0.25° cell, then replaces the
+live table only after the full import succeeds.
+
+Upload modes:
+  --upload function   POST to outdoor-places-import (needs OUTDOOR_IMPORT_SECRET)
+  --upload rest       PostgREST with SUPABASE_SERVICE_ROLE_KEY
+  --upload none       write NDJSON only
+
+Examples:
+  python3 tools/import-outdoor-places.py --states colorado --upload none
+  python3 tools/import-outdoor-places.py --upload rest
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from collections import defaultdict
+from datetime import datetime, timezone
+
+GRID = 0.25
+X_MIN, X_MAX, Y_MIN, Y_MAX = -720, -261, 72, 287
+PEAK_CAP = 12
+PATH_CAP = 25
+PATH_POINTS = 24
+KEEP_TAGS = {
+    "name", "brand", "operator", "tourism", "highway", "information", "amenity",
+    "healthcare", "emergency", "leisure", "sport", "natural", "waterway", "historic",
+    "cuisine", "fee", "capacity", "ele", "sac_scale", "surface", "distance",
+    "drinking_water", "toilets", "tents", "caravans", "backcountry", "opening_hours",
+    "phone", "contact:phone", "website", "contact:website", "url", "description",
+    "image", "wikimedia_commons", "wikipedia", "wikidata", "footway",
+    "addr:housenumber", "addr:street", "addr:city", "addr:state", "addr:postcode",
+    "outdoor_seating", "takeaway", "delivery", "diet:vegetarian",
+}
+
+STATES = [
+    "alabama", "alaska", "arizona", "arkansas", "california", "colorado",
+    "connecticut", "delaware", "district-of-columbia", "florida", "georgia",
+    "hawaii", "idaho", "illinois", "indiana", "iowa", "kansas", "kentucky",
+    "louisiana", "maine", "maryland", "massachusetts", "michigan", "minnesota",
+    "mississippi", "missouri", "montana", "nebraska", "nevada", "new-hampshire",
+    "new-jersey", "new-mexico", "new-york", "north-carolina", "north-dakota",
+    "ohio", "oklahoma", "oregon", "pennsylvania", "puerto-rico", "rhode-island",
+    "south-carolina", "south-dakota", "tennessee", "texas", "utah", "vermont",
+    "virginia", "washington", "west-virginia", "wisconsin", "wyoming",
+    "us-virgin-islands",
+]
+
+FILTERS = [
+    "nwr/tourism=camp_site,caravan_site,alpine_hut,wilderness_hut,viewpoint,attraction,museum",
+    "nwr/highway=trailhead",
+    "n/information=trailhead",
+    "w/highway=path,footway",
+    "nwr/leisure=offroad_park,park,recreation_ground",
+    "nwr/sport=motocross,atv,4x4,offroad,off_road",
+    "nwr/amenity=hospital,clinic,police,fire_station,ranger_station",
+    "nwr/healthcare=hospital,clinic,urgent_care",
+    "nwr/emergency=mountain_rescue,ambulance_station",
+    "nwr/waterway=waterfall",
+    "nwr/natural=hot_spring,arch,cave_entrance,peak",
+    "nwr/historic=monument,memorial,ruins,mine,ghost_town,castle",
+]
+
+GEOFABRIK = "https://download.geofabrik.de/north-america/us/{state}/{state}-latest.osm.pbf"
+USER_AGENT = "TKAdventureCo-outdoor-import/1.0 (+https://github.com/thannah05/tk-adventures)"
+
+
+def title_case(value: str) -> str:
+    return " ".join(part.capitalize() for part in str(value or "").replace("_", " ").replace("-", " ").split())
+
+
+def classify(tags: dict) -> tuple[str, str] | None:
+    amenity = tags.get("amenity") or ""
+    if amenity in {"hospital", "clinic", "police", "fire_station", "ranger_station"} or \
+       (tags.get("healthcare") or "") in {"hospital", "clinic", "urgent_care"} or \
+       (tags.get("emergency") or "") in {"mountain_rescue", "ambulance_station"}:
+        return "emergency", title_case(tags.get("emergency") or tags.get("healthcare") or amenity)
+
+    sport = (tags.get("sport") or "").lower()
+    name = tags.get("name") or ""
+    if tags.get("leisure") == "offroad_park" or \
+       (sport in {"motocross", "atv", "4x4", "offroad", "off_road"} and name) or \
+       ((tags.get("leisure") in {"park", "recreation_ground"} or tags.get("tourism")) and name and
+        __import__("re").search(r"\b(OHV|ORV|SVRA)\b|Off[- ]?Road|Offroad|ATV Park", name, __import__("re").I) and
+        not __import__("re").search(r"\b(repair|sales|rental|shop|store|dealer|school|hotel|motel)\b", name, __import__("re").I)):
+        if sport == "motocross":
+            subtype = "Motocross Park"
+        elif sport == "atv":
+            subtype = "ATV / UTV Park"
+        elif "SVRA" in name.upper():
+            subtype = "SVRA"
+        elif "OHV" in name.upper() or "ORV" in name.upper():
+            subtype = "OHV Area"
+        else:
+            subtype = "Off-Road Park"
+        return "ohv", subtype
+
+    tourism = tags.get("tourism") or ""
+    if tourism in {"camp_site", "caravan_site", "alpine_hut", "wilderness_hut"}:
+        if tourism == "caravan_site":
+            subtype = "RV / Campground"
+        elif tourism in {"alpine_hut", "wilderness_hut"}:
+            subtype = "Backcountry Hut"
+        elif tags.get("backcountry") == "yes":
+            subtype = "Backcountry Camp"
+        else:
+            subtype = "Campground"
+        return "camp", subtype
+
+    if tags.get("highway") == "trailhead" or tags.get("information") == "trailhead" or \
+       tags.get("route") == "hiking" or \
+       ((tags.get("highway") in {"path", "footway"}) and tags.get("name")):
+        if tags.get("footway") in {"sidewalk", "crossing"}:
+            return None
+        if tags.get("highway") == "trailhead" or tags.get("information") == "trailhead":
+            subtype = "Trailhead"
+        elif tags.get("route") == "hiking":
+            subtype = "Hiking Route"
+        else:
+            subtype = "Hiking Trail"
+        return "hiking", subtype
+
+    if tourism in {"viewpoint", "attraction", "museum"} or tags.get("waterway") == "waterfall" or \
+       (tags.get("natural") or "") in {"hot_spring", "arch", "cave_entrance", "peak"} or \
+       (tags.get("historic") or "") in {"monument", "memorial", "ruins", "mine", "ghost_town", "castle"}:
+        if tags.get("waterway") == "waterfall":
+            subtype = "Waterfall"
+        elif tags.get("natural"):
+            subtype = title_case(tags.get("natural"))
+        elif tags.get("historic"):
+            subtype = title_case(tags.get("historic"))
+        else:
+            subtype = title_case(tourism)
+        return "mustsee", subtype
+    return None
+
+
+def compact_tags(tags: dict) -> dict:
+    out = {}
+    for key, value in tags.items():
+        if key not in KEEP_TAGS:
+            continue
+        text = str(value)
+        out[key] = text[:400]
+    return out
+
+
+def cell_for(lon: float, lat: float) -> tuple[int, int] | None:
+    x = math.floor(lon / GRID)
+    y = math.floor(lat / GRID)
+    if x < X_MIN or x > X_MAX or y < Y_MIN or y > Y_MAX:
+        return None
+    return x, y
+
+
+def simplify(coords: list[tuple[float, float]], max_pts: int = PATH_POINTS) -> list[dict]:
+    if len(coords) < 2:
+        return []
+    step = max(1, math.ceil(len(coords) / max_pts))
+    pts = [{"lat": round(lat, 5), "lon": round(lon, 5)} for lat, lon in coords[::step]]
+    last = {"lat": round(coords[-1][0], 5), "lon": round(coords[-1][1], 5)}
+    if pts[-1] != last:
+        pts.append(last)
+    return pts
+
+
+def parse_ele(tags: dict) -> float | None:
+    raw = tags.get("ele")
+    if not raw:
+        return None
+    try:
+        return float(str(raw).split()[0])
+    except ValueError:
+        return None
+
+
+def download(url: str, dest: str) -> None:
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=300) as src, open(dest, "wb") as out:
+        while True:
+            chunk = src.read(1024 * 1024)
+            if not chunk:
+                break
+            out.write(chunk)
+
+
+def run_osmium_filter(src: str, dest: str) -> None:
+    cmd = ["osmium", "tags-filter", src, *FILTERS, "-o", dest, "--overwrite"]
+    subprocess.run(cmd, check=True)
+
+
+def open_db(path: str) -> sqlite3.Connection:
+    conn = sqlite3.connect(path)
+    conn.execute(
+        """create table if not exists places (
+            osm_type text not null,
+            osm_id integer not null,
+            category text not null,
+            subtype text,
+            name text not null,
+            lat real not null,
+            lon real not null,
+            cell_x integer not null,
+            cell_y integer not null,
+            ele_m real,
+            tags text not null,
+            geometry text,
+            path_len integer not null default 0,
+            primary key (osm_type, osm_id)
+        )"""
+    )
+    return conn
+
+
+def insert_place(conn: sqlite3.Connection, row: dict) -> None:
+    conn.execute(
+        """insert or ignore into places
+           (osm_type, osm_id, category, subtype, name, lat, lon, cell_x, cell_y, ele_m, tags, geometry, path_len)
+           values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (
+            row["osm_type"], row["osm_id"], row["category"], row["subtype"], row["name"],
+            row["lat"], row["lon"], row["cell_x"], row["cell_y"], row["ele_m"],
+            json.dumps(row["tags"], separators=(",", ":")),
+            json.dumps(row["geometry"], separators=(",", ":")) if row["geometry"] else None,
+            row["path_len"],
+        ),
+    )
+
+
+def handle_object(osm_type: str, osm_id: int, tags: dict, lat: float, lon: float,
+                  geometry: list[dict] | None, path_len: int) -> dict | None:
+    cls = classify(tags)
+    if not cls:
+        return None
+    category, subtype = cls
+    name = str(tags.get("name") or tags.get("brand") or tags.get("operator") or "").strip()
+    if not name:
+        if category in {"camp", "emergency", "mustsee"}:
+            name = subtype
+        else:
+            return None
+    if category == "mustsee" and tags.get("historic") and not tags.get("name"):
+        return None
+    if category == "mustsee" and tags.get("natural") == "peak" and not (tags.get("name") and tags.get("ele")):
+        return None
+    cell = cell_for(lon, lat)
+    if not cell:
+        return None
+    return {
+        "osm_type": osm_type,
+        "osm_id": osm_id,
+        "category": category,
+        "subtype": subtype,
+        "name": name[:200],
+        "lat": round(lat, 6),
+        "lon": round(lon, 6),
+        "cell_x": cell[0],
+        "cell_y": cell[1],
+        "ele_m": parse_ele(tags),
+        "tags": compact_tags(tags),
+        "geometry": geometry,
+        "path_len": path_len,
+    }
+
+
+def extract_places(pbf_path: str, conn: sqlite3.Connection) -> int:
+    import osmium
+
+    kept = 0
+
+    class Handler(osmium.SimpleHandler):
+        def node(self, n):
+            nonlocal kept
+            if not n.location.valid():
+                return
+            tags = {t.k: t.v for t in n.tags}
+            row = handle_object("node", n.id, tags, n.location.lat, n.location.lon, None, 0)
+            if row:
+                insert_place(conn, row)
+                kept += 1
+
+        def way(self, w):
+            nonlocal kept
+            tags = {t.k: t.v for t in w.tags}
+            coords = []
+            for node in w.nodes:
+                if node.location.valid():
+                    coords.append((node.location.lat, node.location.lon))
+            if not coords:
+                return
+            lat = coords[len(coords) // 2][0]
+            lon = coords[len(coords) // 2][1]
+            geometry = None
+            path_len = 0
+            cls = classify(tags)
+            if cls and cls[0] == "hiking" and tags.get("highway") in {"path", "footway"} and len(coords) >= 2:
+                geometry = simplify(coords)
+                path_len = len(coords)
+            row = handle_object("way", w.id, tags, lat, lon, geometry, path_len)
+            if row:
+                insert_place(conn, row)
+                kept += 1
+
+    Handler().apply_file(pbf_path, locations=True)
+    conn.commit()
+    return kept
+
+
+def thin_places(conn: sqlite3.Connection) -> None:
+    # Keep the highest named peaks in each cell.
+    conn.execute(
+        """delete from places where rowid in (
+             select rowid from (
+               select rowid,
+                      row_number() over (partition by cell_x, cell_y order by coalesce(ele_m, 0) desc, name) as rn
+                 from places
+                where category = 'mustsee' and json_extract(tags, '$.natural') = 'peak'
+             ) ranked
+             where rn > ?
+           )""",
+        (PEAK_CAP,),
+    )
+    # Keep a capped set of named trail lines per cell, preferring longer ways.
+    conn.execute(
+        """delete from places where rowid in (
+             select rowid from (
+               select rowid,
+                      row_number() over (partition by cell_x, cell_y order by path_len desc, name) as rn
+                 from places
+                where category = 'hiking' and geometry is not null
+             ) ranked
+             where rn > ?
+           )""",
+        (PATH_CAP,),
+    )
+    conn.commit()
+
+
+def counts(conn: sqlite3.Connection) -> dict:
+    out = {}
+    for category, n in conn.execute("select category, count(*) from places group by category"):
+        out[category] = n
+    out["total"] = conn.execute("select count(*) from places").fetchone()[0]
+    out["peaks"] = conn.execute(
+        "select count(*) from places where json_extract(tags, '$.natural') = 'peak'"
+    ).fetchone()[0]
+    out["trail_lines"] = conn.execute(
+        "select count(*) from places where category = 'hiking' and geometry is not null"
+    ).fetchone()[0]
+    out["trailheads"] = conn.execute(
+        "select count(*) from places where category = 'hiking' and geometry is null"
+    ).fetchone()[0]
+    return out
+
+
+def iter_rows(conn: sqlite3.Connection):
+    now = datetime.now(timezone.utc).isoformat()
+    for rec in conn.execute(
+        """select osm_type, osm_id, category, subtype, name, lat, lon, cell_x, cell_y, ele_m, tags, geometry
+             from places"""
+    ):
+        yield {
+            "osm_type": rec[0],
+            "osm_id": rec[1],
+            "category": rec[2],
+            "subtype": rec[3],
+            "name": rec[4],
+            "lat": rec[5],
+            "lon": rec[6],
+            "cell_x": rec[7],
+            "cell_y": rec[8],
+            "ele_m": rec[9],
+            "tags": json.loads(rec[10]),
+            "geometry": json.loads(rec[11]) if rec[11] else None,
+            "imported_at": now,
+        }
+
+
+def http_json(url: str, payload: dict, headers: dict, timeout: int = 60) -> dict:
+    data = json.dumps(payload).encode()
+    req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            body = resp.read().decode()
+            return json.loads(body) if body else {}
+    except urllib.error.HTTPError as err:
+        detail = err.read().decode()[:400]
+        raise RuntimeError(f"HTTP {err.code} {url}: {detail}") from err
+
+
+def upload_function(conn: sqlite3.Connection, endpoint: str, secret: str, source: str) -> dict:
+    headers = {
+        "Content-Type": "application/json",
+        "x-import-secret": secret,
+        "User-Agent": USER_AGENT,
+    }
+    http_json(endpoint, {"action": "begin"}, headers)
+    batch = []
+    sent = 0
+    try:
+        for row in iter_rows(conn):
+            batch.append(row)
+            if len(batch) >= 250:
+                http_json(endpoint, {"action": "batch", "rows": batch}, headers, timeout=120)
+                sent += len(batch)
+                print(f"  uploaded {sent}", flush=True)
+                batch = []
+        if batch:
+            http_json(endpoint, {"action": "batch", "rows": batch}, headers, timeout=120)
+            sent += len(batch)
+        result = http_json(endpoint, {"action": "commit", "source": source, "notes": f"rows={sent}"}, headers, timeout=180)
+        return result
+    except Exception:
+        # Keep staging if every row uploaded and only commit failed, so the swap can be retried.
+        if sent < 1:
+            try:
+                http_json(endpoint, {"action": "abort"}, headers)
+            except Exception:
+                pass
+        raise
+
+
+def rest_headers(service_key: str) -> dict:
+    headers = {
+        "apikey": service_key,
+        "Content-Type": "application/json",
+        "User-Agent": USER_AGENT,
+        "Prefer": "resolution=merge-duplicates,return=minimal",
+    }
+    if service_key.count(".") == 2:
+        headers["Authorization"] = "Bearer " + service_key
+    return headers
+
+
+def upload_rest(conn: sqlite3.Connection, supabase_url: str, service_key: str, source: str) -> dict:
+    base = supabase_url.rstrip("/")
+    headers = rest_headers(service_key)
+    http_json(
+        base + "/rest/v1/rpc/outdoor_places_reset_staging",
+        {},
+        {k: v for k, v in headers.items() if k != "Prefer"},
+        timeout=60,
+    )
+
+    batch = []
+    sent = 0
+
+    def flush():
+        nonlocal batch, sent
+        if not batch:
+            return
+        http_json(base + "/rest/v1/outdoor_places_staging?on_conflict=osm_type,osm_id", batch, headers, timeout=120)
+        sent += len(batch)
+        print(f"  uploaded {sent}", flush=True)
+        batch = []
+
+    try:
+        for row in iter_rows(conn):
+            batch.append(row)
+            if len(batch) >= 250:
+                flush()
+        flush()
+        http_json(
+            base + "/rest/v1/rpc/outdoor_places_prepare_staging",
+            {},
+            {k: v for k, v in headers.items() if k != "Prefer"},
+            timeout=180,
+        )
+        result = http_json(
+            base + "/rest/v1/rpc/outdoor_places_commit_import",
+            {"p_source": source, "p_notes": f"rows={sent}"},
+            {k: v for k, v in headers.items() if k != "Prefer"},
+            timeout=180,
+        )
+        return result
+    except Exception:
+        try:
+            http_json(
+                base + "/rest/v1/rpc/outdoor_places_reset_staging",
+                {},
+                {k: v for k, v in headers.items() if k != "Prefer"},
+                timeout=60,
+            )
+        except Exception:
+            pass
+        raise
+
+
+def write_ndjson(conn: sqlite3.Connection, path: str) -> None:
+    with open(path, "w", encoding="utf-8") as out:
+        for row in iter_rows(conn):
+            out.write(json.dumps(row, separators=(",", ":")) + "\n")
+
+
+def parse_args():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--states", nargs="*", default=None, help="Geofabrik state slugs; default is all US states")
+    p.add_argument("--work-dir", default="", help="Directory for downloads and the local sqlite staging file")
+    p.add_argument("--upload", choices=["none", "function", "rest"], default="none")
+    p.add_argument("--ndjson", default="", help="Optional NDJSON output path")
+    p.add_argument("--keep-downloads", action="store_true")
+    p.add_argument("--skip-if-fresh-hours", type=float, default=0,
+                   help="Exit 0 without importing when live data is newer than this many hours")
+    p.add_argument("--resume", action="store_true",
+                   help="Keep an existing sqlite staging file and skip states already recorded")
+    p.add_argument("--from-sqlite", action="store_true",
+                   help="Skip extract and upload the existing thinned sqlite file")
+    return p.parse_args()
+
+
+def live_imported_at(supabase_url: str, key: str) -> datetime | None:
+    url = supabase_url.rstrip("/") + "/rest/v1/outdoor_places_meta?id=eq.1&select=imported_at,place_count"
+    headers = {"apikey": key, "User-Agent": USER_AGENT}
+    if key.count(".") == 2:
+        headers["Authorization"] = "Bearer " + key
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        rows = json.loads(resp.read().decode())
+    if not rows or not rows[0].get("imported_at") or not rows[0].get("place_count"):
+        return None
+    return datetime.fromisoformat(rows[0]["imported_at"].replace("Z", "+00:00"))
+
+
+def main() -> int:
+    args = parse_args()
+    states = args.states or STATES
+    work = args.work_dir or tempfile.mkdtemp(prefix="tk-outdoor-")
+    os.makedirs(work, exist_ok=True)
+    db_path = os.path.join(work, "outdoor_places.sqlite")
+    if os.path.exists(db_path) and not args.resume and not args.from_sqlite:
+        os.remove(db_path)
+    conn = open_db(db_path)
+    conn.execute("create table if not exists done_states (state text primary key)")
+    conn.commit()
+
+    supabase_url = os.environ.get("SUPABASE_URL", "https://wzfiregeeecuymziwjji.supabase.co")
+    anon_key = os.environ.get("SUPABASE_ANON_KEY", "")
+    if args.skip_if_fresh_hours > 0 and anon_key:
+        imported = live_imported_at(supabase_url, anon_key)
+        if imported:
+            age_h = (datetime.now(timezone.utc) - imported).total_seconds() / 3600
+            if age_h < args.skip_if_fresh_hours:
+                print(f"Live outdoor places are {age_h:.1f}h old; skipping refresh.")
+                return 0
+
+    t0 = time.time()
+    if args.from_sqlite:
+        summary = counts(conn)
+        print("Counts:", json.dumps(summary), flush=True)
+        source = "geofabrik-us-states " + datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        if args.upload == "function":
+            secret = os.environ.get("OUTDOOR_IMPORT_SECRET", "")
+            endpoint = os.environ.get(
+                "OUTDOOR_IMPORT_URL",
+                supabase_url.rstrip("/") + "/functions/v1/outdoor-places-import?forceFunctionRegion=us-west-2",
+            )
+            if not secret:
+                raise SystemExit("OUTDOOR_IMPORT_SECRET is required for --upload function")
+            result = upload_function(conn, endpoint, secret, source)
+            print("Commit:", json.dumps(result), flush=True)
+        elif args.upload == "rest":
+            service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+            if not service_key:
+                raise SystemExit("SUPABASE_SERVICE_ROLE_KEY is required for --upload rest")
+            result = upload_rest(conn, supabase_url, service_key, source)
+            print("Commit:", json.dumps(result), flush=True)
+        print(f"Done in {time.time() - t0:.0f}s", flush=True)
+        return 0
+
+    for i, state in enumerate(states, 1):
+        url = GEOFABRIK.format(state=state)
+        src = os.path.join(work, f"{state}.osm.pbf")
+        filtered = os.path.join(work, f"{state}-outdoor.osm.pbf")
+        if args.resume and conn.execute("select 1 from done_states where state = ?", (state,)).fetchone():
+            print(f"[{i}/{len(states)}] {state}: already extracted", flush=True)
+            continue
+        print(f"[{i}/{len(states)}] {state}: download", flush=True)
+        download(url, src)
+        print(f"[{i}/{len(states)}] {state}: filter", flush=True)
+        run_osmium_filter(src, filtered)
+        print(f"[{i}/{len(states)}] {state}: extract", flush=True)
+        kept = extract_places(filtered, conn)
+        print(f"[{i}/{len(states)}] {state}: kept {kept} candidate rows", flush=True)
+        conn.execute("insert or replace into done_states(state) values (?)", (state,))
+        conn.commit()
+        if not args.keep_downloads:
+            for path in (src, filtered):
+                try:
+                    os.remove(path)
+                except OSError:
+                    pass
+
+    print("Thinning peaks and trail lines per cell...", flush=True)
+    thin_places(conn)
+    summary = counts(conn)
+    print("Counts:", json.dumps(summary), flush=True)
+    if args.ndjson:
+        write_ndjson(conn, args.ndjson)
+
+    source = "geofabrik-us-states " + datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    if args.upload == "function":
+        secret = os.environ.get("OUTDOOR_IMPORT_SECRET", "")
+        endpoint = os.environ.get(
+            "OUTDOOR_IMPORT_URL",
+            supabase_url.rstrip("/") + "/functions/v1/outdoor-places-import?forceFunctionRegion=us-west-2",
+        )
+        if not secret:
+            raise SystemExit("OUTDOOR_IMPORT_SECRET is required for --upload function")
+        result = upload_function(conn, endpoint, secret, source)
+        print("Commit:", json.dumps(result), flush=True)
+    elif args.upload == "rest":
+        service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+        if not service_key:
+            raise SystemExit("SUPABASE_SERVICE_ROLE_KEY is required for --upload rest")
+        result = upload_rest(conn, supabase_url, service_key, source)
+        print("Commit:", json.dumps(result), flush=True)
+    else:
+        print("Upload skipped (--upload none). Live table was not changed.", flush=True)
+
+    print(f"Done in {time.time() - t0:.0f}s", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
