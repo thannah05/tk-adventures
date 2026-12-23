@@ -887,6 +887,7 @@
             : "") + esc(p.category === "club" ? (p.startTimeText || "") : p.category === "radio" ? (p.distanceMi < 10 ? p.distanceMi.toFixed(1) : String(Math.round(p.distanceMi))) + " mi" : formatDist(p.distanceMi)) + '</span>' +
         '</div>' +
         '<h3 class="pc-name">' + esc(p.name) + '</h3>' +
+        (window.TT_STATUS ? window.TT_STATUS.badgeHtml(p) : "") +
         (metaLines.length ? '<div class="pc-meta">' + metaLines.join("") + '</div>' : "") +
         tagsHtml +
         '<div class="pc-links">' + links.join("") + '</div>';
@@ -1530,6 +1531,10 @@
   if (window.TK_CLUB_EVENTS) {
     window.TK_CLUB_EVENTS.onChange(applyClubEvents);
     if (window.TK_CLUB_EVENTS.isLoaded()) applyClubEvents();
+  }
+
+  if (window.TT_STATUS && window.TT_STATUS.ready) {
+    window.TT_STATUS.ready.then(function () { renderPlaceList(); });
   }
 
   // Load nationwide verified U.S. OHV & Off-Road Parks immediately so pins are ready at any zoom

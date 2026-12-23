@@ -902,6 +902,8 @@
           distHtml +
         '</div>' +
         '<h3 class="im-title" id="item-modal-title">' + esc(item.name) + '</h3>' +
+        (window.TT_STATUS ? window.TT_STATUS.badgeHtml(item) : "") +
+        (window.TT_STATUS ? window.TT_STATUS.warningHtml(item) : "") +
         '<div class="im-desc" id="im-desc"' + (descText ? '' : ' hidden') + '>' + esc(descText) + '</div>' +
         renderSpecs(item) +
         '<div class="im-rows">' + renderInfoRows(item) + '</div>' +
@@ -1025,6 +1027,10 @@
       return m;
     }).catch(function () { return null; });
   }
+
+  window.addEventListener("tk:status-ready", function () {
+    if (openItem && !isClubEvent(openItem)) open(openItem);
+  });
 
   window.TK_ITEM_MODAL = {
     open: open,
