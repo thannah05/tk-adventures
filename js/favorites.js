@@ -397,6 +397,19 @@
         var main = el("div", "fav-item-main");
         main.appendChild(el("b", "", r.name));
         main.appendChild(el("span", "", metaText(r)));
+        if (window.TT_STATUS) {
+          var warn = window.TT_STATUS.warningHtml({
+            id: (r.snapshot && r.snapshot.id) || r.item_key,
+            name: r.name,
+            lat: r.lat,
+            lon: r.lon
+          });
+          if (warn) {
+            var warnWrap = el("div", "");
+            warnWrap.innerHTML = warn;
+            if (warnWrap.firstChild) main.appendChild(warnWrap.firstChild);
+          }
+        }
         li.appendChild(main);
         var btns = el("div", "fav-item-btns");
         var show = el("button", "btn sm", "Show on map");
@@ -541,6 +554,7 @@
   function start() {
     setupSidePanel();
     subscribe(onChange);
+    window.addEventListener("tk:status-ready", onChange);
     if (A && A.onChange) A.onChange(function () { setTimeout(onAuth, 0); });
     if (accountsOn() && A.init) A.init().then(onAuth).catch(function () {});
     if (window.TT_ACCOUNT && TT_ACCOUNT.registerSection) TT_ACCOUNT.registerSection(accountSection);

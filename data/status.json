@@ -1,0 +1,559 @@
+{
+  "generated_at": "2026-12-14",
+  "scan": "parkscan-test",
+  "scan_date": "2026-12-14",
+  "note": "First test scan, so there is no previous scan to compare against. Status comes only from official sources (NPS, BLM, USDA Forest Service, state park systems, county road departments). If no official source stated a status, the item is 'unverified', never assumed open.",
+  "cadence": {
+    "national_forest_trail": "daily",
+    "ohv_svra": "thursday",
+    "other_park": "monday"
+  },
+  "aliases": {
+    "ancient-bristlecone-pine-forest": [
+      "ancient-bristlecone-pine-forest",
+      "emergency:way:615405519",
+      "way/615405519"
+    ],
+    "alabama-hills": [
+      "alabama-hills",
+      "relation/13766670"
+    ],
+    "inyo-nf-bishop": [
+      "inyo-nf-bishop",
+      "mustsee:node:4439055501",
+      "node/4439055501"
+    ],
+    "farragut-state-park": [
+      "farragut-state-park",
+      "relation/8524254"
+    ],
+    "heyburn-state-park": [
+      "heyburn-state-park",
+      "relation/10052995"
+    ],
+    "trail-of-the-coeur-dalenes": [
+      "trail-of-the-coeur-dalenes",
+      "hiking:way:1496341791",
+      "hiking:way:1395424714",
+      "hiking:way:1496341794",
+      "way/150429262"
+    ],
+    "idaho-panhandle-cda-river": [
+      "idaho-panhandle-cda-river"
+    ],
+    "hualapai-mountain-park": [
+      "hualapai-mountain-park",
+      "way/1007049470"
+    ],
+    "cerbat-foothills": [
+      "cerbat-foothills",
+      "camp:way:889023825",
+      "way/889023825"
+    ],
+    "moss-wash-ohv": [
+      "moss-wash-ohv",
+      "way/898588538",
+      "way/1029180188"
+    ],
+    "lake-mead-nra": [
+      "lake-mead-nra",
+      "relation/5766220"
+    ],
+    "hyalite-recreation-area": [
+      "hyalite-recreation-area"
+    ],
+    "missouri-headwaters-state-park": [
+      "missouri-headwaters-state-park",
+      "hiking:way:552237312",
+      "hiking:way:552237308",
+      "hiking:way:552237309",
+      "hiking:way:329385032",
+      "hiking:way:382328576",
+      "way/382404827"
+    ],
+    "lewis-and-clark-caverns": [
+      "lewis-and-clark-caverns",
+      "way/587731152",
+      "node/357936347"
+    ],
+    "congaree-national-park": [
+      "congaree-national-park",
+      "relation/12627729"
+    ],
+    "sesquicentennial-state-park": [
+      "sesquicentennial-state-park",
+      "way/37783018"
+    ],
+    "harbison-state-forest": [
+      "harbison-state-forest",
+      "way/512599943"
+    ],
+    "sumter-nf-enoree-long-cane": [
+      "sumter-nf-enoree-long-cane",
+      "relation/3746976"
+    ],
+    "poughkeepsie": [
+      "poughkeepsie",
+      "t-poughkeepsie",
+      "poughkeepsie-gulch",
+      "g-poughkeepsie-gulch",
+      "pk-ouray-poughkeepsie",
+      "ptrail:poughkeepsie",
+      "item:t-poughkeepsie",
+      "guide:poughkeepsie-gulch",
+      "hiking:way:250363543",
+      "hiking:way:945561926",
+      "hiking:way:17114349",
+      "ohv:way:250363543",
+      "ohv:way:945561926",
+      "ohv:way:17114349",
+      "way/250363543",
+      "way/945561926",
+      "way/17114349"
+    ]
+  },
+  "items": [
+    {
+      "id": "ancient-bristlecone-pine-forest",
+      "aliases": [
+        "emergency:way:615405519",
+        "way/615405519"
+      ],
+      "name": "Ancient Bristlecone Pine Forest (Schulman & Patriarch Groves)",
+      "name_aliases": [
+        "Ancient Bristlecone Pine Forest",
+        "Schulman Grove",
+        "Schulman Grove Visitor Center",
+        "Patriarch Grove"
+      ],
+      "type": "national_forest_trail",
+      "status": "seasonal-closed",
+      "reason": "Inyo County lists White Mountain Rd as CLOSED for its annual winter closure (road status updated 12/8/2026). The USFS page says the Schulman Grove Visitor Center is 'Closed for the winter' and 'Area access may be limited to ski in ski out depending on snow line and road conditions.' A separate USFS order (through May 5, 2028) bars camping and fires in the area and bars being in the groves after sundown or before sunrise.",
+      "effective_start": null,
+      "effective_end": null,
+      "source_url": "https://www.inyocounty.us/services/public-works/news/inyo-county-road-openclosed-status",
+      "source_agency": "Inyo County Public Works (road status the USFS conditions page points to) / USDA Forest Service Inyo NF",
+      "last_checked": "2026-12-14",
+      "previous_status": null,
+      "effective_note": "Annual winter closure; no reopen date published.",
+      "additional_sources": [
+        "https://www.fs.usda.gov/r05/inyo/recreation/ancient-bristlecone-pine-forest",
+        "https://www.fs.usda.gov/r05/inyo/alerts/ancient-bristlecone-pine-area-closure-0"
+      ],
+      "lat": 37.3854848,
+      "lon": -118.177045
+    },
+    {
+      "id": "alabama-hills",
+      "aliases": [
+        "relation/13766670"
+      ],
+      "name": "Alabama Hills National Scenic Area",
+      "name_aliases": [
+        "Alabama Hills"
+      ],
+      "type": "other_park",
+      "status": "unverified",
+      "reason": "The BLM Alabama Hills page and the Bishop Field Office page state no current open/closed status for the Alabama Hills. The only closure notice on the field office page is the Rock Fire / Cinder Complex closure near Aberdeen. The Alabama Hills access press release is archived content from 2023.",
+      "effective_start": null,
+      "effective_end": null,
+      "source_url": "https://www.blm.gov/visit/alabama-hills",
+      "source_agency": "BLM",
+      "last_checked": "2026-12-14",
+      "previous_status": null,
+      "additional_sources": [
+        "https://www.blm.gov/office/bishop-field-office"
+      ],
+      "lat": 36.6308895,
+      "lon": -118.1258939
+    },
+    {
+      "id": "inyo-nf-bishop",
+      "aliases": [
+        "mustsee:node:4439055501",
+        "node/4439055501"
+      ],
+      "name": "Inyo National Forest (Bishop area roads & trails)",
+      "name_aliases": [
+        "Inyo National Forest"
+      ],
+      "type": "national_forest_trail",
+      "status": "unverified",
+      "reason": "The forest-wide alerts list closures in other districts (Monache Meadows seasonal road closure from Dec 3, Lava Project, Mammoth-area project closures). None names a Bishop-area trail. The conditions page sends White Mountain and Mt Whitney district road questions to the Inyo County road status, which lists winter closures on county roads such as White Mountain, Onion Valley and South Lake.",
+      "effective_start": null,
+      "effective_end": null,
+      "source_url": "https://www.fs.usda.gov/r05/inyo/alerts",
+      "source_agency": "USDA Forest Service",
+      "last_checked": "2026-12-14",
+      "previous_status": null,
+      "additional_sources": [
+        "https://www.fs.usda.gov/r05/inyo/conditions"
+      ],
+      "lat": 37.313458,
+      "lon": -118.139056
+    },
+    {
+      "id": "farragut-state-park",
+      "aliases": [
+        "relation/8524254"
+      ],
+      "name": "Farragut State Park",
+      "name_aliases": [],
+      "type": "other_park",
+      "status": "unverified",
+      "reason": "The official park page gives winter visitor center hours and describes winter activities, but it does not state whether the park or its roads are currently open, and it posts no closure bulletin.",
+      "effective_start": null,
+      "effective_end": null,
+      "source_url": "https://parksandrecreation.idaho.gov/state-park/farragut-state-park/",
+      "source_agency": "Idaho Department of Parks and Recreation",
+      "last_checked": "2026-12-14",
+      "previous_status": null,
+      "lat": 47.9657208,
+      "lon": -116.576873
+    },
+    {
+      "id": "heyburn-state-park",
+      "aliases": [
+        "relation/10052995"
+      ],
+      "name": "Heyburn State Park",
+      "name_aliases": [],
+      "type": "other_park",
+      "status": "partial",
+      "reason": "Park bulletin: two major windstorms caused significant damage, 'Trails still have extensive downfall'. Rocky Point Boat Launch 'will be closed starting July 14th for construction of the new marina... scheduled through at least the end of the year and possibly into the spring.' The bulletin carries no date and still refers to the May 2026 season opening, so it may be stale.",
+      "effective_start": "2026-07-14",
+      "effective_end": null,
+      "source_url": "https://parksandrecreation.idaho.gov/state-park/heyburn-state-park/",
+      "source_agency": "Idaho Department of Parks and Recreation",
+      "last_checked": "2026-12-14",
+      "previous_status": null,
+      "effective_note": "Boat launch closure runs through at least the end of 2026.",
+      "lat": 47.361576,
+      "lon": -116.7926132
+    },
+    {
+      "id": "trail-of-the-coeur-dalenes",
+      "aliases": [
+        "hiking:way:1496341791",
+        "hiking:way:1395424714",
+        "hiking:way:1496341794",
+        "way/150429262"
+      ],
+      "name": "Trail of the Coeur d'Alenes",
+      "name_aliases": [
+        "Trail of the Coeur d'Alenes",
+        "Trail of the Coeur d’Alenes",
+        "War Memorial Trail of the Coeur d’Alenes",
+        "War Memorial Trail of the Coeur d'Alenes"
+      ],
+      "type": "other_park",
+      "status": "unverified",
+      "reason": "The official page says sections are groomed for winter use 'when conditions exist' and tells visitors to contact trail staff for current conditions. It does not state a current open/closed status.",
+      "effective_start": null,
+      "effective_end": null,
+      "source_url": "https://parksandrecreation.idaho.gov/state-park/trail-of-the-coeur-dalenes/",
+      "source_agency": "Idaho Department of Parks and Recreation",
+      "last_checked": "2026-12-14",
+      "previous_status": null,
+      "lat": 47.4732826,
+      "lon": -115.9228568
+    },
+    {
+      "id": "idaho-panhandle-cda-river",
+      "aliases": [],
+      "name": "Idaho Panhandle National Forests (Coeur d'Alene River Ranger District roads)",
+      "name_aliases": [
+        "Idaho Panhandle National Forests"
+      ],
+      "type": "national_forest_trail",
+      "status": "partial",
+      "reason": "Forest alerts list several road and trail closure orders near Coeur d'Alene, including FSR 1507 (Dec 2, 2026, road failures), FSR 1552 (Nov 2, reconstruction), FSR 406, 437 and 1530 (Oct 12, flood damage), FSR 1575 Beauty Cedar (logging) and Independence Creek Trail #22. No forest-wide closure is posted.",
+      "effective_start": null,
+      "effective_end": null,
+      "source_url": "https://www.fs.usda.gov/r01/idahopanhandle/alerts",
+      "source_agency": "USDA Forest Service",
+      "last_checked": "2026-12-14",
+      "previous_status": null
+    },
+    {
+      "id": "hualapai-mountain-park",
+      "aliases": [
+        "way/1007049470"
+      ],
+      "name": "Hualapai Mountain Park",
+      "name_aliases": [],
+      "type": "other_park",
+      "status": "partial",
+      "reason": "The county parks page lists day use as 'Sunrise to Sunset'. It lists RV camping as 'open seasonally from May 1st - Oct 31st', so RV camping is in its off-season. No closure notice is posted.",
+      "effective_start": "2026-11-01",
+      "effective_end": "2027-04-30",
+      "source_url": "https://parks.mohave.gov/parks/hualapai-mountain-park/",
+      "source_agency": "Mohave County Parks (county park system)",
+      "last_checked": "2026-12-14",
+      "previous_status": null,
+      "effective_note": "RV camping off-season, inferred from the published May 1 - Oct 31 season.",
+      "lat": 35.0936131,
+      "lon": -113.8930405
+    },
+    {
+      "id": "cerbat-foothills",
+      "aliases": [
+        "camp:way:889023825",
+        "way/889023825"
+      ],
+      "name": "Cerbat Foothills Recreation Area",
+      "name_aliases": [
+        "Cerbat Foothills Recreation Area (CFRA)",
+        "CFRA"
+      ],
+      "type": "other_park",
+      "status": "open",
+      "reason": "BLM page, Hours and Seasons: 'The CFRA is open all year but the best time to visit is between October and April.'",
+      "effective_start": null,
+      "effective_end": null,
+      "source_url": "https://www.blm.gov/visit/cerbat-foothills-recreation-area-cfra",
+      "source_agency": "BLM",
+      "last_checked": "2026-12-14",
+      "previous_status": null,
+      "lat": 35.205687,
+      "lon": -114.095392
+    },
+    {
+      "id": "moss-wash-ohv",
+      "aliases": [
+        "way/898588538",
+        "way/1029180188"
+      ],
+      "name": "Moss Wash OHV Trail",
+      "name_aliases": [
+        "Moss Wash Ohv Trail",
+        "Moss Wash OHV"
+      ],
+      "type": "ohv_svra",
+      "status": "open",
+      "reason": "BLM page, Hours and Seasons: 'Moss Wash OHV Trail is open all year.'",
+      "effective_start": null,
+      "effective_end": null,
+      "source_url": "https://www.blm.gov/visit/moss-wash-ohv-trail",
+      "source_agency": "BLM",
+      "last_checked": "2026-12-14",
+      "previous_status": null,
+      "lat": 35.0426794,
+      "lon": -113.8905148
+    },
+    {
+      "id": "lake-mead-nra",
+      "aliases": [
+        "relation/5766220"
+      ],
+      "name": "Lake Mead National Recreation Area",
+      "name_aliases": [
+        "Lake Mead NRA"
+      ],
+      "type": "other_park",
+      "status": "unverified",
+      "reason": "The NPS Alerts & Conditions page lists the annual summer closure of certain strenuous trails (May 15 - Sep 30), which is not in effect in December. It does not state the current status of the recreation area overall. The page is marked 'Last updated: August 20, 2026'. It is about 70+ miles from Kingman.",
+      "effective_start": null,
+      "effective_end": null,
+      "source_url": "https://www.nps.gov/lake/planyourvisit/conditions.htm",
+      "source_agency": "NPS",
+      "last_checked": "2026-12-14",
+      "previous_status": null,
+      "lat": 35.8722076,
+      "lon": -114.6900248
+    },
+    {
+      "id": "hyalite-recreation-area",
+      "aliases": [],
+      "name": "Hyalite Recreation Area",
+      "name_aliases": [],
+      "type": "national_forest_trail",
+      "status": "open",
+      "reason": "USFS site page is labeled 'Site Open'. Seasons of use are 5/16 - 3/31, and the seasonal closure to motorized use runs April 1 - May 15, so neither applies on Dec 14. Custer Gallatin alerts list no Hyalite closure. The HPBH winter travel order limits over-snow vehicles only.",
+      "effective_start": null,
+      "effective_end": "2027-03-31",
+      "source_url": "https://www.fs.usda.gov/r01/custergallatin/recreation/hyalite-recreation-area",
+      "source_agency": "USDA Forest Service",
+      "last_checked": "2026-12-14",
+      "previous_status": null,
+      "effective_note": "Published season of use ends 3/31; the motorized seasonal closure starts 4/1.",
+      "additional_sources": [
+        "https://www.fs.usda.gov/r01/custergallatin/alerts"
+      ],
+      "lat": 45.4809224,
+      "lon": -110.9665905
+    },
+    {
+      "id": "missouri-headwaters-state-park",
+      "aliases": [
+        "hiking:way:552237312",
+        "hiking:way:552237308",
+        "hiking:way:552237309",
+        "hiking:way:329385032",
+        "hiking:way:382328576",
+        "way/382404827"
+      ],
+      "name": "Missouri Headwaters State Park",
+      "name_aliases": [
+        "Missouri Headwaters State Park Trail"
+      ],
+      "type": "other_park",
+      "status": "partial",
+      "reason": "FWP page: 'Park Open all year'. Also: 'The back part of the campground is now closed leaving 3 spots open all winter' and 'Trails are Closed in Wet Conditions.'",
+      "effective_start": null,
+      "effective_end": null,
+      "source_url": "https://fwp.mt.gov/stateparks/missouri-headwaters",
+      "source_agency": "Montana FWP",
+      "last_checked": "2026-12-14",
+      "previous_status": null,
+      "lat": 45.9259689,
+      "lon": -111.4990974
+    },
+    {
+      "id": "lewis-and-clark-caverns",
+      "aliases": [
+        "way/587731152",
+        "node/357936347"
+      ],
+      "name": "Lewis & Clark Caverns State Park",
+      "name_aliases": [
+        "Lewis and Clark Caverns State Park",
+        "Lewis & Clark Caverns"
+      ],
+      "type": "other_park",
+      "status": "partial",
+      "reason": "FWP page: 'The road to the Upper Visitor Plaza is closed to motor vehicle traffic October 1-April 30 every year.' Cave tours run May 1 - September 30. The park lists winter hours of 10 a.m. - 4 p.m. daily (December-April).",
+      "effective_start": "2026-10-01",
+      "effective_end": "2027-04-30",
+      "source_url": "https://fwp.mt.gov/lewis-and-clark-caverns",
+      "source_agency": "Montana FWP",
+      "last_checked": "2026-12-14",
+      "previous_status": null,
+      "lat": 45.8379185,
+      "lon": -111.8628932
+    },
+    {
+      "id": "congaree-national-park",
+      "aliases": [
+        "relation/12627729"
+      ],
+      "name": "Congaree National Park",
+      "name_aliases": [],
+      "type": "other_park",
+      "status": "unverified",
+      "reason": "The NPS Current Conditions page (last updated July 20, 2026) describes periodic flooding but states no current open/closed status. The Operating Hours page shows no hours content. /cong/planyourvisit/alerts.htm returns 404, and the park menu links 'Alerts' to the conditions page.",
+      "effective_start": null,
+      "effective_end": null,
+      "source_url": "https://nps.gov/cong/planyourvisit/conditions.htm",
+      "source_agency": "NPS",
+      "last_checked": "2026-12-14",
+      "previous_status": null,
+      "additional_sources": [
+        "https://www.nps.gov/cong/planyourvisit/hours.htm"
+      ],
+      "lat": 33.7941553,
+      "lon": -80.7636521
+    },
+    {
+      "id": "sesquicentennial-state-park",
+      "aliases": [
+        "way/37783018"
+      ],
+      "name": "Sesquicentennial State Park",
+      "name_aliases": [],
+      "type": "other_park",
+      "status": "partial",
+      "reason": "SC State Parks page lists hours '8 a.m. - Sunset, daily'. Park news: 'The splash pad is CLOSED for the season!' Restroom construction in campground Loop 1 may disrupt utilities. The park itself is not reported closed.",
+      "effective_start": null,
+      "effective_end": null,
+      "source_url": "https://southcarolinaparks.com/sesqui",
+      "source_agency": "South Carolina State Parks",
+      "last_checked": "2026-12-14",
+      "previous_status": null,
+      "lat": 34.0880592,
+      "lon": -80.905332
+    },
+    {
+      "id": "harbison-state-forest",
+      "aliases": [
+        "way/512599943"
+      ],
+      "name": "Harbison State Forest",
+      "name_aliases": [],
+      "type": "other_park",
+      "status": "partial",
+      "reason": "SCFC page: 'The gates providing access to the interior of the forest are temporarily closed Monday-Friday due to staffing limitations, but all portions of the forest can still be accessed via the trail system.' It also says 'Wet weather may prompt the trails to be temporarily closed.' Main gate hours are 9 a.m.-4:30 p.m.",
+      "effective_start": null,
+      "effective_end": null,
+      "source_url": "https://www.scfc.gov/state-lands/harbison-state-forest/",
+      "source_agency": "South Carolina Forestry Commission (state forest system)",
+      "last_checked": "2026-12-14",
+      "previous_status": null,
+      "lat": 34.0944954,
+      "lon": -81.1287518
+    },
+    {
+      "id": "sumter-nf-enoree-long-cane",
+      "aliases": [
+        "relation/3746976"
+      ],
+      "name": "Sumter National Forest (Enoree & Long Cane districts)",
+      "name_aliases": [
+        "Sumter National Forest"
+      ],
+      "type": "national_forest_trail",
+      "status": "partial",
+      "reason": "The USFS road closures list (updated Sep 28, 2026) shows seasonal and damage closures on Enoree roads (e.g., 374 Hunting Fork washed-out pipe, 376 Asias Branch blown-out culvert) and Long Cane roads (509, 520 culvert failures). Other alerts include FSR 361 Bonds Road closed for bridge repair. No forest-wide closure is posted.",
+      "effective_start": null,
+      "effective_end": null,
+      "source_url": "https://www.fs.usda.gov/r08/francismarionsumter/alerts/francis-marion-and-sumter-national-forests-road-closures",
+      "source_agency": "USDA Forest Service",
+      "last_checked": "2026-12-14",
+      "previous_status": null,
+      "additional_sources": [
+        "https://www.fs.usda.gov/r08/francismarionsumter/alerts"
+      ],
+      "lat": 34.5785573,
+      "lon": -81.7038111
+    },
+    {
+      "id": "poughkeepsie",
+      "aliases": [
+        "t-poughkeepsie",
+        "poughkeepsie-gulch",
+        "g-poughkeepsie-gulch",
+        "pk-ouray-poughkeepsie",
+        "ptrail:poughkeepsie",
+        "item:t-poughkeepsie",
+        "guide:poughkeepsie-gulch",
+        "hiking:way:250363543",
+        "hiking:way:945561926",
+        "hiking:way:17114349",
+        "ohv:way:250363543",
+        "ohv:way:945561926",
+        "ohv:way:17114349",
+        "way/250363543",
+        "way/945561926",
+        "way/17114349"
+      ],
+      "name": "Poughkeepsie Gulch",
+      "name_aliases": [
+        "Poughkeepsie Gulch Road",
+        "Poughkeepsie Gulch Bypass",
+        "Poughkeepsie Pass",
+        "Poughkipsie Gulch"
+      ],
+      "type": "national_forest_trail",
+      "status": "unverified",
+      "reason": "No official USFS, BLM or county page checked today names Poughkeepsie and states its current status. GMUG alerts and conditions do not mention it. The GMUG Gold Mountain Fire closure order v5.0 (Nov 19, 2026 - May 31, 2027) covers roads and trails north of Ouray and does not list Poughkeepsie. San Juan County says 'As of 11/02/2026: ALL SJC Backcountry Roads are CLOSED' and lists Corkscrew CR11 and others as CLOSED, but not Poughkeepsie. Ouray County's Maps and Closures page lists CR 12, CR 10 and CR 8, not CR 18A. Its high-country roads page gives no per-road status. Off Road Ouray (not an official source) shows 'Closed, Updated Oct 18'. The site's trail guide carries the same text: 'Closed as of Oct 18, 2026 (Off Road Ouray).'",
+      "effective_start": null,
+      "effective_end": null,
+      "source_url": "https://www.fs.usda.gov/r02/gmug/alerts",
+      "source_agency": "USDA Forest Service GMUG; county road departments; BLM",
+      "last_checked": "2026-12-14",
+      "previous_status": null,
+      "lat": 37.9297,
+      "lon": -107.6219
+    }
+  ]
+}

@@ -1945,3 +1945,54 @@ a.im-credit:hover { text-decoration: underline; }
 .tk-gpx-marker-wrap {
   z-index: 18;
 }
+
+/* Park / trail open-closed status (read-only) */
+.st-badge {
+  margin-top: 7px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--t-g1);
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+.st-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.st-label {
+  font-weight: 700;
+  font-size: 12px;
+}
+.st-checked { font-size: 11px; color: var(--ink-mute); }
+.st-reason, .st-dates, .st-agency { margin-top: 3px; }
+.st-source { color: var(--t-link); font-weight: 600; }
+.st-open { background: #ecfdf3; border-color: #bbf7d0; }
+.st-open .st-label { color: #166534; }
+.st-closed, .st-seasonal-closed { background: #fef2f2; border-color: #fecaca; }
+.st-closed .st-label, .st-seasonal-closed .st-label { color: #991b1b; }
+.st-partial { background: #fffbeb; border-color: #fde68a; }
+.st-partial .st-label { color: #92400e; }
+.st-unverified { background: #f8fafc; border-color: #e2e8f0; }
+.st-unverified .st-label { color: #475569; }
+.st-warn {
+  margin: 8px 0 0;
+  padding: 8px 9px;
+  border-radius: 8px;
+  border: 1px solid #fde68a;
+  background: #fffbeb;
+  color: #78350f;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.st-warn[data-status="closed"],
+.st-warn[data-status="seasonal-closed"] {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+.st-warn a { color: inherit; font-weight: 700; }
+.fav-item .st-warn { margin-top: 6px; }
