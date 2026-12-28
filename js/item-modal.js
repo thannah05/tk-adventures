@@ -485,6 +485,7 @@
     if (/^gpx:/i.test(String(item.id || "")) || /^GPX\b/i.test(String(item.subtype || ""))) return "gpx";
     if (item.category === "poi") return item.poiKind === "repair" ? "repair" : "restaurant";
     var c = String(item.category || "");
+    if (item.placeKind === "boh") return "ohv";
     if (/^(ohv|camp|hiking|fuel|emergency|mustsee)$/.test(c)) return c;
     return "default";
   }
@@ -898,7 +899,10 @@
       '<div class="im-body' + (radio ? " im-body-radio" : "") + '">' +
         (radio ? '<button type="button" class="im-close im-close-inline" id="im-close-btn" aria-label="Close details">&times;</button>' : "") +
         '<div class="im-head-row">' +
-          '<span class="im-badge" style="--im-c:' + esc(color) + ';--im-bg:' + esc(bg) + '">' + esc(item.badgeText || item.subtype || "Place") + '</span>' +
+          '<span class="im-badge" style="--im-c:' + esc(color) + ';--im-bg:' + esc(bg) + '">' +
+            (item.accentIcon ? '<span class="im-badge-ico" aria-hidden="true">' + item.accentIcon + '</span>' : "") +
+            esc(item.badgeText || item.subtype || "Place") +
+          '</span>' +
           distHtml +
         '</div>' +
         '<h3 class="im-title" id="item-modal-title">' + esc(item.name) + '</h3>' +

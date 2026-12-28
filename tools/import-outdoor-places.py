@@ -40,7 +40,8 @@ KEEP_TAGS = {
     "name", "brand", "operator", "tourism", "highway", "information", "amenity",
     "healthcare", "emergency", "leisure", "sport", "natural", "waterway", "historic",
     "cuisine", "fee", "capacity", "ele", "sac_scale", "surface", "distance",
-    "drinking_water", "toilets", "tents", "caravans", "backcountry", "opening_hours",
+    "drinking_water", "toilets", "tents", "caravans", "backcountry", "camp_site",
+    "camp_type", "informal", "opening_hours",
     "phone", "contact:phone", "website", "contact:website", "url", "description",
     "image", "wikimedia_commons", "wikipedia", "wikidata", "footway",
     "addr:housenumber", "addr:street", "addr:city", "addr:state", "addr:postcode",
@@ -111,12 +112,23 @@ def classify(tags: dict) -> tuple[str, str] | None:
 
     tourism = tags.get("tourism") or ""
     if tourism in {"camp_site", "caravan_site", "alpine_hut", "wilderness_hut"}:
-        if tourism == "caravan_site":
-            subtype = "RV / Campground"
+        name = tags.get("name") or ""
+        camp_site = (tags.get("camp_site") or tags.get("camp_type") or "").lower()
+        if (
+            tourism == "caravan_site"
+            or __import__("re").search(r"\b(rv|r\.v\.)\s*(park|resort|campground|village)\b", name, __import__("re").I)
+            or (tourism == "camp_site" and tags.get("caravans") == "yes" and tags.get("tents") == "no")
+        ):
+            subtype = "RV park"
         elif tourism in {"alpine_hut", "wilderness_hut"}:
             subtype = "Backcountry Hut"
-        elif tags.get("backcountry") == "yes":
-            subtype = "Backcountry Camp"
+        elif (
+            tags.get("backcountry") == "yes"
+            or __import__("re").search(r"dispersed", name, __import__("re").I)
+            or camp_site in {"basic", "wild", "dispersed", "backcountry"}
+            or tags.get("informal") == "yes"
+        ):
+            subtype = "Dispersed camping"
         else:
             subtype = "Campground"
         return "camp", subtype

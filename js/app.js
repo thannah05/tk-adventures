@@ -5,6 +5,8 @@
   var CATEGORIES = window.TK_OVERLAYS.CATEGORIES;
   var CAT_MAP = window.TK_OVERLAYS.CAT_MAP;
   var POI_SUB = window.TK_OVERLAYS.POI_SUB || {};
+  var CAMP_SUB = window.TK_OVERLAYS.CAMP_SUB || {};
+  var BOH_VIS = window.TK_OVERLAYS.BOH_VIS || null;
 
   var BUFFER_MI = 20;
   var MIN_LIVE_ZOOM = 8;
@@ -37,6 +39,7 @@
     ohvCatalog: [],
     ohvPlaces: [],
     ohvAllById: {},
+    bohCatalog: [],
     fetchedOsmCats: {},
     lazyAbort: null,
     clubEvents: []
@@ -84,19 +87,27 @@
   }
 
   function rebuildOhvPlaces() {
-    if (!window.TK_OHV || !state.ohvCatalog.length) {
-      state.ohvPlaces = state.osmPlaces.filter(function (p) { return p.category === "ohv"; });
-      return;
-    }
     var refs = ohvRefs();
-    var withDist = window.TK_OHV.withDistances(state.ohvCatalog, refs);
-    var liveOsmOhv = state.osmPlaces.filter(function (p) { return p.category === "ohv"; });
-    var merged = window.TK_OHV.dedupMerge(withDist, liveOsmOhv);
+    var merged = [];
+    if (window.TK_OHV && state.ohvCatalog.length) {
+      var withDist = window.TK_OHV.withDistances(state.ohvCatalog, refs);
+      var liveOsmOhv = state.osmPlaces.filter(function (p) { return p.category === "ohv"; });
+      merged = window.TK_OHV.dedupMerge(withDist, liveOsmOhv);
+    } else {
+      merged = state.osmPlaces.filter(function (p) { return p.category === "ohv"; });
+    }
     merged.sort(function (a, b) { return a.distanceMi - b.distanceMi; });
     state.ohvAllById = {};
     merged.forEach(function (p) { state.ohvAllById[p.id] = p; });
+    var bohNearby = [];
+    if (window.TK_BOH && state.bohCatalog.length) {
+      var bohWithDist = window.TK_BOH.withDistances(state.bohCatalog, refs);
+      bohWithDist.forEach(function (p) { state.ohvAllById[p.id] = p; });
+      bohNearby = bohWithDist.filter(function (p) { return p.distanceMi <= OHV_NEARBY_MI; });
+    }
     // Nearby list (within 100 mi of active center/route/pins) for the side panel
-    state.ohvPlaces = merged.filter(function (p) { return p.distanceMi <= OHV_NEARBY_MI; });
+    state.ohvPlaces = merged.filter(function (p) { return p.distanceMi <= OHV_NEARBY_MI; }).concat(bohNearby);
+    state.ohvPlaces.sort(function (a, b) { return a.distanceMi - b.distanceMi; });
   }
 
   function combinePlaces() {
@@ -185,6 +196,15 @@
   var livePillTextEl = document.getElementById("live-pill-text");
   var livePillRetryBtn = document.getElementById("live-pill-retry");
 
+  /* ---------- Styling helpers for POI & Radio ---------- */
+  var RADIO_COLORS = { noaa: "#0e7490", ham: "#4338ca", gmrs: "#a16207" };
+  var RADIO_BG = { noaa: "#cffafe", ham: "#e0e7ff", gmrs: "#fef3c7" };
+  var RADIO_ICONS = {
+    noaa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3z"/><path d="M3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>',
+    ham: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V10"/><circle cx="12" cy="8" r="1.8"/><path d="M8.8 4.8a4.5 4.5 0 0 0 0 6.4"/><path d="M15.2 4.8a4.5 4.5 0 0 1 0 6.4"/></svg>',
+    gmrs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="8" width="10" height="13" rx="2"/><path d="M12 8V3"/><path d="M10 12h4"/></svg>'
+  };
+
   function findPlaceById(id) {
     if (state.ohvAllById[id]) return state.ohvAllById[id];
     for (var i = 0; i < state.places.length; i++) {
@@ -199,6 +219,16 @@
     center: [-106.8, 38.5],
     zoom: 5.5,
     categories: CATEGORIES,
+    iconKinds: (function () {
+      var kinds = {};
+      Object.keys(CAMP_SUB).forEach(function (k) { kinds[k === "camp" ? "camp" : k] = CAMP_SUB[k]; });
+      if (BOH_VIS) kinds.boh = BOH_VIS;
+      Object.keys(POI_SUB).forEach(function (k) { kinds[k] = POI_SUB[k]; });
+      kinds.noaa = { color: "#0e7490", icon: RADIO_ICONS.noaa };
+      kinds.ham = { color: "#4338ca", icon: RADIO_ICONS.ham };
+      kinds.gmrs = { color: "#a16207", icon: RADIO_ICONS.gmrs };
+      return kinds;
+    })(),
     onSelectPlace: function (id) { selectPlace(id, false); },
     onHoverPlace: function (id) {
       var p = findPlaceById(id);
@@ -287,26 +317,41 @@
     });
   }
 
-  /* ---------- Styling helpers for POI & Radio ---------- */
-  var RADIO_COLORS = { noaa: "#0e7490", ham: "#4338ca", gmrs: "#a16207" };
-  var RADIO_BG = { noaa: "#cffafe", ham: "#e0e7ff", gmrs: "#fef3c7" };
-  var RADIO_ICONS = {
-    noaa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3z"/><path d="M3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>',
-    ham: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V10"/><circle cx="12" cy="8" r="1.8"/><path d="M8.8 4.8a4.5 4.5 0 0 0 0 6.4"/><path d="M15.2 4.8a4.5 4.5 0 0 1 0 6.4"/></svg>',
-    gmrs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="8" width="10" height="13" rx="2"/><path d="M12 8V3"/><path d="M10 12h4"/></svg>'
-  };
+  function campKindOf(p) {
+    if (!p) return "camp";
+    if (p.campKind === "rv" || p.campKind === "dispersed" || p.campKind === "camp") return p.campKind;
+    if (window.TK_OVERLAYS && window.TK_OVERLAYS.classifyCampKind) {
+      return window.TK_OVERLAYS.classifyCampKind({
+        tourism: p.tourism || "",
+        name: p.name || "",
+        backcountry: p.backcountry,
+        caravans: p.caravans,
+        tents: p.tents,
+        camp_site: p.camp_site,
+        camp_type: p.camp_type,
+        informal: p.informal
+      });
+    }
+    if (/rv park/i.test(p.subtype || "") || /rv\s*(park|resort)/i.test(p.name || "")) return "rv";
+    if (/dispersed|backcountry camp/i.test((p.subtype || "") + " " + (p.name || ""))) return "dispersed";
+    return "camp";
+  }
 
   function placeVisual(p) {
     var cat = CAT_MAP[p.category] || CAT_MAP.mustsee;
     if (p.category === "club") {
       var cc = p.clubColor || cat.color;
-      return { color: cc, bg: cat.bg, icon: cat.icon, badge: "Club Event · " + (p.clubName || "Club") };
+      return { color: cc, bg: cat.bg, icon: cat.icon, iconId: "club", badge: "Club Event · " + (p.clubName || "Club") };
+    }
+    if (p.placeKind === "boh" && BOH_VIS) {
+      return { color: BOH_VIS.color, bg: BOH_VIS.bg, icon: BOH_VIS.icon, iconId: "boh", badge: "OHV · Jeep Badge of Honor" };
     }
     if (p.category === "radio") {
       return {
         color: RADIO_COLORS[p.radioKind] || cat.color,
         bg: RADIO_BG[p.radioKind] || cat.bg,
         icon: RADIO_ICONS[p.radioKind] || cat.icon,
+        iconId: p.radioKind || "radio",
         badge: p.subtype
       };
     }
@@ -316,13 +361,26 @@
         color: sub.color,
         bg: sub.bg,
         icon: sub.icon,
+        iconId: p.poiKind,
         badge: sub.label + (p.subtype && p.subtype !== sub.label ? " · " + p.subtype : "")
+      };
+    }
+    if (p.category === "camp") {
+      var kind = campKindOf(p);
+      var campVis = CAMP_SUB[kind] || CAMP_SUB.camp || cat;
+      return {
+        color: campVis.color || cat.color,
+        bg: campVis.bg || cat.bg,
+        icon: campVis.icon || cat.icon,
+        iconId: kind === "camp" ? "camp" : kind,
+        badge: campVis.label || cat.shortLabel
       };
     }
     return {
       color: cat.color,
       bg: cat.bg,
       icon: cat.icon,
+      iconId: cat.id,
       badge: p.subtype === "Trailhead" ? "▲ Trailhead" : cat.shortLabel + " · " + p.subtype
     };
   }
@@ -344,6 +402,8 @@
       name: p.name,
       category: p.category,
       poiKind: p.poiKind || null,
+      campKind: p.campKind || (p.category === "camp" ? campKindOf(p) : null),
+      placeKind: p.placeKind || null,
       subtype: p.subtype,
       badgeText: vis.badge,
       accentColor: vis.color,
@@ -584,6 +644,27 @@
       });
       overlayTilesEl.appendChild(btn);
     });
+    renderIconLegend();
+  }
+
+  function renderIconLegend() {
+    var host = document.getElementById("overlay-legend");
+    if (!host) return;
+    var items = [
+      { id: "emergency", label: "Emergency", vis: { color: CAT_MAP.emergency.color, icon: CAT_MAP.emergency.icon } },
+      { id: "ohv", label: "OHV park", vis: { color: CAT_MAP.ohv.color, icon: CAT_MAP.ohv.icon } },
+      { id: "camp", label: "Campground", vis: CAMP_SUB.camp },
+      { id: "dispersed", label: "Dispersed camping", vis: CAMP_SUB.dispersed },
+      { id: "rv", label: "RV park", vis: CAMP_SUB.rv },
+      { id: "boh", label: "Badge of Honor", vis: BOH_VIS }
+    ];
+    host.innerHTML = items.map(function (item) {
+      if (!item.vis) return "";
+      return '<span class="ov-legend-item" style="--c:' + item.vis.color + '">' +
+        '<span class="ov-legend-ico" aria-hidden="true">' + item.vis.icon + '</span>' +
+        esc(item.label) +
+      '</span>';
+    }).join("");
   }
 
   function markAllOsmCatsFetched() {
@@ -667,7 +748,8 @@
         id: p.id,
         name: p.name || "",
         category: p.category,
-        color: vis.color
+        color: vis.color,
+        icon: vis.iconId || p.category
       }
     };
   }
@@ -881,7 +963,7 @@
 
       li.innerHTML =
         '<div class="pc-top">' +
-          '<span class="' + badgeCls + '">' + esc(vis.badge) + '</span>' +
+          '<span class="' + badgeCls + '"><span class="pc-badge-ico" aria-hidden="true">' + vis.icon + '</span>' + esc(vis.badge) + '</span>' +
           '<span class="pc-dist">' + (p.category === "club" && p.clubLogoUrl
             ? '<img class="pc-club-logo" src="' + esc(p.clubLogoUrl) + '" alt="" onerror="this.remove();" />'
             : "") + esc(p.category === "club" ? (p.startTimeText || "") : p.category === "radio" ? (p.distanceMi < 10 ? p.distanceMi.toFixed(1) : String(Math.round(p.distanceMi))) + " mi" : formatDist(p.distanceMi)) + '</span>' +
@@ -1394,11 +1476,16 @@
       item = buildModalItem(live);
     } else {
       item = snapshotItem || {};
-      if (!item.accentColor) {
-        var vis = placeVisual({ category: CAT_MAP[item.category] ? item.category : "mustsee", poiKind: item.poiKind, subtype: item.subtype });
-        item.accentColor = vis.color; item.accentBg = vis.bg; item.accentIcon = vis.icon;
-        if (!item.badgeText) item.badgeText = vis.badge;
-      }
+      var vis = placeVisual({
+        category: CAT_MAP[item.category] ? item.category : "mustsee",
+        poiKind: item.poiKind,
+        campKind: item.campKind,
+        placeKind: item.placeKind,
+        subtype: item.subtype,
+        name: item.name
+      });
+      item.accentColor = vis.color; item.accentBg = vis.bg; item.accentIcon = vis.icon;
+      if (!item.badgeText) item.badgeText = vis.badge;
     }
     item.item_key = key;
     window.TK_ITEM_MODAL.open(item);
@@ -1548,6 +1635,19 @@
       renderPlaceList();
     }).catch(function (err) {
       console.warn("OHV parks dataset unavailable:", err);
+    });
+  }
+
+  if (window.TK_BOH) {
+    window.TK_BOH.loadAll().then(function (trails) {
+      state.bohCatalog = trails;
+      combinePlaces();
+      drawPlaceOverlays();
+      renderOverlayTiles();
+      renderFilterPills();
+      renderPlaceList();
+    }).catch(function (err) {
+      console.warn("Badge of Honor trails unavailable:", err);
     });
   }
 

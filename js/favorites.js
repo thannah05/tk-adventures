@@ -146,7 +146,7 @@
 
   function snapshotOf(item) {
     var snap = {};
-    ["id", "name", "category", "poiKind", "subtype", "badgeText", "accentColor", "accentBg", "accentIcon",
+    ["id", "name", "category", "poiKind", "campKind", "placeKind", "subtype", "badgeText", "accentColor", "accentBg", "accentIcon",
       "address", "website", "phone", "hours", "description", "note", "operator", "fee", "access", "source",
       "state", "stateName", "city", "region", "photoUrl", "photoCredit", "photoCreditUrl", "osmUrl",
       "isUserPlace", "userPlaceId", "userPlaceType",
@@ -395,7 +395,17 @@
         var li = el("li", "fav-item");
         li.setAttribute("data-fav-key", r.item_key);
         var main = el("div", "fav-item-main");
-        main.appendChild(el("b", "", r.name));
+        var nameRow = el("div", "fav-item-name");
+        var snap = r.snapshot || {};
+        if (snap.accentIcon) {
+          var ico = el("span", "fav-item-ico");
+          ico.setAttribute("aria-hidden", "true");
+          ico.style.setProperty("--c", snap.accentColor || "#334155");
+          ico.innerHTML = snap.accentIcon;
+          nameRow.appendChild(ico);
+        }
+        nameRow.appendChild(el("b", "", r.name));
+        main.appendChild(nameRow);
         main.appendChild(el("span", "", metaText(r)));
         if (window.TT_STATUS) {
           var warn = window.TT_STATUS.warningHtml({
