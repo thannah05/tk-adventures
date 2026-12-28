@@ -93,7 +93,10 @@ def classify(tags: dict) -> tuple[str, str] | None:
 
     sport = (tags.get("sport") or "").lower()
     name = tags.get("name") or ""
-    if tags.get("leisure") == "offroad_park" or \
+    ohv_trailhead = (tags.get("highway") == "trailhead" or tags.get("information") == "trailhead") and name and \
+        __import__("re").search(r"\b(OHV|ORV|SVRA)\b|Off[- ]?Road|Offroad|\bATV\b|\b4x4\b", name, __import__("re").I) and \
+        not __import__("re").search(r"\b(repair|sales|rental|shop|store|dealer|school|hotel|motel)\b", name, __import__("re").I)
+    if tags.get("leisure") == "offroad_park" or ohv_trailhead or \
        (sport in {"motocross", "atv", "4x4", "offroad", "off_road"} and name) or \
        ((tags.get("leisure") in {"park", "recreation_ground"} or tags.get("tourism")) and name and
         __import__("re").search(r"\b(OHV|ORV|SVRA)\b|Off[- ]?Road|Offroad|ATV Park", name, __import__("re").I) and
@@ -108,6 +111,9 @@ def classify(tags: dict) -> tuple[str, str] | None:
             subtype = "OHV Area"
         else:
             subtype = "Off-Road Park"
+        if ohv_trailhead or __import__("re").search(r"trailhead|trail system|trail complex|byway|\btrail\b|\broute\b", name, __import__("re").I):
+            if subtype == "OHV Area":
+                subtype = "Off-road trail"
         return "ohv", subtype
 
     tourism = tags.get("tourism") or ""

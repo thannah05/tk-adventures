@@ -116,6 +116,13 @@
     }
   };
 
+  var OHV_TRAIL_VIS = {
+    label: "Off-road trail",
+    color: "#1e3a5f",
+    bg: "#dbeafe",
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21c1.7-3.4 1.7-5.4 0-8.2s-1.5-4.7.3-7.6"/><path d="M14.4 21c1.7-3.4 1.7-5.4 0-8.2s-1.5-4.7.3-7.6"/><path d="M17.2 4.1l3.1 1.6-3.1 1.6"/></svg>'
+  };
+
   var BOH_VIS = {
     label: "Jeep Badge of Honor",
     color: "#b45309",
@@ -415,6 +422,32 @@
     return nextPair();
   }
 
+  function classifyOhvKind(input) {
+    input = input || {};
+    var tags = input.tags || input;
+    var kind = String(input.kind || input.subtype || "");
+    var name = String(input.name || tags.name || "");
+    var highway = String(input.highway || tags.highway || "");
+    var information = String(input.information || tags.information || "");
+    if (highway === "trailhead" || information === "trailhead" || /\btrailhead\b/i.test(name)) return "trail";
+    if (/\b((ohv|orv|off[- ]road|offroad|motocross)\s+park)\b/i.test(name)) return "park";
+    if (/^(Motocross Park|ATV \/ UTV Park|Off-Road Park|SVRA)$/.test(kind)) return "park";
+    if (highway === "raceway") return "park";
+    if (kind === "ORV Trail System") return "trail";
+    if (/\b(trail system|trail complex|backcountry byway|back country byway|ohv trails|orv trails|motorcycle trails)\b/i.test(name)) return "trail";
+    if (/\b(trail|route|byway)\b/i.test(name) && !/\b(park|motocross|raceway|speedway)\b/i.test(name)) return "trail";
+    return "park";
+  }
+
+  function isOhvNamedTrailhead(t) {
+    t = t || {};
+    var name = String(t.name || "");
+    return (t.highway === "trailhead" || t.information === "trailhead") &&
+      name &&
+      /\b(OHV|ORV|SVRA)\b|Off[- ]?Road|Offroad|\bATV\b|\b4x4\b/i.test(name) &&
+      !/\b(repair|sales|rental|shop|store|dealer|school|hotel|motel)\b/i.test(name);
+  }
+
   function classifyCampKind(t) {
     t = t || {};
     var tourism = t.tourism || "";
@@ -476,9 +509,10 @@
       return { category: "poi", poiKind: "repair", subtype: rSub };
     }
 
-    // 2c. Live OHV / Off-Road Parks
+    // 2c. Live OHV / Off-Road Parks, plus OHV-named trailheads
     if (
       t.leisure === "offroad_park" ||
+      isOhvNamedTrailhead(t) ||
       (/^(motocross|atv|4x4|offroad|off_road)$/.test((t.sport || "").toLowerCase()) && t.name) ||
       ((t.leisure === "park" || t.leisure === "recreation_ground" || t.tourism) &&
         t.name && /\b(OHV|ORV|SVRA)\b|Off[- ]?Road|Offroad|ATV Park/i.test(t.name) &&
@@ -489,7 +523,9 @@
         : /\bSVRA\b/i.test(t.name || "") ? "SVRA"
         : /\b(OHV|ORV)\b/i.test(t.name || "") ? "OHV Area"
         : "Off-Road Park";
-      return { category: "ohv", subtype: oSub };
+      var ohvKind = classifyOhvKind({ name: t.name, subtype: oSub, tags: t });
+      if (ohvKind === "trail" && oSub === "OHV Area") oSub = "Off-road trail";
+      return { category: "ohv", subtype: oSub, ohvKind: ohvKind };
     }
 
     // 3. Fuel stops
@@ -698,6 +734,7 @@
         category: cls.category,
         poiKind: cls.poiKind || null,
         campKind: cls.campKind || null,
+        ohvKind: cls.ohvKind || null,
         subtype: cls.subtype,
         name: name,
         lat: geo.lat,
@@ -1046,7 +1083,9 @@
     POI_SUB: POI_SUB,
     CAMP_SUB: CAMP_SUB,
     BOH_VIS: BOH_VIS,
+    OHV_TRAIL_VIS: OHV_TRAIL_VIS,
     classifyCampKind: classifyCampKind,
+    classifyOhvKind: classifyOhvKind,
     isAbortError: isAbortError,
     processElements: processElements,
     fetchForGPX: fetchAreaOverlays,

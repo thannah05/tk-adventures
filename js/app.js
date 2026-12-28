@@ -7,6 +7,7 @@
   var POI_SUB = window.TK_OVERLAYS.POI_SUB || {};
   var CAMP_SUB = window.TK_OVERLAYS.CAMP_SUB || {};
   var BOH_VIS = window.TK_OVERLAYS.BOH_VIS || null;
+  var OHV_TRAIL_VIS = window.TK_OVERLAYS.OHV_TRAIL_VIS || null;
 
   var BUFFER_MI = 20;
   var MIN_LIVE_ZOOM = 8;
@@ -223,6 +224,7 @@
       var kinds = {};
       Object.keys(CAMP_SUB).forEach(function (k) { kinds[k === "camp" ? "camp" : k] = CAMP_SUB[k]; });
       if (BOH_VIS) kinds.boh = BOH_VIS;
+      if (OHV_TRAIL_VIS) kinds["ohv-trail"] = OHV_TRAIL_VIS;
       Object.keys(POI_SUB).forEach(function (k) { kinds[k] = POI_SUB[k]; });
       kinds.noaa = { color: "#0e7490", icon: RADIO_ICONS.noaa };
       kinds.ham = { color: "#4338ca", icon: RADIO_ICONS.ham };
@@ -346,6 +348,21 @@
     if (p.placeKind === "boh" && BOH_VIS) {
       return { color: BOH_VIS.color, bg: BOH_VIS.bg, icon: BOH_VIS.icon, iconId: "boh", badge: "OHV · Jeep Badge of Honor" };
     }
+    if (p.category === "ohv" && OHV_TRAIL_VIS) {
+      var ohvKind = p.ohvKind;
+      if (!ohvKind && window.TK_OVERLAYS && window.TK_OVERLAYS.classifyOhvKind) {
+        ohvKind = window.TK_OVERLAYS.classifyOhvKind(p);
+      }
+      if (ohvKind === "trail") {
+        return {
+          color: OHV_TRAIL_VIS.color,
+          bg: OHV_TRAIL_VIS.bg,
+          icon: OHV_TRAIL_VIS.icon,
+          iconId: "ohv-trail",
+          badge: "Off-road trail" + (p.subtype ? " · " + p.subtype : "")
+        };
+      }
+    }
     if (p.category === "radio") {
       return {
         color: RADIO_COLORS[p.radioKind] || cat.color,
@@ -403,6 +420,7 @@
       category: p.category,
       poiKind: p.poiKind || null,
       campKind: p.campKind || (p.category === "camp" ? campKindOf(p) : null),
+      ohvKind: p.ohvKind || (p.category === "ohv" && window.TK_OVERLAYS && window.TK_OVERLAYS.classifyOhvKind ? window.TK_OVERLAYS.classifyOhvKind(p) : null),
       placeKind: p.placeKind || null,
       subtype: p.subtype,
       badgeText: vis.badge,
@@ -653,6 +671,7 @@
     var items = [
       { id: "emergency", label: "Emergency", vis: { color: CAT_MAP.emergency.color, icon: CAT_MAP.emergency.icon } },
       { id: "ohv", label: "OHV park", vis: { color: CAT_MAP.ohv.color, icon: CAT_MAP.ohv.icon } },
+      { id: "ohv-trail", label: "Off-road trail", vis: OHV_TRAIL_VIS },
       { id: "camp", label: "Campground", vis: CAMP_SUB.camp },
       { id: "dispersed", label: "Dispersed camping", vis: CAMP_SUB.dispersed },
       { id: "rv", label: "RV park", vis: CAMP_SUB.rv },
@@ -1480,6 +1499,7 @@
         category: CAT_MAP[item.category] ? item.category : "mustsee",
         poiKind: item.poiKind,
         campKind: item.campKind,
+        ohvKind: item.ohvKind,
         placeKind: item.placeKind,
         subtype: item.subtype,
         name: item.name

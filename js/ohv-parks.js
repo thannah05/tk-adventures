@@ -61,9 +61,14 @@
       details.push("Access: " + p.access);
     }
 
+    var ohvKind = (window.TK_OVERLAYS && window.TK_OVERLAYS.classifyOhvKind)
+      ? window.TK_OVERLAYS.classifyOhvKind({ name: p.name, kind: p.kind, subtype: p.kind })
+      : "park";
+
     return {
       id: "ohv:" + p.id,
       category: "ohv",
+      ohvKind: ohvKind,
       subtype: p.kind || "OHV Area",
       name: p.name,
       lat: p.lat,

@@ -146,7 +146,7 @@
 
   function snapshotOf(item) {
     var snap = {};
-    ["id", "name", "category", "poiKind", "campKind", "placeKind", "subtype", "badgeText", "accentColor", "accentBg", "accentIcon",
+    ["id", "name", "category", "poiKind", "campKind", "ohvKind", "placeKind", "subtype", "badgeText", "accentColor", "accentBg", "accentIcon",
       "address", "website", "phone", "hours", "description", "note", "operator", "fee", "access", "source",
       "state", "stateName", "city", "region", "photoUrl", "photoCredit", "photoCreditUrl", "osmUrl",
       "isUserPlace", "userPlaceId", "userPlaceType",
