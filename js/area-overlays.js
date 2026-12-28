@@ -66,7 +66,7 @@
       shortLabel: "Emergency",
       color: "#dc2626",
       bg: "#fee2e2",
-      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>'
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6z"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>'
     },
     {
       id: "mustsee",
@@ -94,6 +94,41 @@
       icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/><circle cx="17.5" cy="17.5" r="3.5"/></svg>'
     }
   ];
+
+  var CAMP_SUB = {
+    camp: {
+      label: "Campground",
+      color: "#15803d",
+      bg: "#dcfce7",
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18L12 4 3 20z"/><path d="M9.5 20l2.5-5 2.5 5"/></svg>'
+    },
+    dispersed: {
+      label: "Dispersed camping",
+      color: "#3f6212",
+      bg: "#ecfccb",
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l5 7h-3l4 6H6l4-6H7z"/><path d="M12 16v5"/></svg>'
+    },
+    rv: {
+      label: "RV park",
+      color: "#0f766e",
+      bg: "#ccfbf1",
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="15" height="8" rx="1.5"/><path d="M17.5 11h3.2L22 13.4V16h-4.5"/><path d="M6 8V6.5h5V8"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.2" cy="17.5" r="1.8"/></svg>'
+    }
+  };
+
+  var OHV_TRAIL_VIS = {
+    label: "Off-road trail",
+    color: "#1e3a5f",
+    bg: "#dbeafe",
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21c1.7-3.4 1.7-5.4 0-8.2s-1.5-4.7.3-7.6"/><path d="M14.4 21c1.7-3.4 1.7-5.4 0-8.2s-1.5-4.7.3-7.6"/><path d="M17.2 4.1l3.1 1.6-3.1 1.6"/></svg>'
+  };
+
+  var BOH_VIS = {
+    label: "Jeep Badge of Honor",
+    color: "#b45309",
+    bg: "#fef3c7",
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3.2v5.3c0 4.7-3.1 7.8-7.5 9.5-4.4-1.7-7.5-4.8-7.5-9.5V6.2z"/><polygon points="12 8.1 13.1 10.5 15.7 10.8 13.8 12.6 14.3 15.2 12 13.9 9.7 15.2 10.2 12.6 8.3 10.8 10.9 10.5"/></svg>'
+  };
 
   var POI_SUB = {
     restaurant: {
@@ -387,6 +422,56 @@
     return nextPair();
   }
 
+  function classifyOhvKind(input) {
+    input = input || {};
+    var tags = input.tags || input;
+    var kind = String(input.kind || input.subtype || "");
+    var name = String(input.name || tags.name || "");
+    var highway = String(input.highway || tags.highway || "");
+    var information = String(input.information || tags.information || "");
+    if (highway === "trailhead" || information === "trailhead" || /\btrailhead\b/i.test(name)) return "trail";
+    if (/\b((ohv|orv|off[- ]road|offroad|motocross)\s+park)\b/i.test(name)) return "park";
+    if (/^(Motocross Park|ATV \/ UTV Park|Off-Road Park|SVRA)$/.test(kind)) return "park";
+    if (highway === "raceway") return "park";
+    if (kind === "ORV Trail System") return "trail";
+    if (/\b(trail system|trail complex|backcountry byway|back country byway|ohv trails|orv trails|motorcycle trails)\b/i.test(name)) return "trail";
+    if (/\b(trail|route|byway)\b/i.test(name) && !/\b(park|motocross|raceway|speedway)\b/i.test(name)) return "trail";
+    return "park";
+  }
+
+  function isOhvNamedTrailhead(t) {
+    t = t || {};
+    var name = String(t.name || "");
+    return (t.highway === "trailhead" || t.information === "trailhead") &&
+      name &&
+      /\b(OHV|ORV|SVRA)\b|Off[- ]?Road|Offroad|\bATV\b|\b4x4\b/i.test(name) &&
+      !/\b(repair|sales|rental|shop|store|dealer|school|hotel|motel)\b/i.test(name);
+  }
+
+  function classifyCampKind(t) {
+    t = t || {};
+    var tourism = t.tourism || "";
+    var name = String(t.name || "");
+    var campSite = String(t.camp_site || t.camp_type || "").toLowerCase();
+    if (
+      tourism === "caravan_site" ||
+      /\b(rv|r\.v\.)\s*(park|resort|campground|village)\b/i.test(name) ||
+      (tourism === "camp_site" && t.caravans === "yes" && t.tents === "no")
+    ) {
+      return "rv";
+    }
+    if (tourism === "alpine_hut" || tourism === "wilderness_hut") return "camp";
+    if (
+      t.backcountry === "yes" ||
+      /dispersed/i.test(name) ||
+      /^(basic|wild|dispersed|backcountry)$/.test(campSite) ||
+      t.informal === "yes"
+    ) {
+      return "dispersed";
+    }
+    return "camp";
+  }
+
   function titleCase(str) {
     return String(str || "")
       .replace(/[_-]+/g, " ")
@@ -424,9 +509,10 @@
       return { category: "poi", poiKind: "repair", subtype: rSub };
     }
 
-    // 2c. Live OHV / Off-Road Parks
+    // 2c. Live OHV / Off-Road Parks, plus OHV-named trailheads
     if (
       t.leisure === "offroad_park" ||
+      isOhvNamedTrailhead(t) ||
       (/^(motocross|atv|4x4|offroad|off_road)$/.test((t.sport || "").toLowerCase()) && t.name) ||
       ((t.leisure === "park" || t.leisure === "recreation_ground" || t.tourism) &&
         t.name && /\b(OHV|ORV|SVRA)\b|Off[- ]?Road|Offroad|ATV Park/i.test(t.name) &&
@@ -437,7 +523,9 @@
         : /\bSVRA\b/i.test(t.name || "") ? "SVRA"
         : /\b(OHV|ORV)\b/i.test(t.name || "") ? "OHV Area"
         : "Off-Road Park";
-      return { category: "ohv", subtype: oSub };
+      var ohvKind = classifyOhvKind({ name: t.name, subtype: oSub, tags: t });
+      if (ohvKind === "trail" && oSub === "OHV Area") oSub = "Off-road trail";
+      return { category: "ohv", subtype: oSub, ohvKind: ohvKind };
     }
 
     // 3. Fuel stops
@@ -447,10 +535,12 @@
 
     // 1. Camp sites
     if (/^(camp_site|caravan_site|alpine_hut|wilderness_hut)$/.test(t.tourism || "")) {
-      var cSub = t.tourism === "caravan_site" ? "RV / Campground"
+      var campKind = classifyCampKind(t);
+      var cSub = campKind === "rv" ? "RV park"
+        : campKind === "dispersed" ? "Dispersed camping"
         : t.tourism === "alpine_hut" || t.tourism === "wilderness_hut" ? "Backcountry Hut"
-        : t.backcountry === "yes" ? "Backcountry Camp" : "Campground";
-      return { category: "camp", subtype: cSub };
+        : "Campground";
+      return { category: "camp", subtype: cSub, campKind: campKind };
     }
 
     // 2. Hiking trails & trailheads
@@ -643,6 +733,8 @@
         osmId: key,
         category: cls.category,
         poiKind: cls.poiKind || null,
+        campKind: cls.campKind || null,
+        ohvKind: cls.ohvKind || null,
         subtype: cls.subtype,
         name: name,
         lat: geo.lat,
@@ -989,6 +1081,11 @@
     CAT_MAP: CAT_MAP,
     OSM_CATEGORIES: OSM_CATEGORIES,
     POI_SUB: POI_SUB,
+    CAMP_SUB: CAMP_SUB,
+    BOH_VIS: BOH_VIS,
+    OHV_TRAIL_VIS: OHV_TRAIL_VIS,
+    classifyCampKind: classifyCampKind,
+    classifyOhvKind: classifyOhvKind,
     isAbortError: isAbortError,
     processElements: processElements,
     fetchForGPX: fetchAreaOverlays,

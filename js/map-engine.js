@@ -19,6 +19,40 @@
     return { type: "FeatureCollection", features: [] };
   }
 
+  function svgToWhiteIcon(svg) {
+    return String(svg || "")
+      .replace(/currentColor/g, "#ffffff")
+      .replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" ');
+  }
+
+  function rasterizePin(color, iconSvg) {
+    var size = 64;
+    var canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    var ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, size, size);
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, 28, 0, Math.PI * 2);
+    ctx.fillStyle = color || "#334155";
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "#ffffff";
+    ctx.stroke();
+
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () {
+        ctx.drawImage(img, 16, 16, 32, 32);
+        resolve(ctx.getImageData(0, 0, size, size));
+      };
+      img.onerror = function () {
+        resolve(ctx.getImageData(0, 0, size, size));
+      };
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgToWhiteIcon(iconSvg));
+    });
+  }
+
   function osmFallbackStyle() {
     return {
       version: 8,
@@ -96,6 +130,9 @@
     opts = opts || {};
     var categories = opts.categories || [];
     var geoCategories = categories.filter(function (c) { return c.id !== "club"; });
+    var iconKinds = opts.iconKinds || {};
+    var iconsReady = false;
+    var iconWaiters = [];
     var onSelectPlace = opts.onSelectPlace || function () {};
     var onHoverPlace = opts.onHoverPlace || function () {};
 
@@ -329,16 +366,17 @@
         if (!map.getLayer(ptId)) {
           map.addLayer({
             id: ptId,
-            type: "circle",
+            type: "symbol",
             source: srcId,
             filter: ["!", ["has", "point_count"]],
-            layout: { visibility: vis },
-            paint: {
-              "circle-color": ["coalesce", ["get", "color"], cat.color],
-              "circle-radius": 8.5,
-              "circle-stroke-width": 2.4,
-              "circle-stroke-color": "#ffffff",
-              "circle-pitch-alignment": "viewport"
+            layout: {
+              visibility: vis,
+              "icon-image": ["coalesce", ["get", "icon"], cat.id],
+              "icon-size": 0.72,
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+              "icon-anchor": "center",
+              "icon-pitch-alignment": "viewport"
             }
           });
         }
@@ -356,9 +394,10 @@
           type: "circle",
           source: SELECTED_SOURCE_ID,
           paint: {
-            "circle-color": ["coalesce", ["get", "color"], "#c8102e"],
-            "circle-radius": 11.5,
-            "circle-stroke-width": 3.5,
+            "circle-color": "rgba(0,0,0,0)",
+            "circle-opacity": 0,
+            "circle-radius": 16.5,
+            "circle-stroke-width": 3.2,
             "circle-stroke-color": "#c8102e",
             "circle-pitch-alignment": "viewport"
           }
@@ -366,10 +405,52 @@
       }
     }
 
+    function collectIconJobs() {
+      var jobs = [];
+      var seen = {};
+      function add(id, color, icon) {
+        if (!id || seen[id] || !icon) return;
+        seen[id] = true;
+        jobs.push({ id: id, color: color, icon: icon });
+      }
+      geoCategories.forEach(function (cat) {
+        add(cat.id, cat.color, cat.icon);
+      });
+      Object.keys(iconKinds).forEach(function (id) {
+        var kind = iconKinds[id] || {};
+        add(id, kind.color, kind.icon);
+      });
+      return jobs;
+    }
+
+    function ensureMapIcons() {
+      if (iconsReady) return Promise.resolve();
+      var jobs = collectIconJobs();
+      return Promise.all(jobs.map(function (job) {
+        if (map.hasImage(job.id)) return Promise.resolve();
+        return rasterizePin(job.color, job.icon).then(function (image) {
+          if (!map.hasImage(job.id)) map.addImage(job.id, image, { pixelRatio: 2 });
+        });
+      })).then(function () {
+        iconsReady = true;
+        var waiters = iconWaiters.slice();
+        iconWaiters = [];
+        waiters.forEach(function (fn) { fn(); });
+      });
+    }
+
     function rehydrateStyle() {
-      styleReady = true;
-      applyTerrainToStyle();
-      ensureOverlaySourcesAndLayers();
+      iconsReady = false;
+      ensureMapIcons().then(function () {
+        styleReady = true;
+        applyTerrainToStyle();
+        ensureOverlaySourcesAndLayers();
+      }).catch(function (err) {
+        console.warn("Map icon load error:", err);
+        styleReady = true;
+        applyTerrainToStyle();
+        ensureOverlaySourcesAndLayers();
+      });
     }
 
     map.on("style.load", rehydrateStyle);
@@ -455,6 +536,7 @@
       if (key === activeBasemap) return;
       activeBasemap = key;
       styleReady = false;
+      iconsReady = false;
       map.setStyle(styleForBasemap(key, streetFallbackUsed), { diff: false });
     }
 

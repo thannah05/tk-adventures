@@ -1,0 +1,106 @@
+{
+  "generated": "2026-12-28",
+  "scope": "United States",
+  "note": "Small sourced list of real Jeep Badge of Honor trails. Names come from public trail lists that track the Badge of Honor app. Coordinates come from USGS GNIS, Wikipedia, BLM, or USDA Forest Service pages. This is not a complete nationwide catalog.",
+  "sources": [
+    "Bandito Creative Jeep Badge of Honor trail list (reviewed 2025-09-27)",
+    "USGS Geographic Names Information System via Wikipedia lists of mountain passes",
+    "Wikipedia: Imogene Pass, Black Bear Pass",
+    "BLM Hell's Revenge Trailhead and Poison Spider Mesa Trailhead pages",
+    "USDA Forest Service Loon Lake Trailhead and Schnebly Hill / Huckaby trailhead pages",
+    "USDA Forest Service Motor Vehicle Use Map start point for Poughkeepsie Gulch"
+  ],
+  "count": 9,
+  "trails": [
+    {
+      "id": "engineer-pass-co",
+      "name": "Engineer Pass",
+      "lat": 37.9755509,
+      "lon": -107.5845038,
+      "state": "CO",
+      "city": "Ouray",
+      "source": "USGS GNIS 187340 / Wikipedia list of mountain passes in Colorado",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_mountain_passes_in_Colorado"
+    },
+    {
+      "id": "imogene-pass-co",
+      "name": "Imogene Pass",
+      "lat": 37.9322167,
+      "lon": -107.7361723,
+      "state": "CO",
+      "city": "Ouray",
+      "source": "Wikipedia: Imogene Pass; USGS GNIS via Wikipedia list of mountain passes in Colorado",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Imogene_Pass"
+    },
+    {
+      "id": "black-bear-pass-co",
+      "name": "Black Bear Pass",
+      "lat": 37.89951,
+      "lon": -107.74233,
+      "state": "CO",
+      "city": "Telluride",
+      "source": "Wikipedia: Black Bear Pass; USGS GNIS via Wikipedia list of mountain passes in Colorado",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Black_Bear_Pass"
+    },
+    {
+      "id": "ophir-pass-co",
+      "name": "Ophir Pass",
+      "lat": 37.8505508,
+      "lon": -107.7795075,
+      "state": "CO",
+      "city": "Ophir",
+      "source": "USGS GNIS 187513 / Wikipedia list of mountain passes in Colorado",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_mountain_passes_in_Colorado"
+    },
+    {
+      "id": "poughkeepsie-gulch-co",
+      "name": "Poughkeepsie Gulch",
+      "lat": 37.96723,
+      "lon": -107.62711,
+      "state": "CO",
+      "city": "Ouray",
+      "source": "USDA Forest Service Motor Vehicle Use Map start point",
+      "sourceUrl": "https://turnoutoverlanding.com/best/colorado/drives/poughkeepsie-gulch"
+    },
+    {
+      "id": "hells-revenge-ut",
+      "name": "Hell's Revenge",
+      "lat": 38.575317,
+      "lon": -109.522583,
+      "state": "UT",
+      "city": "Moab",
+      "source": "BLM Hell's Revenge Trailhead",
+      "sourceUrl": "https://www.blm.gov/visit/hells-revenge-trailhead"
+    },
+    {
+      "id": "poison-spider-ut",
+      "name": "Poison Spider",
+      "lat": 38.533508,
+      "lon": -109.607605,
+      "state": "UT",
+      "city": "Moab",
+      "source": "BLM Poison Spider Mesa Trailhead",
+      "sourceUrl": "https://www.blm.gov/visit/poison-spider-mesa-trailhead"
+    },
+    {
+      "id": "rubicon-trail-ca",
+      "name": "The Rubicon Trail",
+      "lat": 38.982355,
+      "lon": -120.314666,
+      "state": "CA",
+      "city": "Tahoma",
+      "source": "USDA Forest Service Loon Lake Trailhead (Rubicon access)",
+      "sourceUrl": "https://www.fs.usda.gov/r05/eldorado/recreation/loon-lake-trailhead"
+    },
+    {
+      "id": "schnebly-hill-az",
+      "name": "Schnebly Hill Trail",
+      "lat": 34.866111,
+      "lon": -111.748556,
+      "state": "AZ",
+      "city": "Sedona",
+      "source": "USDA Forest Service Huckaby / Schnebly Hill trailhead GPS",
+      "sourceUrl": "https://www.fs.usda.gov/r03/coconino/recreation/trails/schnebly-hill-trail-no-158"
+    }
+  ]
+}

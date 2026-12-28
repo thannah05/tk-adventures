@@ -324,6 +324,33 @@ body {
   line-height: 1.15;
   color: var(--ink);
 }
+.overlay-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.ov-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.ov-legend-ico {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--c);
+  color: #fff;
+  flex: none;
+}
+.ov-legend-ico svg { width: 12px; height: 12px; }
 
 /* Welcome Card */
 .welcome-backdrop {
@@ -661,6 +688,14 @@ body {
   border-radius: 999px;
   margin-bottom: 5px;
 }
+.pc-badge-ico {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  color: var(--cat-color);
+}
+.pc-badge-ico svg { width: 13px; height: 13px; }
 .pc-dist {
   font-size: 11.5px;
   font-weight: 600;
@@ -1288,9 +1323,17 @@ body {
   gap: 8px;
   flex-wrap: wrap;
 }
+.im-badge-ico {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+}
+.im-badge-ico svg { width: 13px; height: 13px; }
 .im-badge {
   display: inline-flex;
   align-items: center;
+  gap: 5px;
   padding: 3px 9px;
   border-radius: 999px;
   background: var(--im-bg);
@@ -1701,6 +1744,22 @@ a.im-credit:hover { text-decoration: underline; }
   padding: 1px 8px;
 }
 .fav-list { list-style: none; margin: 0; padding: 6px 8px 8px; display: flex; flex-direction: column; gap: 6px; }
+.fav-item-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.fav-item-ico {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--c, #334155);
+  color: #fff;
+  flex: none;
+}
+.fav-item-ico svg { width: 11px; height: 11px; }
 .fav-item {
   display: flex;
   justify-content: space-between;

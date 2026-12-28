@@ -40,7 +40,8 @@ KEEP_TAGS = {
     "name", "brand", "operator", "tourism", "highway", "information", "amenity",
     "healthcare", "emergency", "leisure", "sport", "natural", "waterway", "historic",
     "cuisine", "fee", "capacity", "ele", "sac_scale", "surface", "distance",
-    "drinking_water", "toilets", "tents", "caravans", "backcountry", "opening_hours",
+    "drinking_water", "toilets", "tents", "caravans", "backcountry", "camp_site",
+    "camp_type", "informal", "opening_hours",
     "phone", "contact:phone", "website", "contact:website", "url", "description",
     "image", "wikimedia_commons", "wikipedia", "wikidata", "footway",
     "addr:housenumber", "addr:street", "addr:city", "addr:state", "addr:postcode",
@@ -92,7 +93,10 @@ def classify(tags: dict) -> tuple[str, str] | None:
 
     sport = (tags.get("sport") or "").lower()
     name = tags.get("name") or ""
-    if tags.get("leisure") == "offroad_park" or \
+    ohv_trailhead = (tags.get("highway") == "trailhead" or tags.get("information") == "trailhead") and name and \
+        __import__("re").search(r"\b(OHV|ORV|SVRA)\b|Off[- ]?Road|Offroad|\bATV\b|\b4x4\b", name, __import__("re").I) and \
+        not __import__("re").search(r"\b(repair|sales|rental|shop|store|dealer|school|hotel|motel)\b", name, __import__("re").I)
+    if tags.get("leisure") == "offroad_park" or ohv_trailhead or \
        (sport in {"motocross", "atv", "4x4", "offroad", "off_road"} and name) or \
        ((tags.get("leisure") in {"park", "recreation_ground"} or tags.get("tourism")) and name and
         __import__("re").search(r"\b(OHV|ORV|SVRA)\b|Off[- ]?Road|Offroad|ATV Park", name, __import__("re").I) and
@@ -107,16 +111,30 @@ def classify(tags: dict) -> tuple[str, str] | None:
             subtype = "OHV Area"
         else:
             subtype = "Off-Road Park"
+        if ohv_trailhead or __import__("re").search(r"trailhead|trail system|trail complex|byway|\btrail\b|\broute\b", name, __import__("re").I):
+            if subtype == "OHV Area":
+                subtype = "Off-road trail"
         return "ohv", subtype
 
     tourism = tags.get("tourism") or ""
     if tourism in {"camp_site", "caravan_site", "alpine_hut", "wilderness_hut"}:
-        if tourism == "caravan_site":
-            subtype = "RV / Campground"
+        name = tags.get("name") or ""
+        camp_site = (tags.get("camp_site") or tags.get("camp_type") or "").lower()
+        if (
+            tourism == "caravan_site"
+            or __import__("re").search(r"\b(rv|r\.v\.)\s*(park|resort|campground|village)\b", name, __import__("re").I)
+            or (tourism == "camp_site" and tags.get("caravans") == "yes" and tags.get("tents") == "no")
+        ):
+            subtype = "RV park"
         elif tourism in {"alpine_hut", "wilderness_hut"}:
             subtype = "Backcountry Hut"
-        elif tags.get("backcountry") == "yes":
-            subtype = "Backcountry Camp"
+        elif (
+            tags.get("backcountry") == "yes"
+            or __import__("re").search(r"dispersed", name, __import__("re").I)
+            or camp_site in {"basic", "wild", "dispersed", "backcountry"}
+            or tags.get("informal") == "yes"
+        ):
+            subtype = "Dispersed camping"
         else:
             subtype = "Campground"
         return "camp", subtype

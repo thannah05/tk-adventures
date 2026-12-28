@@ -193,7 +193,10 @@ function classify(t: Record<string, string>): { cat: string; kind?: string } | n
       am === "car_repair" || /^(car_repair|mechanic)$/.test(t.craft || "") ||
       (t["service:vehicle:repair"] === "yes" && am !== "fuel")) return { cat: "poi", kind: "repair" };
   const sport = (t.sport || "").toLowerCase();
-  if (t.leisure === "offroad_park" ||
+  const ohvTrailhead = (t.highway === "trailhead" || t.information === "trailhead") && !!t.name &&
+      /\b(OHV|ORV|SVRA)\b|Off[- ]?Road|Offroad|\bATV\b|\b4x4\b/i.test(t.name) &&
+      !/\b(repair|sales|rental|shop|store|dealer|school|hotel|motel)\b/i.test(t.name);
+  if (t.leisure === "offroad_park" || ohvTrailhead ||
       (/^(motocross|atv|4x4|offroad|off_road)$/.test(sport) && t.name) ||
       ((t.leisure === "park" || t.leisure === "recreation_ground" || t.tourism) && t.name &&
         /\b(OHV|ORV|SVRA)\b|Off[- ]?Road|Offroad|ATV Park/i.test(t.name) &&

@@ -13,6 +13,8 @@ A clean, fast, GPX-first web app for GitHub Pages (`https://thannah05.github.io/
   5. **Emergency services**
   6. **Must-see sites**
   7. **OHV & Off-Road**, **Ham & NOAA radio**, and **Club Events**
+
+Camp sites stay in the Camp sites overlay. Campgrounds, dispersed / backcountry camps, and RV parks use different map icons. OHV parks, off-road trails, and a small sourced list of Jeep Badge of Honor trails stay in the OHV overlay and also use distinct icons.
 - **Existing Login System Preserved**: Keeps the existing Supabase authentication (`js/config.js`, `js/auth.js`, `js/account.js`, `css/account.css`) intact so existing accounts sign in and manage profiles seamlessly.
 
 ## Map cell cache (Supabase)
