@@ -252,6 +252,22 @@ begin
     new.user_id := old.user_id;
     new.trail_key := old.trail_key;
     new.created_at := old.created_at;
+    -- When a saved vehicle is deleted, the foreign key detaches it. Keep the stored snapshot.
+    if new.vehicle_id is null and old.vehicle_id is not null
+       and not exists (select 1 from public.user_vehicles v where v.id = old.vehicle_id) then
+      new := old;
+      new.vehicle_id := null;
+      return new;
+    end if;
+    if new.moderated_by is null and old.moderated_by is not null
+       and auth.uid() is null
+       and new.rating is not distinct from old.rating
+       and new.vehicle_id is not distinct from old.vehicle_id then
+      -- Preserve the rating snapshot when a deleted moderator is detached.
+      new := old;
+      new.moderated_by := null;
+      return new;
+    end if;
     if (select public.tk_is_master()) and new.rating is not distinct from old.rating
        and new.vehicle_id is not distinct from old.vehicle_id then
       -- Master hide/unhide keeps the stored vehicle snapshot even if the vehicle was later deleted.
@@ -538,6 +554,8 @@ as $$
   )::integer;
 $$;
 revoke all on function public.tk_rating_write_count(uuid) from public, anon, authenticated;
+-- The security-invoker park triggers call this helper. It remains subject to the caller's RLS.
+grant execute on function public.tk_rating_write_count(uuid) to authenticated, service_role;
 
 create or replace function public.park_ratings_before_write()
 returns trigger
