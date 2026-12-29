@@ -26,6 +26,8 @@ copy_path() {
 for path in \
   index.html \
   404.html \
+  manifest.webmanifest \
+  sw.js \
   .htaccess \
   css \
   js \

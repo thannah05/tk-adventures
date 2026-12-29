@@ -5,18 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TK Adventure Co. — Interactive GPX &amp; Area Map</title>
   <meta name="description" content="Explore the interactive area map or upload a GPX file to see camp sites, hiking trails, fuel stops, restaurants &amp; repair shops, emergency services, must-see sites, and Ham &amp; NOAA radio." />
+  <meta name="theme-color" content="#0e0e0e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TK Adventure" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <meta property="og:title" content="TK Adventure Co. — Interactive GPX &amp; Area Map" />
   <meta property="og:description" content="Pan the live map or upload a GPX route to explore camp sites, hiking trails, fuel, restaurants, repair shops, emergency services, must-see sites, and Ham &amp; NOAA radio." />
   <meta property="og:image" content="assets/og-tk-adventure-co.jpg" />
   <link rel="icon" href="assets/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/icon-180.png" />
+  <link rel="apple-touch-icon" sizes="167x167" href="assets/icons/icon-167.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="assets/icons/icon-152.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Outfit:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.css" />
   <link rel="stylesheet" href="css/app.css" />
   <link rel="stylesheet" href="css/account.css" />
+  <link rel="stylesheet" href="css/offline.css" />
 </head>
 <body>
   <header class="app-header">
@@ -236,5 +246,8 @@
   <script src="js/master-admin.js"></script>
   <script src="js/place-suggestions.js"></script>
   <script src="js/master-premium.js"></script>
+  <script src="js/gpx-export.js"></script>
+  <script src="js/offline-areas.js"></script>
+  <script src="js/pwa.js"></script>
 </body>
 </html>
