@@ -1,0 +1,3673 @@
+{
+  "generated": "2026-12-29T20:04:31Z",
+  "source": "US restaurant brands from name-suggestion-index, ranked by OSM brand:wikidata counts. Logos from Wikidata P154 / Wikimedia Commons or the brand's official site.",
+  "brand_count": 119,
+  "reviewed_count": 149,
+  "bytes": 971708,
+  "byWikidata": {
+    "Q38076": {
+      "path": "assets/restaurant-logos/mcdonalds-q38076.webp",
+      "tone": "light",
+      "brand": "McDonald's",
+      "wikidata": "Q38076"
+    },
+    "q38076": {
+      "path": "assets/restaurant-logos/mcdonalds-q38076.webp",
+      "tone": "light",
+      "brand": "McDonald's",
+      "wikidata": "Q38076"
+    },
+    "Q244457": {
+      "path": "assets/restaurant-logos/subway-q244457.webp",
+      "tone": "dark",
+      "brand": "Subway",
+      "wikidata": "Q244457"
+    },
+    "q244457": {
+      "path": "assets/restaurant-logos/subway-q244457.webp",
+      "tone": "dark",
+      "brand": "Subway",
+      "wikidata": "Q244457"
+    },
+    "Q37158": {
+      "path": "assets/restaurant-logos/starbucks-q37158.webp",
+      "tone": "dark",
+      "brand": "Starbucks",
+      "wikidata": "Q37158"
+    },
+    "q37158": {
+      "path": "assets/restaurant-logos/starbucks-q37158.webp",
+      "tone": "dark",
+      "brand": "Starbucks",
+      "wikidata": "Q37158"
+    },
+    "Q524757": {
+      "path": "assets/restaurant-logos/kfc-q524757.webp",
+      "tone": "light",
+      "brand": "KFC",
+      "wikidata": "Q524757"
+    },
+    "q524757": {
+      "path": "assets/restaurant-logos/kfc-q524757.webp",
+      "tone": "light",
+      "brand": "KFC",
+      "wikidata": "Q524757"
+    },
+    "Q177054": {
+      "path": "assets/restaurant-logos/burger-king-q177054.webp",
+      "tone": "dark",
+      "brand": "Burger King",
+      "wikidata": "Q177054"
+    },
+    "q177054": {
+      "path": "assets/restaurant-logos/burger-king-q177054.webp",
+      "tone": "dark",
+      "brand": "Burger King",
+      "wikidata": "Q177054"
+    },
+    "Q839466": {
+      "path": "assets/restaurant-logos/dominos-pizza-q839466.webp",
+      "tone": "dark",
+      "brand": "Domino's Pizza",
+      "wikidata": "Q839466"
+    },
+    "q839466": {
+      "path": "assets/restaurant-logos/dominos-pizza-q839466.webp",
+      "tone": "dark",
+      "brand": "Domino's Pizza",
+      "wikidata": "Q839466"
+    },
+    "Q847743": {
+      "path": "assets/restaurant-logos/dunkin-q847743.webp",
+      "tone": "dark",
+      "brand": "Dunkin'",
+      "wikidata": "Q847743"
+    },
+    "q847743": {
+      "path": "assets/restaurant-logos/dunkin-q847743.webp",
+      "tone": "dark",
+      "brand": "Dunkin'",
+      "wikidata": "Q847743"
+    },
+    "Q191615": {
+      "path": "assets/restaurant-logos/pizza-hut-q191615.webp",
+      "tone": "light",
+      "brand": "Pizza Hut",
+      "wikidata": "Q191615"
+    },
+    "q191615": {
+      "path": "assets/restaurant-logos/pizza-hut-q191615.webp",
+      "tone": "light",
+      "brand": "Pizza Hut",
+      "wikidata": "Q191615"
+    },
+    "Q752941": {
+      "path": "assets/restaurant-logos/taco-bell-q752941.webp",
+      "tone": "light",
+      "brand": "Taco Bell",
+      "wikidata": "Q752941"
+    },
+    "q752941": {
+      "path": "assets/restaurant-logos/taco-bell-q752941.webp",
+      "tone": "light",
+      "brand": "Taco Bell",
+      "wikidata": "Q752941"
+    },
+    "Q550258": {
+      "path": "assets/restaurant-logos/wendys-q550258.webp",
+      "tone": "light",
+      "brand": "Wendy's",
+      "wikidata": "Q550258"
+    },
+    "q550258": {
+      "path": "assets/restaurant-logos/wendys-q550258.webp",
+      "tone": "light",
+      "brand": "Wendy's",
+      "wikidata": "Q550258"
+    },
+    "Q175106": {
+      "path": "assets/restaurant-logos/tim-hortons-q175106.webp",
+      "tone": "light",
+      "brand": "Tim Hortons",
+      "wikidata": "Q175106"
+    },
+    "q175106": {
+      "path": "assets/restaurant-logos/tim-hortons-q175106.webp",
+      "tone": "light",
+      "brand": "Tim Hortons",
+      "wikidata": "Q175106"
+    },
+    "Q1141226": {
+      "path": "assets/restaurant-logos/dairy-queen-q1141226.webp",
+      "tone": "dark",
+      "brand": "Dairy Queen",
+      "wikidata": "Q1141226"
+    },
+    "q1141226": {
+      "path": "assets/restaurant-logos/dairy-queen-q1141226.webp",
+      "tone": "dark",
+      "brand": "Dairy Queen",
+      "wikidata": "Q1141226"
+    },
+    "Q1330910": {
+      "path": "assets/restaurant-logos/popeyes-q1330910.webp",
+      "tone": "dark",
+      "brand": "Popeyes",
+      "wikidata": "Q1330910"
+    },
+    "q1330910": {
+      "path": "assets/restaurant-logos/popeyes-q1330910.webp",
+      "tone": "dark",
+      "brand": "Popeyes",
+      "wikidata": "Q1330910"
+    },
+    "Q465751": {
+      "path": "assets/restaurant-logos/chipotle-q465751.webp",
+      "tone": "light",
+      "brand": "Chipotle",
+      "wikidata": "Q465751"
+    },
+    "q465751": {
+      "path": "assets/restaurant-logos/chipotle-q465751.webp",
+      "tone": "light",
+      "brand": "Chipotle",
+      "wikidata": "Q465751"
+    },
+    "Q1393809": {
+      "path": "assets/restaurant-logos/little-caesars-q1393809.webp",
+      "tone": "dark",
+      "brand": "Little Caesars",
+      "wikidata": "Q1393809"
+    },
+    "q1393809": {
+      "path": "assets/restaurant-logos/little-caesars-q1393809.webp",
+      "tone": "dark",
+      "brand": "Little Caesars",
+      "wikidata": "Q1393809"
+    },
+    "Q2759586": {
+      "path": "assets/restaurant-logos/papa-johns-q2759586.webp",
+      "tone": "dark",
+      "brand": "Papa John's",
+      "wikidata": "Q2759586"
+    },
+    "q2759586": {
+      "path": "assets/restaurant-logos/papa-johns-q2759586.webp",
+      "tone": "dark",
+      "brand": "Papa John's",
+      "wikidata": "Q2759586"
+    },
+    "Q630866": {
+      "path": "assets/restaurant-logos/arbys-q630866.webp",
+      "tone": "light",
+      "brand": "Arby's",
+      "wikidata": "Q630866"
+    },
+    "q630866": {
+      "path": "assets/restaurant-logos/arbys-q630866.webp",
+      "tone": "light",
+      "brand": "Arby's",
+      "wikidata": "Q630866"
+    },
+    "Q7561808": {
+      "path": "assets/restaurant-logos/sonic-drive-in-q7561808.webp",
+      "tone": "dark",
+      "brand": "Sonic Drive-In",
+      "wikidata": "Q7561808"
+    },
+    "q7561808": {
+      "path": "assets/restaurant-logos/sonic-drive-in-q7561808.webp",
+      "tone": "dark",
+      "brand": "Sonic Drive-In",
+      "wikidata": "Q7561808"
+    },
+    "Q491516": {
+      "path": "assets/restaurant-logos/chick-fil-a-q491516.webp",
+      "tone": "light",
+      "brand": "Chick-fil-A",
+      "wikidata": "Q491516"
+    },
+    "q491516": {
+      "path": "assets/restaurant-logos/chick-fil-a-q491516.webp",
+      "tone": "light",
+      "brand": "Chick-fil-A",
+      "wikidata": "Q491516"
+    },
+    "Q1358690": {
+      "path": "assets/restaurant-logos/panda-express-q1358690.webp",
+      "tone": "dark",
+      "brand": "Panda Express",
+      "wikidata": "Q1358690"
+    },
+    "q1358690": {
+      "path": "assets/restaurant-logos/panda-express-q1358690.webp",
+      "tone": "dark",
+      "brand": "Panda Express",
+      "wikidata": "Q1358690"
+    },
+    "Q1689380": {
+      "path": "assets/restaurant-logos/jimmy-johns-q1689380.webp",
+      "tone": "light",
+      "brand": "Jimmy John's",
+      "wikidata": "Q1689380"
+    },
+    "q1689380": {
+      "path": "assets/restaurant-logos/jimmy-johns-q1689380.webp",
+      "tone": "light",
+      "brand": "Jimmy John's",
+      "wikidata": "Q1689380"
+    },
+    "Q7130852": {
+      "path": "assets/restaurant-logos/panera-bread-q7130852.webp",
+      "tone": "dark",
+      "brand": "Panera Bread",
+      "wikidata": "Q7130852"
+    },
+    "q7130852": {
+      "path": "assets/restaurant-logos/panera-bread-q7130852.webp",
+      "tone": "dark",
+      "brand": "Panera Bread",
+      "wikidata": "Q7130852"
+    },
+    "Q1538507": {
+      "path": "assets/restaurant-logos/jack-in-the-box-q1538507.webp",
+      "tone": "light",
+      "brand": "Jack in the Box",
+      "wikidata": "Q1538507"
+    },
+    "q1538507": {
+      "path": "assets/restaurant-logos/jack-in-the-box-q1538507.webp",
+      "tone": "light",
+      "brand": "Jack in the Box",
+      "wikidata": "Q1538507"
+    },
+    "Q6184897": {
+      "path": "assets/restaurant-logos/jersey-mikes-subs-q6184897.webp",
+      "tone": "dark",
+      "brand": "Jersey Mike's Subs",
+      "wikidata": "Q6184897"
+    },
+    "q6184897": {
+      "path": "assets/restaurant-logos/jersey-mikes-subs-q6184897.webp",
+      "tone": "dark",
+      "brand": "Jersey Mike's Subs",
+      "wikidata": "Q6184897"
+    },
+    "Q1701206": {
+      "path": "assets/restaurant-logos/waffle-house-q1701206.webp",
+      "tone": "dark",
+      "brand": "Waffle House",
+      "wikidata": "Q1701206"
+    },
+    "q1701206": {
+      "path": "assets/restaurant-logos/waffle-house-q1701206.webp",
+      "tone": "dark",
+      "brand": "Waffle House",
+      "wikidata": "Q1701206"
+    },
+    "Q1131810": {
+      "path": "assets/restaurant-logos/five-guys-q1131810.webp",
+      "tone": "light",
+      "brand": "Five Guys",
+      "wikidata": "Q1131810"
+    },
+    "q1131810": {
+      "path": "assets/restaurant-logos/five-guys-q1131810.webp",
+      "tone": "light",
+      "brand": "Five Guys",
+      "wikidata": "Q1131810"
+    },
+    "Q1185675": {
+      "path": "assets/restaurant-logos/ihop-q1185675.webp",
+      "tone": "dark",
+      "brand": "IHOP",
+      "wikidata": "Q1185675"
+    },
+    "q1185675": {
+      "path": "assets/restaurant-logos/ihop-q1185675.webp",
+      "tone": "dark",
+      "brand": "IHOP",
+      "wikidata": "Q1185675"
+    },
+    "Q621532": {
+      "path": "assets/restaurant-logos/applebees-q621532.webp",
+      "tone": "light",
+      "brand": "Applebee's",
+      "wikidata": "Q621532"
+    },
+    "q621532": {
+      "path": "assets/restaurant-logos/applebees-q621532.webp",
+      "tone": "light",
+      "brand": "Applebee's",
+      "wikidata": "Q621532"
+    },
+    "Q1585088": {
+      "path": "assets/restaurant-logos/hardees-q1585088.webp",
+      "tone": "dark",
+      "brand": "Hardee's",
+      "wikidata": "Q1585088"
+    },
+    "q1585088": {
+      "path": "assets/restaurant-logos/hardees-q1585088.webp",
+      "tone": "dark",
+      "brand": "Hardee's",
+      "wikidata": "Q1585088"
+    },
+    "Q8025339": {
+      "path": "assets/restaurant-logos/wingstop-q8025339.webp",
+      "tone": "dark",
+      "brand": "Wingstop",
+      "wikidata": "Q8025339"
+    },
+    "q8025339": {
+      "path": "assets/restaurant-logos/wingstop-q8025339.webp",
+      "tone": "dark",
+      "brand": "Wingstop",
+      "wikidata": "Q8025339"
+    },
+    "Q1189695": {
+      "path": "assets/restaurant-logos/dennys-q1189695.webp",
+      "tone": "light",
+      "brand": "Denny's",
+      "wikidata": "Q1189695"
+    },
+    "q1189695": {
+      "path": "assets/restaurant-logos/dennys-q1189695.webp",
+      "tone": "light",
+      "brand": "Denny's",
+      "wikidata": "Q1189695"
+    },
+    "Q1043486": {
+      "path": "assets/restaurant-logos/carls-jr-q1043486.webp",
+      "tone": "light",
+      "brand": "Carl's Jr.",
+      "wikidata": "Q1043486"
+    },
+    "q1043486": {
+      "path": "assets/restaurant-logos/carls-jr-q1043486.webp",
+      "tone": "light",
+      "brand": "Carl's Jr.",
+      "wikidata": "Q1043486"
+    },
+    "Q1072948": {
+      "path": "assets/restaurant-logos/chilis-q1072948.webp",
+      "tone": "dark",
+      "brand": "Chili's",
+      "wikidata": "Q1072948"
+    },
+    "q1072948": {
+      "path": "assets/restaurant-logos/chilis-q1072948.webp",
+      "tone": "dark",
+      "brand": "Chili's",
+      "wikidata": "Q1072948"
+    },
+    "Q37614": {
+      "path": "assets/restaurant-logos/jollibee-q37614.webp",
+      "tone": "light",
+      "brand": "Jollibee",
+      "wikidata": "Q37614"
+    },
+    "q37614": {
+      "path": "assets/restaurant-logos/jollibee-q37614.webp",
+      "tone": "light",
+      "brand": "Jollibee",
+      "wikidata": "Q37614"
+    },
+    "Q509255": {
+      "path": "assets/restaurant-logos/buffalo-wild-wings-q509255.webp",
+      "tone": "light",
+      "brand": "Buffalo Wild Wings",
+      "wikidata": "Q509255"
+    },
+    "q509255": {
+      "path": "assets/restaurant-logos/buffalo-wild-wings-q509255.webp",
+      "tone": "light",
+      "brand": "Buffalo Wild Wings",
+      "wikidata": "Q509255"
+    },
+    "Q776272": {
+      "path": "assets/restaurant-logos/yoshinoya-q776272.webp",
+      "tone": "dark",
+      "brand": "Yoshinoya",
+      "wikidata": "Q776272"
+    },
+    "q776272": {
+      "path": "assets/restaurant-logos/yoshinoya-q776272.webp",
+      "tone": "dark",
+      "brand": "Yoshinoya",
+      "wikidata": "Q776272"
+    },
+    "Q376627": {
+      "path": "assets/restaurant-logos/whataburger-q376627.webp",
+      "tone": "dark",
+      "brand": "Whataburger",
+      "wikidata": "Q376627"
+    },
+    "q376627": {
+      "path": "assets/restaurant-logos/whataburger-q376627.webp",
+      "tone": "dark",
+      "brand": "Whataburger",
+      "wikidata": "Q376627"
+    },
+    "Q1143589": {
+      "path": "assets/restaurant-logos/culvers-q1143589.webp",
+      "tone": "light",
+      "brand": "Culver's",
+      "wikidata": "Q1143589"
+    },
+    "q1143589": {
+      "path": "assets/restaurant-logos/culvers-q1143589.webp",
+      "tone": "light",
+      "brand": "Culver's",
+      "wikidata": "Q1143589"
+    },
+    "Q5451873": {
+      "path": "assets/restaurant-logos/firehouse-subs-q5451873.webp",
+      "tone": "light",
+      "brand": "Firehouse Subs",
+      "wikidata": "Q5451873"
+    },
+    "q5451873": {
+      "path": "assets/restaurant-logos/firehouse-subs-q5451873.webp",
+      "tone": "light",
+      "brand": "Firehouse Subs",
+      "wikidata": "Q5451873"
+    },
+    "Q1089932": {
+      "path": "assets/restaurant-logos/churchs-texas-chicken-q1089932.webp",
+      "tone": "light",
+      "brand": "Church's Texas Chicken",
+      "wikidata": "Q1089932"
+    },
+    "q1089932": {
+      "path": "assets/restaurant-logos/churchs-texas-chicken-q1089932.webp",
+      "tone": "light",
+      "brand": "Church's Texas Chicken",
+      "wikidata": "Q1089932"
+    },
+    "Q3472954": {
+      "path": "assets/restaurant-logos/nandos-q3472954.webp",
+      "tone": "light",
+      "brand": "Nando's",
+      "wikidata": "Q3472954"
+    },
+    "q3472954": {
+      "path": "assets/restaurant-logos/nandos-q3472954.webp",
+      "tone": "light",
+      "brand": "Nando's",
+      "wikidata": "Q3472954"
+    },
+    "Q3045312": {
+      "path": "assets/restaurant-logos/olive-garden-q3045312.webp",
+      "tone": "light",
+      "brand": "Olive Garden",
+      "wikidata": "Q3045312"
+    },
+    "q3045312": {
+      "path": "assets/restaurant-logos/olive-garden-q3045312.webp",
+      "tone": "light",
+      "brand": "Olive Garden",
+      "wikidata": "Q3045312"
+    },
+    "Q8067525": {
+      "path": "assets/restaurant-logos/zaxbys-q8067525.webp",
+      "tone": "dark",
+      "brand": "Zaxby's",
+      "wikidata": "Q8067525"
+    },
+    "q8067525": {
+      "path": "assets/restaurant-logos/zaxbys-q8067525.webp",
+      "tone": "dark",
+      "brand": "Zaxby's",
+      "wikidata": "Q8067525"
+    },
+    "Q5317253": {
+      "path": "assets/restaurant-logos/dutch-bros-coffee-q5317253.webp",
+      "tone": "dark",
+      "brand": "Dutch Bros. Coffee",
+      "wikidata": "Q5317253"
+    },
+    "q5317253": {
+      "path": "assets/restaurant-logos/dutch-bros-coffee-q5317253.webp",
+      "tone": "dark",
+      "brand": "Dutch Bros. Coffee",
+      "wikidata": "Q5317253"
+    },
+    "Q7132349": {
+      "path": "assets/restaurant-logos/papa-murphys-q7132349.webp",
+      "tone": "dark",
+      "brand": "Papa Murphy's",
+      "wikidata": "Q7132349"
+    },
+    "q7132349": {
+      "path": "assets/restaurant-logos/papa-murphys-q7132349.webp",
+      "tone": "dark",
+      "brand": "Papa Murphy's",
+      "wikidata": "Q7132349"
+    },
+    "Q1064893": {
+      "path": "assets/restaurant-logos/outback-steakhouse-q1064893.webp",
+      "tone": "light",
+      "brand": "Outback Steakhouse",
+      "wikidata": "Q1064893"
+    },
+    "q1064893": {
+      "path": "assets/restaurant-logos/outback-steakhouse-q1064893.webp",
+      "tone": "light",
+      "brand": "Outback Steakhouse",
+      "wikidata": "Q1064893"
+    },
+    "Q1192805": {
+      "path": "assets/restaurant-logos/krispy-kreme-q1192805.webp",
+      "tone": "light",
+      "brand": "Krispy Kreme",
+      "wikidata": "Q1192805"
+    },
+    "q1192805": {
+      "path": "assets/restaurant-logos/krispy-kreme-q1192805.webp",
+      "tone": "light",
+      "brand": "Krispy Kreme",
+      "wikidata": "Q1192805"
+    },
+    "Q7285144": {
+      "path": "assets/restaurant-logos/raising-canes-chicken-fingers-q7285144.webp",
+      "tone": "light",
+      "brand": "Raising Cane's Chicken Fingers",
+      "wikidata": "Q7285144"
+    },
+    "q7285144": {
+      "path": "assets/restaurant-logos/raising-canes-chicken-fingers-q7285144.webp",
+      "tone": "light",
+      "brand": "Raising Cane's Chicken Fingers",
+      "wikidata": "Q7285144"
+    },
+    "Q7845817": {
+      "path": "assets/restaurant-logos/tropical-smoothie-cafe-q7845817.webp",
+      "tone": "dark",
+      "brand": "Tropical Smoothie Cafe",
+      "wikidata": "Q7845817"
+    },
+    "q7845817": {
+      "path": "assets/restaurant-logos/tropical-smoothie-cafe-q7845817.webp",
+      "tone": "dark",
+      "brand": "Tropical Smoothie Cafe",
+      "wikidata": "Q7845817"
+    },
+    "Q891163": {
+      "path": "assets/restaurant-logos/bojangles-q891163.webp",
+      "tone": "light",
+      "brand": "Bojangles",
+      "wikidata": "Q891163"
+    },
+    "q891163": {
+      "path": "assets/restaurant-logos/bojangles-q891163.webp",
+      "tone": "light",
+      "brand": "Bojangles",
+      "wikidata": "Q891163"
+    },
+    "Q4492609": {
+      "path": "assets/restaurant-logos/cracker-barrel-q4492609.webp",
+      "tone": "light",
+      "brand": "Cracker Barrel",
+      "wikidata": "Q4492609"
+    },
+    "q4492609": {
+      "path": "assets/restaurant-logos/cracker-barrel-q4492609.webp",
+      "tone": "light",
+      "brand": "Cracker Barrel",
+      "wikidata": "Q4492609"
+    },
+    "Q1363885": {
+      "path": "assets/restaurant-logos/qdoba-mexican-eats-q1363885.webp",
+      "tone": "dark",
+      "brand": "Qdoba Mexican Eats",
+      "wikidata": "Q1363885"
+    },
+    "q1363885": {
+      "path": "assets/restaurant-logos/qdoba-mexican-eats-q1363885.webp",
+      "tone": "dark",
+      "brand": "Qdoba Mexican Eats",
+      "wikidata": "Q1363885"
+    },
+    "Q4822010": {
+      "path": "assets/restaurant-logos/auntie-annes-q4822010.webp",
+      "tone": "dark",
+      "brand": "Auntie Anne's",
+      "wikidata": "Q4822010"
+    },
+    "q4822010": {
+      "path": "assets/restaurant-logos/auntie-annes-q4822010.webp",
+      "tone": "dark",
+      "brand": "Auntie Anne's",
+      "wikidata": "Q4822010"
+    },
+    "Q7707945": {
+      "path": "assets/restaurant-logos/texas-roadhouse-q7707945.webp",
+      "tone": "light",
+      "brand": "Texas Roadhouse",
+      "wikidata": "Q7707945"
+    },
+    "q7707945": {
+      "path": "assets/restaurant-logos/texas-roadhouse-q7707945.webp",
+      "tone": "light",
+      "brand": "Texas Roadhouse",
+      "wikidata": "Q7707945"
+    },
+    "Q3088784": {
+      "path": "assets/restaurant-logos/jamba-q3088784.webp",
+      "tone": "dark",
+      "brand": "Jamba",
+      "wikidata": "Q3088784"
+    },
+    "q3088784": {
+      "path": "assets/restaurant-logos/jamba-q3088784.webp",
+      "tone": "dark",
+      "brand": "Jamba",
+      "wikidata": "Q3088784"
+    },
+    "Q5491421": {
+      "path": "assets/restaurant-logos/smoothie-king-q5491421.webp",
+      "tone": "light",
+      "brand": "Smoothie King",
+      "wikidata": "Q5491421"
+    },
+    "q5491421": {
+      "path": "assets/restaurant-logos/smoothie-king-q5491421.webp",
+      "tone": "light",
+      "brand": "Smoothie King",
+      "wikidata": "Q5491421"
+    },
+    "Q846301": {
+      "path": "assets/restaurant-logos/red-lobster-q846301.webp",
+      "tone": "light",
+      "brand": "Red Lobster",
+      "wikidata": "Q846301"
+    },
+    "q846301": {
+      "path": "assets/restaurant-logos/red-lobster-q846301.webp",
+      "tone": "light",
+      "brand": "Red Lobster",
+      "wikidata": "Q846301"
+    },
+    "Q2109109": {
+      "path": "assets/restaurant-logos/pret-a-manger-q2109109.webp",
+      "tone": "light",
+      "brand": "Pret a Manger",
+      "wikidata": "Q2109109"
+    },
+    "q2109109": {
+      "path": "assets/restaurant-logos/pret-a-manger-q2109109.webp",
+      "tone": "light",
+      "brand": "Pret a Manger",
+      "wikidata": "Q2109109"
+    },
+    "Q6757382": {
+      "path": "assets/restaurant-logos/marcos-pizza-q6757382.webp",
+      "tone": "light",
+      "brand": "Marco's Pizza",
+      "wikidata": "Q6757382"
+    },
+    "q6757382": {
+      "path": "assets/restaurant-logos/marcos-pizza-q6757382.webp",
+      "tone": "light",
+      "brand": "Marco's Pizza",
+      "wikidata": "Q6757382"
+    },
+    "Q3259007": {
+      "path": "assets/restaurant-logos/longhorn-steakhouse-q3259007.webp",
+      "tone": "light",
+      "brand": "LongHorn Steakhouse",
+      "wikidata": "Q3259007"
+    },
+    "q3259007": {
+      "path": "assets/restaurant-logos/longhorn-steakhouse-q3259007.webp",
+      "tone": "light",
+      "brand": "LongHorn Steakhouse",
+      "wikidata": "Q3259007"
+    },
+    "Q10877253": {
+      "path": "assets/restaurant-logos/marugame-seimen-q10877253.webp",
+      "tone": "light",
+      "brand": "Marugame Seimen",
+      "wikidata": "Q10877253"
+    },
+    "q10877253": {
+      "path": "assets/restaurant-logos/marugame-seimen-q10877253.webp",
+      "tone": "light",
+      "brand": "Marugame Seimen",
+      "wikidata": "Q10877253"
+    },
+    "Q1183818": {
+      "path": "assets/restaurant-logos/del-taco-q1183818.webp",
+      "tone": "dark",
+      "brand": "Del Taco",
+      "wikidata": "Q1183818"
+    },
+    "q1183818": {
+      "path": "assets/restaurant-logos/del-taco-q1183818.webp",
+      "tone": "dark",
+      "brand": "Del Taco",
+      "wikidata": "Q1183818"
+    },
+    "Q1141384": {
+      "path": "assets/restaurant-logos/the-coffee-bean-and-tea-leaf-q1141384.webp",
+      "tone": "light",
+      "brand": "The Coffee Bean & Tea Leaf",
+      "wikidata": "Q1141384"
+    },
+    "q1141384": {
+      "path": "assets/restaurant-logos/the-coffee-bean-and-tea-leaf-q1141384.webp",
+      "tone": "light",
+      "brand": "The Coffee Bean & Tea Leaf",
+      "wikidata": "Q1141384"
+    },
+    "Q1092539": {
+      "path": "assets/restaurant-logos/cinnabon-q1092539.webp",
+      "tone": "light",
+      "brand": "Cinnabon",
+      "wikidata": "Q1092539"
+    },
+    "q1092539": {
+      "path": "assets/restaurant-logos/cinnabon-q1092539.webp",
+      "tone": "light",
+      "brand": "Cinnabon",
+      "wikidata": "Q1092539"
+    },
+    "Q6445491": {
+      "path": "assets/restaurant-logos/kura-sushi-q6445491.webp",
+      "tone": "light",
+      "brand": "Kura Sushi",
+      "wikidata": "Q6445491"
+    },
+    "q6445491": {
+      "path": "assets/restaurant-logos/kura-sushi-q6445491.webp",
+      "tone": "light",
+      "brand": "Kura Sushi",
+      "wikidata": "Q6445491"
+    },
+    "Q5349788": {
+      "path": "assets/restaurant-logos/einstein-bros-bagels-q5349788.webp",
+      "tone": "dark",
+      "brand": "Einstein Bros. Bagels",
+      "wikidata": "Q5349788"
+    },
+    "q5349788": {
+      "path": "assets/restaurant-logos/einstein-bros-bagels-q5349788.webp",
+      "tone": "dark",
+      "brand": "Einstein Bros. Bagels",
+      "wikidata": "Q5349788"
+    },
+    "Q1058722": {
+      "path": "assets/restaurant-logos/shake-shack-q1058722.webp",
+      "tone": "light",
+      "brand": "Shake Shack",
+      "wikidata": "Q1058722"
+    },
+    "q1058722": {
+      "path": "assets/restaurant-logos/shake-shack-q1058722.webp",
+      "tone": "light",
+      "brand": "Shake Shack",
+      "wikidata": "Q1058722"
+    },
+    "Q7304886": {
+      "path": "assets/restaurant-logos/red-robin-q7304886.webp",
+      "tone": "light",
+      "brand": "Red Robin",
+      "wikidata": "Q7304886"
+    },
+    "q7304886": {
+      "path": "assets/restaurant-logos/red-robin-q7304886.webp",
+      "tone": "light",
+      "brand": "Red Robin",
+      "wikidata": "Q7304886"
+    },
+    "Q1535221": {
+      "path": "assets/restaurant-logos/long-john-silvers-q1535221.webp",
+      "tone": "light",
+      "brand": "Long John Silver's",
+      "wikidata": "Q1535221"
+    },
+    "q1535221": {
+      "path": "assets/restaurant-logos/long-john-silvers-q1535221.webp",
+      "tone": "light",
+      "brand": "Long John Silver's",
+      "wikidata": "Q1535221"
+    },
+    "Q6889938": {
+      "path": "assets/restaurant-logos/moes-southwest-grill-q6889938.webp",
+      "tone": "dark",
+      "brand": "Moe's Southwest Grill",
+      "wikidata": "Q6889938"
+    },
+    "q6889938": {
+      "path": "assets/restaurant-logos/moes-southwest-grill-q6889938.webp",
+      "tone": "dark",
+      "brand": "Moe's Southwest Grill",
+      "wikidata": "Q6889938"
+    },
+    "Q1205312": {
+      "path": "assets/restaurant-logos/in-n-out-burger-q1205312.webp",
+      "tone": "dark",
+      "brand": "In-N-Out Burger",
+      "wikidata": "Q1205312"
+    },
+    "q1205312": {
+      "path": "assets/restaurant-logos/in-n-out-burger-q1205312.webp",
+      "tone": "dark",
+      "brand": "In-N-Out Burger",
+      "wikidata": "Q1205312"
+    },
+    "Q5496837": {
+      "path": "assets/restaurant-logos/freddys-frozen-custard-and-steakburgers-q5496837.webp",
+      "tone": "light",
+      "brand": "Freddy's Frozen Custard & Steakburgers",
+      "wikidata": "Q5496837"
+    },
+    "q5496837": {
+      "path": "assets/restaurant-logos/freddys-frozen-custard-and-steakburgers-q5496837.webp",
+      "tone": "light",
+      "brand": "Freddy's Frozen Custard & Steakburgers",
+      "wikidata": "Q5496837"
+    },
+    "Q2353849": {
+      "path": "assets/restaurant-logos/el-pollo-loco-q2353849.webp",
+      "tone": "dark",
+      "brand": "El Pollo Loco",
+      "wikidata": "Q2353849"
+    },
+    "q2353849": {
+      "path": "assets/restaurant-logos/el-pollo-loco-q2353849.webp",
+      "tone": "dark",
+      "brand": "El Pollo Loco",
+      "wikidata": "Q2353849"
+    },
+    "Q5036616": {
+      "path": "assets/restaurant-logos/captain-ds-q5036616.webp",
+      "tone": "dark",
+      "brand": "Captain D's",
+      "wikidata": "Q5036616"
+    },
+    "q5036616": {
+      "path": "assets/restaurant-logos/captain-ds-q5036616.webp",
+      "tone": "dark",
+      "brand": "Captain D's",
+      "wikidata": "Q5036616"
+    },
+    "Q19903469": {
+      "path": "assets/restaurant-logos/mod-pizza-q19903469.webp",
+      "tone": "dark",
+      "brand": "MOD Pizza",
+      "wikidata": "Q19903469"
+    },
+    "q19903469": {
+      "path": "assets/restaurant-logos/mod-pizza-q19903469.webp",
+      "tone": "dark",
+      "brand": "MOD Pizza",
+      "wikidata": "Q19903469"
+    },
+    "Q2438391": {
+      "path": "assets/restaurant-logos/chuck-e-cheese-q2438391.webp",
+      "tone": "light",
+      "brand": "Chuck E. Cheese",
+      "wikidata": "Q2438391"
+    },
+    "q2438391": {
+      "path": "assets/restaurant-logos/chuck-e-cheese-q2438391.webp",
+      "tone": "light",
+      "brand": "Chuck E. Cheese",
+      "wikidata": "Q2438391"
+    },
+    "Q1524184": {
+      "path": "assets/restaurant-logos/tgi-fridays-q1524184.webp",
+      "tone": "dark",
+      "brand": "TGI Fridays",
+      "wikidata": "Q1524184"
+    },
+    "q1524184": {
+      "path": "assets/restaurant-logos/tgi-fridays-q1524184.webp",
+      "tone": "dark",
+      "brand": "TGI Fridays",
+      "wikidata": "Q1524184"
+    },
+    "Q4932386": {
+      "path": "assets/restaurant-logos/bob-evans-q4932386.webp",
+      "tone": "dark",
+      "brand": "Bob Evans",
+      "wikidata": "Q4932386"
+    },
+    "q4932386": {
+      "path": "assets/restaurant-logos/bob-evans-q4932386.webp",
+      "tone": "dark",
+      "brand": "Bob Evans",
+      "wikidata": "Q4932386"
+    },
+    "Q5039494": {
+      "path": "assets/restaurant-logos/caribou-coffee-q5039494.webp",
+      "tone": "dark",
+      "brand": "Caribou Coffee",
+      "wikidata": "Q5039494"
+    },
+    "q5039494": {
+      "path": "assets/restaurant-logos/caribou-coffee-q5039494.webp",
+      "tone": "dark",
+      "brand": "Caribou Coffee",
+      "wikidata": "Q5039494"
+    },
+    "Q7049673": {
+      "path": "assets/restaurant-logos/noodles-and-company-q7049673.webp",
+      "tone": "dark",
+      "brand": "Noodles & Company",
+      "wikidata": "Q7049673"
+    },
+    "q7049673": {
+      "path": "assets/restaurant-logos/noodles-and-company-q7049673.webp",
+      "tone": "dark",
+      "brand": "Noodles & Company",
+      "wikidata": "Q7049673"
+    },
+    "Q63919315": {
+      "path": "assets/restaurant-logos/checkers-q63919315.webp",
+      "tone": "light",
+      "brand": "Checkers",
+      "wikidata": "Q63919315"
+    },
+    "q63919315": {
+      "path": "assets/restaurant-logos/checkers-q63919315.webp",
+      "tone": "light",
+      "brand": "Checkers",
+      "wikidata": "Q63919315"
+    },
+    "Q7234777": {
+      "path": "assets/restaurant-logos/potbelly-sandwich-shop-q7234777.webp",
+      "tone": "dark",
+      "brand": "Potbelly Sandwich Shop",
+      "wikidata": "Q7234777"
+    },
+    "q7234777": {
+      "path": "assets/restaurant-logos/potbelly-sandwich-shop-q7234777.webp",
+      "tone": "dark",
+      "brand": "Potbelly Sandwich Shop",
+      "wikidata": "Q7234777"
+    },
+    "Q17020829": {
+      "path": "assets/restaurant-logos/mcalisters-deli-q17020829.webp",
+      "tone": "dark",
+      "brand": "McAlister's Deli",
+      "wikidata": "Q17020829"
+    },
+    "q17020829": {
+      "path": "assets/restaurant-logos/mcalisters-deli-q17020829.webp",
+      "tone": "dark",
+      "brand": "McAlister's Deli",
+      "wikidata": "Q17020829"
+    },
+    "Q894578": {
+      "path": "assets/restaurant-logos/boston-pizza-q894578.webp",
+      "tone": "light",
+      "brand": "Boston Pizza",
+      "wikidata": "Q894578"
+    },
+    "q894578": {
+      "path": "assets/restaurant-logos/boston-pizza-q894578.webp",
+      "tone": "light",
+      "brand": "Boston Pizza",
+      "wikidata": "Q894578"
+    },
+    "Q5454064": {
+      "path": "assets/restaurant-logos/first-watch-q5454064.webp",
+      "tone": "light",
+      "brand": "First Watch",
+      "wikidata": "Q5454064"
+    },
+    "q5454064": {
+      "path": "assets/restaurant-logos/first-watch-q5454064.webp",
+      "tone": "light",
+      "brand": "First Watch",
+      "wikidata": "Q5454064"
+    },
+    "Q7605233": {
+      "path": "assets/restaurant-logos/steak-n-shake-q7605233.webp",
+      "tone": "light",
+      "brand": "Steak 'n Shake",
+      "wikidata": "Q7605233"
+    },
+    "q7605233": {
+      "path": "assets/restaurant-logos/steak-n-shake-q7605233.webp",
+      "tone": "light",
+      "brand": "Steak 'n Shake",
+      "wikidata": "Q7605233"
+    },
+    "Q1936229": {
+      "path": "assets/restaurant-logos/quiznos-q1936229.webp",
+      "tone": "dark",
+      "brand": "Quiznos",
+      "wikidata": "Q1936229"
+    },
+    "q1936229": {
+      "path": "assets/restaurant-logos/quiznos-q1936229.webp",
+      "tone": "dark",
+      "brand": "Quiznos",
+      "wikidata": "Q1936229"
+    },
+    "Q277641": {
+      "path": "assets/restaurant-logos/a-and-w-restaurants-q277641.webp",
+      "tone": "dark",
+      "brand": "A&W Restaurants",
+      "wikidata": "Q277641"
+    },
+    "q277641": {
+      "path": "assets/restaurant-logos/a-and-w-restaurants-q277641.webp",
+      "tone": "dark",
+      "brand": "A&W Restaurants",
+      "wikidata": "Q277641"
+    },
+    "Q2244796": {
+      "path": "assets/restaurant-logos/schlotzskys-q2244796.webp",
+      "tone": "light",
+      "brand": "Schlotzsky's",
+      "wikidata": "Q2244796"
+    },
+    "q2244796": {
+      "path": "assets/restaurant-logos/schlotzskys-q2244796.webp",
+      "tone": "light",
+      "brand": "Schlotzsky's",
+      "wikidata": "Q2244796"
+    },
+    "Q4039560": {
+      "path": "assets/restaurant-logos/golden-corral-q4039560.webp",
+      "tone": "dark",
+      "brand": "Golden Corral",
+      "wikidata": "Q4039560"
+    },
+    "q4039560": {
+      "path": "assets/restaurant-logos/golden-corral-q4039560.webp",
+      "tone": "dark",
+      "brand": "Golden Corral",
+      "wikidata": "Q4039560"
+    },
+    "Q7757289": {
+      "path": "assets/restaurant-logos/pita-pit-q7757289.webp",
+      "tone": "dark",
+      "brand": "Pita Pit",
+      "wikidata": "Q7757289"
+    },
+    "q7757289": {
+      "path": "assets/restaurant-logos/pita-pit-q7757289.webp",
+      "tone": "dark",
+      "brand": "Pita Pit",
+      "wikidata": "Q7757289"
+    },
+    "Q117280308": {
+      "path": "assets/restaurant-logos/scooters-coffee-q117280308.webp",
+      "tone": "dark",
+      "brand": "Scooter's Coffee",
+      "wikidata": "Q117280308"
+    },
+    "q117280308": {
+      "path": "assets/restaurant-logos/scooters-coffee-q117280308.webp",
+      "tone": "dark",
+      "brand": "Scooter's Coffee",
+      "wikidata": "Q117280308"
+    },
+    "Q1244034": {
+      "path": "assets/restaurant-logos/white-castle-q1244034.webp",
+      "tone": "light",
+      "brand": "White Castle",
+      "wikidata": "Q1244034"
+    },
+    "q1244034": {
+      "path": "assets/restaurant-logos/white-castle-q1244034.webp",
+      "tone": "light",
+      "brand": "White Castle",
+      "wikidata": "Q1244034"
+    },
+    "Q5166992": {
+      "path": "assets/restaurant-logos/cook-out-q5166992.webp",
+      "tone": "light",
+      "brand": "Cook Out",
+      "wikidata": "Q5166992"
+    },
+    "q5166992": {
+      "path": "assets/restaurant-logos/cook-out-q5166992.webp",
+      "tone": "light",
+      "brand": "Cook Out",
+      "wikidata": "Q5166992"
+    },
+    "Q1066777": {
+      "path": "assets/restaurant-logos/charleys-cheesesteaks-q1066777.webp",
+      "tone": "light",
+      "brand": "Charleys Cheesesteaks",
+      "wikidata": "Q1066777"
+    },
+    "q1066777": {
+      "path": "assets/restaurant-logos/charleys-cheesesteaks-q1066777.webp",
+      "tone": "light",
+      "brand": "Charleys Cheesesteaks",
+      "wikidata": "Q1066777"
+    },
+    "Q2589409": {
+      "path": "assets/restaurant-logos/sbarro-q2589409.webp",
+      "tone": "light",
+      "brand": "Sbarro",
+      "wikidata": "Q2589409"
+    },
+    "q2589409": {
+      "path": "assets/restaurant-logos/sbarro-q2589409.webp",
+      "tone": "light",
+      "brand": "Sbarro",
+      "wikidata": "Q2589409"
+    },
+    "Q18158741": {
+      "path": "assets/restaurant-logos/habit-burger-and-grill-q18158741.webp",
+      "tone": "light",
+      "brand": "Habit Burger & Grill",
+      "wikidata": "Q18158741"
+    },
+    "q18158741": {
+      "path": "assets/restaurant-logos/habit-burger-and-grill-q18158741.webp",
+      "tone": "light",
+      "brand": "Habit Burger & Grill",
+      "wikidata": "Q18158741"
+    },
+    "Q85751038": {
+      "path": "assets/restaurant-logos/cava-q85751038.webp",
+      "tone": "light",
+      "brand": "CAVA",
+      "wikidata": "Q85751038"
+    },
+    "q85751038": {
+      "path": "assets/restaurant-logos/cava-q85751038.webp",
+      "tone": "light",
+      "brand": "CAVA",
+      "wikidata": "Q85751038"
+    },
+    "Q472195": {
+      "path": "assets/restaurant-logos/krystal-q472195.webp",
+      "tone": "light",
+      "brand": "Krystal",
+      "wikidata": "Q472195"
+    },
+    "q472195": {
+      "path": "assets/restaurant-logos/krystal-q472195.webp",
+      "tone": "light",
+      "brand": "Krystal",
+      "wikidata": "Q472195"
+    },
+    "Q1025921": {
+      "path": "assets/restaurant-logos/hooters-q1025921.webp",
+      "tone": "dark",
+      "brand": "Hooters",
+      "wikidata": "Q1025921"
+    },
+    "q1025921": {
+      "path": "assets/restaurant-logos/hooters-q1025921.webp",
+      "tone": "dark",
+      "brand": "Hooters",
+      "wikidata": "Q1025921"
+    },
+    "Q543750": {
+      "path": "assets/restaurant-logos/lavazza-q543750.webp",
+      "tone": "light",
+      "brand": "Lavazza",
+      "wikidata": "Q543750"
+    },
+    "q543750": {
+      "path": "assets/restaurant-logos/lavazza-q543750.webp",
+      "tone": "light",
+      "brand": "Lavazza",
+      "wikidata": "Q543750"
+    },
+    "Q3114287": {
+      "path": "assets/restaurant-logos/mccaf-q3114287.webp",
+      "tone": "light",
+      "brand": "McCafé",
+      "wikidata": "Q3114287"
+    },
+    "q3114287": {
+      "path": "assets/restaurant-logos/mccaf-q3114287.webp",
+      "tone": "light",
+      "brand": "McCafé",
+      "wikidata": "Q3114287"
+    },
+    "Q4958263": {
+      "path": "assets/restaurant-logos/braums-q4958263.webp",
+      "tone": "light",
+      "brand": "Braum's",
+      "wikidata": "Q4958263"
+    },
+    "q4958263": {
+      "path": "assets/restaurant-logos/braums-q4958263.webp",
+      "tone": "light",
+      "brand": "Braum's",
+      "wikidata": "Q4958263"
+    },
+    "Q1094101": {
+      "path": "assets/restaurant-logos/peets-coffee-q1094101.webp",
+      "tone": "light",
+      "brand": "Peet's Coffee",
+      "wikidata": "Q1094101"
+    },
+    "q1094101": {
+      "path": "assets/restaurant-logos/peets-coffee-q1094101.webp",
+      "tone": "light",
+      "brand": "Peet's Coffee",
+      "wikidata": "Q1094101"
+    },
+    "Q7376400": {
+      "path": "assets/restaurant-logos/ruby-tuesday-q7376400.webp",
+      "tone": "light",
+      "brand": "Ruby Tuesday",
+      "wikidata": "Q7376400"
+    },
+    "q7376400": {
+      "path": "assets/restaurant-logos/ruby-tuesday-q7376400.webp",
+      "tone": "light",
+      "brand": "Ruby Tuesday",
+      "wikidata": "Q7376400"
+    },
+    "Q16997713": {
+      "path": "assets/restaurant-logos/jets-pizza-q16997713.webp",
+      "tone": "light",
+      "brand": "Jet's Pizza",
+      "wikidata": "Q16997713"
+    },
+    "q16997713": {
+      "path": "assets/restaurant-logos/jets-pizza-q16997713.webp",
+      "tone": "light",
+      "brand": "Jet's Pizza",
+      "wikidata": "Q16997713"
+    },
+    "Q324679": {
+      "path": "assets/restaurant-logos/wienerschnitzel-q324679.webp",
+      "tone": "light",
+      "brand": "Wienerschnitzel",
+      "wikidata": "Q324679"
+    },
+    "q324679": {
+      "path": "assets/restaurant-logos/wienerschnitzel-q324679.webp",
+      "tone": "light",
+      "brand": "Wienerschnitzel",
+      "wikidata": "Q324679"
+    },
+    "Q7169056": {
+      "path": "assets/restaurant-logos/perkins-restaurant-and-bakery-q7169056.webp",
+      "tone": "light",
+      "brand": "Perkins Restaurant & Bakery",
+      "wikidata": "Q7169056"
+    },
+    "q7169056": {
+      "path": "assets/restaurant-logos/perkins-restaurant-and-bakery-q7169056.webp",
+      "tone": "light",
+      "brand": "Perkins Restaurant & Bakery",
+      "wikidata": "Q7169056"
+    },
+    "Q942741": {
+      "path": "assets/restaurant-logos/pollo-campero-q942741.webp",
+      "tone": "dark",
+      "brand": "Pollo Campero",
+      "wikidata": "Q942741"
+    },
+    "q942741": {
+      "path": "assets/restaurant-logos/pollo-campero-q942741.webp",
+      "tone": "dark",
+      "brand": "Pollo Campero",
+      "wikidata": "Q942741"
+    },
+    "Q131838275": {
+      "path": "assets/restaurant-logos/7-brew-q131838275.webp",
+      "tone": "light",
+      "brand": "7 Brew",
+      "wikidata": "Q131838275"
+    },
+    "q131838275": {
+      "path": "assets/restaurant-logos/7-brew-q131838275.webp",
+      "tone": "light",
+      "brand": "7 Brew",
+      "wikidata": "Q131838275"
+    },
+    "Q5360181": {
+      "path": "assets/restaurant-logos/p-f-changs-china-bistro-q5360181.webp",
+      "tone": "light",
+      "brand": "P. F. Chang's China Bistro",
+      "wikidata": "Q5360181"
+    },
+    "q5360181": {
+      "path": "assets/restaurant-logos/p-f-changs-china-bistro-q5360181.webp",
+      "tone": "light",
+      "brand": "P. F. Chang's China Bistro",
+      "wikidata": "Q5360181"
+    },
+    "Q4906876": {
+      "path": "assets/restaurant-logos/biggby-coffee-q4906876.webp",
+      "tone": "light",
+      "brand": "Biggby Coffee",
+      "wikidata": "Q4906876"
+    },
+    "q4906876": {
+      "path": "assets/restaurant-logos/biggby-coffee-q4906876.webp",
+      "tone": "light",
+      "brand": "Biggby Coffee",
+      "wikidata": "Q4906876"
+    },
+    "Q108292298": {
+      "path": "assets/restaurant-logos/daves-hot-chicken-q108292298.webp",
+      "tone": "light",
+      "brand": "Dave's Hot Chicken",
+      "wikidata": "Q108292298"
+    },
+    "q108292298": {
+      "path": "assets/restaurant-logos/daves-hot-chicken-q108292298.webp",
+      "tone": "light",
+      "brand": "Dave's Hot Chicken",
+      "wikidata": "Q108292298"
+    },
+    "Q63919323": {
+      "path": "assets/restaurant-logos/rallys-q63919323.webp",
+      "tone": "light",
+      "brand": "Rally's",
+      "wikidata": "Q63919323"
+    },
+    "q63919323": {
+      "path": "assets/restaurant-logos/rallys-q63919323.webp",
+      "tone": "light",
+      "brand": "Rally's",
+      "wikidata": "Q63919323"
+    },
+    "Q4835755": {
+      "path": "assets/restaurant-logos/bjs-restaurant-and-brewery-q4835755.webp",
+      "tone": "dark",
+      "brand": "BJ's Restaurant & Brewery",
+      "wikidata": "Q4835755"
+    },
+    "q4835755": {
+      "path": "assets/restaurant-logos/bjs-restaurant-and-brewery-q4835755.webp",
+      "tone": "dark",
+      "brand": "BJ's Restaurant & Brewery",
+      "wikidata": "Q4835755"
+    },
+    "Q2972189": {
+      "path": "assets/restaurant-logos/cicis-q2972189.webp",
+      "tone": "light",
+      "brand": "Cicis",
+      "wikidata": "Q2972189"
+    },
+    "q2972189": {
+      "path": "assets/restaurant-logos/cicis-q2972189.webp",
+      "tone": "light",
+      "brand": "Cicis",
+      "wikidata": "Q2972189"
+    },
+    "Q1045842": {
+      "path": "assets/restaurant-logos/the-cheesecake-factory-q1045842.webp",
+      "tone": "dark",
+      "brand": "The Cheesecake Factory",
+      "wikidata": "Q1045842"
+    },
+    "q1045842": {
+      "path": "assets/restaurant-logos/the-cheesecake-factory-q1045842.webp",
+      "tone": "dark",
+      "brand": "The Cheesecake Factory",
+      "wikidata": "Q1045842"
+    },
+    "Q5893363": {
+      "path": "assets/restaurant-logos/the-honey-baked-ham-company-q5893363.webp",
+      "tone": "light",
+      "brand": "The Honey Baked Ham Company",
+      "wikidata": "Q5893363"
+    },
+    "q5893363": {
+      "path": "assets/restaurant-logos/the-honey-baked-ham-company-q5893363.webp",
+      "tone": "light",
+      "brand": "The Honey Baked Ham Company",
+      "wikidata": "Q5893363"
+    },
+    "Q5096235": {
+      "path": "assets/restaurant-logos/chicken-express-q5096235.webp",
+      "tone": "dark",
+      "brand": "Chicken Express",
+      "wikidata": "Q5096235"
+    },
+    "q5096235": {
+      "path": "assets/restaurant-logos/chicken-express-q5096235.webp",
+      "tone": "dark",
+      "brand": "Chicken Express",
+      "wikidata": "Q5096235"
+    }
+  },
+  "byBrand": {
+    "mcdonald's": {
+      "path": "assets/restaurant-logos/mcdonalds-q38076.webp",
+      "tone": "light",
+      "brand": "McDonald's",
+      "wikidata": "Q38076"
+    },
+    "mcdonalds": {
+      "path": "assets/restaurant-logos/mcdonalds-q38076.webp",
+      "tone": "light",
+      "brand": "McDonald's",
+      "wikidata": "Q38076"
+    },
+    "subway": {
+      "path": "assets/restaurant-logos/subway-q244457.webp",
+      "tone": "dark",
+      "brand": "Subway",
+      "wikidata": "Q244457"
+    },
+    "starbucks": {
+      "path": "assets/restaurant-logos/starbucks-q37158.webp",
+      "tone": "dark",
+      "brand": "Starbucks",
+      "wikidata": "Q37158"
+    },
+    "kfc": {
+      "path": "assets/restaurant-logos/kfc-q524757.webp",
+      "tone": "light",
+      "brand": "KFC",
+      "wikidata": "Q524757"
+    },
+    "kentucky fried chicken": {
+      "path": "assets/restaurant-logos/kfc-q524757.webp",
+      "tone": "light",
+      "brand": "KFC",
+      "wikidata": "Q524757"
+    },
+    "burger king": {
+      "path": "assets/restaurant-logos/burger-king-q177054.webp",
+      "tone": "dark",
+      "brand": "Burger King",
+      "wikidata": "Q177054"
+    },
+    "domino's pizza": {
+      "path": "assets/restaurant-logos/dominos-pizza-q839466.webp",
+      "tone": "dark",
+      "brand": "Domino's Pizza",
+      "wikidata": "Q839466"
+    },
+    "domino's": {
+      "path": "assets/restaurant-logos/dominos-pizza-q839466.webp",
+      "tone": "dark",
+      "brand": "Domino's Pizza",
+      "wikidata": "Q839466"
+    },
+    "dominos": {
+      "path": "assets/restaurant-logos/dominos-pizza-q839466.webp",
+      "tone": "dark",
+      "brand": "Domino's Pizza",
+      "wikidata": "Q839466"
+    },
+    "dunkin'": {
+      "path": "assets/restaurant-logos/dunkin-q847743.webp",
+      "tone": "dark",
+      "brand": "Dunkin'",
+      "wikidata": "Q847743"
+    },
+    "dunkin": {
+      "path": "assets/restaurant-logos/dunkin-q847743.webp",
+      "tone": "dark",
+      "brand": "Dunkin'",
+      "wikidata": "Q847743"
+    },
+    "dunkin donuts": {
+      "path": "assets/restaurant-logos/dunkin-q847743.webp",
+      "tone": "dark",
+      "brand": "Dunkin'",
+      "wikidata": "Q847743"
+    },
+    "dunkin' donuts": {
+      "path": "assets/restaurant-logos/dunkin-q847743.webp",
+      "tone": "dark",
+      "brand": "Dunkin'",
+      "wikidata": "Q847743"
+    },
+    "pizza hut": {
+      "path": "assets/restaurant-logos/pizza-hut-q191615.webp",
+      "tone": "light",
+      "brand": "Pizza Hut",
+      "wikidata": "Q191615"
+    },
+    "taco bell": {
+      "path": "assets/restaurant-logos/taco-bell-q752941.webp",
+      "tone": "light",
+      "brand": "Taco Bell",
+      "wikidata": "Q752941"
+    },
+    "wendy's": {
+      "path": "assets/restaurant-logos/wendys-q550258.webp",
+      "tone": "light",
+      "brand": "Wendy's",
+      "wikidata": "Q550258"
+    },
+    "wendys": {
+      "path": "assets/restaurant-logos/wendys-q550258.webp",
+      "tone": "light",
+      "brand": "Wendy's",
+      "wikidata": "Q550258"
+    },
+    "tim hortons": {
+      "path": "assets/restaurant-logos/tim-hortons-q175106.webp",
+      "tone": "light",
+      "brand": "Tim Hortons",
+      "wikidata": "Q175106"
+    },
+    "dairy queen": {
+      "path": "assets/restaurant-logos/dairy-queen-q1141226.webp",
+      "tone": "dark",
+      "brand": "Dairy Queen",
+      "wikidata": "Q1141226"
+    },
+    "dairy queen grill & chill": {
+      "path": "assets/restaurant-logos/dairy-queen-q1141226.webp",
+      "tone": "dark",
+      "brand": "Dairy Queen",
+      "wikidata": "Q1141226"
+    },
+    "dq": {
+      "path": "assets/restaurant-logos/dairy-queen-q1141226.webp",
+      "tone": "dark",
+      "brand": "Dairy Queen",
+      "wikidata": "Q1141226"
+    },
+    "dq grill & chill": {
+      "path": "assets/restaurant-logos/dairy-queen-q1141226.webp",
+      "tone": "dark",
+      "brand": "Dairy Queen",
+      "wikidata": "Q1141226"
+    },
+    "popeyes": {
+      "path": "assets/restaurant-logos/popeyes-q1330910.webp",
+      "tone": "dark",
+      "brand": "Popeyes",
+      "wikidata": "Q1330910"
+    },
+    "popeyes chicken": {
+      "path": "assets/restaurant-logos/popeyes-q1330910.webp",
+      "tone": "dark",
+      "brand": "Popeyes",
+      "wikidata": "Q1330910"
+    },
+    "popeyes louisiana kitchen": {
+      "path": "assets/restaurant-logos/popeyes-q1330910.webp",
+      "tone": "dark",
+      "brand": "Popeyes",
+      "wikidata": "Q1330910"
+    },
+    "chipotle": {
+      "path": "assets/restaurant-logos/chipotle-q465751.webp",
+      "tone": "light",
+      "brand": "Chipotle",
+      "wikidata": "Q465751"
+    },
+    "chipotle mexican grill": {
+      "path": "assets/restaurant-logos/chipotle-q465751.webp",
+      "tone": "light",
+      "brand": "Chipotle",
+      "wikidata": "Q465751"
+    },
+    "little caesars": {
+      "path": "assets/restaurant-logos/little-caesars-q1393809.webp",
+      "tone": "dark",
+      "brand": "Little Caesars",
+      "wikidata": "Q1393809"
+    },
+    "papa john's": {
+      "path": "assets/restaurant-logos/papa-johns-q2759586.webp",
+      "tone": "dark",
+      "brand": "Papa John's",
+      "wikidata": "Q2759586"
+    },
+    "papa johns": {
+      "path": "assets/restaurant-logos/papa-johns-q2759586.webp",
+      "tone": "dark",
+      "brand": "Papa John's",
+      "wikidata": "Q2759586"
+    },
+    "arby's": {
+      "path": "assets/restaurant-logos/arbys-q630866.webp",
+      "tone": "light",
+      "brand": "Arby's",
+      "wikidata": "Q630866"
+    },
+    "arbys": {
+      "path": "assets/restaurant-logos/arbys-q630866.webp",
+      "tone": "light",
+      "brand": "Arby's",
+      "wikidata": "Q630866"
+    },
+    "sonic drive-in": {
+      "path": "assets/restaurant-logos/sonic-drive-in-q7561808.webp",
+      "tone": "dark",
+      "brand": "Sonic Drive-In",
+      "wikidata": "Q7561808"
+    },
+    "sonic": {
+      "path": "assets/restaurant-logos/sonic-drive-in-q7561808.webp",
+      "tone": "dark",
+      "brand": "Sonic Drive-In",
+      "wikidata": "Q7561808"
+    },
+    "chick-fil-a": {
+      "path": "assets/restaurant-logos/chick-fil-a-q491516.webp",
+      "tone": "light",
+      "brand": "Chick-fil-A",
+      "wikidata": "Q491516"
+    },
+    "chick fil a": {
+      "path": "assets/restaurant-logos/chick-fil-a-q491516.webp",
+      "tone": "light",
+      "brand": "Chick-fil-A",
+      "wikidata": "Q491516"
+    },
+    "panda express": {
+      "path": "assets/restaurant-logos/panda-express-q1358690.webp",
+      "tone": "dark",
+      "brand": "Panda Express",
+      "wikidata": "Q1358690"
+    },
+    "panda": {
+      "path": "assets/restaurant-logos/panda-express-q1358690.webp",
+      "tone": "dark",
+      "brand": "Panda Express",
+      "wikidata": "Q1358690"
+    },
+    "jimmy john's": {
+      "path": "assets/restaurant-logos/jimmy-johns-q1689380.webp",
+      "tone": "light",
+      "brand": "Jimmy John's",
+      "wikidata": "Q1689380"
+    },
+    "jimmy johns": {
+      "path": "assets/restaurant-logos/jimmy-johns-q1689380.webp",
+      "tone": "light",
+      "brand": "Jimmy John's",
+      "wikidata": "Q1689380"
+    },
+    "panera bread": {
+      "path": "assets/restaurant-logos/panera-bread-q7130852.webp",
+      "tone": "dark",
+      "brand": "Panera Bread",
+      "wikidata": "Q7130852"
+    },
+    "panera": {
+      "path": "assets/restaurant-logos/panera-bread-q7130852.webp",
+      "tone": "dark",
+      "brand": "Panera Bread",
+      "wikidata": "Q7130852"
+    },
+    "jack in the box": {
+      "path": "assets/restaurant-logos/jack-in-the-box-q1538507.webp",
+      "tone": "light",
+      "brand": "Jack in the Box",
+      "wikidata": "Q1538507"
+    },
+    "jersey mike's subs": {
+      "path": "assets/restaurant-logos/jersey-mikes-subs-q6184897.webp",
+      "tone": "dark",
+      "brand": "Jersey Mike's Subs",
+      "wikidata": "Q6184897"
+    },
+    "jersey mike's": {
+      "path": "assets/restaurant-logos/jersey-mikes-subs-q6184897.webp",
+      "tone": "dark",
+      "brand": "Jersey Mike's Subs",
+      "wikidata": "Q6184897"
+    },
+    "jersey mikes": {
+      "path": "assets/restaurant-logos/jersey-mikes-subs-q6184897.webp",
+      "tone": "dark",
+      "brand": "Jersey Mike's Subs",
+      "wikidata": "Q6184897"
+    },
+    "waffle house": {
+      "path": "assets/restaurant-logos/waffle-house-q1701206.webp",
+      "tone": "dark",
+      "brand": "Waffle House",
+      "wikidata": "Q1701206"
+    },
+    "five guys": {
+      "path": "assets/restaurant-logos/five-guys-q1131810.webp",
+      "tone": "light",
+      "brand": "Five Guys",
+      "wikidata": "Q1131810"
+    },
+    "ihop": {
+      "path": "assets/restaurant-logos/ihop-q1185675.webp",
+      "tone": "dark",
+      "brand": "IHOP",
+      "wikidata": "Q1185675"
+    },
+    "applebee's": {
+      "path": "assets/restaurant-logos/applebees-q621532.webp",
+      "tone": "light",
+      "brand": "Applebee's",
+      "wikidata": "Q621532"
+    },
+    "applebee's neighborhood grill & bar": {
+      "path": "assets/restaurant-logos/applebees-q621532.webp",
+      "tone": "light",
+      "brand": "Applebee's",
+      "wikidata": "Q621532"
+    },
+    "applebees": {
+      "path": "assets/restaurant-logos/applebees-q621532.webp",
+      "tone": "light",
+      "brand": "Applebee's",
+      "wikidata": "Q621532"
+    },
+    "hardee's": {
+      "path": "assets/restaurant-logos/hardees-q1585088.webp",
+      "tone": "dark",
+      "brand": "Hardee's",
+      "wikidata": "Q1585088"
+    },
+    "wingstop": {
+      "path": "assets/restaurant-logos/wingstop-q8025339.webp",
+      "tone": "dark",
+      "brand": "Wingstop",
+      "wikidata": "Q8025339"
+    },
+    "denny's": {
+      "path": "assets/restaurant-logos/dennys-q1189695.webp",
+      "tone": "light",
+      "brand": "Denny's",
+      "wikidata": "Q1189695"
+    },
+    "carl's jr.": {
+      "path": "assets/restaurant-logos/carls-jr-q1043486.webp",
+      "tone": "light",
+      "brand": "Carl's Jr.",
+      "wikidata": "Q1043486"
+    },
+    "chili's": {
+      "path": "assets/restaurant-logos/chilis-q1072948.webp",
+      "tone": "dark",
+      "brand": "Chili's",
+      "wikidata": "Q1072948"
+    },
+    "chilis": {
+      "path": "assets/restaurant-logos/chilis-q1072948.webp",
+      "tone": "dark",
+      "brand": "Chili's",
+      "wikidata": "Q1072948"
+    },
+    "jollibee": {
+      "path": "assets/restaurant-logos/jollibee-q37614.webp",
+      "tone": "light",
+      "brand": "Jollibee",
+      "wikidata": "Q37614"
+    },
+    "buffalo wild wings": {
+      "path": "assets/restaurant-logos/buffalo-wild-wings-q509255.webp",
+      "tone": "light",
+      "brand": "Buffalo Wild Wings",
+      "wikidata": "Q509255"
+    },
+    "buffalo wild wings grill & bar": {
+      "path": "assets/restaurant-logos/buffalo-wild-wings-q509255.webp",
+      "tone": "light",
+      "brand": "Buffalo Wild Wings",
+      "wikidata": "Q509255"
+    },
+    "bww": {
+      "path": "assets/restaurant-logos/buffalo-wild-wings-q509255.webp",
+      "tone": "light",
+      "brand": "Buffalo Wild Wings",
+      "wikidata": "Q509255"
+    },
+    "yoshinoya": {
+      "path": "assets/restaurant-logos/yoshinoya-q776272.webp",
+      "tone": "dark",
+      "brand": "Yoshinoya",
+      "wikidata": "Q776272"
+    },
+    "whataburger": {
+      "path": "assets/restaurant-logos/whataburger-q376627.webp",
+      "tone": "dark",
+      "brand": "Whataburger",
+      "wikidata": "Q376627"
+    },
+    "culver's": {
+      "path": "assets/restaurant-logos/culvers-q1143589.webp",
+      "tone": "light",
+      "brand": "Culver's",
+      "wikidata": "Q1143589"
+    },
+    "culvers": {
+      "path": "assets/restaurant-logos/culvers-q1143589.webp",
+      "tone": "light",
+      "brand": "Culver's",
+      "wikidata": "Q1143589"
+    },
+    "firehouse subs": {
+      "path": "assets/restaurant-logos/firehouse-subs-q5451873.webp",
+      "tone": "light",
+      "brand": "Firehouse Subs",
+      "wikidata": "Q5451873"
+    },
+    "church's texas chicken": {
+      "path": "assets/restaurant-logos/churchs-texas-chicken-q1089932.webp",
+      "tone": "light",
+      "brand": "Church's Texas Chicken",
+      "wikidata": "Q1089932"
+    },
+    "church's chicken": {
+      "path": "assets/restaurant-logos/churchs-texas-chicken-q1089932.webp",
+      "tone": "light",
+      "brand": "Church's Texas Chicken",
+      "wikidata": "Q1089932"
+    },
+    "churchs chicken": {
+      "path": "assets/restaurant-logos/churchs-texas-chicken-q1089932.webp",
+      "tone": "light",
+      "brand": "Church's Texas Chicken",
+      "wikidata": "Q1089932"
+    },
+    "texas chicken": {
+      "path": "assets/restaurant-logos/churchs-texas-chicken-q1089932.webp",
+      "tone": "light",
+      "brand": "Church's Texas Chicken",
+      "wikidata": "Q1089932"
+    },
+    "nando's": {
+      "path": "assets/restaurant-logos/nandos-q3472954.webp",
+      "tone": "light",
+      "brand": "Nando's",
+      "wikidata": "Q3472954"
+    },
+    "olive garden": {
+      "path": "assets/restaurant-logos/olive-garden-q3045312.webp",
+      "tone": "light",
+      "brand": "Olive Garden",
+      "wikidata": "Q3045312"
+    },
+    "olive garden italian kitchen": {
+      "path": "assets/restaurant-logos/olive-garden-q3045312.webp",
+      "tone": "light",
+      "brand": "Olive Garden",
+      "wikidata": "Q3045312"
+    },
+    "olive garden italian restaurant": {
+      "path": "assets/restaurant-logos/olive-garden-q3045312.webp",
+      "tone": "light",
+      "brand": "Olive Garden",
+      "wikidata": "Q3045312"
+    },
+    "zaxby's": {
+      "path": "assets/restaurant-logos/zaxbys-q8067525.webp",
+      "tone": "dark",
+      "brand": "Zaxby's",
+      "wikidata": "Q8067525"
+    },
+    "zaxbys": {
+      "path": "assets/restaurant-logos/zaxbys-q8067525.webp",
+      "tone": "dark",
+      "brand": "Zaxby's",
+      "wikidata": "Q8067525"
+    },
+    "dutch bros. coffee": {
+      "path": "assets/restaurant-logos/dutch-bros-coffee-q5317253.webp",
+      "tone": "dark",
+      "brand": "Dutch Bros. Coffee",
+      "wikidata": "Q5317253"
+    },
+    "dutch bros": {
+      "path": "assets/restaurant-logos/dutch-bros-coffee-q5317253.webp",
+      "tone": "dark",
+      "brand": "Dutch Bros. Coffee",
+      "wikidata": "Q5317253"
+    },
+    "dutch bros coffee": {
+      "path": "assets/restaurant-logos/dutch-bros-coffee-q5317253.webp",
+      "tone": "dark",
+      "brand": "Dutch Bros. Coffee",
+      "wikidata": "Q5317253"
+    },
+    "papa murphy's": {
+      "path": "assets/restaurant-logos/papa-murphys-q7132349.webp",
+      "tone": "dark",
+      "brand": "Papa Murphy's",
+      "wikidata": "Q7132349"
+    },
+    "outback steakhouse": {
+      "path": "assets/restaurant-logos/outback-steakhouse-q1064893.webp",
+      "tone": "light",
+      "brand": "Outback Steakhouse",
+      "wikidata": "Q1064893"
+    },
+    "outback": {
+      "path": "assets/restaurant-logos/outback-steakhouse-q1064893.webp",
+      "tone": "light",
+      "brand": "Outback Steakhouse",
+      "wikidata": "Q1064893"
+    },
+    "krispy kreme": {
+      "path": "assets/restaurant-logos/krispy-kreme-q1192805.webp",
+      "tone": "light",
+      "brand": "Krispy Kreme",
+      "wikidata": "Q1192805"
+    },
+    "raising cane's chicken fingers": {
+      "path": "assets/restaurant-logos/raising-canes-chicken-fingers-q7285144.webp",
+      "tone": "light",
+      "brand": "Raising Cane's Chicken Fingers",
+      "wikidata": "Q7285144"
+    },
+    "raising cane's": {
+      "path": "assets/restaurant-logos/raising-canes-chicken-fingers-q7285144.webp",
+      "tone": "light",
+      "brand": "Raising Cane's Chicken Fingers",
+      "wikidata": "Q7285144"
+    },
+    "tropical smoothie cafe": {
+      "path": "assets/restaurant-logos/tropical-smoothie-cafe-q7845817.webp",
+      "tone": "dark",
+      "brand": "Tropical Smoothie Cafe",
+      "wikidata": "Q7845817"
+    },
+    "bojangles": {
+      "path": "assets/restaurant-logos/bojangles-q891163.webp",
+      "tone": "light",
+      "brand": "Bojangles",
+      "wikidata": "Q891163"
+    },
+    "bojangles'": {
+      "path": "assets/restaurant-logos/bojangles-q891163.webp",
+      "tone": "light",
+      "brand": "Bojangles",
+      "wikidata": "Q891163"
+    },
+    "bojangles' famous chicken 'n biscuits": {
+      "path": "assets/restaurant-logos/bojangles-q891163.webp",
+      "tone": "light",
+      "brand": "Bojangles",
+      "wikidata": "Q891163"
+    },
+    "cracker barrel": {
+      "path": "assets/restaurant-logos/cracker-barrel-q4492609.webp",
+      "tone": "light",
+      "brand": "Cracker Barrel",
+      "wikidata": "Q4492609"
+    },
+    "qdoba mexican eats": {
+      "path": "assets/restaurant-logos/qdoba-mexican-eats-q1363885.webp",
+      "tone": "dark",
+      "brand": "Qdoba Mexican Eats",
+      "wikidata": "Q1363885"
+    },
+    "qdoba": {
+      "path": "assets/restaurant-logos/qdoba-mexican-eats-q1363885.webp",
+      "tone": "dark",
+      "brand": "Qdoba Mexican Eats",
+      "wikidata": "Q1363885"
+    },
+    "qdoba mexican grill": {
+      "path": "assets/restaurant-logos/qdoba-mexican-eats-q1363885.webp",
+      "tone": "dark",
+      "brand": "Qdoba Mexican Eats",
+      "wikidata": "Q1363885"
+    },
+    "auntie anne's": {
+      "path": "assets/restaurant-logos/auntie-annes-q4822010.webp",
+      "tone": "dark",
+      "brand": "Auntie Anne's",
+      "wikidata": "Q4822010"
+    },
+    "texas roadhouse": {
+      "path": "assets/restaurant-logos/texas-roadhouse-q7707945.webp",
+      "tone": "light",
+      "brand": "Texas Roadhouse",
+      "wikidata": "Q7707945"
+    },
+    "jamba": {
+      "path": "assets/restaurant-logos/jamba-q3088784.webp",
+      "tone": "dark",
+      "brand": "Jamba",
+      "wikidata": "Q3088784"
+    },
+    "jamba juice": {
+      "path": "assets/restaurant-logos/jamba-q3088784.webp",
+      "tone": "dark",
+      "brand": "Jamba",
+      "wikidata": "Q3088784"
+    },
+    "smoothie king": {
+      "path": "assets/restaurant-logos/smoothie-king-q5491421.webp",
+      "tone": "light",
+      "brand": "Smoothie King",
+      "wikidata": "Q5491421"
+    },
+    "red lobster": {
+      "path": "assets/restaurant-logos/red-lobster-q846301.webp",
+      "tone": "light",
+      "brand": "Red Lobster",
+      "wikidata": "Q846301"
+    },
+    "pret a manger": {
+      "path": "assets/restaurant-logos/pret-a-manger-q2109109.webp",
+      "tone": "light",
+      "brand": "Pret a Manger",
+      "wikidata": "Q2109109"
+    },
+    "marco's pizza": {
+      "path": "assets/restaurant-logos/marcos-pizza-q6757382.webp",
+      "tone": "light",
+      "brand": "Marco's Pizza",
+      "wikidata": "Q6757382"
+    },
+    "marco's": {
+      "path": "assets/restaurant-logos/marcos-pizza-q6757382.webp",
+      "tone": "light",
+      "brand": "Marco's Pizza",
+      "wikidata": "Q6757382"
+    },
+    "marcos pizza": {
+      "path": "assets/restaurant-logos/marcos-pizza-q6757382.webp",
+      "tone": "light",
+      "brand": "Marco's Pizza",
+      "wikidata": "Q6757382"
+    },
+    "longhorn steakhouse": {
+      "path": "assets/restaurant-logos/longhorn-steakhouse-q3259007.webp",
+      "tone": "light",
+      "brand": "LongHorn Steakhouse",
+      "wikidata": "Q3259007"
+    },
+    "longhorn": {
+      "path": "assets/restaurant-logos/longhorn-steakhouse-q3259007.webp",
+      "tone": "light",
+      "brand": "LongHorn Steakhouse",
+      "wikidata": "Q3259007"
+    },
+    "marugame seimen": {
+      "path": "assets/restaurant-logos/marugame-seimen-q10877253.webp",
+      "tone": "light",
+      "brand": "Marugame Seimen",
+      "wikidata": "Q10877253"
+    },
+    "del taco": {
+      "path": "assets/restaurant-logos/del-taco-q1183818.webp",
+      "tone": "dark",
+      "brand": "Del Taco",
+      "wikidata": "Q1183818"
+    },
+    "the coffee bean & tea leaf": {
+      "path": "assets/restaurant-logos/the-coffee-bean-and-tea-leaf-q1141384.webp",
+      "tone": "light",
+      "brand": "The Coffee Bean & Tea Leaf",
+      "wikidata": "Q1141384"
+    },
+    "cinnabon": {
+      "path": "assets/restaurant-logos/cinnabon-q1092539.webp",
+      "tone": "light",
+      "brand": "Cinnabon",
+      "wikidata": "Q1092539"
+    },
+    "kura sushi": {
+      "path": "assets/restaurant-logos/kura-sushi-q6445491.webp",
+      "tone": "light",
+      "brand": "Kura Sushi",
+      "wikidata": "Q6445491"
+    },
+    "einstein bros. bagels": {
+      "path": "assets/restaurant-logos/einstein-bros-bagels-q5349788.webp",
+      "tone": "dark",
+      "brand": "Einstein Bros. Bagels",
+      "wikidata": "Q5349788"
+    },
+    "einstein bros": {
+      "path": "assets/restaurant-logos/einstein-bros-bagels-q5349788.webp",
+      "tone": "dark",
+      "brand": "Einstein Bros. Bagels",
+      "wikidata": "Q5349788"
+    },
+    "einstein brothers bagels": {
+      "path": "assets/restaurant-logos/einstein-bros-bagels-q5349788.webp",
+      "tone": "dark",
+      "brand": "Einstein Bros. Bagels",
+      "wikidata": "Q5349788"
+    },
+    "shake shack": {
+      "path": "assets/restaurant-logos/shake-shack-q1058722.webp",
+      "tone": "light",
+      "brand": "Shake Shack",
+      "wikidata": "Q1058722"
+    },
+    "red robin": {
+      "path": "assets/restaurant-logos/red-robin-q7304886.webp",
+      "tone": "light",
+      "brand": "Red Robin",
+      "wikidata": "Q7304886"
+    },
+    "long john silver's": {
+      "path": "assets/restaurant-logos/long-john-silvers-q1535221.webp",
+      "tone": "light",
+      "brand": "Long John Silver's",
+      "wikidata": "Q1535221"
+    },
+    "long john silvers": {
+      "path": "assets/restaurant-logos/long-john-silvers-q1535221.webp",
+      "tone": "light",
+      "brand": "Long John Silver's",
+      "wikidata": "Q1535221"
+    },
+    "moe's southwest grill": {
+      "path": "assets/restaurant-logos/moes-southwest-grill-q6889938.webp",
+      "tone": "dark",
+      "brand": "Moe's Southwest Grill",
+      "wikidata": "Q6889938"
+    },
+    "in-n-out burger": {
+      "path": "assets/restaurant-logos/in-n-out-burger-q1205312.webp",
+      "tone": "dark",
+      "brand": "In-N-Out Burger",
+      "wikidata": "Q1205312"
+    },
+    "in n out": {
+      "path": "assets/restaurant-logos/in-n-out-burger-q1205312.webp",
+      "tone": "dark",
+      "brand": "In-N-Out Burger",
+      "wikidata": "Q1205312"
+    },
+    "in-n-out": {
+      "path": "assets/restaurant-logos/in-n-out-burger-q1205312.webp",
+      "tone": "dark",
+      "brand": "In-N-Out Burger",
+      "wikidata": "Q1205312"
+    },
+    "freddy's frozen custard & steakburgers": {
+      "path": "assets/restaurant-logos/freddys-frozen-custard-and-steakburgers-q5496837.webp",
+      "tone": "light",
+      "brand": "Freddy's Frozen Custard & Steakburgers",
+      "wikidata": "Q5496837"
+    },
+    "el pollo loco": {
+      "path": "assets/restaurant-logos/el-pollo-loco-q2353849.webp",
+      "tone": "dark",
+      "brand": "El Pollo Loco",
+      "wikidata": "Q2353849"
+    },
+    "captain d's": {
+      "path": "assets/restaurant-logos/captain-ds-q5036616.webp",
+      "tone": "dark",
+      "brand": "Captain D's",
+      "wikidata": "Q5036616"
+    },
+    "captain ds": {
+      "path": "assets/restaurant-logos/captain-ds-q5036616.webp",
+      "tone": "dark",
+      "brand": "Captain D's",
+      "wikidata": "Q5036616"
+    },
+    "mod pizza": {
+      "path": "assets/restaurant-logos/mod-pizza-q19903469.webp",
+      "tone": "dark",
+      "brand": "MOD Pizza",
+      "wikidata": "Q19903469"
+    },
+    "mod super fast pizza": {
+      "path": "assets/restaurant-logos/mod-pizza-q19903469.webp",
+      "tone": "dark",
+      "brand": "MOD Pizza",
+      "wikidata": "Q19903469"
+    },
+    "chuck e. cheese": {
+      "path": "assets/restaurant-logos/chuck-e-cheese-q2438391.webp",
+      "tone": "light",
+      "brand": "Chuck E. Cheese",
+      "wikidata": "Q2438391"
+    },
+    "tgi fridays": {
+      "path": "assets/restaurant-logos/tgi-fridays-q1524184.webp",
+      "tone": "dark",
+      "brand": "TGI Fridays",
+      "wikidata": "Q1524184"
+    },
+    "bob evans": {
+      "path": "assets/restaurant-logos/bob-evans-q4932386.webp",
+      "tone": "dark",
+      "brand": "Bob Evans",
+      "wikidata": "Q4932386"
+    },
+    "bob evans restaurant": {
+      "path": "assets/restaurant-logos/bob-evans-q4932386.webp",
+      "tone": "dark",
+      "brand": "Bob Evans",
+      "wikidata": "Q4932386"
+    },
+    "caribou coffee": {
+      "path": "assets/restaurant-logos/caribou-coffee-q5039494.webp",
+      "tone": "dark",
+      "brand": "Caribou Coffee",
+      "wikidata": "Q5039494"
+    },
+    "caribou": {
+      "path": "assets/restaurant-logos/caribou-coffee-q5039494.webp",
+      "tone": "dark",
+      "brand": "Caribou Coffee",
+      "wikidata": "Q5039494"
+    },
+    "noodles & company": {
+      "path": "assets/restaurant-logos/noodles-and-company-q7049673.webp",
+      "tone": "dark",
+      "brand": "Noodles & Company",
+      "wikidata": "Q7049673"
+    },
+    "noodles and company": {
+      "path": "assets/restaurant-logos/noodles-and-company-q7049673.webp",
+      "tone": "dark",
+      "brand": "Noodles & Company",
+      "wikidata": "Q7049673"
+    },
+    "checkers": {
+      "path": "assets/restaurant-logos/checkers-q63919315.webp",
+      "tone": "light",
+      "brand": "Checkers",
+      "wikidata": "Q63919315"
+    },
+    "potbelly sandwich shop": {
+      "path": "assets/restaurant-logos/potbelly-sandwich-shop-q7234777.webp",
+      "tone": "dark",
+      "brand": "Potbelly Sandwich Shop",
+      "wikidata": "Q7234777"
+    },
+    "potbelly": {
+      "path": "assets/restaurant-logos/potbelly-sandwich-shop-q7234777.webp",
+      "tone": "dark",
+      "brand": "Potbelly Sandwich Shop",
+      "wikidata": "Q7234777"
+    },
+    "mcalister's deli": {
+      "path": "assets/restaurant-logos/mcalisters-deli-q17020829.webp",
+      "tone": "dark",
+      "brand": "McAlister's Deli",
+      "wikidata": "Q17020829"
+    },
+    "mcalister's": {
+      "path": "assets/restaurant-logos/mcalisters-deli-q17020829.webp",
+      "tone": "dark",
+      "brand": "McAlister's Deli",
+      "wikidata": "Q17020829"
+    },
+    "boston pizza": {
+      "path": "assets/restaurant-logos/boston-pizza-q894578.webp",
+      "tone": "light",
+      "brand": "Boston Pizza",
+      "wikidata": "Q894578"
+    },
+    "first watch": {
+      "path": "assets/restaurant-logos/first-watch-q5454064.webp",
+      "tone": "light",
+      "brand": "First Watch",
+      "wikidata": "Q5454064"
+    },
+    "steak 'n shake": {
+      "path": "assets/restaurant-logos/steak-n-shake-q7605233.webp",
+      "tone": "light",
+      "brand": "Steak 'n Shake",
+      "wikidata": "Q7605233"
+    },
+    "steak and shake": {
+      "path": "assets/restaurant-logos/steak-n-shake-q7605233.webp",
+      "tone": "light",
+      "brand": "Steak 'n Shake",
+      "wikidata": "Q7605233"
+    },
+    "steak n shake": {
+      "path": "assets/restaurant-logos/steak-n-shake-q7605233.webp",
+      "tone": "light",
+      "brand": "Steak 'n Shake",
+      "wikidata": "Q7605233"
+    },
+    "quiznos": {
+      "path": "assets/restaurant-logos/quiznos-q1936229.webp",
+      "tone": "dark",
+      "brand": "Quiznos",
+      "wikidata": "Q1936229"
+    },
+    "a&w restaurants": {
+      "path": "assets/restaurant-logos/a-and-w-restaurants-q277641.webp",
+      "tone": "dark",
+      "brand": "A&W Restaurants",
+      "wikidata": "Q277641"
+    },
+    "a and w": {
+      "path": "assets/restaurant-logos/a-and-w-restaurants-q277641.webp",
+      "tone": "dark",
+      "brand": "A&W Restaurants",
+      "wikidata": "Q277641"
+    },
+    "a&w": {
+      "path": "assets/restaurant-logos/a-and-w-restaurants-q277641.webp",
+      "tone": "dark",
+      "brand": "A&W Restaurants",
+      "wikidata": "Q277641"
+    },
+    "schlotzsky's": {
+      "path": "assets/restaurant-logos/schlotzskys-q2244796.webp",
+      "tone": "light",
+      "brand": "Schlotzsky's",
+      "wikidata": "Q2244796"
+    },
+    "golden corral": {
+      "path": "assets/restaurant-logos/golden-corral-q4039560.webp",
+      "tone": "dark",
+      "brand": "Golden Corral",
+      "wikidata": "Q4039560"
+    },
+    "pita pit": {
+      "path": "assets/restaurant-logos/pita-pit-q7757289.webp",
+      "tone": "dark",
+      "brand": "Pita Pit",
+      "wikidata": "Q7757289"
+    },
+    "scooter's coffee": {
+      "path": "assets/restaurant-logos/scooters-coffee-q117280308.webp",
+      "tone": "dark",
+      "brand": "Scooter's Coffee",
+      "wikidata": "Q117280308"
+    },
+    "scooter's": {
+      "path": "assets/restaurant-logos/scooters-coffee-q117280308.webp",
+      "tone": "dark",
+      "brand": "Scooter's Coffee",
+      "wikidata": "Q117280308"
+    },
+    "scooters coffee": {
+      "path": "assets/restaurant-logos/scooters-coffee-q117280308.webp",
+      "tone": "dark",
+      "brand": "Scooter's Coffee",
+      "wikidata": "Q117280308"
+    },
+    "white castle": {
+      "path": "assets/restaurant-logos/white-castle-q1244034.webp",
+      "tone": "light",
+      "brand": "White Castle",
+      "wikidata": "Q1244034"
+    },
+    "cook out": {
+      "path": "assets/restaurant-logos/cook-out-q5166992.webp",
+      "tone": "light",
+      "brand": "Cook Out",
+      "wikidata": "Q5166992"
+    },
+    "cook out restaurant": {
+      "path": "assets/restaurant-logos/cook-out-q5166992.webp",
+      "tone": "light",
+      "brand": "Cook Out",
+      "wikidata": "Q5166992"
+    },
+    "charleys cheesesteaks": {
+      "path": "assets/restaurant-logos/charleys-cheesesteaks-q1066777.webp",
+      "tone": "light",
+      "brand": "Charleys Cheesesteaks",
+      "wikidata": "Q1066777"
+    },
+    "charley's philly steaks": {
+      "path": "assets/restaurant-logos/charleys-cheesesteaks-q1066777.webp",
+      "tone": "light",
+      "brand": "Charleys Cheesesteaks",
+      "wikidata": "Q1066777"
+    },
+    "charleys": {
+      "path": "assets/restaurant-logos/charleys-cheesesteaks-q1066777.webp",
+      "tone": "light",
+      "brand": "Charleys Cheesesteaks",
+      "wikidata": "Q1066777"
+    },
+    "sbarro": {
+      "path": "assets/restaurant-logos/sbarro-q2589409.webp",
+      "tone": "light",
+      "brand": "Sbarro",
+      "wikidata": "Q2589409"
+    },
+    "habit burger & grill": {
+      "path": "assets/restaurant-logos/habit-burger-and-grill-q18158741.webp",
+      "tone": "light",
+      "brand": "Habit Burger & Grill",
+      "wikidata": "Q18158741"
+    },
+    "the habit": {
+      "path": "assets/restaurant-logos/habit-burger-and-grill-q18158741.webp",
+      "tone": "light",
+      "brand": "Habit Burger & Grill",
+      "wikidata": "Q18158741"
+    },
+    "cava": {
+      "path": "assets/restaurant-logos/cava-q85751038.webp",
+      "tone": "light",
+      "brand": "CAVA",
+      "wikidata": "Q85751038"
+    },
+    "cava grill": {
+      "path": "assets/restaurant-logos/cava-q85751038.webp",
+      "tone": "light",
+      "brand": "CAVA",
+      "wikidata": "Q85751038"
+    },
+    "krystal": {
+      "path": "assets/restaurant-logos/krystal-q472195.webp",
+      "tone": "light",
+      "brand": "Krystal",
+      "wikidata": "Q472195"
+    },
+    "hooters": {
+      "path": "assets/restaurant-logos/hooters-q1025921.webp",
+      "tone": "dark",
+      "brand": "Hooters",
+      "wikidata": "Q1025921"
+    },
+    "lavazza": {
+      "path": "assets/restaurant-logos/lavazza-q543750.webp",
+      "tone": "light",
+      "brand": "Lavazza",
+      "wikidata": "Q543750"
+    },
+    "mccafé": {
+      "path": "assets/restaurant-logos/mccaf-q3114287.webp",
+      "tone": "light",
+      "brand": "McCafé",
+      "wikidata": "Q3114287"
+    },
+    "braum's": {
+      "path": "assets/restaurant-logos/braums-q4958263.webp",
+      "tone": "light",
+      "brand": "Braum's",
+      "wikidata": "Q4958263"
+    },
+    "braum's ice cream & dairy store": {
+      "path": "assets/restaurant-logos/braums-q4958263.webp",
+      "tone": "light",
+      "brand": "Braum's",
+      "wikidata": "Q4958263"
+    },
+    "braums": {
+      "path": "assets/restaurant-logos/braums-q4958263.webp",
+      "tone": "light",
+      "brand": "Braum's",
+      "wikidata": "Q4958263"
+    },
+    "peet's coffee": {
+      "path": "assets/restaurant-logos/peets-coffee-q1094101.webp",
+      "tone": "light",
+      "brand": "Peet's Coffee",
+      "wikidata": "Q1094101"
+    },
+    "ruby tuesday": {
+      "path": "assets/restaurant-logos/ruby-tuesday-q7376400.webp",
+      "tone": "light",
+      "brand": "Ruby Tuesday",
+      "wikidata": "Q7376400"
+    },
+    "jet's pizza": {
+      "path": "assets/restaurant-logos/jets-pizza-q16997713.webp",
+      "tone": "light",
+      "brand": "Jet's Pizza",
+      "wikidata": "Q16997713"
+    },
+    "jet's": {
+      "path": "assets/restaurant-logos/jets-pizza-q16997713.webp",
+      "tone": "light",
+      "brand": "Jet's Pizza",
+      "wikidata": "Q16997713"
+    },
+    "jets pizza": {
+      "path": "assets/restaurant-logos/jets-pizza-q16997713.webp",
+      "tone": "light",
+      "brand": "Jet's Pizza",
+      "wikidata": "Q16997713"
+    },
+    "wienerschnitzel": {
+      "path": "assets/restaurant-logos/wienerschnitzel-q324679.webp",
+      "tone": "light",
+      "brand": "Wienerschnitzel",
+      "wikidata": "Q324679"
+    },
+    "perkins restaurant & bakery": {
+      "path": "assets/restaurant-logos/perkins-restaurant-and-bakery-q7169056.webp",
+      "tone": "light",
+      "brand": "Perkins Restaurant & Bakery",
+      "wikidata": "Q7169056"
+    },
+    "perkins": {
+      "path": "assets/restaurant-logos/perkins-restaurant-and-bakery-q7169056.webp",
+      "tone": "light",
+      "brand": "Perkins Restaurant & Bakery",
+      "wikidata": "Q7169056"
+    },
+    "pollo campero": {
+      "path": "assets/restaurant-logos/pollo-campero-q942741.webp",
+      "tone": "dark",
+      "brand": "Pollo Campero",
+      "wikidata": "Q942741"
+    },
+    "7 brew": {
+      "path": "assets/restaurant-logos/7-brew-q131838275.webp",
+      "tone": "light",
+      "brand": "7 Brew",
+      "wikidata": "Q131838275"
+    },
+    "7 brew coffee": {
+      "path": "assets/restaurant-logos/7-brew-q131838275.webp",
+      "tone": "light",
+      "brand": "7 Brew",
+      "wikidata": "Q131838275"
+    },
+    "seven brew": {
+      "path": "assets/restaurant-logos/7-brew-q131838275.webp",
+      "tone": "light",
+      "brand": "7 Brew",
+      "wikidata": "Q131838275"
+    },
+    "p. f. chang's china bistro": {
+      "path": "assets/restaurant-logos/p-f-changs-china-bistro-q5360181.webp",
+      "tone": "light",
+      "brand": "P. F. Chang's China Bistro",
+      "wikidata": "Q5360181"
+    },
+    "p.f. chang's": {
+      "path": "assets/restaurant-logos/p-f-changs-china-bistro-q5360181.webp",
+      "tone": "light",
+      "brand": "P. F. Chang's China Bistro",
+      "wikidata": "Q5360181"
+    },
+    "pf chang's": {
+      "path": "assets/restaurant-logos/p-f-changs-china-bistro-q5360181.webp",
+      "tone": "light",
+      "brand": "P. F. Chang's China Bistro",
+      "wikidata": "Q5360181"
+    },
+    "biggby coffee": {
+      "path": "assets/restaurant-logos/biggby-coffee-q4906876.webp",
+      "tone": "light",
+      "brand": "Biggby Coffee",
+      "wikidata": "Q4906876"
+    },
+    "dave's hot chicken": {
+      "path": "assets/restaurant-logos/daves-hot-chicken-q108292298.webp",
+      "tone": "light",
+      "brand": "Dave's Hot Chicken",
+      "wikidata": "Q108292298"
+    },
+    "daves hot chicken": {
+      "path": "assets/restaurant-logos/daves-hot-chicken-q108292298.webp",
+      "tone": "light",
+      "brand": "Dave's Hot Chicken",
+      "wikidata": "Q108292298"
+    },
+    "rally's": {
+      "path": "assets/restaurant-logos/rallys-q63919323.webp",
+      "tone": "light",
+      "brand": "Rally's",
+      "wikidata": "Q63919323"
+    },
+    "bj's restaurant & brewery": {
+      "path": "assets/restaurant-logos/bjs-restaurant-and-brewery-q4835755.webp",
+      "tone": "dark",
+      "brand": "BJ's Restaurant & Brewery",
+      "wikidata": "Q4835755"
+    },
+    "bj's": {
+      "path": "assets/restaurant-logos/bjs-restaurant-and-brewery-q4835755.webp",
+      "tone": "dark",
+      "brand": "BJ's Restaurant & Brewery",
+      "wikidata": "Q4835755"
+    },
+    "bjs": {
+      "path": "assets/restaurant-logos/bjs-restaurant-and-brewery-q4835755.webp",
+      "tone": "dark",
+      "brand": "BJ's Restaurant & Brewery",
+      "wikidata": "Q4835755"
+    },
+    "cicis": {
+      "path": "assets/restaurant-logos/cicis-q2972189.webp",
+      "tone": "light",
+      "brand": "Cicis",
+      "wikidata": "Q2972189"
+    },
+    "cici's": {
+      "path": "assets/restaurant-logos/cicis-q2972189.webp",
+      "tone": "light",
+      "brand": "Cicis",
+      "wikidata": "Q2972189"
+    },
+    "cici's pizza": {
+      "path": "assets/restaurant-logos/cicis-q2972189.webp",
+      "tone": "light",
+      "brand": "Cicis",
+      "wikidata": "Q2972189"
+    },
+    "cicis pizza": {
+      "path": "assets/restaurant-logos/cicis-q2972189.webp",
+      "tone": "light",
+      "brand": "Cicis",
+      "wikidata": "Q2972189"
+    },
+    "the cheesecake factory": {
+      "path": "assets/restaurant-logos/the-cheesecake-factory-q1045842.webp",
+      "tone": "dark",
+      "brand": "The Cheesecake Factory",
+      "wikidata": "Q1045842"
+    },
+    "cheesecake factory": {
+      "path": "assets/restaurant-logos/the-cheesecake-factory-q1045842.webp",
+      "tone": "dark",
+      "brand": "The Cheesecake Factory",
+      "wikidata": "Q1045842"
+    },
+    "the honey baked ham company": {
+      "path": "assets/restaurant-logos/the-honey-baked-ham-company-q5893363.webp",
+      "tone": "light",
+      "brand": "The Honey Baked Ham Company",
+      "wikidata": "Q5893363"
+    },
+    "chicken express": {
+      "path": "assets/restaurant-logos/chicken-express-q5096235.webp",
+      "tone": "dark",
+      "brand": "Chicken Express",
+      "wikidata": "Q5096235"
+    }
+  },
+  "byName": {
+    "mcdonalds": {
+      "path": "assets/restaurant-logos/mcdonalds-q38076.webp",
+      "tone": "light",
+      "brand": "McDonald's",
+      "wikidata": "Q38076"
+    },
+    "subway": {
+      "path": "assets/restaurant-logos/subway-q244457.webp",
+      "tone": "dark",
+      "brand": "Subway",
+      "wikidata": "Q244457"
+    },
+    "starbucks": {
+      "path": "assets/restaurant-logos/starbucks-q37158.webp",
+      "tone": "dark",
+      "brand": "Starbucks",
+      "wikidata": "Q37158"
+    },
+    "kfc": {
+      "path": "assets/restaurant-logos/kfc-q524757.webp",
+      "tone": "light",
+      "brand": "KFC",
+      "wikidata": "Q524757"
+    },
+    "kentucky fried chicken": {
+      "path": "assets/restaurant-logos/kfc-q524757.webp",
+      "tone": "light",
+      "brand": "KFC",
+      "wikidata": "Q524757"
+    },
+    "burger king": {
+      "path": "assets/restaurant-logos/burger-king-q177054.webp",
+      "tone": "dark",
+      "brand": "Burger King",
+      "wikidata": "Q177054"
+    },
+    "dominos pizza": {
+      "path": "assets/restaurant-logos/dominos-pizza-q839466.webp",
+      "tone": "dark",
+      "brand": "Domino's Pizza",
+      "wikidata": "Q839466"
+    },
+    "dominos": {
+      "path": "assets/restaurant-logos/dominos-pizza-q839466.webp",
+      "tone": "dark",
+      "brand": "Domino's Pizza",
+      "wikidata": "Q839466"
+    },
+    "dunkin": {
+      "path": "assets/restaurant-logos/dunkin-q847743.webp",
+      "tone": "dark",
+      "brand": "Dunkin'",
+      "wikidata": "Q847743"
+    },
+    "dunkin donuts": {
+      "path": "assets/restaurant-logos/dunkin-q847743.webp",
+      "tone": "dark",
+      "brand": "Dunkin'",
+      "wikidata": "Q847743"
+    },
+    "pizza hut": {
+      "path": "assets/restaurant-logos/pizza-hut-q191615.webp",
+      "tone": "light",
+      "brand": "Pizza Hut",
+      "wikidata": "Q191615"
+    },
+    "taco bell": {
+      "path": "assets/restaurant-logos/taco-bell-q752941.webp",
+      "tone": "light",
+      "brand": "Taco Bell",
+      "wikidata": "Q752941"
+    },
+    "wendys": {
+      "path": "assets/restaurant-logos/wendys-q550258.webp",
+      "tone": "light",
+      "brand": "Wendy's",
+      "wikidata": "Q550258"
+    },
+    "tim hortons": {
+      "path": "assets/restaurant-logos/tim-hortons-q175106.webp",
+      "tone": "light",
+      "brand": "Tim Hortons",
+      "wikidata": "Q175106"
+    },
+    "dairy queen": {
+      "path": "assets/restaurant-logos/dairy-queen-q1141226.webp",
+      "tone": "dark",
+      "brand": "Dairy Queen",
+      "wikidata": "Q1141226"
+    },
+    "dairy queen and chill": {
+      "path": "assets/restaurant-logos/dairy-queen-q1141226.webp",
+      "tone": "dark",
+      "brand": "Dairy Queen",
+      "wikidata": "Q1141226"
+    },
+    "dq and chill": {
+      "path": "assets/restaurant-logos/dairy-queen-q1141226.webp",
+      "tone": "dark",
+      "brand": "Dairy Queen",
+      "wikidata": "Q1141226"
+    },
+    "popeyes": {
+      "path": "assets/restaurant-logos/popeyes-q1330910.webp",
+      "tone": "dark",
+      "brand": "Popeyes",
+      "wikidata": "Q1330910"
+    },
+    "popeyes chicken": {
+      "path": "assets/restaurant-logos/popeyes-q1330910.webp",
+      "tone": "dark",
+      "brand": "Popeyes",
+      "wikidata": "Q1330910"
+    },
+    "popeyes louisiana": {
+      "path": "assets/restaurant-logos/popeyes-q1330910.webp",
+      "tone": "dark",
+      "brand": "Popeyes",
+      "wikidata": "Q1330910"
+    },
+    "chipotle": {
+      "path": "assets/restaurant-logos/chipotle-q465751.webp",
+      "tone": "light",
+      "brand": "Chipotle",
+      "wikidata": "Q465751"
+    },
+    "chipotle mexican": {
+      "path": "assets/restaurant-logos/chipotle-q465751.webp",
+      "tone": "light",
+      "brand": "Chipotle",
+      "wikidata": "Q465751"
+    },
+    "little caesars": {
+      "path": "assets/restaurant-logos/little-caesars-q1393809.webp",
+      "tone": "dark",
+      "brand": "Little Caesars",
+      "wikidata": "Q1393809"
+    },
+    "papa johns": {
+      "path": "assets/restaurant-logos/papa-johns-q2759586.webp",
+      "tone": "dark",
+      "brand": "Papa John's",
+      "wikidata": "Q2759586"
+    },
+    "arbys": {
+      "path": "assets/restaurant-logos/arbys-q630866.webp",
+      "tone": "light",
+      "brand": "Arby's",
+      "wikidata": "Q630866"
+    },
+    "sonic drive in": {
+      "path": "assets/restaurant-logos/sonic-drive-in-q7561808.webp",
+      "tone": "dark",
+      "brand": "Sonic Drive-In",
+      "wikidata": "Q7561808"
+    },
+    "sonic": {
+      "path": "assets/restaurant-logos/sonic-drive-in-q7561808.webp",
+      "tone": "dark",
+      "brand": "Sonic Drive-In",
+      "wikidata": "Q7561808"
+    },
+    "chick fil a": {
+      "path": "assets/restaurant-logos/chick-fil-a-q491516.webp",
+      "tone": "light",
+      "brand": "Chick-fil-A",
+      "wikidata": "Q491516"
+    },
+    "panda express": {
+      "path": "assets/restaurant-logos/panda-express-q1358690.webp",
+      "tone": "dark",
+      "brand": "Panda Express",
+      "wikidata": "Q1358690"
+    },
+    "panda": {
+      "path": "assets/restaurant-logos/panda-express-q1358690.webp",
+      "tone": "dark",
+      "brand": "Panda Express",
+      "wikidata": "Q1358690"
+    },
+    "jimmy johns": {
+      "path": "assets/restaurant-logos/jimmy-johns-q1689380.webp",
+      "tone": "light",
+      "brand": "Jimmy John's",
+      "wikidata": "Q1689380"
+    },
+    "panera bread": {
+      "path": "assets/restaurant-logos/panera-bread-q7130852.webp",
+      "tone": "dark",
+      "brand": "Panera Bread",
+      "wikidata": "Q7130852"
+    },
+    "panera": {
+      "path": "assets/restaurant-logos/panera-bread-q7130852.webp",
+      "tone": "dark",
+      "brand": "Panera Bread",
+      "wikidata": "Q7130852"
+    },
+    "jack in box": {
+      "path": "assets/restaurant-logos/jack-in-the-box-q1538507.webp",
+      "tone": "light",
+      "brand": "Jack in the Box",
+      "wikidata": "Q1538507"
+    },
+    "jersey mikes subs": {
+      "path": "assets/restaurant-logos/jersey-mikes-subs-q6184897.webp",
+      "tone": "dark",
+      "brand": "Jersey Mike's Subs",
+      "wikidata": "Q6184897"
+    },
+    "jersey mikes": {
+      "path": "assets/restaurant-logos/jersey-mikes-subs-q6184897.webp",
+      "tone": "dark",
+      "brand": "Jersey Mike's Subs",
+      "wikidata": "Q6184897"
+    },
+    "waffle house": {
+      "path": "assets/restaurant-logos/waffle-house-q1701206.webp",
+      "tone": "dark",
+      "brand": "Waffle House",
+      "wikidata": "Q1701206"
+    },
+    "five guys": {
+      "path": "assets/restaurant-logos/five-guys-q1131810.webp",
+      "tone": "light",
+      "brand": "Five Guys",
+      "wikidata": "Q1131810"
+    },
+    "ihop": {
+      "path": "assets/restaurant-logos/ihop-q1185675.webp",
+      "tone": "dark",
+      "brand": "IHOP",
+      "wikidata": "Q1185675"
+    },
+    "applebees": {
+      "path": "assets/restaurant-logos/applebees-q621532.webp",
+      "tone": "light",
+      "brand": "Applebee's",
+      "wikidata": "Q621532"
+    },
+    "applebees neighborhood and bar": {
+      "path": "assets/restaurant-logos/applebees-q621532.webp",
+      "tone": "light",
+      "brand": "Applebee's",
+      "wikidata": "Q621532"
+    },
+    "hardees": {
+      "path": "assets/restaurant-logos/hardees-q1585088.webp",
+      "tone": "dark",
+      "brand": "Hardee's",
+      "wikidata": "Q1585088"
+    },
+    "wingstop": {
+      "path": "assets/restaurant-logos/wingstop-q8025339.webp",
+      "tone": "dark",
+      "brand": "Wingstop",
+      "wikidata": "Q8025339"
+    },
+    "dennys": {
+      "path": "assets/restaurant-logos/dennys-q1189695.webp",
+      "tone": "light",
+      "brand": "Denny's",
+      "wikidata": "Q1189695"
+    },
+    "carls jr": {
+      "path": "assets/restaurant-logos/carls-jr-q1043486.webp",
+      "tone": "light",
+      "brand": "Carl's Jr.",
+      "wikidata": "Q1043486"
+    },
+    "chilis": {
+      "path": "assets/restaurant-logos/chilis-q1072948.webp",
+      "tone": "dark",
+      "brand": "Chili's",
+      "wikidata": "Q1072948"
+    },
+    "jollibee": {
+      "path": "assets/restaurant-logos/jollibee-q37614.webp",
+      "tone": "light",
+      "brand": "Jollibee",
+      "wikidata": "Q37614"
+    },
+    "buffalo wild wings": {
+      "path": "assets/restaurant-logos/buffalo-wild-wings-q509255.webp",
+      "tone": "light",
+      "brand": "Buffalo Wild Wings",
+      "wikidata": "Q509255"
+    },
+    "buffalo wild wings and bar": {
+      "path": "assets/restaurant-logos/buffalo-wild-wings-q509255.webp",
+      "tone": "light",
+      "brand": "Buffalo Wild Wings",
+      "wikidata": "Q509255"
+    },
+    "bww": {
+      "path": "assets/restaurant-logos/buffalo-wild-wings-q509255.webp",
+      "tone": "light",
+      "brand": "Buffalo Wild Wings",
+      "wikidata": "Q509255"
+    },
+    "yoshinoya": {
+      "path": "assets/restaurant-logos/yoshinoya-q776272.webp",
+      "tone": "dark",
+      "brand": "Yoshinoya",
+      "wikidata": "Q776272"
+    },
+    "whataburger": {
+      "path": "assets/restaurant-logos/whataburger-q376627.webp",
+      "tone": "dark",
+      "brand": "Whataburger",
+      "wikidata": "Q376627"
+    },
+    "culvers": {
+      "path": "assets/restaurant-logos/culvers-q1143589.webp",
+      "tone": "light",
+      "brand": "Culver's",
+      "wikidata": "Q1143589"
+    },
+    "firehouse subs": {
+      "path": "assets/restaurant-logos/firehouse-subs-q5451873.webp",
+      "tone": "light",
+      "brand": "Firehouse Subs",
+      "wikidata": "Q5451873"
+    },
+    "churchs texas chicken": {
+      "path": "assets/restaurant-logos/churchs-texas-chicken-q1089932.webp",
+      "tone": "light",
+      "brand": "Church's Texas Chicken",
+      "wikidata": "Q1089932"
+    },
+    "churchs chicken": {
+      "path": "assets/restaurant-logos/churchs-texas-chicken-q1089932.webp",
+      "tone": "light",
+      "brand": "Church's Texas Chicken",
+      "wikidata": "Q1089932"
+    },
+    "texas chicken": {
+      "path": "assets/restaurant-logos/churchs-texas-chicken-q1089932.webp",
+      "tone": "light",
+      "brand": "Church's Texas Chicken",
+      "wikidata": "Q1089932"
+    },
+    "nandos": {
+      "path": "assets/restaurant-logos/nandos-q3472954.webp",
+      "tone": "light",
+      "brand": "Nando's",
+      "wikidata": "Q3472954"
+    },
+    "olive garden": {
+      "path": "assets/restaurant-logos/olive-garden-q3045312.webp",
+      "tone": "light",
+      "brand": "Olive Garden",
+      "wikidata": "Q3045312"
+    },
+    "olive garden italian": {
+      "path": "assets/restaurant-logos/olive-garden-q3045312.webp",
+      "tone": "light",
+      "brand": "Olive Garden",
+      "wikidata": "Q3045312"
+    },
+    "zaxbys": {
+      "path": "assets/restaurant-logos/zaxbys-q8067525.webp",
+      "tone": "dark",
+      "brand": "Zaxby's",
+      "wikidata": "Q8067525"
+    },
+    "dutch bros coffee": {
+      "path": "assets/restaurant-logos/dutch-bros-coffee-q5317253.webp",
+      "tone": "dark",
+      "brand": "Dutch Bros. Coffee",
+      "wikidata": "Q5317253"
+    },
+    "dutch bros": {
+      "path": "assets/restaurant-logos/dutch-bros-coffee-q5317253.webp",
+      "tone": "dark",
+      "brand": "Dutch Bros. Coffee",
+      "wikidata": "Q5317253"
+    },
+    "papa murphys": {
+      "path": "assets/restaurant-logos/papa-murphys-q7132349.webp",
+      "tone": "dark",
+      "brand": "Papa Murphy's",
+      "wikidata": "Q7132349"
+    },
+    "outback steakhouse": {
+      "path": "assets/restaurant-logos/outback-steakhouse-q1064893.webp",
+      "tone": "light",
+      "brand": "Outback Steakhouse",
+      "wikidata": "Q1064893"
+    },
+    "outback": {
+      "path": "assets/restaurant-logos/outback-steakhouse-q1064893.webp",
+      "tone": "light",
+      "brand": "Outback Steakhouse",
+      "wikidata": "Q1064893"
+    },
+    "krispy kreme": {
+      "path": "assets/restaurant-logos/krispy-kreme-q1192805.webp",
+      "tone": "light",
+      "brand": "Krispy Kreme",
+      "wikidata": "Q1192805"
+    },
+    "raising canes chicken fingers": {
+      "path": "assets/restaurant-logos/raising-canes-chicken-fingers-q7285144.webp",
+      "tone": "light",
+      "brand": "Raising Cane's Chicken Fingers",
+      "wikidata": "Q7285144"
+    },
+    "raising canes": {
+      "path": "assets/restaurant-logos/raising-canes-chicken-fingers-q7285144.webp",
+      "tone": "light",
+      "brand": "Raising Cane's Chicken Fingers",
+      "wikidata": "Q7285144"
+    },
+    "tropical smoothie": {
+      "path": "assets/restaurant-logos/tropical-smoothie-cafe-q7845817.webp",
+      "tone": "dark",
+      "brand": "Tropical Smoothie Cafe",
+      "wikidata": "Q7845817"
+    },
+    "bojangles": {
+      "path": "assets/restaurant-logos/bojangles-q891163.webp",
+      "tone": "light",
+      "brand": "Bojangles",
+      "wikidata": "Q891163"
+    },
+    "bojangles famous chicken n biscuits": {
+      "path": "assets/restaurant-logos/bojangles-q891163.webp",
+      "tone": "light",
+      "brand": "Bojangles",
+      "wikidata": "Q891163"
+    },
+    "cracker barrel": {
+      "path": "assets/restaurant-logos/cracker-barrel-q4492609.webp",
+      "tone": "light",
+      "brand": "Cracker Barrel",
+      "wikidata": "Q4492609"
+    },
+    "qdoba mexican eats": {
+      "path": "assets/restaurant-logos/qdoba-mexican-eats-q1363885.webp",
+      "tone": "dark",
+      "brand": "Qdoba Mexican Eats",
+      "wikidata": "Q1363885"
+    },
+    "qdoba": {
+      "path": "assets/restaurant-logos/qdoba-mexican-eats-q1363885.webp",
+      "tone": "dark",
+      "brand": "Qdoba Mexican Eats",
+      "wikidata": "Q1363885"
+    },
+    "qdoba mexican": {
+      "path": "assets/restaurant-logos/qdoba-mexican-eats-q1363885.webp",
+      "tone": "dark",
+      "brand": "Qdoba Mexican Eats",
+      "wikidata": "Q1363885"
+    },
+    "auntie annes": {
+      "path": "assets/restaurant-logos/auntie-annes-q4822010.webp",
+      "tone": "dark",
+      "brand": "Auntie Anne's",
+      "wikidata": "Q4822010"
+    },
+    "texas roadhouse": {
+      "path": "assets/restaurant-logos/texas-roadhouse-q7707945.webp",
+      "tone": "light",
+      "brand": "Texas Roadhouse",
+      "wikidata": "Q7707945"
+    },
+    "jamba": {
+      "path": "assets/restaurant-logos/jamba-q3088784.webp",
+      "tone": "dark",
+      "brand": "Jamba",
+      "wikidata": "Q3088784"
+    },
+    "jamba juice": {
+      "path": "assets/restaurant-logos/jamba-q3088784.webp",
+      "tone": "dark",
+      "brand": "Jamba",
+      "wikidata": "Q3088784"
+    },
+    "smoothie king": {
+      "path": "assets/restaurant-logos/smoothie-king-q5491421.webp",
+      "tone": "light",
+      "brand": "Smoothie King",
+      "wikidata": "Q5491421"
+    },
+    "red lobster": {
+      "path": "assets/restaurant-logos/red-lobster-q846301.webp",
+      "tone": "light",
+      "brand": "Red Lobster",
+      "wikidata": "Q846301"
+    },
+    "pret a manger": {
+      "path": "assets/restaurant-logos/pret-a-manger-q2109109.webp",
+      "tone": "light",
+      "brand": "Pret a Manger",
+      "wikidata": "Q2109109"
+    },
+    "marcos pizza": {
+      "path": "assets/restaurant-logos/marcos-pizza-q6757382.webp",
+      "tone": "light",
+      "brand": "Marco's Pizza",
+      "wikidata": "Q6757382"
+    },
+    "marcos": {
+      "path": "assets/restaurant-logos/marcos-pizza-q6757382.webp",
+      "tone": "light",
+      "brand": "Marco's Pizza",
+      "wikidata": "Q6757382"
+    },
+    "longhorn steakhouse": {
+      "path": "assets/restaurant-logos/longhorn-steakhouse-q3259007.webp",
+      "tone": "light",
+      "brand": "LongHorn Steakhouse",
+      "wikidata": "Q3259007"
+    },
+    "longhorn": {
+      "path": "assets/restaurant-logos/longhorn-steakhouse-q3259007.webp",
+      "tone": "light",
+      "brand": "LongHorn Steakhouse",
+      "wikidata": "Q3259007"
+    },
+    "marugame seimen": {
+      "path": "assets/restaurant-logos/marugame-seimen-q10877253.webp",
+      "tone": "light",
+      "brand": "Marugame Seimen",
+      "wikidata": "Q10877253"
+    },
+    "del taco": {
+      "path": "assets/restaurant-logos/del-taco-q1183818.webp",
+      "tone": "dark",
+      "brand": "Del Taco",
+      "wikidata": "Q1183818"
+    },
+    "coffee bean and tea leaf": {
+      "path": "assets/restaurant-logos/the-coffee-bean-and-tea-leaf-q1141384.webp",
+      "tone": "light",
+      "brand": "The Coffee Bean & Tea Leaf",
+      "wikidata": "Q1141384"
+    },
+    "cinnabon": {
+      "path": "assets/restaurant-logos/cinnabon-q1092539.webp",
+      "tone": "light",
+      "brand": "Cinnabon",
+      "wikidata": "Q1092539"
+    },
+    "kura sushi": {
+      "path": "assets/restaurant-logos/kura-sushi-q6445491.webp",
+      "tone": "light",
+      "brand": "Kura Sushi",
+      "wikidata": "Q6445491"
+    },
+    "einstein bros bagels": {
+      "path": "assets/restaurant-logos/einstein-bros-bagels-q5349788.webp",
+      "tone": "dark",
+      "brand": "Einstein Bros. Bagels",
+      "wikidata": "Q5349788"
+    },
+    "einstein bros": {
+      "path": "assets/restaurant-logos/einstein-bros-bagels-q5349788.webp",
+      "tone": "dark",
+      "brand": "Einstein Bros. Bagels",
+      "wikidata": "Q5349788"
+    },
+    "einstein brothers bagels": {
+      "path": "assets/restaurant-logos/einstein-bros-bagels-q5349788.webp",
+      "tone": "dark",
+      "brand": "Einstein Bros. Bagels",
+      "wikidata": "Q5349788"
+    },
+    "shake shack": {
+      "path": "assets/restaurant-logos/shake-shack-q1058722.webp",
+      "tone": "light",
+      "brand": "Shake Shack",
+      "wikidata": "Q1058722"
+    },
+    "red robin": {
+      "path": "assets/restaurant-logos/red-robin-q7304886.webp",
+      "tone": "light",
+      "brand": "Red Robin",
+      "wikidata": "Q7304886"
+    },
+    "long john silvers": {
+      "path": "assets/restaurant-logos/long-john-silvers-q1535221.webp",
+      "tone": "light",
+      "brand": "Long John Silver's",
+      "wikidata": "Q1535221"
+    },
+    "moes southwest": {
+      "path": "assets/restaurant-logos/moes-southwest-grill-q6889938.webp",
+      "tone": "dark",
+      "brand": "Moe's Southwest Grill",
+      "wikidata": "Q6889938"
+    },
+    "in n out burger": {
+      "path": "assets/restaurant-logos/in-n-out-burger-q1205312.webp",
+      "tone": "dark",
+      "brand": "In-N-Out Burger",
+      "wikidata": "Q1205312"
+    },
+    "in n out": {
+      "path": "assets/restaurant-logos/in-n-out-burger-q1205312.webp",
+      "tone": "dark",
+      "brand": "In-N-Out Burger",
+      "wikidata": "Q1205312"
+    },
+    "freddys frozen custard and steakburgers": {
+      "path": "assets/restaurant-logos/freddys-frozen-custard-and-steakburgers-q5496837.webp",
+      "tone": "light",
+      "brand": "Freddy's Frozen Custard & Steakburgers",
+      "wikidata": "Q5496837"
+    },
+    "el pollo loco": {
+      "path": "assets/restaurant-logos/el-pollo-loco-q2353849.webp",
+      "tone": "dark",
+      "brand": "El Pollo Loco",
+      "wikidata": "Q2353849"
+    },
+    "captain ds": {
+      "path": "assets/restaurant-logos/captain-ds-q5036616.webp",
+      "tone": "dark",
+      "brand": "Captain D's",
+      "wikidata": "Q5036616"
+    },
+    "mod pizza": {
+      "path": "assets/restaurant-logos/mod-pizza-q19903469.webp",
+      "tone": "dark",
+      "brand": "MOD Pizza",
+      "wikidata": "Q19903469"
+    },
+    "mod super fast pizza": {
+      "path": "assets/restaurant-logos/mod-pizza-q19903469.webp",
+      "tone": "dark",
+      "brand": "MOD Pizza",
+      "wikidata": "Q19903469"
+    },
+    "chuck e cheese": {
+      "path": "assets/restaurant-logos/chuck-e-cheese-q2438391.webp",
+      "tone": "light",
+      "brand": "Chuck E. Cheese",
+      "wikidata": "Q2438391"
+    },
+    "tgi fridays": {
+      "path": "assets/restaurant-logos/tgi-fridays-q1524184.webp",
+      "tone": "dark",
+      "brand": "TGI Fridays",
+      "wikidata": "Q1524184"
+    },
+    "bob evans": {
+      "path": "assets/restaurant-logos/bob-evans-q4932386.webp",
+      "tone": "dark",
+      "brand": "Bob Evans",
+      "wikidata": "Q4932386"
+    },
+    "caribou coffee": {
+      "path": "assets/restaurant-logos/caribou-coffee-q5039494.webp",
+      "tone": "dark",
+      "brand": "Caribou Coffee",
+      "wikidata": "Q5039494"
+    },
+    "caribou": {
+      "path": "assets/restaurant-logos/caribou-coffee-q5039494.webp",
+      "tone": "dark",
+      "brand": "Caribou Coffee",
+      "wikidata": "Q5039494"
+    },
+    "noodles and company": {
+      "path": "assets/restaurant-logos/noodles-and-company-q7049673.webp",
+      "tone": "dark",
+      "brand": "Noodles & Company",
+      "wikidata": "Q7049673"
+    },
+    "checkers": {
+      "path": "assets/restaurant-logos/checkers-q63919315.webp",
+      "tone": "light",
+      "brand": "Checkers",
+      "wikidata": "Q63919315"
+    },
+    "potbelly sandwich shop": {
+      "path": "assets/restaurant-logos/potbelly-sandwich-shop-q7234777.webp",
+      "tone": "dark",
+      "brand": "Potbelly Sandwich Shop",
+      "wikidata": "Q7234777"
+    },
+    "potbelly": {
+      "path": "assets/restaurant-logos/potbelly-sandwich-shop-q7234777.webp",
+      "tone": "dark",
+      "brand": "Potbelly Sandwich Shop",
+      "wikidata": "Q7234777"
+    },
+    "mcalisters deli": {
+      "path": "assets/restaurant-logos/mcalisters-deli-q17020829.webp",
+      "tone": "dark",
+      "brand": "McAlister's Deli",
+      "wikidata": "Q17020829"
+    },
+    "mcalisters": {
+      "path": "assets/restaurant-logos/mcalisters-deli-q17020829.webp",
+      "tone": "dark",
+      "brand": "McAlister's Deli",
+      "wikidata": "Q17020829"
+    },
+    "boston pizza": {
+      "path": "assets/restaurant-logos/boston-pizza-q894578.webp",
+      "tone": "light",
+      "brand": "Boston Pizza",
+      "wikidata": "Q894578"
+    },
+    "first watch": {
+      "path": "assets/restaurant-logos/first-watch-q5454064.webp",
+      "tone": "light",
+      "brand": "First Watch",
+      "wikidata": "Q5454064"
+    },
+    "steak n shake": {
+      "path": "assets/restaurant-logos/steak-n-shake-q7605233.webp",
+      "tone": "light",
+      "brand": "Steak 'n Shake",
+      "wikidata": "Q7605233"
+    },
+    "steak and shake": {
+      "path": "assets/restaurant-logos/steak-n-shake-q7605233.webp",
+      "tone": "light",
+      "brand": "Steak 'n Shake",
+      "wikidata": "Q7605233"
+    },
+    "quiznos": {
+      "path": "assets/restaurant-logos/quiznos-q1936229.webp",
+      "tone": "dark",
+      "brand": "Quiznos",
+      "wikidata": "Q1936229"
+    },
+    "a and w": {
+      "path": "assets/restaurant-logos/a-and-w-restaurants-q277641.webp",
+      "tone": "dark",
+      "brand": "A&W Restaurants",
+      "wikidata": "Q277641"
+    },
+    "schlotzskys": {
+      "path": "assets/restaurant-logos/schlotzskys-q2244796.webp",
+      "tone": "light",
+      "brand": "Schlotzsky's",
+      "wikidata": "Q2244796"
+    },
+    "golden corral": {
+      "path": "assets/restaurant-logos/golden-corral-q4039560.webp",
+      "tone": "dark",
+      "brand": "Golden Corral",
+      "wikidata": "Q4039560"
+    },
+    "pita pit": {
+      "path": "assets/restaurant-logos/pita-pit-q7757289.webp",
+      "tone": "dark",
+      "brand": "Pita Pit",
+      "wikidata": "Q7757289"
+    },
+    "scooters coffee": {
+      "path": "assets/restaurant-logos/scooters-coffee-q117280308.webp",
+      "tone": "dark",
+      "brand": "Scooter's Coffee",
+      "wikidata": "Q117280308"
+    },
+    "scooters": {
+      "path": "assets/restaurant-logos/scooters-coffee-q117280308.webp",
+      "tone": "dark",
+      "brand": "Scooter's Coffee",
+      "wikidata": "Q117280308"
+    },
+    "white castle": {
+      "path": "assets/restaurant-logos/white-castle-q1244034.webp",
+      "tone": "light",
+      "brand": "White Castle",
+      "wikidata": "Q1244034"
+    },
+    "cook out": {
+      "path": "assets/restaurant-logos/cook-out-q5166992.webp",
+      "tone": "light",
+      "brand": "Cook Out",
+      "wikidata": "Q5166992"
+    },
+    "charleys cheesesteaks": {
+      "path": "assets/restaurant-logos/charleys-cheesesteaks-q1066777.webp",
+      "tone": "light",
+      "brand": "Charleys Cheesesteaks",
+      "wikidata": "Q1066777"
+    },
+    "charleys philly steaks": {
+      "path": "assets/restaurant-logos/charleys-cheesesteaks-q1066777.webp",
+      "tone": "light",
+      "brand": "Charleys Cheesesteaks",
+      "wikidata": "Q1066777"
+    },
+    "charleys": {
+      "path": "assets/restaurant-logos/charleys-cheesesteaks-q1066777.webp",
+      "tone": "light",
+      "brand": "Charleys Cheesesteaks",
+      "wikidata": "Q1066777"
+    },
+    "sbarro": {
+      "path": "assets/restaurant-logos/sbarro-q2589409.webp",
+      "tone": "light",
+      "brand": "Sbarro",
+      "wikidata": "Q2589409"
+    },
+    "habit burger and": {
+      "path": "assets/restaurant-logos/habit-burger-and-grill-q18158741.webp",
+      "tone": "light",
+      "brand": "Habit Burger & Grill",
+      "wikidata": "Q18158741"
+    },
+    "habit": {
+      "path": "assets/restaurant-logos/habit-burger-and-grill-q18158741.webp",
+      "tone": "light",
+      "brand": "Habit Burger & Grill",
+      "wikidata": "Q18158741"
+    },
+    "cava": {
+      "path": "assets/restaurant-logos/cava-q85751038.webp",
+      "tone": "light",
+      "brand": "CAVA",
+      "wikidata": "Q85751038"
+    },
+    "krystal": {
+      "path": "assets/restaurant-logos/krystal-q472195.webp",
+      "tone": "light",
+      "brand": "Krystal",
+      "wikidata": "Q472195"
+    },
+    "hooters": {
+      "path": "assets/restaurant-logos/hooters-q1025921.webp",
+      "tone": "dark",
+      "brand": "Hooters",
+      "wikidata": "Q1025921"
+    },
+    "lavazza": {
+      "path": "assets/restaurant-logos/lavazza-q543750.webp",
+      "tone": "light",
+      "brand": "Lavazza",
+      "wikidata": "Q543750"
+    },
+    "mccaf": {
+      "path": "assets/restaurant-logos/mccaf-q3114287.webp",
+      "tone": "light",
+      "brand": "McCafé",
+      "wikidata": "Q3114287"
+    },
+    "braums": {
+      "path": "assets/restaurant-logos/braums-q4958263.webp",
+      "tone": "light",
+      "brand": "Braum's",
+      "wikidata": "Q4958263"
+    },
+    "braums ice cream and dairy store": {
+      "path": "assets/restaurant-logos/braums-q4958263.webp",
+      "tone": "light",
+      "brand": "Braum's",
+      "wikidata": "Q4958263"
+    },
+    "peets coffee": {
+      "path": "assets/restaurant-logos/peets-coffee-q1094101.webp",
+      "tone": "light",
+      "brand": "Peet's Coffee",
+      "wikidata": "Q1094101"
+    },
+    "ruby tuesday": {
+      "path": "assets/restaurant-logos/ruby-tuesday-q7376400.webp",
+      "tone": "light",
+      "brand": "Ruby Tuesday",
+      "wikidata": "Q7376400"
+    },
+    "jets pizza": {
+      "path": "assets/restaurant-logos/jets-pizza-q16997713.webp",
+      "tone": "light",
+      "brand": "Jet's Pizza",
+      "wikidata": "Q16997713"
+    },
+    "jets": {
+      "path": "assets/restaurant-logos/jets-pizza-q16997713.webp",
+      "tone": "light",
+      "brand": "Jet's Pizza",
+      "wikidata": "Q16997713"
+    },
+    "wienerschnitzel": {
+      "path": "assets/restaurant-logos/wienerschnitzel-q324679.webp",
+      "tone": "light",
+      "brand": "Wienerschnitzel",
+      "wikidata": "Q324679"
+    },
+    "perkins and bakery": {
+      "path": "assets/restaurant-logos/perkins-restaurant-and-bakery-q7169056.webp",
+      "tone": "light",
+      "brand": "Perkins Restaurant & Bakery",
+      "wikidata": "Q7169056"
+    },
+    "perkins": {
+      "path": "assets/restaurant-logos/perkins-restaurant-and-bakery-q7169056.webp",
+      "tone": "light",
+      "brand": "Perkins Restaurant & Bakery",
+      "wikidata": "Q7169056"
+    },
+    "pollo campero": {
+      "path": "assets/restaurant-logos/pollo-campero-q942741.webp",
+      "tone": "dark",
+      "brand": "Pollo Campero",
+      "wikidata": "Q942741"
+    },
+    "7 brew": {
+      "path": "assets/restaurant-logos/7-brew-q131838275.webp",
+      "tone": "light",
+      "brand": "7 Brew",
+      "wikidata": "Q131838275"
+    },
+    "7 brew coffee": {
+      "path": "assets/restaurant-logos/7-brew-q131838275.webp",
+      "tone": "light",
+      "brand": "7 Brew",
+      "wikidata": "Q131838275"
+    },
+    "seven brew": {
+      "path": "assets/restaurant-logos/7-brew-q131838275.webp",
+      "tone": "light",
+      "brand": "7 Brew",
+      "wikidata": "Q131838275"
+    },
+    "p f changs china bistro": {
+      "path": "assets/restaurant-logos/p-f-changs-china-bistro-q5360181.webp",
+      "tone": "light",
+      "brand": "P. F. Chang's China Bistro",
+      "wikidata": "Q5360181"
+    },
+    "p f changs": {
+      "path": "assets/restaurant-logos/p-f-changs-china-bistro-q5360181.webp",
+      "tone": "light",
+      "brand": "P. F. Chang's China Bistro",
+      "wikidata": "Q5360181"
+    },
+    "pf changs": {
+      "path": "assets/restaurant-logos/p-f-changs-china-bistro-q5360181.webp",
+      "tone": "light",
+      "brand": "P. F. Chang's China Bistro",
+      "wikidata": "Q5360181"
+    },
+    "biggby coffee": {
+      "path": "assets/restaurant-logos/biggby-coffee-q4906876.webp",
+      "tone": "light",
+      "brand": "Biggby Coffee",
+      "wikidata": "Q4906876"
+    },
+    "daves hot chicken": {
+      "path": "assets/restaurant-logos/daves-hot-chicken-q108292298.webp",
+      "tone": "light",
+      "brand": "Dave's Hot Chicken",
+      "wikidata": "Q108292298"
+    },
+    "rallys": {
+      "path": "assets/restaurant-logos/rallys-q63919323.webp",
+      "tone": "light",
+      "brand": "Rally's",
+      "wikidata": "Q63919323"
+    },
+    "bjs and brewery": {
+      "path": "assets/restaurant-logos/bjs-restaurant-and-brewery-q4835755.webp",
+      "tone": "dark",
+      "brand": "BJ's Restaurant & Brewery",
+      "wikidata": "Q4835755"
+    },
+    "bjs": {
+      "path": "assets/restaurant-logos/bjs-restaurant-and-brewery-q4835755.webp",
+      "tone": "dark",
+      "brand": "BJ's Restaurant & Brewery",
+      "wikidata": "Q4835755"
+    },
+    "cicis": {
+      "path": "assets/restaurant-logos/cicis-q2972189.webp",
+      "tone": "light",
+      "brand": "Cicis",
+      "wikidata": "Q2972189"
+    },
+    "cicis pizza": {
+      "path": "assets/restaurant-logos/cicis-q2972189.webp",
+      "tone": "light",
+      "brand": "Cicis",
+      "wikidata": "Q2972189"
+    },
+    "cheesecake factory": {
+      "path": "assets/restaurant-logos/the-cheesecake-factory-q1045842.webp",
+      "tone": "dark",
+      "brand": "The Cheesecake Factory",
+      "wikidata": "Q1045842"
+    },
+    "honey baked ham company": {
+      "path": "assets/restaurant-logos/the-honey-baked-ham-company-q5893363.webp",
+      "tone": "light",
+      "brand": "The Honey Baked Ham Company",
+      "wikidata": "Q5893363"
+    },
+    "chicken express": {
+      "path": "assets/restaurant-logos/chicken-express-q5096235.webp",
+      "tone": "dark",
+      "brand": "Chicken Express",
+      "wikidata": "Q5096235"
+    }
+  }
+}

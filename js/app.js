@@ -469,6 +469,15 @@
       parkLogoTone: (p.category === "ohv" && window.TK_PARK_LOGOS && p.placeKind !== "boh" && p.ohvKind !== "trail")
         ? (window.TK_PARK_LOGOS.logoTone(p) || "dark")
         : "",
+      restaurantLogoUrl: (p.category === "poi" && p.poiKind === "restaurant" && window.TK_RESTAURANT_LOGOS)
+        ? (window.TK_RESTAURANT_LOGOS.logoUrl(p) || "")
+        : "",
+      restaurantLogoTone: (p.category === "poi" && p.poiKind === "restaurant" && window.TK_RESTAURANT_LOGOS)
+        ? (window.TK_RESTAURANT_LOGOS.logoTone(p) || "dark")
+        : "",
+      brand: p.brand || "",
+      brandWikidata: p.brandWikidata || "",
+      wikidata: p.wikidata || (p.media && p.media.wikidata) || "",
       lat: p.lat,
       lon: p.lon,
       distanceText: distText,
@@ -496,6 +505,7 @@
         wikimedia_commons: p.wikimedia_commons || "",
         wikipedia: p.wikipedia || "",
         wikidata: p.wikidata || "",
+        brandWikidata: p.brandWikidata || "",
         photo: p.photo || ""
       },
       isClubEvent: p.category === "club",
@@ -1032,6 +1042,9 @@
           parkLogo = window.TK_PARK_LOGOS.logoUrl(p) || "";
           if (parkLogo) parkLogoTone = window.TK_PARK_LOGOS.logoTone(p) || "dark";
         }
+      } else if (p.category === "poi" && p.poiKind === "restaurant" && window.TK_RESTAURANT_LOGOS) {
+        parkLogo = window.TK_RESTAURANT_LOGOS.logoUrl(p) || "";
+        if (parkLogo) parkLogoTone = window.TK_RESTAURANT_LOGOS.logoTone(p) || "dark";
       }
       var logoToneCls = parkLogo && parkLogoTone === "light" ? " logo-on-light" : "";
       var badgeIconHtml = parkLogo
@@ -1762,6 +1775,10 @@
 
   if (window.TK_PARK_LOGOS && window.TK_PARK_LOGOS.load) {
     window.TK_PARK_LOGOS.load().then(function () { renderPlaceList(); });
+  }
+
+  if (window.TK_RESTAURANT_LOGOS && window.TK_RESTAURANT_LOGOS.load) {
+    window.TK_RESTAURANT_LOGOS.load().then(function () { renderPlaceList(); });
   }
 
   if (window.TK_BOH) {

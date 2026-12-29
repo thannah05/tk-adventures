@@ -795,11 +795,15 @@
         description: t.description || "",
         details: details,
         specs: specs,
+        brand: t.brand || "",
+        brandWikidata: t["brand:wikidata"] || "",
+        wikidata: t.wikidata || "",
         media: {
           image: t.image || "",
           wikimedia_commons: t.wikimedia_commons || "",
           wikipedia: t.wikipedia || "",
           wikidata: t.wikidata || "",
+          brandWikidata: t["brand:wikidata"] || "",
           photo: t.photo || ""
         },
         osmUrl: "https://www.openstreetmap.org/" + key
