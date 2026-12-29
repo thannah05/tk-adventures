@@ -40,6 +40,7 @@
   --font: "Outfit", "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
   --display: "Fraunces", Georgia, "Times New Roman", serif;
   --header-h: 58px;
+  --footer-h: 36px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -442,6 +443,67 @@ body {
   font-size: 12px;
   color: var(--ink-mute);
 }
+.welcome-contact {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.welcome-contact a {
+  color: var(--t-link);
+  font-weight: 600;
+  text-decoration: none;
+}
+.welcome-contact a:hover,
+.welcome-contact a:focus-visible {
+  text-decoration: underline;
+}
+
+/* Site footer: always-visible contact email, outside the map so it never covers controls */
+.app-footer {
+  flex: none;
+  min-height: var(--footer-h);
+  background: var(--t-char);
+  color: var(--t-on-dark-soft);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 6px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+}
+.app-footer-contact {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px 10px;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: center;
+}
+.app-footer-label {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: var(--t-on-dark-soft);
+}
+.app-footer a {
+  color: var(--t-on-dark-hi);
+  font-weight: 600;
+  text-decoration: none;
+}
+.app-footer a:hover,
+.app-footer a:focus-visible {
+  color: var(--t-red-light);
+  text-decoration: underline;
+}
+.app-footer a:focus-visible {
+  outline: 2px solid var(--t-red-light);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
 
 /* Side Panel: Everything in the Area */
 .area-panel {
@@ -842,7 +904,7 @@ body {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: calc(var(--footer-h) + 16px);
   transform: translateX(-50%);
   z-index: 4000;
   background: var(--t-char);
@@ -875,6 +937,8 @@ body {
   .brand img { height: 22px; }
   #btn-sample-header { display: none; }
   .mobile-only { display: grid; }
+  .app-footer { padding: 7px 10px; }
+  .app-footer-contact { font-size: 12.5px; }
 
   .overlay-bar {
     left: 8px;
@@ -913,7 +977,7 @@ body {
     position: fixed;
     left: 0;
     right: 0;
-    bottom: 0;
+    bottom: var(--footer-h);
     top: var(--header-h);
     width: 100%;
     border-left: 0;
@@ -1481,7 +1545,7 @@ body {
     top: auto;
     left: 10px;
     right: 10px;
-    bottom: 10px;
+    bottom: calc(var(--footer-h) + 10px);
     width: auto;
     max-height: 78vh;
     z-index: 1100;
