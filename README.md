@@ -61,9 +61,23 @@ Limits are enforced in the database with triggers, not only in the UI. Existing 
 
 Test-user passwords are not stored in the repo. Seed them with `SEED_TEST_PASSWORD`. The sample club seed no longer recreates **TK Test Jeep Club**.
 
+## Offline maps and installable app
+The site is a Progressive Web App (`manifest.webmanifest`, `sw.js`). Paths stay relative so the service worker scope works at `https://thannah05.github.io/tk-adventures/` and later at `https://tkadventureco.com/`.
+
+**Save for offline** downloads, for the current map view:
+- Street vector tiles from [OpenFreeMap](https://openfreemap.org/) (offline downloads allowed: at most 3,000 tiles and 50 MB per user-started download, 4 parallel requests).
+- Topo raster tiles from USGS The National Map (public domain).
+- Overlay data for that box (outdoor places, fuel/restaurants/repair cells, OHV/GPX/radio files, park logos when available).
+
+Satellite (Esri World Imagery) and 3D terrain stay online-only. The Street fallback that uses `tile.openstreetmap.org` is online-only because OSM forbids bulk/offline tile download.
+
+**Export pins (GPX)** writes a waypoints-only `.gpx` of the pins currently shown (active overlay filters), or of favorites in a saved area.
+
+Safari may clear script-written storage after about 7 days of non-use. Installing the app (or Add to Home Screen on iOS) keeps saved areas more reliably. The app also calls `navigator.storage.persist()`.
+
 ## Local testing
 Serve the repo root with any static HTTP server:
 ```bash
 python3 -m http.server 8080
 ```
-Then open `http://localhost:8080/`.
+Then open `http://localhost:8080/`. Service workers need `http://localhost` or HTTPS.

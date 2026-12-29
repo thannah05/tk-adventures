@@ -494,6 +494,8 @@
       if (!styleReady && activeBasemap === "street" && !streetFallbackUsed) {
         var msg = e && e.error && String(e.error.message || e.error);
         if (msg && /openfreemap|Failed to fetch|NetworkError/i.test(msg)) {
+          // OSM.org raster tiles forbid offline prefetch; keep the fallback online-only.
+          if (typeof navigator !== "undefined" && navigator.onLine === false) return;
           streetFallbackUsed = true;
           map.setStyle(osmFallbackStyle(), { diff: false });
         }

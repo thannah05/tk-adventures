@@ -1742,6 +1742,13 @@
         loadedCellKeys: Object.keys(state.loadedCellKeys),
         cellStats: window.TK_MAP_CELLS ? window.TK_MAP_CELLS.stats : null
       };
+    },
+    getVisiblePlaces: function () { return visiblePlaces().slice(); },
+    getAllPlaces: function () { return state.places.slice(); },
+    getActiveOverlays: function () {
+      var out = {};
+      Object.keys(state.activeOverlays).forEach(function (k) { out[k] = !!state.activeOverlays[k]; });
+      return out;
     }
   };
 
