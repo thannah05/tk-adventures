@@ -175,6 +175,17 @@ body.acct-open{overflow:hidden}
 .ma-place-form .btn{width:auto}
 .ma-coord-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ma-place-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sg-acct-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.sg-acct-item{border:1px solid var(--line);border-radius:10px;background:var(--paper-2);padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.sg-acct-item.unread{background:var(--t-red-tint,#fbecee);cursor:pointer}
+.sg-acct-item b{font-size:13.5px}
+.sg-acct-item span,.sg-acct-item small{font-size:12px;color:var(--ink-soft)}
+.ma-suggest-queue{margin:0 0 16px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+.ma-suggest-queue h4{margin:0 0 6px;font-size:15px}
+.ma-mini-map{height:140px;border-radius:10px;overflow:hidden;border:1px solid var(--line);margin-top:6px}
+.ma-suggest-edit{display:flex;flex-direction:column;gap:0;margin-top:6px}
+.ma-suggest-edit .ma-role-select{flex:none;width:100%;min-height:40px;height:auto}
+.ma-tab-cnt.pending{background:var(--t-red,#c8102e);color:#fff}
 
 /* V2 Phase 2: My Favorites (replaces Saved itineraries) */
 .fav-sec h3{display:flex;align-items:center;gap:8px}

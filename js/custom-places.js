@@ -20,7 +20,9 @@
     boh: { category: "ohv", ohvKind: "trail", placeKind: "boh", subtype: "Jeep Badge of Honor" },
     emergency: { category: "emergency", subtype: "Emergency services" },
     mustsee: { category: "mustsee", subtype: "Must-see site" },
-    hiking: { category: "hiking", subtype: "Hiking trail" }
+    hiking: { category: "hiking", subtype: "Hiking trail" },
+    hazard: { category: "emergency", subtype: "Trail hazard / closure" },
+    other: { category: "mustsee", subtype: "Other" }
   };
 
   function cellKey(x, y) { return x + ":" + y; }
@@ -36,6 +38,7 @@
       id: "custom:" + row.id,
       customPlaceId: row.id,
       isCustomPlace: true,
+      customKind: row.kind || null,
       category: row.category || meta.category || "mustsee",
       campKind: row.camp_kind || meta.campKind || null,
       ohvKind: row.ohv_kind || meta.ohvKind || null,
