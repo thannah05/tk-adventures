@@ -1,0 +1,1222 @@
+{
+  "generated": "2026-12-29T15:25:34Z",
+  "source": "public.outdoor_places category=ohv, parks only, duplicates merged",
+  "park_count": 202,
+  "logo_count": 48,
+  "byOsmKey": {
+    "way/1394857217": {
+      "path": "assets/park-logos/mclarty-mx-park-1394857217.webp",
+      "source": "https://www.mclartymxpark.com/img/logo.webp",
+      "name": "McLarty MX Park",
+      "tone": "light"
+    },
+    "way:1394857217": {
+      "path": "assets/park-logos/mclarty-mx-park-1394857217.webp",
+      "source": "https://www.mclartymxpark.com/img/logo.webp",
+      "name": "McLarty MX Park",
+      "tone": "light"
+    },
+    "osm-w1394857217": {
+      "path": "assets/park-logos/mclarty-mx-park-1394857217.webp",
+      "source": "https://www.mclartymxpark.com/img/logo.webp",
+      "name": "McLarty MX Park",
+      "tone": "light"
+    },
+    "way/997206450": {
+      "path": "assets/park-logos/stoney-lonesome-ohv-park-997206450.webp",
+      "source": "http://www.stonylonesomeohv.us/assets/images/mud-run-smaller-logo.png",
+      "name": "Stoney Lonesome OHV Park",
+      "tone": "light"
+    },
+    "way:997206450": {
+      "path": "assets/park-logos/stoney-lonesome-ohv-park-997206450.webp",
+      "source": "http://www.stonylonesomeohv.us/assets/images/mud-run-smaller-logo.png",
+      "name": "Stoney Lonesome OHV Park",
+      "tone": "light"
+    },
+    "way/1354962377": {
+      "path": "assets/park-logos/mesquite-motocross-1354962377.webp",
+      "source": "https://img1.wsimg.com/isteam/ip/0234f6ce-d563-4945-8f5f-6b74694a072f/Mesquite%20Logo%20Vector%202020-0001.png/:/rs=w:57,h:57,m",
+      "name": "Mesquite Motocross",
+      "tone": "light"
+    },
+    "way:1354962377": {
+      "path": "assets/park-logos/mesquite-motocross-1354962377.webp",
+      "source": "https://img1.wsimg.com/isteam/ip/0234f6ce-d563-4945-8f5f-6b74694a072f/Mesquite%20Logo%20Vector%202020-0001.png/:/rs=w:57,h:57,m",
+      "name": "Mesquite Motocross",
+      "tone": "light"
+    },
+    "osm-w1354962377": {
+      "path": "assets/park-logos/mesquite-motocross-1354962377.webp",
+      "source": "https://img1.wsimg.com/isteam/ip/0234f6ce-d563-4945-8f5f-6b74694a072f/Mesquite%20Logo%20Vector%202020-0001.png/:/rs=w:57,h:57,m",
+      "name": "Mesquite Motocross",
+      "tone": "light"
+    },
+    "way/672948928": {
+      "path": "assets/park-logos/motoland-mx-park-672948928.webp",
+      "source": "https://img1.wsimg.com/isteam/ip/d038b781-c68d-4266-81fb-80221eef5a95/Screen%20Shot%202021-11-13%20at%2010.29.48%20PM.png",
+      "name": "Motoland MX Park",
+      "tone": "light"
+    },
+    "way:672948928": {
+      "path": "assets/park-logos/motoland-mx-park-672948928.webp",
+      "source": "https://img1.wsimg.com/isteam/ip/d038b781-c68d-4266-81fb-80221eef5a95/Screen%20Shot%202021-11-13%20at%2010.29.48%20PM.png",
+      "name": "Motoland MX Park",
+      "tone": "light"
+    },
+    "osm-w672948928": {
+      "path": "assets/park-logos/motoland-mx-park-672948928.webp",
+      "source": "https://img1.wsimg.com/isteam/ip/d038b781-c68d-4266-81fb-80221eef5a95/Screen%20Shot%202021-11-13%20at%2010.29.48%20PM.png",
+      "name": "Motoland MX Park",
+      "tone": "light"
+    },
+    "way/24305651": {
+      "path": "assets/park-logos/club-moto-24305651.webp",
+      "source": "https://www.clubmoto.com/wp-content/uploads/2017/09/club_moto_logo.png",
+      "name": "Club Moto",
+      "tone": "light"
+    },
+    "way:24305651": {
+      "path": "assets/park-logos/club-moto-24305651.webp",
+      "source": "https://www.clubmoto.com/wp-content/uploads/2017/09/club_moto_logo.png",
+      "name": "Club Moto",
+      "tone": "light"
+    },
+    "osm-w24305651": {
+      "path": "assets/park-logos/club-moto-24305651.webp",
+      "source": "https://www.clubmoto.com/wp-content/uploads/2017/09/club_moto_logo.png",
+      "name": "Club Moto",
+      "tone": "light"
+    },
+    "node/6319962131": {
+      "path": "assets/park-logos/diablo-mx-ranch-6319962131.webp",
+      "source": "https://www.diablomxranch.com/images/dmxr-logo-2x.png",
+      "name": "Diablo MX Ranch",
+      "tone": "light"
+    },
+    "node:6319962131": {
+      "path": "assets/park-logos/diablo-mx-ranch-6319962131.webp",
+      "source": "https://www.diablomxranch.com/images/dmxr-logo-2x.png",
+      "name": "Diablo MX Ranch",
+      "tone": "light"
+    },
+    "osm-n6319962131": {
+      "path": "assets/park-logos/diablo-mx-ranch-6319962131.webp",
+      "source": "https://www.diablomxranch.com/images/dmxr-logo-2x.png",
+      "name": "Diablo MX Ranch",
+      "tone": "light"
+    },
+    "way/601377906": {
+      "path": "assets/park-logos/fox-raceway-601377906.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/5ff678ff512cb41da4503b2f/2d45eced-d6e2-4447-9b8f-7ccf0ad2d6f1/PalaMainLogo_Main_Page.jpg?format=1500w",
+      "name": "Fox Raceway",
+      "tone": "light"
+    },
+    "way:601377906": {
+      "path": "assets/park-logos/fox-raceway-601377906.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/5ff678ff512cb41da4503b2f/2d45eced-d6e2-4447-9b8f-7ccf0ad2d6f1/PalaMainLogo_Main_Page.jpg?format=1500w",
+      "name": "Fox Raceway",
+      "tone": "light"
+    },
+    "osm-w601377906": {
+      "path": "assets/park-logos/fox-raceway-601377906.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/5ff678ff512cb41da4503b2f/2d45eced-d6e2-4447-9b8f-7ccf0ad2d6f1/PalaMainLogo_Main_Page.jpg?format=1500w",
+      "name": "Fox Raceway",
+      "tone": "light"
+    },
+    "way/911479625": {
+      "path": "assets/park-logos/glen-helen-off-highway-vehicle-park-911479625.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/6658a9a2ef19be250ad7b0cb/dafc14d3-df69-46ae-931f-b43fda62191a/Glen+Helen+Logo_Final_2025-03.jpg?format=1500w",
+      "name": "Glen Helen Off Highway Vehicle Park",
+      "tone": "dark"
+    },
+    "way:911479625": {
+      "path": "assets/park-logos/glen-helen-off-highway-vehicle-park-911479625.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/6658a9a2ef19be250ad7b0cb/dafc14d3-df69-46ae-931f-b43fda62191a/Glen+Helen+Logo_Final_2025-03.jpg?format=1500w",
+      "name": "Glen Helen Off Highway Vehicle Park",
+      "tone": "dark"
+    },
+    "way/677958956": {
+      "path": "assets/park-logos/glen-helen-off-highway-vehicle-park-911479625.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/6658a9a2ef19be250ad7b0cb/dafc14d3-df69-46ae-931f-b43fda62191a/Glen+Helen+Logo_Final_2025-03.jpg?format=1500w",
+      "name": "Glen Helen Off Highway Vehicle Park",
+      "tone": "dark"
+    },
+    "way:677958956": {
+      "path": "assets/park-logos/glen-helen-off-highway-vehicle-park-911479625.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/6658a9a2ef19be250ad7b0cb/dafc14d3-df69-46ae-931f-b43fda62191a/Glen+Helen+Logo_Final_2025-03.jpg?format=1500w",
+      "name": "Glen Helen Off Highway Vehicle Park",
+      "tone": "dark"
+    },
+    "way/703107727": {
+      "path": "assets/park-logos/mesa-motocross-park-703107727.webp",
+      "source": "https://mesamotocross.com/wp-content/uploads/2024/05/MesaMotocross.png",
+      "name": "Mesa Motocross Park",
+      "tone": "light"
+    },
+    "way:703107727": {
+      "path": "assets/park-logos/mesa-motocross-park-703107727.webp",
+      "source": "https://mesamotocross.com/wp-content/uploads/2024/05/MesaMotocross.png",
+      "name": "Mesa Motocross Park",
+      "tone": "light"
+    },
+    "osm-w703107727": {
+      "path": "assets/park-logos/mesa-motocross-park-703107727.webp",
+      "source": "https://mesamotocross.com/wp-content/uploads/2024/05/MesaMotocross.png",
+      "name": "Mesa Motocross Park",
+      "tone": "light"
+    },
+    "way/1480883180": {
+      "path": "assets/park-logos/orlando-mx-park-1480883180.webp",
+      "source": "https://img1.wsimg.com/isteam/ip/af1dd89b-8275-471f-8e86-9fc785b2de70/IMG_9560.jpeg/:/rs=h:200,cg:true,m/qt=q:95",
+      "name": "Orlando MX Park",
+      "tone": "dark"
+    },
+    "way:1480883180": {
+      "path": "assets/park-logos/orlando-mx-park-1480883180.webp",
+      "source": "https://img1.wsimg.com/isteam/ip/af1dd89b-8275-471f-8e86-9fc785b2de70/IMG_9560.jpeg/:/rs=h:200,cg:true,m/qt=q:95",
+      "name": "Orlando MX Park",
+      "tone": "dark"
+    },
+    "osm-w1480883180": {
+      "path": "assets/park-logos/orlando-mx-park-1480883180.webp",
+      "source": "https://img1.wsimg.com/isteam/ip/af1dd89b-8275-471f-8e86-9fc785b2de70/IMG_9560.jpeg/:/rs=h:200,cg:true,m/qt=q:95",
+      "name": "Orlando MX Park",
+      "tone": "dark"
+    },
+    "way/1001841084": {
+      "path": "assets/park-logos/fat-daddy-s-atv-park-1001841084.webp",
+      "source": "https://fatdaddysatvpark.com/wp-content/uploads/2026/07/748343864_1338177215168637_6684067814523056708_n-1.jpg",
+      "name": "Fat Daddy's ATV Park",
+      "tone": "light"
+    },
+    "way:1001841084": {
+      "path": "assets/park-logos/fat-daddy-s-atv-park-1001841084.webp",
+      "source": "https://fatdaddysatvpark.com/wp-content/uploads/2026/07/748343864_1338177215168637_6684067814523056708_n-1.jpg",
+      "name": "Fat Daddy's ATV Park",
+      "tone": "light"
+    },
+    "osm-w1001841084": {
+      "path": "assets/park-logos/fat-daddy-s-atv-park-1001841084.webp",
+      "source": "https://fatdaddysatvpark.com/wp-content/uploads/2026/07/748343864_1338177215168637_6684067814523056708_n-1.jpg",
+      "name": "Fat Daddy's ATV Park",
+      "tone": "light"
+    },
+    "node/6160554483": {
+      "path": "assets/park-logos/omao-motocross-track-6160554483.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/570455d7f699bbb46becc6c5/1459902852829-GGEHKRYZKOLHKT9FOU70/gimc+logo.jpg?format=1500w",
+      "name": "Omao Motocross Track",
+      "tone": "dark"
+    },
+    "node:6160554483": {
+      "path": "assets/park-logos/omao-motocross-track-6160554483.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/570455d7f699bbb46becc6c5/1459902852829-GGEHKRYZKOLHKT9FOU70/gimc+logo.jpg?format=1500w",
+      "name": "Omao Motocross Track",
+      "tone": "dark"
+    },
+    "osm-n6160554483": {
+      "path": "assets/park-logos/omao-motocross-track-6160554483.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/570455d7f699bbb46becc6c5/1459902852829-GGEHKRYZKOLHKT9FOU70/gimc+logo.jpg?format=1500w",
+      "name": "Omao Motocross Track",
+      "tone": "dark"
+    },
+    "way/1171012701": {
+      "path": "assets/park-logos/ec-enterprises-motorsports-park-1171012701.webp",
+      "source": "https://ecmxpark.com/wp-content/uploads/2020/01/EC-MOTORSPORTS-PARK-LOGO-1.png",
+      "name": "EC Enterprises Motorsports Park",
+      "tone": "light"
+    },
+    "way:1171012701": {
+      "path": "assets/park-logos/ec-enterprises-motorsports-park-1171012701.webp",
+      "source": "https://ecmxpark.com/wp-content/uploads/2020/01/EC-MOTORSPORTS-PARK-LOGO-1.png",
+      "name": "EC Enterprises Motorsports Park",
+      "tone": "light"
+    },
+    "osm-w1171012701": {
+      "path": "assets/park-logos/ec-enterprises-motorsports-park-1171012701.webp",
+      "source": "https://ecmxpark.com/wp-content/uploads/2020/01/EC-MOTORSPORTS-PARK-LOGO-1.png",
+      "name": "EC Enterprises Motorsports Park",
+      "tone": "light"
+    },
+    "way/1092518511": {
+      "path": "assets/park-logos/archview-mx-park-1092518511.webp",
+      "source": "https://archviewmxpark.com/wp-content/uploads/2020/03/Asset-1.png",
+      "name": "Archview MX Park",
+      "tone": "dark"
+    },
+    "way:1092518511": {
+      "path": "assets/park-logos/archview-mx-park-1092518511.webp",
+      "source": "https://archviewmxpark.com/wp-content/uploads/2020/03/Asset-1.png",
+      "name": "Archview MX Park",
+      "tone": "dark"
+    },
+    "osm-w1092518511": {
+      "path": "assets/park-logos/archview-mx-park-1092518511.webp",
+      "source": "https://archviewmxpark.com/wp-content/uploads/2020/03/Asset-1.png",
+      "name": "Archview MX Park",
+      "tone": "dark"
+    },
+    "way/1257620840": {
+      "path": "assets/park-logos/williams-pass-ohv-park-1257620840.webp",
+      "source": "https://williamshillpass.org/storage/2023/06/cropped-WHP_appicon.png",
+      "name": "Williams Pass & OHV Park",
+      "tone": "light"
+    },
+    "way:1257620840": {
+      "path": "assets/park-logos/williams-pass-ohv-park-1257620840.webp",
+      "source": "https://williamshillpass.org/storage/2023/06/cropped-WHP_appicon.png",
+      "name": "Williams Pass & OHV Park",
+      "tone": "light"
+    },
+    "osm-w1257620840": {
+      "path": "assets/park-logos/williams-pass-ohv-park-1257620840.webp",
+      "source": "https://williamshillpass.org/storage/2023/06/cropped-WHP_appicon.png",
+      "name": "Williams Pass & OHV Park",
+      "tone": "light"
+    },
+    "way/1311365025": {
+      "path": "assets/park-logos/ironman-1311365025.webp",
+      "source": "https://mx.iscdn.net/im/i/logos/ironman-raceway.svg",
+      "name": "IRONMAN",
+      "tone": "light"
+    },
+    "way:1311365025": {
+      "path": "assets/park-logos/ironman-1311365025.webp",
+      "source": "https://mx.iscdn.net/im/i/logos/ironman-raceway.svg",
+      "name": "IRONMAN",
+      "tone": "light"
+    },
+    "osm-w1311365025": {
+      "path": "assets/park-logos/ironman-1311365025.webp",
+      "source": "https://mx.iscdn.net/im/i/logos/ironman-raceway.svg",
+      "name": "IRONMAN",
+      "tone": "light"
+    },
+    "way/1086972521": {
+      "path": "assets/park-logos/motoland-1086972521.webp",
+      "source": "https://static.wixstatic.com/media/4cd15d_59d6e44a8490480d9f4f40ede5e26efb~mv2.png/v1/fill/w_180%2Ch_180%2Clg_1%2Cusm_0.66_1.00_0.01/4cd15d_59d6e44a8490480d9f4f40ede5e26efb~mv2.png",
+      "name": "Motoland",
+      "tone": "light"
+    },
+    "way:1086972521": {
+      "path": "assets/park-logos/motoland-1086972521.webp",
+      "source": "https://static.wixstatic.com/media/4cd15d_59d6e44a8490480d9f4f40ede5e26efb~mv2.png/v1/fill/w_180%2Ch_180%2Clg_1%2Cusm_0.66_1.00_0.01/4cd15d_59d6e44a8490480d9f4f40ede5e26efb~mv2.png",
+      "name": "Motoland",
+      "tone": "light"
+    },
+    "osm-w1086972521": {
+      "path": "assets/park-logos/motoland-1086972521.webp",
+      "source": "https://static.wixstatic.com/media/4cd15d_59d6e44a8490480d9f4f40ede5e26efb~mv2.png/v1/fill/w_180%2Ch_180%2Clg_1%2Cusm_0.66_1.00_0.01/4cd15d_59d6e44a8490480d9f4f40ede5e26efb~mv2.png",
+      "name": "Motoland",
+      "tone": "light"
+    },
+    "node/13588901046": {
+      "path": "assets/park-logos/wildcat-off-road-13588901046.webp",
+      "source": "https://wildcatoffroadpark.com/assets/wildcat_circle_logo-b4db29c5.svg",
+      "name": "Wildcat Off-Road",
+      "tone": "light"
+    },
+    "node:13588901046": {
+      "path": "assets/park-logos/wildcat-off-road-13588901046.webp",
+      "source": "https://wildcatoffroadpark.com/assets/wildcat_circle_logo-b4db29c5.svg",
+      "name": "Wildcat Off-Road",
+      "tone": "light"
+    },
+    "way/856164551": {
+      "path": "assets/park-logos/wildcat-off-road-13588901046.webp",
+      "source": "https://wildcatoffroadpark.com/assets/wildcat_circle_logo-b4db29c5.svg",
+      "name": "Wildcat Off-Road",
+      "tone": "light"
+    },
+    "way:856164551": {
+      "path": "assets/park-logos/wildcat-off-road-13588901046.webp",
+      "source": "https://wildcatoffroadpark.com/assets/wildcat_circle_logo-b4db29c5.svg",
+      "name": "Wildcat Off-Road",
+      "tone": "light"
+    },
+    "osm-n13588901046": {
+      "path": "assets/park-logos/wildcat-off-road-13588901046.webp",
+      "source": "https://wildcatoffroadpark.com/assets/wildcat_circle_logo-b4db29c5.svg",
+      "name": "Wildcat Off-Road",
+      "tone": "light"
+    },
+    "way/702140439": {
+      "path": "assets/park-logos/crow-hill-motor-sports-park-702140439.webp",
+      "source": "https://www.crowhillmoto.com/wp-content/uploads/2019/08/CHM-logo.jpg",
+      "name": "Crow Hill Motor Sports Park",
+      "tone": "light"
+    },
+    "way:702140439": {
+      "path": "assets/park-logos/crow-hill-motor-sports-park-702140439.webp",
+      "source": "https://www.crowhillmoto.com/wp-content/uploads/2019/08/CHM-logo.jpg",
+      "name": "Crow Hill Motor Sports Park",
+      "tone": "light"
+    },
+    "osm-w702140439": {
+      "path": "assets/park-logos/crow-hill-motor-sports-park-702140439.webp",
+      "source": "https://www.crowhillmoto.com/wp-content/uploads/2019/08/CHM-logo.jpg",
+      "name": "Crow Hill Motor Sports Park",
+      "tone": "light"
+    },
+    "way/1137881538": {
+      "path": "assets/park-logos/the-wick-338-1137881538.webp",
+      "source": "https://www.thewick338.com/images/new_wick338_logo-crop-u736.png",
+      "name": "The Wick 338",
+      "tone": "light"
+    },
+    "way:1137881538": {
+      "path": "assets/park-logos/the-wick-338-1137881538.webp",
+      "source": "https://www.thewick338.com/images/new_wick338_logo-crop-u736.png",
+      "name": "The Wick 338",
+      "tone": "light"
+    },
+    "osm-w1137881538": {
+      "path": "assets/park-logos/the-wick-338-1137881538.webp",
+      "source": "https://www.thewick338.com/images/new_wick338_logo-crop-u736.png",
+      "name": "The Wick 338",
+      "tone": "light"
+    },
+    "way/894950977": {
+      "path": "assets/park-logos/big-air-motocross-894950977.webp",
+      "source": "https://static.wixstatic.com/media/248ad7_0116261a7ea24a77b172ab37b04ea02b~mv2.png",
+      "name": "Big Air Motocross",
+      "tone": "light"
+    },
+    "way:894950977": {
+      "path": "assets/park-logos/big-air-motocross-894950977.webp",
+      "source": "https://static.wixstatic.com/media/248ad7_0116261a7ea24a77b172ab37b04ea02b~mv2.png",
+      "name": "Big Air Motocross",
+      "tone": "light"
+    },
+    "way/894950990": {
+      "path": "assets/park-logos/big-air-motocross-894950977.webp",
+      "source": "https://static.wixstatic.com/media/248ad7_0116261a7ea24a77b172ab37b04ea02b~mv2.png",
+      "name": "Big Air Motocross",
+      "tone": "light"
+    },
+    "way:894950990": {
+      "path": "assets/park-logos/big-air-motocross-894950977.webp",
+      "source": "https://static.wixstatic.com/media/248ad7_0116261a7ea24a77b172ab37b04ea02b~mv2.png",
+      "name": "Big Air Motocross",
+      "tone": "light"
+    },
+    "osm-w894950977": {
+      "path": "assets/park-logos/big-air-motocross-894950977.webp",
+      "source": "https://static.wixstatic.com/media/248ad7_0116261a7ea24a77b172ab37b04ea02b~mv2.png",
+      "name": "Big Air Motocross",
+      "tone": "light"
+    },
+    "way/894948348": {
+      "path": "assets/park-logos/cadillac-motorcycle-club-894948348.webp",
+      "source": "https://www.cadillacmc.com/_next/image?url=%2Fcmc_logo_white.png&w=1080&q=75",
+      "name": "Cadillac Motorcycle Club",
+      "tone": "dark"
+    },
+    "way:894948348": {
+      "path": "assets/park-logos/cadillac-motorcycle-club-894948348.webp",
+      "source": "https://www.cadillacmc.com/_next/image?url=%2Fcmc_logo_white.png&w=1080&q=75",
+      "name": "Cadillac Motorcycle Club",
+      "tone": "dark"
+    },
+    "osm-w894948348": {
+      "path": "assets/park-logos/cadillac-motorcycle-club-894948348.webp",
+      "source": "https://www.cadillacmc.com/_next/image?url=%2Fcmc_logo_white.png&w=1080&q=75",
+      "name": "Cadillac Motorcycle Club",
+      "tone": "dark"
+    },
+    "way/1227625903": {
+      "path": "assets/park-logos/i-500-snowmobile-race-grounds-1227625903.webp",
+      "source": "https://i-500.com/wp-content/uploads/57th-I500-logo.jpg",
+      "name": "I-500 Snowmobile Race Grounds",
+      "tone": "light"
+    },
+    "way:1227625903": {
+      "path": "assets/park-logos/i-500-snowmobile-race-grounds-1227625903.webp",
+      "source": "https://i-500.com/wp-content/uploads/57th-I500-logo.jpg",
+      "name": "I-500 Snowmobile Race Grounds",
+      "tone": "light"
+    },
+    "osm-w1227625903": {
+      "path": "assets/park-logos/i-500-snowmobile-race-grounds-1227625903.webp",
+      "source": "https://i-500.com/wp-content/uploads/57th-I500-logo.jpg",
+      "name": "I-500 Snowmobile Race Grounds",
+      "tone": "light"
+    },
+    "way/1258720713": {
+      "path": "assets/park-logos/ogemaw-sport-and-trail-center-1258720713.webp",
+      "source": "https://ogemawsport.com/wp-content/uploads/2023/04/OSTC-Logo-V4.png",
+      "name": "Ogemaw Sport and Trail Center",
+      "tone": "light"
+    },
+    "way:1258720713": {
+      "path": "assets/park-logos/ogemaw-sport-and-trail-center-1258720713.webp",
+      "source": "https://ogemawsport.com/wp-content/uploads/2023/04/OSTC-Logo-V4.png",
+      "name": "Ogemaw Sport and Trail Center",
+      "tone": "light"
+    },
+    "osm-w1258720713": {
+      "path": "assets/park-logos/ogemaw-sport-and-trail-center-1258720713.webp",
+      "source": "https://ogemawsport.com/wp-content/uploads/2023/04/OSTC-Logo-V4.png",
+      "name": "Ogemaw Sport and Trail Center",
+      "tone": "light"
+    },
+    "way/895096290": {
+      "path": "assets/park-logos/redbud-mx-895096290.webp",
+      "source": "https://media.redbudmx.com/media/redbud-logo-horizontal.svg",
+      "name": "RedBud MX",
+      "tone": "light"
+    },
+    "way:895096290": {
+      "path": "assets/park-logos/redbud-mx-895096290.webp",
+      "source": "https://media.redbudmx.com/media/redbud-logo-horizontal.svg",
+      "name": "RedBud MX",
+      "tone": "light"
+    },
+    "way/1540308906": {
+      "path": "assets/park-logos/redbud-mx-895096290.webp",
+      "source": "https://media.redbudmx.com/media/redbud-logo-horizontal.svg",
+      "name": "RedBud MX",
+      "tone": "light"
+    },
+    "way:1540308906": {
+      "path": "assets/park-logos/redbud-mx-895096290.webp",
+      "source": "https://media.redbudmx.com/media/redbud-logo-horizontal.svg",
+      "name": "RedBud MX",
+      "tone": "light"
+    },
+    "osm-w1540308906": {
+      "path": "assets/park-logos/redbud-mx-895096290.webp",
+      "source": "https://media.redbudmx.com/media/redbud-logo-horizontal.svg",
+      "name": "RedBud MX",
+      "tone": "light"
+    },
+    "way/1384131633": {
+      "path": "assets/park-logos/rocks-and-valleys-off-road-park-campground-1384131633.webp",
+      "source": "https://rocksandvalleys.com/images/logo.png",
+      "name": "Rocks and Valleys Off-Road Park Campground",
+      "tone": "light"
+    },
+    "way:1384131633": {
+      "path": "assets/park-logos/rocks-and-valleys-off-road-park-campground-1384131633.webp",
+      "source": "https://rocksandvalleys.com/images/logo.png",
+      "name": "Rocks and Valleys Off-Road Park Campground",
+      "tone": "light"
+    },
+    "way/1384131632": {
+      "path": "assets/park-logos/rocks-and-valleys-off-road-park-campground-1384131633.webp",
+      "source": "https://rocksandvalleys.com/images/logo.png",
+      "name": "Rocks and Valleys Off-Road Park Campground",
+      "tone": "light"
+    },
+    "way:1384131632": {
+      "path": "assets/park-logos/rocks-and-valleys-off-road-park-campground-1384131633.webp",
+      "source": "https://rocksandvalleys.com/images/logo.png",
+      "name": "Rocks and Valleys Off-Road Park Campground",
+      "tone": "light"
+    },
+    "osm-w1384131632": {
+      "path": "assets/park-logos/rocks-and-valleys-off-road-park-campground-1384131633.webp",
+      "source": "https://rocksandvalleys.com/images/logo.png",
+      "name": "Rocks and Valleys Off-Road Park Campground",
+      "tone": "light"
+    },
+    "way/1034531165": {
+      "path": "assets/park-logos/xmas-motorsports-park-1034531165.webp",
+      "source": "https://xmasmotorsportspark.com/wp-content/uploads/2023/02/xmas-park-logo-sm-wh2.png",
+      "name": "Xmas Motorsports Park",
+      "tone": "light"
+    },
+    "way:1034531165": {
+      "path": "assets/park-logos/xmas-motorsports-park-1034531165.webp",
+      "source": "https://xmasmotorsportspark.com/wp-content/uploads/2023/02/xmas-park-logo-sm-wh2.png",
+      "name": "Xmas Motorsports Park",
+      "tone": "light"
+    },
+    "osm-w1034531165": {
+      "path": "assets/park-logos/xmas-motorsports-park-1034531165.webp",
+      "source": "https://xmasmotorsportspark.com/wp-content/uploads/2023/02/xmas-park-logo-sm-wh2.png",
+      "name": "Xmas Motorsports Park",
+      "tone": "light"
+    },
+    "way/546253341": {
+      "path": "assets/park-logos/brooks-international-speedway-546253341.webp",
+      "source": "https://www.dmcmotorsports.com/wp-content/uploads/2018/06/dmclogo-1.png",
+      "name": "Brooks International Speedway",
+      "tone": "light"
+    },
+    "way:546253341": {
+      "path": "assets/park-logos/brooks-international-speedway-546253341.webp",
+      "source": "https://www.dmcmotorsports.com/wp-content/uploads/2018/06/dmclogo-1.png",
+      "name": "Brooks International Speedway",
+      "tone": "light"
+    },
+    "osm-w546253341": {
+      "path": "assets/park-logos/brooks-international-speedway-546253341.webp",
+      "source": "https://www.dmcmotorsports.com/wp-content/uploads/2018/06/dmclogo-1.png",
+      "name": "Brooks International Speedway",
+      "tone": "light"
+    },
+    "way/1194723737": {
+      "path": "assets/park-logos/echo-valley-motocross-1194723737.webp",
+      "source": "https://echovalleymotocross.com/wp-content/uploads/2013/03/topheader.jpg",
+      "name": "Echo Valley Motocross",
+      "tone": "light"
+    },
+    "way:1194723737": {
+      "path": "assets/park-logos/echo-valley-motocross-1194723737.webp",
+      "source": "https://echovalleymotocross.com/wp-content/uploads/2013/03/topheader.jpg",
+      "name": "Echo Valley Motocross",
+      "tone": "light"
+    },
+    "osm-w1194723737": {
+      "path": "assets/park-logos/echo-valley-motocross-1194723737.webp",
+      "source": "https://echovalleymotocross.com/wp-content/uploads/2013/03/topheader.jpg",
+      "name": "Echo Valley Motocross",
+      "tone": "light"
+    },
+    "way/805133237": {
+      "path": "assets/park-logos/meadow-valley-motocross-805133237.webp",
+      "source": "https://www.meadowvalleymx.com/images/main-logo-master-ESP.svg",
+      "name": "Meadow Valley Motocross",
+      "tone": "light"
+    },
+    "way:805133237": {
+      "path": "assets/park-logos/meadow-valley-motocross-805133237.webp",
+      "source": "https://www.meadowvalleymx.com/images/main-logo-master-ESP.svg",
+      "name": "Meadow Valley Motocross",
+      "tone": "light"
+    },
+    "osm-w805133237": {
+      "path": "assets/park-logos/meadow-valley-motocross-805133237.webp",
+      "source": "https://www.meadowvalleymx.com/images/main-logo-master-ESP.svg",
+      "name": "Meadow Valley Motocross",
+      "tone": "light"
+    },
+    "way/805133236": {
+      "path": "assets/park-logos/spring-creek-motocross-park-805133236.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/63c6185776c82c428a7024d3/1b90df6a-e777-41b2-95c8-ac0d6360018b/2018SpringCreekLogo_Standard_wTagline-v2.jpg",
+      "name": "Spring Creek Motocross Park",
+      "tone": "dark"
+    },
+    "way:805133236": {
+      "path": "assets/park-logos/spring-creek-motocross-park-805133236.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/63c6185776c82c428a7024d3/1b90df6a-e777-41b2-95c8-ac0d6360018b/2018SpringCreekLogo_Standard_wTagline-v2.jpg",
+      "name": "Spring Creek Motocross Park",
+      "tone": "dark"
+    },
+    "osm-w805133236": {
+      "path": "assets/park-logos/spring-creek-motocross-park-805133236.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/63c6185776c82c428a7024d3/1b90df6a-e777-41b2-95c8-ac0d6360018b/2018SpringCreekLogo_Standard_wTagline-v2.jpg",
+      "name": "Spring Creek Motocross Park",
+      "tone": "dark"
+    },
+    "way/495715834": {
+      "path": "assets/park-logos/grain-valley-mx-495715834.webp",
+      "source": "https://grainvalleymx.com/wp-content/uploads/2026/04/Grain-Valley-MX-Logo.png",
+      "name": "Grain Valley MX",
+      "tone": "dark"
+    },
+    "way:495715834": {
+      "path": "assets/park-logos/grain-valley-mx-495715834.webp",
+      "source": "https://grainvalleymx.com/wp-content/uploads/2026/04/Grain-Valley-MX-Logo.png",
+      "name": "Grain Valley MX",
+      "tone": "dark"
+    },
+    "osm-w495715834": {
+      "path": "assets/park-logos/grain-valley-mx-495715834.webp",
+      "source": "https://grainvalleymx.com/wp-content/uploads/2026/04/Grain-Valley-MX-Logo.png",
+      "name": "Grain Valley MX",
+      "tone": "dark"
+    },
+    "way/709025943": {
+      "path": "assets/park-logos/wild-country-off-road-709025943.webp",
+      "source": "https://wcoffroad.com/wp-content/uploads/2022/01/cropped-IMG_5813-1-e1649181768433.png",
+      "name": "Wild Country Off-road",
+      "tone": "light"
+    },
+    "way:709025943": {
+      "path": "assets/park-logos/wild-country-off-road-709025943.webp",
+      "source": "https://wcoffroad.com/wp-content/uploads/2022/01/cropped-IMG_5813-1-e1649181768433.png",
+      "name": "Wild Country Off-road",
+      "tone": "light"
+    },
+    "osm-w709025943": {
+      "path": "assets/park-logos/wild-country-off-road-709025943.webp",
+      "source": "https://wcoffroad.com/wp-content/uploads/2022/01/cropped-IMG_5813-1-e1649181768433.png",
+      "name": "Wild Country Off-road",
+      "tone": "light"
+    },
+    "way/1273214840": {
+      "path": "assets/park-logos/top-gun-mx-park-1273214840.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/68f25a89d1e4285877a93d38/6e3a70c0-ee06-4984-836b-249050eb2efd/TOPGUN.png",
+      "name": "Top Gun MX Park",
+      "tone": "light"
+    },
+    "way:1273214840": {
+      "path": "assets/park-logos/top-gun-mx-park-1273214840.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/68f25a89d1e4285877a93d38/6e3a70c0-ee06-4984-836b-249050eb2efd/TOPGUN.png",
+      "name": "Top Gun MX Park",
+      "tone": "light"
+    },
+    "osm-w1273214840": {
+      "path": "assets/park-logos/top-gun-mx-park-1273214840.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/68f25a89d1e4285877a93d38/6e3a70c0-ee06-4984-836b-249050eb2efd/TOPGUN.png",
+      "name": "Top Gun MX Park",
+      "tone": "light"
+    },
+    "way/1010062582": {
+      "path": "assets/park-logos/canaan-lions-club-motocross-track-1010062582.webp",
+      "source": "https://canaanmx.com/wp/wp-content/uploads/2025/03/canaanmx_icon-300x300.jpg",
+      "name": "Canaan Lions Club - Motocross Track",
+      "tone": "dark"
+    },
+    "way:1010062582": {
+      "path": "assets/park-logos/canaan-lions-club-motocross-track-1010062582.webp",
+      "source": "https://canaanmx.com/wp/wp-content/uploads/2025/03/canaanmx_icon-300x300.jpg",
+      "name": "Canaan Lions Club - Motocross Track",
+      "tone": "dark"
+    },
+    "osm-w1010062582": {
+      "path": "assets/park-logos/canaan-lions-club-motocross-track-1010062582.webp",
+      "source": "https://canaanmx.com/wp/wp-content/uploads/2025/03/canaanmx_icon-300x300.jpg",
+      "name": "Canaan Lions Club - Motocross Track",
+      "tone": "dark"
+    },
+    "way/1272805483": {
+      "path": "assets/park-logos/new-hampshire-motocross-park-1272805483.webp",
+      "source": "https://nebula.wsimg.com/ab38c7ce919859bf64d5cb87d6cb33e1?AccessKeyId=A98D41F5162687B6B5D1&disposition=0&alloworigin=1",
+      "name": "New Hampshire Motocross Park",
+      "tone": "light"
+    },
+    "way:1272805483": {
+      "path": "assets/park-logos/new-hampshire-motocross-park-1272805483.webp",
+      "source": "https://nebula.wsimg.com/ab38c7ce919859bf64d5cb87d6cb33e1?AccessKeyId=A98D41F5162687B6B5D1&disposition=0&alloworigin=1",
+      "name": "New Hampshire Motocross Park",
+      "tone": "light"
+    },
+    "osm-w1272805483": {
+      "path": "assets/park-logos/new-hampshire-motocross-park-1272805483.webp",
+      "source": "https://nebula.wsimg.com/ab38c7ce919859bf64d5cb87d6cb33e1?AccessKeyId=A98D41F5162687B6B5D1&disposition=0&alloworigin=1",
+      "name": "New Hampshire Motocross Park",
+      "tone": "light"
+    },
+    "way/991984615": {
+      "path": "assets/park-logos/10th-street-motocross-991984615.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/5a3a8786017db271f302c7a1/1574290673221-IFLMVB2ORTWD4PNUP0CW/Screen+Shot+2019-11-20+at+5.57.35+PM.png?format=1500w",
+      "name": "10th Street Motocross",
+      "tone": "dark"
+    },
+    "way:991984615": {
+      "path": "assets/park-logos/10th-street-motocross-991984615.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/5a3a8786017db271f302c7a1/1574290673221-IFLMVB2ORTWD4PNUP0CW/Screen+Shot+2019-11-20+at+5.57.35+PM.png?format=1500w",
+      "name": "10th Street Motocross",
+      "tone": "dark"
+    },
+    "osm-w991984615": {
+      "path": "assets/park-logos/10th-street-motocross-991984615.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/5a3a8786017db271f302c7a1/1574290673221-IFLMVB2ORTWD4PNUP0CW/Screen+Shot+2019-11-20+at+5.57.35+PM.png?format=1500w",
+      "name": "10th Street Motocross",
+      "tone": "dark"
+    },
+    "way/1458370642": {
+      "path": "assets/park-logos/breezewood-proving-ground-1458370642.webp",
+      "source": "https://breezewoodprovinggrounds.com/wp-content/uploads/2015/07/cropped-bpgmx_logo.png",
+      "name": "Breezewood Proving Ground",
+      "tone": "dark"
+    },
+    "way:1458370642": {
+      "path": "assets/park-logos/breezewood-proving-ground-1458370642.webp",
+      "source": "https://breezewoodprovinggrounds.com/wp-content/uploads/2015/07/cropped-bpgmx_logo.png",
+      "name": "Breezewood Proving Ground",
+      "tone": "dark"
+    },
+    "osm-w1458370642": {
+      "path": "assets/park-logos/breezewood-proving-ground-1458370642.webp",
+      "source": "https://breezewoodprovinggrounds.com/wp-content/uploads/2015/07/cropped-bpgmx_logo.png",
+      "name": "Breezewood Proving Ground",
+      "tone": "dark"
+    },
+    "way/1429420097": {
+      "path": "assets/park-logos/happy-ramblers-motorcycle-club-1429420097.webp",
+      "source": "https://img1.wsimg.com/isteam/ip/48520e40-ac00-4c70-acf5-666a039adf14/HRMC-logo---Merica.png/:/rs=h:100,cg:true,m/qt=q:95",
+      "name": "Happy Ramblers Motorcycle Club",
+      "tone": "light"
+    },
+    "way:1429420097": {
+      "path": "assets/park-logos/happy-ramblers-motorcycle-club-1429420097.webp",
+      "source": "https://img1.wsimg.com/isteam/ip/48520e40-ac00-4c70-acf5-666a039adf14/HRMC-logo---Merica.png/:/rs=h:100,cg:true,m/qt=q:95",
+      "name": "Happy Ramblers Motorcycle Club",
+      "tone": "light"
+    },
+    "osm-w1429420097": {
+      "path": "assets/park-logos/happy-ramblers-motorcycle-club-1429420097.webp",
+      "source": "https://img1.wsimg.com/isteam/ip/48520e40-ac00-4c70-acf5-666a039adf14/HRMC-logo---Merica.png/:/rs=h:100,cg:true,m/qt=q:95",
+      "name": "Happy Ramblers Motorcycle Club",
+      "tone": "light"
+    },
+    "way/260909721": {
+      "path": "assets/park-logos/gulches-offroad-vehicle-park-260909721.webp",
+      "source": "https://www.gulchesorvpark.com/wp-content/uploads/2020/08/gulches-logo.svg",
+      "name": "Gulches Offroad Vehicle Park",
+      "tone": "light"
+    },
+    "way:260909721": {
+      "path": "assets/park-logos/gulches-offroad-vehicle-park-260909721.webp",
+      "source": "https://www.gulchesorvpark.com/wp-content/uploads/2020/08/gulches-logo.svg",
+      "name": "Gulches Offroad Vehicle Park",
+      "tone": "light"
+    },
+    "way/1215497712": {
+      "path": "assets/park-logos/adventure-off-road-park-1215497712.webp",
+      "source": "https://www.adventureoffroadpark.com/favicon.png",
+      "name": "Adventure Off Road Park",
+      "tone": "light"
+    },
+    "way:1215497712": {
+      "path": "assets/park-logos/adventure-off-road-park-1215497712.webp",
+      "source": "https://www.adventureoffroadpark.com/favicon.png",
+      "name": "Adventure Off Road Park",
+      "tone": "light"
+    },
+    "node/13649876910": {
+      "path": "assets/park-logos/cmra-13649876910.webp",
+      "source": "https://static.wixstatic.com/media/ceec44_02d34e60da65d3684e777ed511afabcd.jpg/v1/fill/w_322,h_92,al_c,lg_1,q_80,enc_avif,quality_auto/ceec44_02d34e60da65d3684e777ed511afabcd.jpg",
+      "name": "CMRA",
+      "tone": "light"
+    },
+    "node:13649876910": {
+      "path": "assets/park-logos/cmra-13649876910.webp",
+      "source": "https://static.wixstatic.com/media/ceec44_02d34e60da65d3684e777ed511afabcd.jpg/v1/fill/w_322,h_92,al_c,lg_1,q_80,enc_avif,quality_auto/ceec44_02d34e60da65d3684e777ed511afabcd.jpg",
+      "name": "CMRA",
+      "tone": "light"
+    },
+    "osm-n13649876910": {
+      "path": "assets/park-logos/cmra-13649876910.webp",
+      "source": "https://static.wixstatic.com/media/ceec44_02d34e60da65d3684e777ed511afabcd.jpg/v1/fill/w_322,h_92,al_c,lg_1,q_80,enc_avif,quality_auto/ceec44_02d34e60da65d3684e777ed511afabcd.jpg",
+      "name": "CMRA",
+      "tone": "light"
+    },
+    "node/4501680690": {
+      "path": "assets/park-logos/canyons-off-road-park-4501680690.webp",
+      "source": "https://canyonsoffroad.com/images/canyons4-735x315.png",
+      "name": "Canyons Off Road Park",
+      "tone": "light"
+    },
+    "node:4501680690": {
+      "path": "assets/park-logos/canyons-off-road-park-4501680690.webp",
+      "source": "https://canyonsoffroad.com/images/canyons4-735x315.png",
+      "name": "Canyons Off Road Park",
+      "tone": "light"
+    },
+    "osm-n4501680690": {
+      "path": "assets/park-logos/canyons-off-road-park-4501680690.webp",
+      "source": "https://canyonsoffroad.com/images/canyons4-735x315.png",
+      "name": "Canyons Off Road Park",
+      "tone": "light"
+    },
+    "way/281625482": {
+      "path": "assets/park-logos/general-sam-s-off-road-park-281625482.webp",
+      "source": "https://media.base44.com/images/public/6a5ed70e6988cfed27f62e79/0d4d58c2c_image.png",
+      "name": "General Sam's Off-Road Park",
+      "tone": "light"
+    },
+    "way:281625482": {
+      "path": "assets/park-logos/general-sam-s-off-road-park-281625482.webp",
+      "source": "https://media.base44.com/images/public/6a5ed70e6988cfed27f62e79/0d4d58c2c_image.png",
+      "name": "General Sam's Off-Road Park",
+      "tone": "light"
+    },
+    "osm-w281625482": {
+      "path": "assets/park-logos/general-sam-s-off-road-park-281625482.webp",
+      "source": "https://media.base44.com/images/public/6a5ed70e6988cfed27f62e79/0d4d58c2c_image.png",
+      "name": "General Sam's Off-Road Park",
+      "tone": "light"
+    },
+    "way/475716605": {
+      "path": "assets/park-logos/wolf-caves-offroad-park-475716605.webp",
+      "source": "https://img1.wsimg.com/isteam/ip/c413ef5d-09ac-47eb-a238-81ffb940dda0/blob-f33cad1.png/:/rs=w:120,h:120,m",
+      "name": "Wolf Caves Offroad Park",
+      "tone": "light"
+    },
+    "way:475716605": {
+      "path": "assets/park-logos/wolf-caves-offroad-park-475716605.webp",
+      "source": "https://img1.wsimg.com/isteam/ip/c413ef5d-09ac-47eb-a238-81ffb940dda0/blob-f33cad1.png/:/rs=w:120,h:120,m",
+      "name": "Wolf Caves Offroad Park",
+      "tone": "light"
+    },
+    "way/476636924": {
+      "path": "assets/park-logos/wolf-caves-offroad-park-475716605.webp",
+      "source": "https://img1.wsimg.com/isteam/ip/c413ef5d-09ac-47eb-a238-81ffb940dda0/blob-f33cad1.png/:/rs=w:120,h:120,m",
+      "name": "Wolf Caves Offroad Park",
+      "tone": "light"
+    },
+    "way:476636924": {
+      "path": "assets/park-logos/wolf-caves-offroad-park-475716605.webp",
+      "source": "https://img1.wsimg.com/isteam/ip/c413ef5d-09ac-47eb-a238-81ffb940dda0/blob-f33cad1.png/:/rs=w:120,h:120,m",
+      "name": "Wolf Caves Offroad Park",
+      "tone": "light"
+    },
+    "way/699280465": {
+      "path": "assets/park-logos/hot-springs-raceway-699280465.webp",
+      "source": "https://www.ocamx.club/wp-content/uploads/2024/04/White2Asset-1.svg",
+      "name": "Hot Springs Raceway",
+      "tone": "dark"
+    },
+    "way:699280465": {
+      "path": "assets/park-logos/hot-springs-raceway-699280465.webp",
+      "source": "https://www.ocamx.club/wp-content/uploads/2024/04/White2Asset-1.svg",
+      "name": "Hot Springs Raceway",
+      "tone": "dark"
+    },
+    "osm-w699280465": {
+      "path": "assets/park-logos/hot-springs-raceway-699280465.webp",
+      "source": "https://www.ocamx.club/wp-content/uploads/2024/04/White2Asset-1.svg",
+      "name": "Hot Springs Raceway",
+      "tone": "dark"
+    },
+    "way/1103232323": {
+      "path": "assets/park-logos/rider-hill-1103232323.webp",
+      "source": "https://www.vermontmotocross.com/uploads/1/2/9/8/129868161/vma-logo-2026.jpg",
+      "name": "Rider Hill",
+      "tone": "dark"
+    },
+    "way:1103232323": {
+      "path": "assets/park-logos/rider-hill-1103232323.webp",
+      "source": "https://www.vermontmotocross.com/uploads/1/2/9/8/129868161/vma-logo-2026.jpg",
+      "name": "Rider Hill",
+      "tone": "dark"
+    },
+    "osm-w1103232323": {
+      "path": "assets/park-logos/rider-hill-1103232323.webp",
+      "source": "https://www.vermontmotocross.com/uploads/1/2/9/8/129868161/vma-logo-2026.jpg",
+      "name": "Rider Hill",
+      "tone": "dark"
+    },
+    "way/1255272357": {
+      "path": "assets/park-logos/powder-basin-motocross-1255272357.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/69b9f49f32c8814c50e92782/0994e20a-8a0c-48ec-b624-2db746c1fe63/Bazaart_7F86B8BE-6F54-4DBA-B48C-B547F31C6586.png",
+      "name": "Powder Basin Motocross",
+      "tone": "light"
+    },
+    "way:1255272357": {
+      "path": "assets/park-logos/powder-basin-motocross-1255272357.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/69b9f49f32c8814c50e92782/0994e20a-8a0c-48ec-b624-2db746c1fe63/Bazaart_7F86B8BE-6F54-4DBA-B48C-B547F31C6586.png",
+      "name": "Powder Basin Motocross",
+      "tone": "light"
+    },
+    "osm-w1255272357": {
+      "path": "assets/park-logos/powder-basin-motocross-1255272357.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/69b9f49f32c8814c50e92782/0994e20a-8a0c-48ec-b624-2db746c1fe63/Bazaart_7F86B8BE-6F54-4DBA-B48C-B547F31C6586.png",
+      "name": "Powder Basin Motocross",
+      "tone": "light"
+    }
+  },
+  "byName": {
+    "mclarty mx park": {
+      "path": "assets/park-logos/mclarty-mx-park-1394857217.webp",
+      "source": "https://www.mclartymxpark.com/img/logo.webp",
+      "name": "McLarty MX Park",
+      "tone": "light"
+    },
+    "stoney lonesome ohv park": {
+      "path": "assets/park-logos/stoney-lonesome-ohv-park-997206450.webp",
+      "source": "http://www.stonylonesomeohv.us/assets/images/mud-run-smaller-logo.png",
+      "name": "Stoney Lonesome OHV Park",
+      "tone": "light"
+    },
+    "mesquite motocross": {
+      "path": "assets/park-logos/mesquite-motocross-1354962377.webp",
+      "source": "https://img1.wsimg.com/isteam/ip/0234f6ce-d563-4945-8f5f-6b74694a072f/Mesquite%20Logo%20Vector%202020-0001.png/:/rs=w:57,h:57,m",
+      "name": "Mesquite Motocross",
+      "tone": "light"
+    },
+    "motoland mx park": {
+      "path": "assets/park-logos/motoland-mx-park-672948928.webp",
+      "source": "https://img1.wsimg.com/isteam/ip/d038b781-c68d-4266-81fb-80221eef5a95/Screen%20Shot%202021-11-13%20at%2010.29.48%20PM.png",
+      "name": "Motoland MX Park",
+      "tone": "light"
+    },
+    "club moto": {
+      "path": "assets/park-logos/club-moto-24305651.webp",
+      "source": "https://www.clubmoto.com/wp-content/uploads/2017/09/club_moto_logo.png",
+      "name": "Club Moto",
+      "tone": "light"
+    },
+    "diablo mx ranch": {
+      "path": "assets/park-logos/diablo-mx-ranch-6319962131.webp",
+      "source": "https://www.diablomxranch.com/images/dmxr-logo-2x.png",
+      "name": "Diablo MX Ranch",
+      "tone": "light"
+    },
+    "fox raceway": {
+      "path": "assets/park-logos/fox-raceway-601377906.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/5ff678ff512cb41da4503b2f/2d45eced-d6e2-4447-9b8f-7ccf0ad2d6f1/PalaMainLogo_Main_Page.jpg?format=1500w",
+      "name": "Fox Raceway",
+      "tone": "light"
+    },
+    "glen helen off highway vehicle park": {
+      "path": "assets/park-logos/glen-helen-off-highway-vehicle-park-911479625.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/6658a9a2ef19be250ad7b0cb/dafc14d3-df69-46ae-931f-b43fda62191a/Glen+Helen+Logo_Final_2025-03.jpg?format=1500w",
+      "name": "Glen Helen Off Highway Vehicle Park",
+      "tone": "dark"
+    },
+    "mesa motocross park": {
+      "path": "assets/park-logos/mesa-motocross-park-703107727.webp",
+      "source": "https://mesamotocross.com/wp-content/uploads/2024/05/MesaMotocross.png",
+      "name": "Mesa Motocross Park",
+      "tone": "light"
+    },
+    "orlando mx park": {
+      "path": "assets/park-logos/orlando-mx-park-1480883180.webp",
+      "source": "https://img1.wsimg.com/isteam/ip/af1dd89b-8275-471f-8e86-9fc785b2de70/IMG_9560.jpeg/:/rs=h:200,cg:true,m/qt=q:95",
+      "name": "Orlando MX Park",
+      "tone": "dark"
+    },
+    "fat daddy s atv park": {
+      "path": "assets/park-logos/fat-daddy-s-atv-park-1001841084.webp",
+      "source": "https://fatdaddysatvpark.com/wp-content/uploads/2026/07/748343864_1338177215168637_6684067814523056708_n-1.jpg",
+      "name": "Fat Daddy's ATV Park",
+      "tone": "light"
+    },
+    "omao motocross track": {
+      "path": "assets/park-logos/omao-motocross-track-6160554483.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/570455d7f699bbb46becc6c5/1459902852829-GGEHKRYZKOLHKT9FOU70/gimc+logo.jpg?format=1500w",
+      "name": "Omao Motocross Track",
+      "tone": "dark"
+    },
+    "ec enterprises motorsports park": {
+      "path": "assets/park-logos/ec-enterprises-motorsports-park-1171012701.webp",
+      "source": "https://ecmxpark.com/wp-content/uploads/2020/01/EC-MOTORSPORTS-PARK-LOGO-1.png",
+      "name": "EC Enterprises Motorsports Park",
+      "tone": "light"
+    },
+    "archview mx park": {
+      "path": "assets/park-logos/archview-mx-park-1092518511.webp",
+      "source": "https://archviewmxpark.com/wp-content/uploads/2020/03/Asset-1.png",
+      "name": "Archview MX Park",
+      "tone": "dark"
+    },
+    "williams pass and ohv park": {
+      "path": "assets/park-logos/williams-pass-ohv-park-1257620840.webp",
+      "source": "https://williamshillpass.org/storage/2023/06/cropped-WHP_appicon.png",
+      "name": "Williams Pass & OHV Park",
+      "tone": "light"
+    },
+    "ironman": {
+      "path": "assets/park-logos/ironman-1311365025.webp",
+      "source": "https://mx.iscdn.net/im/i/logos/ironman-raceway.svg",
+      "name": "IRONMAN",
+      "tone": "light"
+    },
+    "motoland": {
+      "path": "assets/park-logos/motoland-1086972521.webp",
+      "source": "https://static.wixstatic.com/media/4cd15d_59d6e44a8490480d9f4f40ede5e26efb~mv2.png/v1/fill/w_180%2Ch_180%2Clg_1%2Cusm_0.66_1.00_0.01/4cd15d_59d6e44a8490480d9f4f40ede5e26efb~mv2.png",
+      "name": "Motoland",
+      "tone": "light"
+    },
+    "wildcat off road": {
+      "path": "assets/park-logos/wildcat-off-road-13588901046.webp",
+      "source": "https://wildcatoffroadpark.com/assets/wildcat_circle_logo-b4db29c5.svg",
+      "name": "Wildcat Off-Road",
+      "tone": "light"
+    },
+    "crow hill motor sports park": {
+      "path": "assets/park-logos/crow-hill-motor-sports-park-702140439.webp",
+      "source": "https://www.crowhillmoto.com/wp-content/uploads/2019/08/CHM-logo.jpg",
+      "name": "Crow Hill Motor Sports Park",
+      "tone": "light"
+    },
+    "wick 338": {
+      "path": "assets/park-logos/the-wick-338-1137881538.webp",
+      "source": "https://www.thewick338.com/images/new_wick338_logo-crop-u736.png",
+      "name": "The Wick 338",
+      "tone": "light"
+    },
+    "big air motocross": {
+      "path": "assets/park-logos/big-air-motocross-894950977.webp",
+      "source": "https://static.wixstatic.com/media/248ad7_0116261a7ea24a77b172ab37b04ea02b~mv2.png",
+      "name": "Big Air Motocross",
+      "tone": "light"
+    },
+    "cadillac motorcycle club": {
+      "path": "assets/park-logos/cadillac-motorcycle-club-894948348.webp",
+      "source": "https://www.cadillacmc.com/_next/image?url=%2Fcmc_logo_white.png&w=1080&q=75",
+      "name": "Cadillac Motorcycle Club",
+      "tone": "dark"
+    },
+    "i 500 snowmobile race grounds": {
+      "path": "assets/park-logos/i-500-snowmobile-race-grounds-1227625903.webp",
+      "source": "https://i-500.com/wp-content/uploads/57th-I500-logo.jpg",
+      "name": "I-500 Snowmobile Race Grounds",
+      "tone": "light"
+    },
+    "ogemaw sport and trail center": {
+      "path": "assets/park-logos/ogemaw-sport-and-trail-center-1258720713.webp",
+      "source": "https://ogemawsport.com/wp-content/uploads/2023/04/OSTC-Logo-V4.png",
+      "name": "Ogemaw Sport and Trail Center",
+      "tone": "light"
+    },
+    "redbud professional motocross track": {
+      "path": "assets/park-logos/redbud-mx-895096290.webp",
+      "source": "https://media.redbudmx.com/media/redbud-logo-horizontal.svg",
+      "name": "RedBud MX",
+      "tone": "light"
+    },
+    "redbud mx": {
+      "path": "assets/park-logos/redbud-mx-895096290.webp",
+      "source": "https://media.redbudmx.com/media/redbud-logo-horizontal.svg",
+      "name": "RedBud MX",
+      "tone": "light"
+    },
+    "rocks and valleys off road park": {
+      "path": "assets/park-logos/rocks-and-valleys-off-road-park-campground-1384131633.webp",
+      "source": "https://rocksandvalleys.com/images/logo.png",
+      "name": "Rocks and Valleys Off-Road Park Campground",
+      "tone": "light"
+    },
+    "rocks and valleys off road park campground": {
+      "path": "assets/park-logos/rocks-and-valleys-off-road-park-campground-1384131633.webp",
+      "source": "https://rocksandvalleys.com/images/logo.png",
+      "name": "Rocks and Valleys Off-Road Park Campground",
+      "tone": "light"
+    },
+    "xmas motorsports park": {
+      "path": "assets/park-logos/xmas-motorsports-park-1034531165.webp",
+      "source": "https://xmasmotorsportspark.com/wp-content/uploads/2023/02/xmas-park-logo-sm-wh2.png",
+      "name": "Xmas Motorsports Park",
+      "tone": "light"
+    },
+    "brooks international speedway": {
+      "path": "assets/park-logos/brooks-international-speedway-546253341.webp",
+      "source": "https://www.dmcmotorsports.com/wp-content/uploads/2018/06/dmclogo-1.png",
+      "name": "Brooks International Speedway",
+      "tone": "light"
+    },
+    "echo valley motocross": {
+      "path": "assets/park-logos/echo-valley-motocross-1194723737.webp",
+      "source": "https://echovalleymotocross.com/wp-content/uploads/2013/03/topheader.jpg",
+      "name": "Echo Valley Motocross",
+      "tone": "light"
+    },
+    "meadow valley motocross": {
+      "path": "assets/park-logos/meadow-valley-motocross-805133237.webp",
+      "source": "https://www.meadowvalleymx.com/images/main-logo-master-ESP.svg",
+      "name": "Meadow Valley Motocross",
+      "tone": "light"
+    },
+    "spring creek motocross park": {
+      "path": "assets/park-logos/spring-creek-motocross-park-805133236.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/63c6185776c82c428a7024d3/1b90df6a-e777-41b2-95c8-ac0d6360018b/2018SpringCreekLogo_Standard_wTagline-v2.jpg",
+      "name": "Spring Creek Motocross Park",
+      "tone": "dark"
+    },
+    "grain valley mx": {
+      "path": "assets/park-logos/grain-valley-mx-495715834.webp",
+      "source": "https://grainvalleymx.com/wp-content/uploads/2026/04/Grain-Valley-MX-Logo.png",
+      "name": "Grain Valley MX",
+      "tone": "dark"
+    },
+    "wild country off road": {
+      "path": "assets/park-logos/wild-country-off-road-709025943.webp",
+      "source": "https://wcoffroad.com/wp-content/uploads/2022/01/cropped-IMG_5813-1-e1649181768433.png",
+      "name": "Wild Country Off-road",
+      "tone": "light"
+    },
+    "top gun mx park": {
+      "path": "assets/park-logos/top-gun-mx-park-1273214840.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/68f25a89d1e4285877a93d38/6e3a70c0-ee06-4984-836b-249050eb2efd/TOPGUN.png",
+      "name": "Top Gun MX Park",
+      "tone": "light"
+    },
+    "canaan lions club motocross track": {
+      "path": "assets/park-logos/canaan-lions-club-motocross-track-1010062582.webp",
+      "source": "https://canaanmx.com/wp/wp-content/uploads/2025/03/canaanmx_icon-300x300.jpg",
+      "name": "Canaan Lions Club - Motocross Track",
+      "tone": "dark"
+    },
+    "new hampshire motocross park": {
+      "path": "assets/park-logos/new-hampshire-motocross-park-1272805483.webp",
+      "source": "https://nebula.wsimg.com/ab38c7ce919859bf64d5cb87d6cb33e1?AccessKeyId=A98D41F5162687B6B5D1&disposition=0&alloworigin=1",
+      "name": "New Hampshire Motocross Park",
+      "tone": "light"
+    },
+    "10th street motocross": {
+      "path": "assets/park-logos/10th-street-motocross-991984615.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/5a3a8786017db271f302c7a1/1574290673221-IFLMVB2ORTWD4PNUP0CW/Screen+Shot+2019-11-20+at+5.57.35+PM.png?format=1500w",
+      "name": "10th Street Motocross",
+      "tone": "dark"
+    },
+    "breezewood proving ground": {
+      "path": "assets/park-logos/breezewood-proving-ground-1458370642.webp",
+      "source": "https://breezewoodprovinggrounds.com/wp-content/uploads/2015/07/cropped-bpgmx_logo.png",
+      "name": "Breezewood Proving Ground",
+      "tone": "dark"
+    },
+    "happy ramblers motorcycle club": {
+      "path": "assets/park-logos/happy-ramblers-motorcycle-club-1429420097.webp",
+      "source": "https://img1.wsimg.com/isteam/ip/48520e40-ac00-4c70-acf5-666a039adf14/HRMC-logo---Merica.png/:/rs=h:100,cg:true,m/qt=q:95",
+      "name": "Happy Ramblers Motorcycle Club",
+      "tone": "light"
+    },
+    "gulches orv park": {
+      "path": "assets/park-logos/gulches-offroad-vehicle-park-260909721.webp",
+      "source": "https://www.gulchesorvpark.com/wp-content/uploads/2020/08/gulches-logo.svg",
+      "name": "Gulches Offroad Vehicle Park",
+      "tone": "light"
+    },
+    "gulches offroad vehicle park": {
+      "path": "assets/park-logos/gulches-offroad-vehicle-park-260909721.webp",
+      "source": "https://www.gulchesorvpark.com/wp-content/uploads/2020/08/gulches-logo.svg",
+      "name": "Gulches Offroad Vehicle Park",
+      "tone": "light"
+    },
+    "adventure off road park": {
+      "path": "assets/park-logos/adventure-off-road-park-1215497712.webp",
+      "source": "https://www.adventureoffroadpark.com/favicon.png",
+      "name": "Adventure Off Road Park",
+      "tone": "light"
+    },
+    "cmra": {
+      "path": "assets/park-logos/cmra-13649876910.webp",
+      "source": "https://static.wixstatic.com/media/ceec44_02d34e60da65d3684e777ed511afabcd.jpg/v1/fill/w_322,h_92,al_c,lg_1,q_80,enc_avif,quality_auto/ceec44_02d34e60da65d3684e777ed511afabcd.jpg",
+      "name": "CMRA",
+      "tone": "light"
+    },
+    "canyons off road park": {
+      "path": "assets/park-logos/canyons-off-road-park-4501680690.webp",
+      "source": "https://canyonsoffroad.com/images/canyons4-735x315.png",
+      "name": "Canyons Off Road Park",
+      "tone": "light"
+    },
+    "general sam s off road park": {
+      "path": "assets/park-logos/general-sam-s-off-road-park-281625482.webp",
+      "source": "https://media.base44.com/images/public/6a5ed70e6988cfed27f62e79/0d4d58c2c_image.png",
+      "name": "General Sam's Off-Road Park",
+      "tone": "light"
+    },
+    "wolf caves offroad park": {
+      "path": "assets/park-logos/wolf-caves-offroad-park-475716605.webp",
+      "source": "https://img1.wsimg.com/isteam/ip/c413ef5d-09ac-47eb-a238-81ffb940dda0/blob-f33cad1.png/:/rs=w:120,h:120,m",
+      "name": "Wolf Caves Offroad Park",
+      "tone": "light"
+    },
+    "hot springs raceway": {
+      "path": "assets/park-logos/hot-springs-raceway-699280465.webp",
+      "source": "https://www.ocamx.club/wp-content/uploads/2024/04/White2Asset-1.svg",
+      "name": "Hot Springs Raceway",
+      "tone": "dark"
+    },
+    "rider hill": {
+      "path": "assets/park-logos/rider-hill-1103232323.webp",
+      "source": "https://www.vermontmotocross.com/uploads/1/2/9/8/129868161/vma-logo-2026.jpg",
+      "name": "Rider Hill",
+      "tone": "dark"
+    },
+    "powder basin motocross": {
+      "path": "assets/park-logos/powder-basin-motocross-1255272357.webp",
+      "source": "https://images.squarespace-cdn.com/content/v1/69b9f49f32c8814c50e92782/0994e20a-8a0c-48ec-b624-2db746c1fe63/Bazaart_7F86B8BE-6F54-4DBA-B48C-B547F31C6586.png",
+      "name": "Powder Basin Motocross",
+      "tone": "light"
+    }
+  }
+}

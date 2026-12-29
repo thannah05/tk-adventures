@@ -463,6 +463,12 @@
       accentColor: vis.color,
       accentBg: vis.bg,
       accentIcon: vis.icon,
+      parkLogoUrl: (p.category === "ohv" && window.TK_PARK_LOGOS && p.placeKind !== "boh" && p.ohvKind !== "trail")
+        ? (window.TK_PARK_LOGOS.logoUrl(p) || "")
+        : "",
+      parkLogoTone: (p.category === "ohv" && window.TK_PARK_LOGOS && p.placeKind !== "boh" && p.ohvKind !== "trail")
+        ? (window.TK_PARK_LOGOS.logoTone(p) || "dark")
+        : "",
       lat: p.lat,
       lon: p.lon,
       distanceText: distText,
@@ -1015,6 +1021,23 @@
       if (p.category === "ohv") badgeCls += " ohv-badge";
       if (p.category === "club") badgeCls += " club-badge";
 
+      var parkLogo = "";
+      var parkLogoTone = "dark";
+      if (p.category === "ohv" && window.TK_PARK_LOGOS) {
+        var ohvKindForLogo = p.ohvKind;
+        if (!ohvKindForLogo && window.TK_OVERLAYS && window.TK_OVERLAYS.classifyOhvKind) {
+          ohvKindForLogo = window.TK_OVERLAYS.classifyOhvKind(p);
+        }
+        if (ohvKindForLogo !== "trail" && p.placeKind !== "boh") {
+          parkLogo = window.TK_PARK_LOGOS.logoUrl(p) || "";
+          if (parkLogo) parkLogoTone = window.TK_PARK_LOGOS.logoTone(p) || "dark";
+        }
+      }
+      var logoToneCls = parkLogo && parkLogoTone === "light" ? " logo-on-light" : "";
+      var badgeIconHtml = parkLogo
+        ? '<img class="pc-park-logo' + logoToneCls + '" src="' + esc(parkLogo) + '" alt="" onerror="this.parentNode.innerHTML=this.parentNode.getAttribute(\'data-fallback-ico\')||\'\';" />'
+        : vis.icon;
+
       var links = [
         '<a href="' + googleMapsUrl(p.lat, p.lon) + '" target="_blank" rel="noopener">Google Maps</a>',
         '<a href="' + appleMapsUrl(p.lat, p.lon, p.name) + '" target="_blank" rel="noopener">Apple Maps</a>'
@@ -1024,7 +1047,7 @@
 
       li.innerHTML =
         '<div class="pc-top">' +
-          '<span class="' + badgeCls + '"><span class="pc-badge-ico" aria-hidden="true">' + vis.icon + '</span>' + esc(vis.badge) + '</span>' +
+          '<span class="' + badgeCls + (parkLogo ? " has-park-logo" : "") + '"><span class="pc-badge-ico' + (parkLogo ? " pc-badge-logo" + logoToneCls : "") + '" aria-hidden="true" data-fallback-ico="' + esc(vis.icon) + '">' + badgeIconHtml + '</span>' + esc(vis.badge) + '</span>' +
           '<span class="pc-dist">' + (p.category === "club" && p.clubLogoUrl
             ? '<img class="pc-club-logo" src="' + esc(p.clubLogoUrl) + '" alt="" onerror="this.remove();" />'
             : "") + esc(p.category === "club" ? (p.startTimeText || "") : p.category === "radio" ? (p.distanceMi < 10 ? p.distanceMi.toFixed(1) : String(Math.round(p.distanceMi))) + " mi" : formatDist(p.distanceMi)) + '</span>' +
@@ -1735,6 +1758,10 @@
     }).catch(function (err) {
       console.warn("OHV parks dataset unavailable:", err);
     });
+  }
+
+  if (window.TK_PARK_LOGOS && window.TK_PARK_LOGOS.load) {
+    window.TK_PARK_LOGOS.load().then(function () { renderPlaceList(); });
   }
 
   if (window.TK_BOH) {
