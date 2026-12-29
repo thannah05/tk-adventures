@@ -27,6 +27,11 @@ window.TT_CONFIG.OUTDOOR_PLACES_RPC = SUPABASE_URL
   ? (SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/outdoor_places_for_cells")
   : "";
 
+/* Master-curated custom places. Loaded per grid cell; not stored in the outdoor cache. */
+window.TT_CONFIG.CUSTOM_PLACES_RPC = SUPABASE_URL
+  ? (SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/rpc/custom_places_for_cells")
+  : "";
+
 /* GPX limits by plan. The database (supabase/gpx_limits.sql, table tk_plan_limits) is the source of truth for enforcement;
    these two numbers are only the fallback text shown when the database cannot be reached.
    To change the free plan limits, change both here and the free row in tk_plan_limits. */

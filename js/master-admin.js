@@ -7,6 +7,7 @@
                 Remove Logo (public.tk_admin_clear_club_logo + club-logos storage cleanup)
      Events   - all club events, Publish / Unpublish (public.tk_admin_set_activity_status),
                 Delete with inline confirmation (public.tk_admin_delete_activity)
+     Places   - add, edit, publish, and delete master-curated map pins
    Club and event moderation dispatches "tk:club-events-changed" so the Club Events map
    overlay refreshes immediately. Every RPC re-checks master on the server. */
 (function () {
@@ -27,7 +28,19 @@
   var TABS = [
     { id: "accounts", label: "Accounts" },
     { id: "clubs", label: "Clubs" },
-    { id: "events", label: "Events" }
+    { id: "events", label: "Events" },
+    { id: "places", label: "Places" }
+  ];
+  var PLACE_KINDS = [
+    { id: "campground", label: "Campground" },
+    { id: "dispersed", label: "Dispersed camping" },
+    { id: "rv", label: "RV park" },
+    { id: "ohv_park", label: "OHV / off-road park" },
+    { id: "ohv_trail", label: "Off-road trail" },
+    { id: "boh", label: "Badge of Honor trail" },
+    { id: "emergency", label: "Emergency services" },
+    { id: "mustsee", label: "Must-see" },
+    { id: "hiking", label: "Hiking" }
   ];
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -41,6 +54,8 @@
     clubFilter: "all",
     events: [], eventsLoaded: false, eventsLoading: false, eventsError: "",
     eventFilter: "all",
+    places: [], placesLoaded: false, placesLoading: false, placesError: "",
+    placeDraft: null,
     confirmDeleteId: null,
     busy: {},
     messages: {}
@@ -59,6 +74,8 @@
     state.clubFilter = "all";
     state.events = []; state.eventsLoaded = false; state.eventsError = "";
     state.eventFilter = "all";
+    state.places = []; state.placesLoaded = false; state.placesError = "";
+    state.placeDraft = null;
     state.confirmDeleteId = null;
     state.busy = {}; state.messages = {};
   }
@@ -141,10 +158,60 @@
       state.eventsError = rpcError(e);
     }).then(function () { state.eventsLoading = false; paint(); });
   }
+  function loadPlaces(force) {
+    if (state.placesLoading || (state.placesLoaded && !force)) return Promise.resolve();
+    state.placesLoading = true; state.placesError = "";
+    return db().from("custom_places").select("*").order("created_at", { ascending: false }).then(function (res) {
+      if (res.error) throw res.error;
+      state.places = res.data || [];
+      state.placesLoaded = true;
+    }).catch(function (e) {
+      state.placesError = rpcError(e);
+    }).then(function () { state.placesLoading = false; paint(); });
+  }
   function loadTab(tab, force) {
     if (tab === "accounts") return loadAccounts(force);
     if (tab === "clubs") return loadClubs(force);
+    if (tab === "places") return loadPlaces(force);
     return loadEvents(force);
+  }
+  function notifyPlaces() {
+    try { window.dispatchEvent(new CustomEvent("tk:custom-places-changed")); } catch (e) { /* ignore */ }
+  }
+  function emptyPlaceDraft() {
+    return { id: null, name: "", kind: "campground", lat: "", lon: "", description: "", url: "", published: true };
+  }
+  function startMapPick() {
+    var APP = window.TK_APP;
+    if (!APP || !APP.map) return;
+    if (ACC.close) ACC.close();
+    var hint = document.getElementById("drop-hint");
+    var hintText = document.getElementById("drop-hint-text");
+    if (hint) hint.hidden = false;
+    if (hintText) hintText.textContent = "Click the map to set this place’s coordinates · Esc to cancel";
+    APP.map.getContainer().classList.add("drop-cursor");
+    function finish(latlng) {
+      APP.map.off("click", onClick);
+      document.removeEventListener("keydown", onEsc);
+      if (hint) hint.hidden = true;
+      APP.map.getContainer().classList.remove("drop-cursor");
+      if (latlng) {
+        state.placeDraft = state.placeDraft || emptyPlaceDraft();
+        state.placeDraft.lat = Number(latlng.lat).toFixed(6);
+        state.placeDraft.lon = Number(latlng.lng).toFixed(6);
+      }
+      if (ACC.open) ACC.open();
+      state.tab = "places";
+    }
+    function onClick(e) {
+      var ll = e && (e.lngLat || e.latlng);
+      if (ll) finish(ll);
+    }
+    function onEsc(e) {
+      if (e.key === "Escape") finish(null);
+    }
+    APP.map.on("click", onClick);
+    document.addEventListener("keydown", onEsc);
   }
 
   /* ---------- painting (only the section body, so typing elsewhere is safe) ---------- */
@@ -164,6 +231,7 @@
     rootEl.appendChild(body);
     if (state.tab === "accounts") buildAccounts(body);
     else if (state.tab === "clubs") buildClubs(body);
+    else if (state.tab === "places") buildPlaces(body);
     else buildEvents(body);
     if (focusKey) {
       var f = rootEl.querySelector('[data-ma-focus="' + focusKey + '"]');
@@ -178,7 +246,8 @@
     var counts = {
       accounts: state.accountsLoaded ? state.accounts.length : null,
       clubs: state.clubsLoaded ? state.clubs.length : null,
-      events: state.eventsLoaded ? state.events.length : null
+      events: state.eventsLoaded ? state.events.length : null,
+      places: state.placesLoaded ? state.places.length : null
     };
     return h("div", { class: "ma-tabs", role: "tablist", "aria-label": "Master Admin sections" }, TABS.map(function (t) {
       var on = state.tab === t.id;
@@ -544,6 +613,134 @@
     }).then(function () { state.busy[key] = false; paint(); });
   }
 
+  /* ---------- Places tab ---------- */
+  function buildPlaces(body) {
+    var draft = state.placeDraft || emptyPlaceDraft();
+    state.placeDraft = draft;
+    var name = h("input", { type: "text", maxlength: "120", value: draft.name, "data-ma-focus": "place-name", oninput: function () { draft.name = name.value; } });
+    var kind = h("select", { class: "ma-role-select", "data-ma-focus": "place-kind", onchange: function () { draft.kind = kind.value; } }, PLACE_KINDS.map(function (k) {
+      return h("option", { value: k.id, selected: k.id === draft.kind }, [k.label]);
+    }));
+    var lat = h("input", { type: "text", inputmode: "decimal", value: draft.lat, "data-ma-focus": "place-lat", oninput: function () { draft.lat = lat.value; } });
+    var lon = h("input", { type: "text", inputmode: "decimal", value: draft.lon, "data-ma-focus": "place-lon", oninput: function () { draft.lon = lon.value; } });
+    var desc = h("textarea", { rows: "3", maxlength: "2000", "data-ma-focus": "place-desc", oninput: function () { draft.description = desc.value; } });
+    desc.value = draft.description || "";
+    var url = h("input", { type: "url", maxlength: "500", value: draft.url, placeholder: "https://", "data-ma-focus": "place-url", oninput: function () { draft.url = url.value; } });
+    var published = h("input", { type: "checkbox", id: "ma-place-pub" });
+    published.checked = draft.published !== false;
+    published.addEventListener("change", function () { draft.published = published.checked; });
+
+    body.appendChild(h("div", { class: "ma-place-form" }, [
+      h("p", { class: "acct-hint", text: "Add a custom pin to the public map. Click the map or type coordinates. Pins use the same overlay icons as existing places." }),
+      h("label", { text: "Name" }), name,
+      h("label", { text: "Category" }), kind,
+      h("div", { class: "ma-coord-row" }, [
+        h("div", {}, [h("label", { text: "Latitude" }), lat]),
+        h("div", {}, [h("label", { text: "Longitude" }), lon])
+      ]),
+      h("div", { class: "ma-place-actions" }, [
+        h("button", { type: "button", class: "btn alt sm", text: "Click on map", onclick: startMapPick }),
+        h("button", { type: "button", class: "btn alt sm", text: "Use map center", onclick: function () {
+          var APP = window.TK_APP;
+          if (!APP || !APP.map) return;
+          var c = APP.map.getCenter();
+          draft.lat = Number(c.lat).toFixed(6);
+          draft.lon = Number(c.lng).toFixed(6);
+          paint();
+        } })
+      ]),
+      h("label", { text: "Description (optional)" }), desc,
+      h("label", { text: "URL (optional)" }), url,
+      h("label", { class: "club-pub", for: "ma-place-pub" }, [published, h("span", { text: "Published on the public map" })]),
+      h("div", { class: "ma-place-actions" }, [
+        h("button", { type: "button", class: "btn sm", text: draft.id ? "Save place" : "Add a place", onclick: function () { savePlace(draft); } }),
+        draft.id ? h("button", { type: "button", class: "btn alt sm", text: "Cancel edit", onclick: function () { state.placeDraft = emptyPlaceDraft(); paint(); } }) : null
+      ]),
+      msgEl("place-form")
+    ]));
+
+    if (state.placesLoading && !state.placesLoaded) { body.appendChild(h("p", { class: "acct-empty", text: "Loading places\u2026" })); return; }
+    if (state.placesError) { body.appendChild(h("p", { class: "acct-status err", role: "alert", text: state.placesError })); return; }
+    var list = h("ul", { class: "ma-list", "data-ma-list": "places" });
+    if (!state.places.length) list.appendChild(h("li", { class: "acct-empty", text: "No custom places yet." }));
+    state.places.forEach(function (p) { list.appendChild(placeRow(p)); });
+    body.appendChild(list);
+  }
+
+  function placeRow(p) {
+    var kind = PLACE_KINDS.filter(function (k) { return k.id === p.kind; })[0];
+    return h("li", { class: "ma-row", "data-ma-place": p.id }, [
+      h("div", { class: "ma-main" }, [
+        h("b", { class: "ma-title", text: p.name || "Place" }),
+        h("span", { class: "ma-sub", text: (kind ? kind.label : p.kind) + " · " + Number(p.lat).toFixed(5) + ", " + Number(p.lon).toFixed(5) }),
+        h("span", { class: "ma-sub ma-sub-dim", text: p.published ? "Published" : "Hidden" })
+      ]),
+      h("div", { class: "ma-actions" }, [
+        h("button", { type: "button", class: "btn alt sm", text: "Edit", onclick: function () {
+          state.placeDraft = {
+            id: p.id, name: p.name || "", kind: p.kind || "campground",
+            lat: String(p.lat), lon: String(p.lon),
+            description: p.description || "", url: p.url || "", published: p.published !== false
+          };
+          paint();
+        } }),
+        h("button", { type: "button", class: "btn alt sm ma-danger-text", text: "Delete", onclick: function () { deletePlace(p); } })
+      ]),
+      msgEl("place-" + p.id)
+    ]);
+  }
+
+  function savePlace(draft) {
+    var name = String(draft.name || "").trim();
+    var lat = parseFloat(draft.lat), lon = parseFloat(draft.lon);
+    var url = String(draft.url || "").trim();
+    if (!name) { setMsg("place-form", "Enter a place name.", "err"); paint(); return; }
+    if (!isFinite(lat) || !isFinite(lon)) { setMsg("place-form", "Set coordinates by clicking the map or typing latitude and longitude.", "err"); paint(); return; }
+    if (lat < 17.5 || lat > 72.5 || lon < -180 || lon > -64.5) { setMsg("place-form", "Custom places must be in the US.", "err"); paint(); return; }
+    if (url && !/^https?:\/\//i.test(url)) { setMsg("place-form", "URL must start with http:// or https://.", "err"); paint(); return; }
+    var row = {
+      name: name,
+      kind: draft.kind,
+      category: "mustsee",
+      lat: lat,
+      lon: lon,
+      cell_x: Math.floor(lon / 0.25),
+      cell_y: Math.floor(lat / 0.25),
+      description: String(draft.description || "").trim() || null,
+      url: url || null,
+      published: draft.published !== false
+    };
+    setMsg("place-form", "Saving\u2026");
+    paint();
+    var req = draft.id
+      ? db().from("custom_places").update(row).eq("id", draft.id)
+      : db().from("custom_places").insert(row);
+    req.then(function (res) {
+      if (res.error) throw res.error;
+      state.placeDraft = emptyPlaceDraft();
+      setMsg("place-form", draft.id ? "Place updated." : "Place added to the map.", "ok");
+      notifyPlaces();
+      return loadPlaces(true);
+    }).catch(function (e) {
+      setMsg("place-form", rpcError(e), "err");
+      paint();
+    });
+  }
+
+  function deletePlace(p) {
+    var key = "place-" + p.id;
+    setMsg(key, "Deleting\u2026");
+    paint();
+    db().from("custom_places").delete().eq("id", p.id).then(function (res) {
+      if (res.error) throw res.error;
+      notifyPlaces();
+      return loadPlaces(true);
+    }).catch(function (e) {
+      setMsg(key, rpcError(e), "err");
+      paint();
+    });
+  }
+
   /* ---------- section ---------- */
   function accountSection() {
     if (!isMaster()) { rootEl = null; return null; }
@@ -558,7 +755,7 @@
           if (state.tab !== "accounts") loadAccounts(true);
         } })
       ]),
-      h("p", { class: "acct-hint", text: "Manage account roles, approve or suspend clubs, and moderate club logos and events." }),
+      h("p", { class: "acct-hint", text: "Manage account roles, approve or suspend clubs, moderate events, and add custom map places." }),
       rootEl
     ]);
     paint();
@@ -566,6 +763,7 @@
     // Prefetch the other tabs' counts quietly.
     if (state.tab !== "clubs") loadClubs();
     if (state.tab !== "events") loadEvents();
+    if (state.tab !== "places") loadPlaces();
     if (state.tab !== "accounts") loadAccounts();
     return sec;
   }
@@ -573,7 +771,7 @@
   ACC.registerSection(accountSection);
 
   window.TK_MASTER_ADMIN = {
-    refresh: function () { loadAccounts(true); loadClubs(true); loadEvents(true); },
+    refresh: function () { loadAccounts(true); loadClubs(true); loadEvents(true); loadPlaces(true); },
     state: function () { return state; }
   };
 })();

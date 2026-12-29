@@ -1,0 +1,12 @@
+# GitHub Pages currently deploys from the main branch root. With Jekyll enabled,
+# these excludes keep supabase/, tools/, and workflows off the public site.
+# .github/workflows/pages.yml publishes the same allowlist if Pages is later
+# switched to GitHub Actions.
+exclude:
+  - README.md
+  - supabase
+  - tools
+  - vendor
+  - .github
+  - .gitignore
+  - _config.yml

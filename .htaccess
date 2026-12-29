@@ -1,0 +1,10 @@
+# Apache (tkadventureco.com): do not serve repo internals even if the whole
+# checkout is copied into the web root. GitHub Pages ignores this file.
+<IfModule mod_authz_core.c>
+  RedirectMatch 404 (?i)^/(supabase|tools|\.git|\.github)(/|$)
+  RedirectMatch 404 (?i)^/(README\.md|_config\.yml|\.gitignore)$
+</IfModule>
+<IfModule !mod_authz_core.c>
+  RedirectMatch 404 (?i)^/(supabase|tools|\.git|\.github)(/|$)
+  RedirectMatch 404 (?i)^/(README\.md|_config\.yml|\.gitignore)$
+</IfModule>

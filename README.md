@@ -1,10 +1,10 @@
 # TK Adventure Co. — GPX Area Map
 
-A clean, fast, GPX-first web app for GitHub Pages (`https://thannah05.github.io/tk-adventures/`).
+A clean, fast, GPX-first web app for GitHub Pages (`https://thannah05.github.io/tk-adventures/`) and `https://tkadventureco.com`.
 
 ## What it does
 - **Upload any `.gpx` file** (drag-and-drop anywhere on the page or click **Upload GPX**), or click **Sample GPX** to load the built-in Alpine Loop route.
-- **Route display & stats**: Renders `<trk>`, `<rte>`, and `<wpt>` elements on an interactive Leaflet map (with **Street**, **Topo**, and **Satellite** basemaps) and shows distance, elevation gain/min/max (when present), and waypoint count.
+- **Route display & stats**: Renders `<trk>`, `<rte>`, and `<wpt>` elements on an interactive MapLibre map (with **Street**, **Topo**, and **Satellite** basemaps) and shows distance, elevation gain/min/max (when present), and waypoint count.
 - **Area Overlay Tiles**: Loads nearby OpenStreetMap places as fixed `0.25°` grid cells from the Supabase `map-cells` Edge Function, caches whole cells in IndexedDB, and filters overlay categories on the client. Direct Overpass is kept as a silent fallback if the function is unreachable. Interactive toggle tiles + a searchable **Everything in the Area** guide cover:
   1. **Camp sites**
   2. **Hiking trails** (including trail polylines & trailheads)
@@ -15,7 +15,10 @@ A clean, fast, GPX-first web app for GitHub Pages (`https://thannah05.github.io/
   7. **OHV & Off-Road**, **Ham & NOAA radio**, and **Club Events**
 
 Camp sites stay in the Camp sites overlay. Campgrounds, dispersed / backcountry camps, and RV parks use different map icons. OHV parks, off-road trails, and a small sourced list of Jeep Badge of Honor trails stay in the OHV overlay and also use distinct icons.
-- **Existing Login System Preserved**: Keeps the existing Supabase authentication (`js/config.js`, `js/auth.js`, `js/account.js`, `css/account.css`) intact so existing accounts sign in and manage profiles seamlessly.
+- **Accounts**: Public sign-up with email confirmation, plus the existing Supabase login (`js/config.js`, `js/auth.js`, `js/account.js`, `css/account.css`). New accounts default to the Research (`individual`) type. Master and club approval stay unchanged.
+
+## Public site files
+GitHub Pages currently deploys from the `main` branch root. `_config.yml` excludes `supabase/`, `tools/`, workflows, and other non-site files so they are not downloadable. `.github/workflows/pages.yml` publishes the same allowlist if Pages is switched to GitHub Actions. `tools/copy-site-files.sh` copies that allowlist for other hosts. `.htaccess` blocks those paths on the Apache custom-domain copy.
 
 ## Map cell cache (Supabase)
 Fuel stops, restaurants, and repair shops still load from `POST /functions/v1/map-cells` on the TKA project. Source files:
@@ -30,9 +33,17 @@ Camp sites, hiking trailheads/trails, OHV, emergency, and must-see places are st
 Source files:
 - `supabase/outdoor_places.sql` — tables, RLS, read RPC, and atomic import commit
 - `tools/import-outdoor-places.py` — Geofabrik extract → classify → thin peaks/trails → upload
-- `.github/workflows/outdoor-places-refresh.yml` — refresh every three days; live rows change only after a successful import
+- `.github/workflows/outdoor-places-refresh.yml` — daily cron; skips unless data is at least 72 hours old; writes through the Supabase session pooler with `SUPABASE_DB_PASSWORD`
 
 Named peaks are capped at 12 per 0.25° cell and named trail lines at 25 per cell so the database stays inside the free-tier size limit.
+
+## Custom places
+The master account can add published pins from Master Admin → Places. Apply `supabase/custom_places.sql` first. The map loads those pins per grid cell and does not store them in the 3-day outdoor-places cache.
+
+## Accounts
+Apply `supabase/public_signup.sql` so new users get a Research profile. In Supabase Auth, enable sign-ups, keep Confirm email on, and allow redirects back to `https://tkadventureco.com`, `https://www.tkadventureco.com`, and `https://thannah05.github.io/tk-adventures/`.
+
+Test-user passwords are not stored in the repo. Seed them with `SEED_TEST_PASSWORD`. The sample club seed no longer recreates **TK Test Jeep Club**.
 
 ## Local testing
 Serve the repo root with any static HTTP server:

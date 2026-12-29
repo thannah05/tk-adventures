@@ -171,11 +171,20 @@
   }
   var renderPending = false;
 
+  var authView = "signin";
+  var confirmEmail = "";
+
   function render() {
     if (!panel) return;
     panel.textContent = "";
     var user = A.user();
-    if (!user) renderSignIn(); else renderAccount(user);
+    if (A.isRecovery && A.isRecovery()) { renderRecovery(); return; }
+    if (!user) {
+      if (authView === "signup") renderSignUp();
+      else if (authView === "forgot") renderForgot();
+      else if (authView === "confirm") renderConfirmSent();
+      else renderSignIn();
+    } else renderAccount(user);
   }
   function titleBar(title, sub) {
     return h("div", { class: "acct-head" }, [
@@ -185,9 +194,25 @@
   }
 
   /* ---------- signed out ---------- */
+  function switchAuth(view) {
+    authView = view;
+    render();
+    var first = panel.querySelector("input, button");
+    if (first) first.focus();
+  }
+
+  function authSwitch(prompt, action, view) {
+    return h("p", { class: "acct-switch" }, [
+      prompt + " ",
+      h("button", { type: "button", class: "acct-link", text: action, onclick: function () { switchAuth(view); } })
+    ]);
+  }
+
   function renderSignIn() {
     var status = h("p", { class: "acct-status", role: "status" });
-    var user = h("input", { id: "acct-user", type: "text", autocomplete: "username", autocapitalize: "none", spellcheck: "false", required: true, placeholder: "Kim Ugh, kimugh, or an email" });
+    var notice = A.urlAuthNotice ? A.urlAuthNotice() : null;
+    if (notice) setStatus(status, notice.text, notice.kind);
+    var user = h("input", { id: "acct-user", type: "text", autocomplete: "username", autocapitalize: "none", spellcheck: "false", required: true, placeholder: "you@email.com or username" });
     var pass = h("input", { id: "acct-pass", type: "password", autocomplete: "current-password", required: true });
     var btn = h("button", { type: "submit", class: "btn", text: "Sign in" });
     var form = h("form", { class: "acct-form", novalidate: true, onsubmit: function (e) {
@@ -201,18 +226,118 @@
         pass.focus();
       });
     } }, [
-      h("label", { for: "acct-user", text: "Username or email" }), user,
+      h("label", { for: "acct-user", text: "Email or username" }), user,
       h("label", { for: "acct-pass", text: "Password" }), pass,
       btn, status
     ]);
     panel.appendChild(titleBar("Sign in", "Save your rig, activity preferences and favorite parks and places to your account."));
     panel.appendChild(form);
-    panel.appendChild(h("p", { class: "acct-fine", text: "Accounts are invite-only while TK Adventure Co. is in beta. Sign in here if you were given an account. You can search, plan trips and browse every page without an account." }));
-    var help = h("details", { class: "acct-forgot" }, [
-      h("summary", { text: "Forgot password?" }),
-      h("p", { class: "acct-fine", text: "Beta accounts use a username, so there is no reset email. Ask the person who invited you to TK Adventure Co. to reset your password." })
+    panel.appendChild(h("p", { class: "acct-fine" }, [
+      h("button", { type: "button", class: "acct-link", text: "Forgot password?", onclick: function () { switchAuth("forgot"); } })
+    ]));
+    panel.appendChild(authSwitch("Need an account?", "Create one", "signup"));
+    panel.appendChild(h("p", { class: "acct-fine", text: "You can search, plan trips and browse every page without an account." }));
+  }
+
+  function renderSignUp() {
+    var status = h("p", { class: "acct-status", role: "status" });
+    var email = h("input", { id: "acct-email", type: "email", autocomplete: "email", autocapitalize: "none", spellcheck: "false", required: true, placeholder: "you@email.com" });
+    var display = h("input", { id: "acct-display", type: "text", autocomplete: "name", maxlength: "60", required: true, placeholder: "How your name appears" });
+    var username = h("input", { id: "acct-username", type: "text", autocomplete: "username", autocapitalize: "none", spellcheck: "false", maxlength: "30", required: true, placeholder: "trailname" });
+    var pass = h("input", { id: "acct-new-pass", type: "password", autocomplete: "new-password", required: true, minlength: String(A.minPassword || 8) });
+    var pass2 = h("input", { id: "acct-new-pass2", type: "password", autocomplete: "new-password", required: true });
+    var btn = h("button", { type: "submit", class: "btn", text: "Create account" });
+    display.addEventListener("input", function () {
+      if (!username.dataset.touched) username.value = A.normalizeUsername(display.value);
+    });
+    username.addEventListener("input", function () { username.dataset.touched = "1"; });
+    var form = h("form", { class: "acct-form", novalidate: true, onsubmit: function (e) {
+      e.preventDefault();
+      if (pass.value !== pass2.value) { setStatus(status, "Those passwords do not match.", "err"); pass2.focus(); return; }
+      btn.disabled = true; setStatus(status, "Creating account\u2026");
+      A.signUp({
+        email: email.value,
+        password: pass.value,
+        displayName: display.value,
+        username: username.value
+      }).then(function (data) {
+        confirmEmail = email.value.trim();
+        if (data && data.session) {
+          authView = "signin";
+          setStatus(status, "");
+          return;
+        }
+        authView = "confirm";
+        render();
+      }).catch(function (err) {
+        setStatus(status, errMsg(err), "err");
+        btn.disabled = false;
+      });
+    } }, [
+      h("label", { for: "acct-email", text: "Email" }), email,
+      h("label", { for: "acct-display", text: "Display name" }), display,
+      h("label", { for: "acct-username", text: "Username" }), username,
+      h("label", { for: "acct-new-pass", text: "Password" }), pass,
+      h("p", { class: "acct-hint", text: "At least " + (A.minPassword || 8) + " characters." }),
+      h("label", { for: "acct-new-pass2", text: "Confirm password" }), pass2,
+      btn, status
     ]);
-    panel.appendChild(help);
+    panel.appendChild(titleBar("Create account", "New accounts start as a normal Research account. Club access still needs approval."));
+    panel.appendChild(form);
+    panel.appendChild(authSwitch("Already have an account?", "Sign in", "signin"));
+  }
+
+  function renderConfirmSent() {
+    panel.appendChild(titleBar("Check your email", confirmEmail || "Confirm your address to finish signing up."));
+    panel.appendChild(h("p", { class: "acct-confirm", text: "Check your email to confirm your account. Open the link in that message and you will return to this site, signed in." }));
+    panel.appendChild(h("p", { class: "acct-fine", text: "If you do not see it, look in spam or wait a minute. Confirmation emails can be delayed." }));
+    panel.appendChild(authSwitch("Already confirmed?", "Sign in", "signin"));
+  }
+
+  function renderForgot() {
+    var status = h("p", { class: "acct-status", role: "status" });
+    var user = h("input", { id: "acct-reset-user", type: "text", autocomplete: "username", autocapitalize: "none", spellcheck: "false", required: true, placeholder: "you@email.com or username" });
+    var btn = h("button", { type: "submit", class: "btn", text: "Send reset email" });
+    var form = h("form", { class: "acct-form", novalidate: true, onsubmit: function (e) {
+      e.preventDefault();
+      btn.disabled = true; setStatus(status, "Sending\u2026");
+      A.resetPassword(user.value).then(function () {
+        setStatus(status, "If that account exists, a reset email is on the way. Open the link to choose a new password.", "ok");
+      }).catch(function (err) {
+        setStatus(status, errMsg(err), "err");
+      }).then(function () { btn.disabled = false; });
+    } }, [
+      h("label", { for: "acct-reset-user", text: "Email or username" }), user,
+      btn, status
+    ]);
+    panel.appendChild(titleBar("Forgot password", "We will email a reset link to the address on the account."));
+    panel.appendChild(form);
+    panel.appendChild(authSwitch("Remembered it?", "Sign in", "signin"));
+  }
+
+  function renderRecovery() {
+    var status = h("p", { class: "acct-status", role: "status" });
+    var pass = h("input", { id: "acct-recover-pass", type: "password", autocomplete: "new-password", required: true });
+    var pass2 = h("input", { id: "acct-recover-pass2", type: "password", autocomplete: "new-password", required: true });
+    var btn = h("button", { type: "submit", class: "btn", text: "Save new password" });
+    var form = h("form", { class: "acct-form", novalidate: true, onsubmit: function (e) {
+      e.preventDefault();
+      if (pass.value !== pass2.value) { setStatus(status, "Those passwords do not match.", "err"); return; }
+      btn.disabled = true; setStatus(status, "Saving\u2026");
+      A.updatePassword(pass.value).then(function () {
+        setStatus(status, "Password updated. You are signed in.", "ok");
+        render();
+      }).catch(function (err) {
+        setStatus(status, errMsg(err), "err");
+        btn.disabled = false;
+      });
+    } }, [
+      h("label", { for: "acct-recover-pass", text: "New password" }), pass,
+      h("label", { for: "acct-recover-pass2", text: "Confirm new password" }), pass2,
+      btn, status
+    ]);
+    panel.appendChild(titleBar("Choose a new password", "This reset link signs you in so you can set a new password."));
+    panel.appendChild(form);
   }
 
   /* ---------- signed in ---------- */
@@ -394,7 +519,7 @@
          arrives; testers may already be typing. Rebuild when signed in (to
          show account data) or when the sign-in fields are not on screen. */
       if (overlay && !overlay.hidden) {
-        if (uid() || !panel.querySelector("#acct-user")) rerenderPreservingEdits();
+        if (uid() || A.isRecovery() || !panel.querySelector("#acct-user")) rerenderPreservingEdits();
       }
     });
   }
@@ -402,7 +527,10 @@
   function start() {
     mountHeaderButton();
     A.onChange(onAuthChange);
-    A.init().catch(function (e) {
+    A.init().then(function () {
+      var notice = A.urlAuthNotice && A.urlAuthNotice();
+      if (notice || (A.isRecovery && A.isRecovery())) openPanel();
+    }).catch(function (e) {
       console.error("TK Adventure Co. accounts:", e);
       if (headBtn) { headBtn.querySelector(".acct-btn-txt").textContent = "Accounts unavailable"; headBtn.disabled = true; }
     });

@@ -1578,6 +1578,10 @@
     },
     refreshPanelHead: updatePanelHead,
     refreshRadio: refreshRadio,
+    refreshOverlays: function () {
+      if (window.TK_CUSTOM_PLACES) window.TK_CUSTOM_PLACES.invalidate();
+      if (currentScanSource()) fetchOverlaysForCurrentGPX();
+    },
     pinsOnlyMode: pinsOnlyMode,
     getLiveState: function () {
       return {
@@ -1601,6 +1605,9 @@
   document.getElementById("btn-upload-welcome").addEventListener("click", openFilePicker);
   document.getElementById("btn-sample-header").addEventListener("click", loadSampleGPX);
   document.getElementById("btn-sample-welcome").addEventListener("click", loadSampleGPX);
+  window.addEventListener("tk:custom-places-changed", function () {
+    if (window.TK_APP && window.TK_APP.refreshOverlays) window.TK_APP.refreshOverlays();
+  });
   document.getElementById("btn-explore-welcome").addEventListener("click", function () {
     enterLiveMap({ zoomIn: true });
   });
