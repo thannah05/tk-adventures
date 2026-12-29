@@ -145,13 +145,16 @@
       }
     });
     var missingKeys = keys.filter(function (k) { return !local[k]; });
+    var stale = {};
 
     return idbGetMany(missingKeys).then(function (fromDb) {
       Object.keys(fromDb).forEach(function (k) {
+        memory[k] = fromDb[k];
         if (isFresh(fromDb[k])) {
-          memory[k] = fromDb[k];
           local[k] = fromDb[k];
           stats.cacheHits++;
+        } else if (fromDb[k] && Array.isArray(fromDb[k].places)) {
+          stale[k] = fromDb[k];
         }
       });
       var need = wanted.filter(function (c) { return !local[cellKey(c.x, c.y)]; });
@@ -159,7 +162,28 @@
         stats.lastSource = "outdoor-cache";
         return assemble(wanted, local, true);
       }
-      return fetchMissing(need, local, wanted, opts);
+      var offline = typeof navigator !== "undefined" && navigator.onLine === false;
+      if (offline) {
+        need.forEach(function (c) {
+          var k = cellKey(c.x, c.y);
+          if (stale[k]) local[k] = stale[k];
+        });
+        stats.lastSource = "outdoor-cache";
+        return assemble(wanted, local, true);
+      }
+      return fetchMissing(need, local, wanted, opts).catch(function (err) {
+        if (opts.signal && opts.signal.aborted) throw err;
+        need.forEach(function (c) {
+          var k = cellKey(c.x, c.y);
+          if (!local[k] && stale[k]) local[k] = stale[k];
+        });
+        var stillMissing = wanted.filter(function (c) { return !local[cellKey(c.x, c.y)]; });
+        if (!stillMissing.length) {
+          stats.lastSource = "outdoor-cache";
+          return assemble(wanted, local, true);
+        }
+        throw err;
+      });
     });
   }
 

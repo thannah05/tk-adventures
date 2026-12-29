@@ -46,6 +46,8 @@ KEEP_TAGS = {
     "healthcare", "emergency", "leisure", "sport", "natural", "waterway", "historic",
     "cuisine", "fee", "capacity", "ele", "sac_scale", "surface", "distance",
     "drinking_water", "toilets", "tents", "caravans", "backcountry", "camp_site",
+    "access", "landuse", "4wd_only", "tracktype", "smoothness",
+    "mtb:scale", "difficulty",
     "camp_type", "informal", "opening_hours",
     "phone", "contact:phone", "website", "contact:website", "url", "description",
     "image", "wikimedia_commons", "wikipedia", "wikidata", "footway",

@@ -554,6 +554,23 @@
       tools.appendChild(openBtn);
       tools.appendChild(ren);
       tools.appendChild(del);
+      var off = el("button", "btn alt sm", "Save for offline");
+      off.type = "button";
+      off.setAttribute("data-offline-area", group.id);
+      off.setAttribute("data-offline-name", group.name || "Saved area");
+      var area = group.area || {};
+      if (isFinite(Number(area.lat))) off.setAttribute("data-lat", String(area.lat));
+      if (isFinite(Number(area.lon))) off.setAttribute("data-lon", String(area.lon));
+      var exp = el("button", "btn alt sm", "Export pins (GPX)");
+      exp.type = "button";
+      exp.addEventListener("click", function () {
+        if (window.TK_APP && TK_APP.showSavedArea) TK_APP.showSavedArea(group.area || group, group.items || []);
+        setTimeout(function () {
+          if (window.TK_GPX_EXPORT) TK_GPX_EXPORT.openDialog({ name: group.name, savedAreaId: group.id });
+        }, 700);
+      });
+      tools.appendChild(off);
+      tools.appendChild(exp);
     }
     host.appendChild(tools);
   }

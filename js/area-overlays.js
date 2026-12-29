@@ -806,7 +806,8 @@
           brandWikidata: t["brand:wikidata"] || "",
           photo: t.photo || ""
         },
-        osmUrl: "https://www.openstreetmap.org/" + key
+        osmUrl: "https://www.openstreetmap.org/" + key,
+        tags: t
       });
     });
 
