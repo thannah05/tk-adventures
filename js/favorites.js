@@ -1,10 +1,10 @@
-/* TK Adventure Co. — V2 Phase 2: saved map favorites, grouped state by state.
-   Replaces the old "Saved itineraries" list.
+/* TK Adventure Co. — saved map favorites, organized into saved areas.
    - Syncs the signed-in user's rows from public.favorites (Supabase, own-row RLS) through TT_AUTH.
-   - Clears on sign-out and notifies subscribers whenever the list or auth state changes.
-   - State resolution on save: item.state -> state text in stateName / address / addr:state ->
-     Photon reverse geocoding -> null (shown under "Other / Unknown").
-   - Renders the "My Favorites" section in the account panel and the Favorites view in the side panel. */
+   - Each favorite belongs to a saved area (js/saved-areas.js). If that table is not
+     migrated yet, the list falls back to the previous state-by-state grouping.
+   - Saving a place asks the user to pick or create an area, with a suggested name
+     from the place location or the current map view.
+   - Renders Saved areas in the account panel and the Favorites view in the side panel. */
 (function () {
   "use strict";
 
@@ -181,7 +181,12 @@
     if (!id || !c) { rows = []; loadedFor = null; notify(); return Promise.resolve([]); }
     if (loading && loadedFor === id) return loading;
     loadedFor = id;
-    loading = c.from(TABLE).select("*").eq("user_id", id).order("created_at", { ascending: false }).then(function (res) {
+    var areasP = window.TK_SAVED_AREAS && TK_SAVED_AREAS.load ? TK_SAVED_AREAS.load() : Promise.resolve([]);
+    loading = Promise.all([
+      c.from(TABLE).select("*").eq("user_id", id).order("created_at", { ascending: false }),
+      areasP
+    ]).then(function (pair) {
+      var res = pair[0];
       loading = null;
       if (uid() !== id) return rows; // signed out / switched while loading
       if (res.error) { lastError = res.error.message || "Could not load favorites."; console.error("TK favorites load:", res.error); notify(); return rows; }
@@ -218,11 +223,25 @@
     return false;
   }
 
-  function addFavorite(item) {
+  function areasEnabled() {
+    var SA = window.TK_SAVED_AREAS;
+    return !!(SA && SA.supported && SA.supported() === true);
+  }
+
+  function favoritesInArea(areaId) {
+    return rows.filter(function (r) { return r.area_id === areaId; });
+  }
+
+  function addFavorite(item, area) {
     var id = uid();
     var c = db();
     if (!id || !c) return Promise.reject(new Error("Sign in to save favorites."));
     var key = buildItemKey(item);
+    var SA = window.TK_SAVED_AREAS;
+    if (area && SA && SA.canAddFavorite) {
+      var gate = SA.canAddFavorite(area.id, favoritesInArea(area.id).length);
+      if (!gate.ok) return Promise.reject(new Error(gate.message));
+    }
     return resolveState(item).then(function (loc) {
       var row = {
         user_id: id,
@@ -236,6 +255,7 @@
         snapshot: snapshotOf(item),
         note: item.note ? String(item.note).slice(0, 1000) : null
       };
+      if (area && area.id) row.area_id = area.id;
       return c.from(TABLE).upsert(row, { onConflict: "user_id,item_key" }).select().single().then(function (res) {
         if (res.error) throw res.error;
         if (uid() !== id) return res.data;
@@ -270,11 +290,31 @@
     if (pending[key]) return Promise.resolve({ saved: isFavorite(key), busy: true });
     pending[key] = true;
     var wasSaved = isFavorite(key);
-    var p = wasSaved ? removeFavorite(key).then(function () { return { saved: false }; })
-      : addFavorite(item).then(function (row) { return { saved: true, row: row }; });
+    var p;
+    if (wasSaved) {
+      p = removeFavorite(key).then(function () { return { saved: false }; });
+    } else if (window.TK_SAVED_AREAS && TK_SAVED_AREAS.load) {
+      p = TK_SAVED_AREAS.load().then(function () {
+        if (!areasEnabled() || !TK_SAVED_AREAS.pickArea) {
+          return addFavorite(item).then(function (row) { return { saved: true, row: row }; });
+        }
+        return TK_SAVED_AREAS.pickArea(item).then(function (choice) {
+          if (!choice || choice.cancelled) return { saved: false, cancelled: true };
+          return addFavorite(item, choice.area).then(function (row) {
+            return { saved: true, row: row, area: choice.area };
+          });
+        });
+      });
+    } else {
+      p = addFavorite(item).then(function (row) { return { saved: true, row: row }; });
+    }
     return p.catch(function (e) {
       console.error("TK favorites toggle:", e);
-      return { saved: isFavorite(key), error: (e && e.message) || "Could not update favorites." };
+      var msg = (e && e.message) || "Could not update favorites.";
+      if (window.TK_SAVED_AREAS && /saved areas|favorites in an area|favorite limit/i.test(msg)) {
+        msg = msg.replace(/^.*?:\s*/, "");
+      }
+      return { saved: isFavorite(key), error: msg };
     }).then(function (res) { delete pending[key]; return res; });
   }
 
@@ -294,6 +334,31 @@
       if (!b.state) return -1;
       return a.name.localeCompare(b.name, "en");
     });
+    return out;
+  }
+
+  function getGroupedByArea() {
+    var SA = window.TK_SAVED_AREAS;
+    if (!areasEnabled() || !SA) return getGroupedByState();
+    var areas = SA.list();
+    var byId = {};
+    areas.forEach(function (a) { byId[a.id] = { area: a, id: a.id, name: a.name, items: [] }; });
+    var orphan = { area: null, id: "", name: "My favorites", items: [] };
+    rows.forEach(function (r) {
+      if (r.area_id && byId[r.area_id]) byId[r.area_id].items.push(r);
+      else orphan.items.push(r);
+    });
+    var out = areas.map(function (a) {
+      var g = byId[a.id];
+      g.items.sort(byName);
+      g.count = g.items.length;
+      return g;
+    });
+    if (orphan.items.length) {
+      orphan.items.sort(byName);
+      orphan.count = orphan.items.length;
+      out.push(orphan);
+    }
     return out;
   }
 
@@ -352,8 +417,146 @@
     else if (window.TK_ITEM_MODAL) TK_ITEM_MODAL.open(modalItemFromRow(r));
   }
 
+  function openAreaOnMap(group) {
+    if (window.TT_ACCOUNT && TT_ACCOUNT.close) TT_ACCOUNT.close();
+    if (window.TK_APP && TK_APP.showSavedArea) TK_APP.showSavedArea(group.area || group, group.items || []);
+    if (window.TK_FAVORITES && TK_FAVORITES.showSideView) {
+      openAreaId = group.id || null;
+      TK_FAVORITES.showSideView("favorites");
+    }
+  }
+
   /* ---------- grouped list rendering (shared by account panel + side panel) ---------- */
-  var collapsed = {}; // state key -> true
+  var collapsed = {}; // group key -> true
+  var openAreaId = null;
+  var renamingId = null;
+  var confirmDeleteId = null;
+
+  function planHint() {
+    var SA = window.TK_SAVED_AREAS;
+    if (!SA || !areasEnabled()) return "Parks and places you saved from the map, grouped by state.";
+    var st = SA.status();
+    var used = SA.list().length;
+    if (SA.isPremiumPlan()) {
+      return "Premium · " + used + (st.areas_limit != null ? " of " + st.areas_limit : "") + " saved areas. Open an area to fly the map there.";
+    }
+    return "Free · " + used + " of " + (st.areas_limit || 3) + " saved areas, up to " + (st.favorites_per_area_limit || 8) + " favorites each. Premium keeps more.";
+  }
+
+  function renderFavoriteItem(r) {
+    var li = el("li", "fav-item");
+    li.setAttribute("data-fav-key", r.item_key);
+    var main = el("div", "fav-item-main");
+    var nameRow = el("div", "fav-item-name");
+    var snap = r.snapshot || {};
+    if (snap.accentIcon) {
+      var ico = el("span", "fav-item-ico");
+      ico.setAttribute("aria-hidden", "true");
+      ico.style.setProperty("--c", snap.accentColor || "#334155");
+      ico.innerHTML = snap.accentIcon;
+      nameRow.appendChild(ico);
+    }
+    nameRow.appendChild(el("b", "", r.name));
+    main.appendChild(nameRow);
+    main.appendChild(el("span", "", metaText(r)));
+    if (window.TT_STATUS) {
+      var warn = window.TT_STATUS.warningHtml({
+        id: (r.snapshot && r.snapshot.id) || r.item_key,
+        name: r.name,
+        lat: r.lat,
+        lon: r.lon
+      });
+      if (warn) {
+        var warnWrap = el("div", "");
+        warnWrap.innerHTML = warn;
+        if (warnWrap.firstChild) main.appendChild(warnWrap.firstChild);
+      }
+    }
+    li.appendChild(main);
+    var btns = el("div", "fav-item-btns");
+    var show = el("button", "btn sm", "Show on map");
+    show.type = "button";
+    show.setAttribute("aria-label", "Show " + r.name + " on map");
+    show.addEventListener("click", function () { showOnMap(r); });
+    var rm = el("button", "btn alt sm danger", "Remove");
+    rm.type = "button";
+    rm.setAttribute("aria-label", "Remove " + r.name + " from favorites");
+    rm.addEventListener("click", function () {
+      rm.disabled = true;
+      removeFavorite(r.id).catch(function (e) {
+        rm.disabled = false;
+        rm.textContent = "Retry";
+        console.error("TK favorites remove:", e);
+      });
+    });
+    btns.appendChild(show);
+    btns.appendChild(rm);
+    li.appendChild(btns);
+    return li;
+  }
+
+  function renderAreaTools(group, host) {
+    var SA = window.TK_SAVED_AREAS;
+    if (!SA || !group.area) return;
+    var tools = el("div", "sa-area-tools");
+    if (renamingId === group.id) {
+      var inp = el("input", "sa-rename-input");
+      inp.type = "text";
+      inp.maxLength = 80;
+      inp.value = group.name;
+      inp.setAttribute("aria-label", "Rename " + group.name);
+      var save = el("button", "btn sm", "Save name");
+      save.type = "button";
+      save.addEventListener("click", function () {
+        save.disabled = true;
+        SA.rename(group.id, inp.value).then(function () {
+          renamingId = null;
+        }).catch(function (e) {
+          save.disabled = false;
+          alert(e.message || "Could not rename that area.");
+        });
+      });
+      var cancel = el("button", "btn alt sm", "Cancel");
+      cancel.type = "button";
+      cancel.addEventListener("click", function () { renamingId = null; notify(); });
+      tools.appendChild(inp);
+      tools.appendChild(save);
+      tools.appendChild(cancel);
+    } else if (confirmDeleteId === group.id) {
+      tools.appendChild(el("span", "sa-confirm-text", "Delete this area and its favorites?"));
+      var yes = el("button", "btn sm danger armed", "Yes, delete");
+      yes.type = "button";
+      yes.addEventListener("click", function () {
+        yes.disabled = true;
+        SA.remove(group.id).then(function () {
+          confirmDeleteId = null;
+          if (openAreaId === group.id) openAreaId = null;
+        }).catch(function (e) {
+          yes.disabled = false;
+          alert(e.message || "Could not delete that area.");
+        });
+      });
+      var no = el("button", "btn alt sm", "Cancel");
+      no.type = "button";
+      no.addEventListener("click", function () { confirmDeleteId = null; notify(); });
+      tools.appendChild(yes);
+      tools.appendChild(no);
+    } else {
+      var openBtn = el("button", "btn sm", "Open on map");
+      openBtn.type = "button";
+      openBtn.addEventListener("click", function () { openAreaOnMap(group); });
+      var ren = el("button", "btn alt sm", "Rename");
+      ren.type = "button";
+      ren.addEventListener("click", function () { renamingId = group.id; confirmDeleteId = null; notify(); });
+      var del = el("button", "btn alt sm danger", "Delete");
+      del.type = "button";
+      del.addEventListener("click", function () { confirmDeleteId = group.id; renamingId = null; notify(); });
+      tools.appendChild(openBtn);
+      tools.appendChild(ren);
+      tools.appendChild(del);
+    }
+    host.appendChild(tools);
+  }
 
   function renderGroups(host, opts) {
     opts = opts || {};
@@ -364,7 +567,9 @@
     }
     if (!signedIn()) {
       var box = el("div", "fav-signin");
-      box.appendChild(el("p", "fav-empty", "Sign in to see the parks and places you've saved, grouped by state."));
+      box.appendChild(el("p", "fav-empty", areasEnabled()
+        ? "Sign in to keep favorites in saved areas such as Moab or Bridgeport."
+        : "Sign in to see the parks and places you've saved, grouped by state."));
       var b = el("button", "btn sm gold", "Sign in");
       b.type = "button";
       b.addEventListener("click", openSignIn);
@@ -376,72 +581,30 @@
       host.appendChild(el("p", "fav-empty fav-err", "Could not load your favorites. " + lastError));
       return;
     }
-    if (!rows.length) {
-      host.appendChild(el("p", "fav-empty", "No favorites yet. Click any park or place on the map, then tap ♡ Save to keep it here."));
+    var grouped = areasEnabled();
+    var groups = grouped ? getGroupedByArea() : getGroupedByState();
+    if (opts.areaId) groups = groups.filter(function (g) { return g.id === opts.areaId; });
+    if (!groups.length) {
+      host.appendChild(el("p", "fav-empty", grouped
+        ? "No saved areas yet. Click any park or place on the map, then tap ♡ Save and choose an area."
+        : "No favorites yet. Click any park or place on the map, then tap ♡ Save to keep it here."));
       return;
     }
-    getGroupedByState().forEach(function (g) {
-      var key = (opts.scope || "") + ":" + (g.state || "_");
+    groups.forEach(function (g) {
+      var key = (opts.scope || "") + ":" + (g.id || g.state || g.name || "_");
       var det = el("details", "fav-state");
-      det.open = !collapsed[key];
+      det.open = opts.areaId ? true : !collapsed[key];
       det.setAttribute("data-state", g.state || "");
+      if (g.id) det.setAttribute("data-area-id", g.id);
       det.addEventListener("toggle", function () { collapsed[key] = !det.open; });
       var sum = el("summary", "fav-state-head");
       sum.appendChild(el("span", "fav-state-name", g.name));
-      sum.appendChild(el("span", "fav-state-count", String(g.count)));
+      sum.appendChild(el("span", "fav-state-count", String(g.count || (g.items && g.items.length) || 0)));
       det.appendChild(sum);
+      if (grouped && opts.scope === "acct") renderAreaTools(g, det);
       var ul = el("ul", "fav-list");
-      g.items.forEach(function (r) {
-        var li = el("li", "fav-item");
-        li.setAttribute("data-fav-key", r.item_key);
-        var main = el("div", "fav-item-main");
-        var nameRow = el("div", "fav-item-name");
-        var snap = r.snapshot || {};
-        if (snap.accentIcon) {
-          var ico = el("span", "fav-item-ico");
-          ico.setAttribute("aria-hidden", "true");
-          ico.style.setProperty("--c", snap.accentColor || "#334155");
-          ico.innerHTML = snap.accentIcon;
-          nameRow.appendChild(ico);
-        }
-        nameRow.appendChild(el("b", "", r.name));
-        main.appendChild(nameRow);
-        main.appendChild(el("span", "", metaText(r)));
-        if (window.TT_STATUS) {
-          var warn = window.TT_STATUS.warningHtml({
-            id: (r.snapshot && r.snapshot.id) || r.item_key,
-            name: r.name,
-            lat: r.lat,
-            lon: r.lon
-          });
-          if (warn) {
-            var warnWrap = el("div", "");
-            warnWrap.innerHTML = warn;
-            if (warnWrap.firstChild) main.appendChild(warnWrap.firstChild);
-          }
-        }
-        li.appendChild(main);
-        var btns = el("div", "fav-item-btns");
-        var show = el("button", "btn sm", "Show on map");
-        show.type = "button";
-        show.setAttribute("aria-label", "Show " + r.name + " on map");
-        show.addEventListener("click", function () { showOnMap(r); });
-        var rm = el("button", "btn alt sm danger", "Remove");
-        rm.type = "button";
-        rm.setAttribute("aria-label", "Remove " + r.name + " from favorites");
-        rm.addEventListener("click", function () {
-          rm.disabled = true;
-          removeFavorite(r.id).catch(function (e) {
-            rm.disabled = false;
-            rm.textContent = "Retry";
-            console.error("TK favorites remove:", e);
-          });
-        });
-        btns.appendChild(show);
-        btns.appendChild(rm);
-        li.appendChild(btns);
-        ul.appendChild(li);
-      });
+      (g.items || []).forEach(function (r) { ul.appendChild(renderFavoriteItem(r)); });
+      if (!(g.items || []).length) ul.appendChild(el("li", "fav-empty", "No favorites in this area yet."));
       det.appendChild(ul);
       host.appendChild(det);
     });
@@ -451,11 +614,45 @@
   function accountSection() {
     var sec = el("section", "acct-sec fav-sec");
     sec.id = "acct-favorites";
-    var h3 = el("h3", "", "My Favorites");
-    var count = el("span", "fav-total", String(rows.length));
+    var grouped = areasEnabled();
+    var h3 = el("h3", "", grouped ? "Saved areas" : "My Favorites");
+    var count = el("span", "fav-total", String(grouped && window.TK_SAVED_AREAS ? TK_SAVED_AREAS.list().length : rows.length));
     h3.appendChild(count);
     sec.appendChild(h3);
-    sec.appendChild(el("p", "acct-hint", "Parks and places you saved from the map, grouped by state."));
+    sec.appendChild(el("p", "acct-hint", planHint()));
+    if (grouped && signedIn() && window.TK_SAVED_AREAS) {
+      var createRow = el("div", "sa-create-row");
+      var nameIn = el("input", "sa-create-name");
+      nameIn.type = "text";
+      nameIn.maxLength = 80;
+      nameIn.placeholder = "New area name, like Moab";
+      nameIn.setAttribute("aria-label", "New saved area name");
+      var addBtn = el("button", "btn sm", "Add area");
+      addBtn.type = "button";
+      var msg = el("p", "acct-status sa-create-msg");
+      msg.setAttribute("role", "status");
+      addBtn.addEventListener("click", function () {
+        msg.textContent = "";
+        msg.className = "acct-status sa-create-msg";
+        var gate = TK_SAVED_AREAS.canCreateArea();
+        if (!gate.ok) {
+          msg.textContent = gate.message;
+          msg.className = "acct-status sa-create-msg err";
+          return;
+        }
+        addBtn.disabled = true;
+        TK_SAVED_AREAS.create({ name: nameIn.value }).then(function () {
+          nameIn.value = "";
+        }).catch(function (e) {
+          msg.textContent = e.message || TK_SAVED_AREAS.limitMessage("areas");
+          msg.className = "acct-status sa-create-msg err";
+        }).then(function () { addBtn.disabled = false; });
+      });
+      createRow.appendChild(nameIn);
+      createRow.appendChild(addBtn);
+      sec.appendChild(createRow);
+      sec.appendChild(msg);
+    }
     var host = el("div", "fav-groups");
     sec.appendChild(host);
     renderGroups(host, { scope: "acct" });
@@ -490,7 +687,7 @@
     sideHost.hidden = true;
     var head = el("div", "panel-favorites-head");
     head.appendChild(el("span", "", "My Favorites"));
-    head.appendChild(el("span", "fav-side-sub", "Grouped by state"));
+    head.appendChild(el("span", "fav-side-sub", "Saved areas"));
     sideHost.appendChild(head);
     var groups = el("div", "fav-groups");
     groups.id = "panel-favorites-groups";
@@ -530,7 +727,23 @@
       badge.hidden = !(signedIn() && rows.length);
       badge.textContent = String(rows.length);
     }
-    renderGroups(document.getElementById("panel-favorites-groups"), { scope: "side" });
+    var sub = sideHost.querySelector(".fav-side-sub");
+    if (sub) sub.textContent = areasEnabled() ? "Saved areas" : "Grouped by state";
+    renderGroups(document.getElementById("panel-favorites-groups"), { scope: "side", areaId: openAreaId });
+    if (openAreaId && areasEnabled()) {
+      var back = document.getElementById("sa-side-back");
+      if (!back) {
+        back = el("button", "btn alt sm sa-side-back", "All saved areas");
+        back.type = "button";
+        back.id = "sa-side-back";
+        back.addEventListener("click", function () { openAreaId = null; paintSide(); });
+        sideHost.insertBefore(back, document.getElementById("panel-favorites-groups"));
+      }
+      back.hidden = false;
+    } else {
+      var existing = document.getElementById("sa-side-back");
+      if (existing) existing.hidden = true;
+    }
   }
 
   /* ---------- modal Save button sync ---------- */
@@ -545,7 +758,7 @@
       if (lbl && lbl.textContent !== (saved ? "Saved" : "Save")) lbl.textContent = saved ? "Saved" : "Save";
       var ico = b.querySelector(".im-fav-ico");
       if (ico && ico.textContent !== (saved ? "♥" : "♡")) ico.textContent = saved ? "♥" : "♡";
-      b.title = saved ? "Remove from My Favorites" : (signedIn() ? "Save to My Favorites" : "Sign in to save favorites");
+      b.title = saved ? "Remove from saved areas" : (signedIn() ? "Save to a saved area" : "Sign in to save favorites");
     }
   }
 
@@ -554,7 +767,8 @@
     syncModalButtons();
     paintSide();
     // Refresh the account panel's My Favorites only when the saved set actually changed.
-    var sig = (uid() || "") + "|" + rows.map(function (r) { return r.id; }).sort().join(",") + "|" + lastError;
+    var areaSig = window.TK_SAVED_AREAS ? TK_SAVED_AREAS.list().map(function (a) { return a.id + ":" + a.name; }).sort().join(",") : "";
+    var sig = (uid() || "") + "|" + rows.map(function (r) { return r.id + ":" + (r.area_id || ""); }).sort().join(",") + "|" + areaSig + "|" + lastError + "|" + (renamingId || "") + "|" + (confirmDeleteId || "");
     if (sig !== lastSig) {
       lastSig = sig;
       if (window.TT_ACCOUNT && TT_ACCOUNT.refresh) TT_ACCOUNT.refresh();
@@ -564,6 +778,7 @@
   function start() {
     setupSidePanel();
     subscribe(onChange);
+    if (window.TK_SAVED_AREAS && TK_SAVED_AREAS.subscribe) TK_SAVED_AREAS.subscribe(onChange);
     window.addEventListener("tk:status-ready", onChange);
     if (A && A.onChange) A.onChange(function () { setTimeout(onAuth, 0); });
     if (accountsOn() && A.init) A.init().then(onAuth).catch(function () {});
@@ -583,7 +798,9 @@
     addFavorite: addFavorite,
     removeFavorite: removeFavorite,
     getGroupedByState: getGroupedByState,
+    getGroupedByArea: getGroupedByArea,
     list: function () { return rows.slice(); },
+    favoritesInArea: favoritesInArea,
     reload: load,
     resolveState: resolveState,
     parseStateText: parseStateText,

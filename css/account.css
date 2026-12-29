@@ -192,6 +192,20 @@ body.acct-open{overflow:hidden}
 .fav-total{background:var(--t-char,#171717);color:#fff;border-radius:999px;font:600 11px var(--font,inherit);padding:1px 8px}
 .fav-sec .fav-item .btn.danger:hover{border-color:#b91c1c;color:#b91c1c}
 
+/* Saved areas */
+.sa-create-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acct-panel input.sa-create-name,.acct-panel input.sa-rename-input{flex:1 1 160px;width:auto;font:500 14px var(--font);color:var(--ink);background:var(--paper-2);border:1.5px solid var(--line-strong);border-radius:9px;padding:8px 11px}
+.sa-create-row .btn{width:auto}
+.sa-area-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px 0}
+.sa-area-tools .btn.sm{width:auto}
+.sa-confirm-text{font-size:12.5px;font-weight:600;color:var(--t-red-text,#b91c1c);margin-right:auto}
+.sa-area-tools .btn.danger.armed{background:var(--t-red-text,#b91c1c);color:#fff;border-color:var(--t-red-text,#b91c1c)}
+.sa-side-back{margin:0 0 8px;width:auto}
+.mp-pill{display:inline-block;padding:2px 8px;border-radius:999px;font:700 10px var(--font);letter-spacing:.05em;text-transform:uppercase;background:var(--paper);color:var(--ink-soft);border:1px solid var(--line-strong)}
+.mp-pill.on{background:var(--sage-soft);color:var(--pine-mid);border-color:transparent}
+.mp-root{margin-top:12px}
+.mp-sec .ma-refresh{width:auto;margin:0}
+
 /* V2 Phase 3: account-type badge (Research / Club / Master) */
 .acct-type-badge{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;font:700 10.5px var(--font,inherit);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line-strong);background:var(--paper-2);color:var(--ink-soft)}
 .acct-type-badge.acct-type-club{background:var(--sage-soft);color:var(--pine-mid);border-color:var(--pine-mid)}

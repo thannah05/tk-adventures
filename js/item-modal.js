@@ -1000,14 +1000,19 @@
         if (!msg) return;
         if (res && res.needsSignIn) {
           msg.textContent = "Sign in to save favorites.";
+        } else if (res && res.cancelled) {
+          msg.textContent = "";
         } else if (res && res.error) {
           msg.textContent = res.error;
           msg.className = "im-fav-msg err";
         } else if (res && res.saved) {
           var row = res.row || {};
-          msg.textContent = "Saved to My Favorites" + (row.state ? " · " + F.stateName(row.state) : "") + ".";
+          var areaName = res.area && res.area.name;
+          msg.textContent = areaName
+            ? ("Saved to " + areaName + ".")
+            : ("Saved to My Favorites" + (row.state ? " · " + F.stateName(row.state) : "") + ".");
         } else {
-          msg.textContent = "Removed from My Favorites.";
+          msg.textContent = "Removed from saved favorites.";
         }
         F.syncModalButtons();
       });

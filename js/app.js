@@ -1536,6 +1536,35 @@
     set3D: function (on, opts3d) { var res = engine.set3D(on, opts3d); sync3dButton(res); return res; },
     is3D: function () { return engine.is3D(); },
     showFavorite: showFavorite,
+    showSavedArea: function (area, favs) {
+      favs = favs || [];
+      setWorkspaceVisible(true);
+      state.suppressMoveUntil = Date.now() + 900;
+      if (favs.length === 1) {
+        map.setView([Number(favs[0].lat), Number(favs[0].lon)], Math.max(map.getZoom(), 12), { animate: true });
+      } else if (favs.length > 1) {
+        var west = Infinity, south = Infinity, east = -Infinity, north = -Infinity;
+        favs.forEach(function (f) {
+          var lat = Number(f.lat), lon = Number(f.lon);
+          if (!isFinite(lat) || !isFinite(lon)) return;
+          if (lon < west) west = lon;
+          if (lon > east) east = lon;
+          if (lat < south) south = lat;
+          if (lat > north) north = lat;
+        });
+        if (isFinite(west) && isFinite(south)) {
+          map.fitBounds([[west, south], [east, north]], {
+            padding: { top: 48, bottom: 80, left: 40, right: 40 },
+            maxZoom: 12,
+            duration: 600
+          });
+        }
+      } else if (area && isFinite(Number(area.lat)) && isFinite(Number(area.lon))) {
+        map.setView([Number(area.lat), Number(area.lon)], Math.max(map.getZoom(), 11), { animate: true });
+      }
+      areaPanel.classList.remove("open");
+      mobileDrawerBtn.setAttribute("aria-expanded", "false");
+    },
     hasGPX: function () { return !!state.gpx; },
     hasScan: function () { return !!currentScanSource() || state.liveMode; },
     isLiveMode: function () { return state.liveMode; },
