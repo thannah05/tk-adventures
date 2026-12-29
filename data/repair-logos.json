@@ -1,0 +1,3164 @@
+{
+  "generated": "2026-12-29T20:48:18Z",
+  "source": "US dealership, powersports, tire, parts, and repair-chain brands. Logos from Wikidata P154 / Wikimedia Commons or the brand's official site. Independent shop logos are keyed by OSM id.",
+  "brand_count": 82,
+  "reviewed_count": 82,
+  "bytes": 476136,
+  "byWikidata": {
+    "Q29570": {
+      "path": "assets/repair-logos/chevrolet-q29570.webp",
+      "tone": "light",
+      "brand": "Chevrolet",
+      "wikidata": "Q29570"
+    },
+    "q29570": {
+      "path": "assets/repair-logos/chevrolet-q29570.webp",
+      "tone": "light",
+      "brand": "Chevrolet",
+      "wikidata": "Q29570"
+    },
+    "Q44294": {
+      "path": "assets/repair-logos/ford-q44294.webp",
+      "tone": "light",
+      "brand": "Ford",
+      "wikidata": "Q44294"
+    },
+    "q44294": {
+      "path": "assets/repair-logos/ford-q44294.webp",
+      "tone": "light",
+      "brand": "Ford",
+      "wikidata": "Q44294"
+    },
+    "Q53268": {
+      "path": "assets/repair-logos/toyota-q53268.webp",
+      "tone": "light",
+      "brand": "Toyota",
+      "wikidata": "Q53268"
+    },
+    "q53268": {
+      "path": "assets/repair-logos/toyota-q53268.webp",
+      "tone": "light",
+      "brand": "Toyota",
+      "wikidata": "Q53268"
+    },
+    "Q9584": {
+      "path": "assets/repair-logos/honda-q9584.webp",
+      "tone": "light",
+      "brand": "Honda",
+      "wikidata": "Q9584"
+    },
+    "q9584": {
+      "path": "assets/repair-logos/honda-q9584.webp",
+      "tone": "light",
+      "brand": "Honda",
+      "wikidata": "Q9584"
+    },
+    "Q28993": {
+      "path": "assets/repair-logos/gmc-q28993.webp",
+      "tone": "light",
+      "brand": "GMC",
+      "wikidata": "Q28993"
+    },
+    "q28993": {
+      "path": "assets/repair-logos/gmc-q28993.webp",
+      "tone": "light",
+      "brand": "GMC",
+      "wikidata": "Q28993"
+    },
+    "Q165708": {
+      "path": "assets/repair-logos/ram-q165708.webp",
+      "tone": "light",
+      "brand": "Ram",
+      "wikidata": "Q165708"
+    },
+    "q165708": {
+      "path": "assets/repair-logos/ram-q165708.webp",
+      "tone": "light",
+      "brand": "Ram",
+      "wikidata": "Q165708"
+    },
+    "Q30113": {
+      "path": "assets/repair-logos/jeep-q30113.webp",
+      "tone": "light",
+      "brand": "Jeep",
+      "wikidata": "Q30113"
+    },
+    "q30113": {
+      "path": "assets/repair-logos/jeep-q30113.webp",
+      "tone": "light",
+      "brand": "Jeep",
+      "wikidata": "Q30113"
+    },
+    "Q27564": {
+      "path": "assets/repair-logos/dodge-q27564.webp",
+      "tone": "dark",
+      "brand": "Dodge",
+      "wikidata": "Q27564"
+    },
+    "q27564": {
+      "path": "assets/repair-logos/dodge-q27564.webp",
+      "tone": "dark",
+      "brand": "Dodge",
+      "wikidata": "Q27564"
+    },
+    "Q29610": {
+      "path": "assets/repair-logos/chrysler-q29610.webp",
+      "tone": "light",
+      "brand": "Chrysler",
+      "wikidata": "Q29610"
+    },
+    "q29610": {
+      "path": "assets/repair-logos/chrysler-q29610.webp",
+      "tone": "light",
+      "brand": "Chrysler",
+      "wikidata": "Q29610"
+    },
+    "Q20165": {
+      "path": "assets/repair-logos/nissan-q20165.webp",
+      "tone": "light",
+      "brand": "Nissan",
+      "wikidata": "Q20165"
+    },
+    "q20165": {
+      "path": "assets/repair-logos/nissan-q20165.webp",
+      "tone": "light",
+      "brand": "Nissan",
+      "wikidata": "Q20165"
+    },
+    "Q55931": {
+      "path": "assets/repair-logos/hyundai-q55931.webp",
+      "tone": "light",
+      "brand": "Hyundai",
+      "wikidata": "Q55931"
+    },
+    "q55931": {
+      "path": "assets/repair-logos/hyundai-q55931.webp",
+      "tone": "light",
+      "brand": "Hyundai",
+      "wikidata": "Q55931"
+    },
+    "Q35349": {
+      "path": "assets/repair-logos/kia-q35349.webp",
+      "tone": "light",
+      "brand": "Kia",
+      "wikidata": "Q35349"
+    },
+    "q35349": {
+      "path": "assets/repair-logos/kia-q35349.webp",
+      "tone": "light",
+      "brand": "Kia",
+      "wikidata": "Q35349"
+    },
+    "Q172741": {
+      "path": "assets/repair-logos/subaru-q172741.webp",
+      "tone": "dark",
+      "brand": "Subaru",
+      "wikidata": "Q172741"
+    },
+    "q172741": {
+      "path": "assets/repair-logos/subaru-q172741.webp",
+      "tone": "dark",
+      "brand": "Subaru",
+      "wikidata": "Q172741"
+    },
+    "Q35996": {
+      "path": "assets/repair-logos/mazda-q35996.webp",
+      "tone": "dark",
+      "brand": "Mazda",
+      "wikidata": "Q35996"
+    },
+    "q35996": {
+      "path": "assets/repair-logos/mazda-q35996.webp",
+      "tone": "dark",
+      "brand": "Mazda",
+      "wikidata": "Q35996"
+    },
+    "Q246": {
+      "path": "assets/repair-logos/volkswagen-q246.webp",
+      "tone": "light",
+      "brand": "Volkswagen",
+      "wikidata": "Q246"
+    },
+    "q246": {
+      "path": "assets/repair-logos/volkswagen-q246.webp",
+      "tone": "light",
+      "brand": "Volkswagen",
+      "wikidata": "Q246"
+    },
+    "Q26678": {
+      "path": "assets/repair-logos/bmw-q26678.webp",
+      "tone": "dark",
+      "brand": "BMW",
+      "wikidata": "Q26678"
+    },
+    "q26678": {
+      "path": "assets/repair-logos/bmw-q26678.webp",
+      "tone": "dark",
+      "brand": "BMW",
+      "wikidata": "Q26678"
+    },
+    "Q36008": {
+      "path": "assets/repair-logos/mercedes-benz-q36008.webp",
+      "tone": "light",
+      "brand": "Mercedes-Benz",
+      "wikidata": "Q36008"
+    },
+    "q36008": {
+      "path": "assets/repair-logos/mercedes-benz-q36008.webp",
+      "tone": "light",
+      "brand": "Mercedes-Benz",
+      "wikidata": "Q36008"
+    },
+    "Q23317": {
+      "path": "assets/repair-logos/audi-q23317.webp",
+      "tone": "light",
+      "brand": "Audi",
+      "wikidata": "Q23317"
+    },
+    "q23317": {
+      "path": "assets/repair-logos/audi-q23317.webp",
+      "tone": "light",
+      "brand": "Audi",
+      "wikidata": "Q23317"
+    },
+    "Q35919": {
+      "path": "assets/repair-logos/lexus-q35919.webp",
+      "tone": "light",
+      "brand": "Lexus",
+      "wikidata": "Q35919"
+    },
+    "q35919": {
+      "path": "assets/repair-logos/lexus-q35919.webp",
+      "tone": "light",
+      "brand": "Lexus",
+      "wikidata": "Q35919"
+    },
+    "Q53097": {
+      "path": "assets/repair-logos/acura-q53097.webp",
+      "tone": "light",
+      "brand": "Acura",
+      "wikidata": "Q53097"
+    },
+    "q53097": {
+      "path": "assets/repair-logos/acura-q53097.webp",
+      "tone": "light",
+      "brand": "Acura",
+      "wikidata": "Q53097"
+    },
+    "Q27415": {
+      "path": "assets/repair-logos/buick-q27415.webp",
+      "tone": "dark",
+      "brand": "Buick",
+      "wikidata": "Q27415"
+    },
+    "q27415": {
+      "path": "assets/repair-logos/buick-q27415.webp",
+      "tone": "dark",
+      "brand": "Buick",
+      "wikidata": "Q27415"
+    },
+    "Q27436": {
+      "path": "assets/repair-logos/cadillac-q27436.webp",
+      "tone": "dark",
+      "brand": "Cadillac",
+      "wikidata": "Q27436"
+    },
+    "q27436": {
+      "path": "assets/repair-logos/cadillac-q27436.webp",
+      "tone": "dark",
+      "brand": "Cadillac",
+      "wikidata": "Q27436"
+    },
+    "Q216796": {
+      "path": "assets/repair-logos/lincoln-q216796.webp",
+      "tone": "light",
+      "brand": "Lincoln",
+      "wikidata": "Q216796"
+    },
+    "q216796": {
+      "path": "assets/repair-logos/lincoln-q216796.webp",
+      "tone": "light",
+      "brand": "Lincoln",
+      "wikidata": "Q216796"
+    },
+    "Q29714": {
+      "path": "assets/repair-logos/infiniti-q29714.webp",
+      "tone": "light",
+      "brand": "Infiniti",
+      "wikidata": "Q29714"
+    },
+    "q29714": {
+      "path": "assets/repair-logos/infiniti-q29714.webp",
+      "tone": "light",
+      "brand": "Infiniti",
+      "wikidata": "Q29714"
+    },
+    "Q215293": {
+      "path": "assets/repair-logos/volvo-q215293.webp",
+      "tone": "light",
+      "brand": "Volvo",
+      "wikidata": "Q215293"
+    },
+    "q215293": {
+      "path": "assets/repair-logos/volvo-q215293.webp",
+      "tone": "light",
+      "brand": "Volvo",
+      "wikidata": "Q215293"
+    },
+    "Q36033": {
+      "path": "assets/repair-logos/mitsubishi-q36033.webp",
+      "tone": "light",
+      "brand": "Mitsubishi",
+      "wikidata": "Q36033"
+    },
+    "q36033": {
+      "path": "assets/repair-logos/mitsubishi-q36033.webp",
+      "tone": "light",
+      "brand": "Mitsubishi",
+      "wikidata": "Q36033"
+    },
+    "Q478214": {
+      "path": "assets/repair-logos/tesla-q478214.webp",
+      "tone": "light",
+      "brand": "Tesla",
+      "wikidata": "Q478214"
+    },
+    "q478214": {
+      "path": "assets/repair-logos/tesla-q478214.webp",
+      "tone": "light",
+      "brand": "Tesla",
+      "wikidata": "Q478214"
+    },
+    "Q40993": {
+      "path": "assets/repair-logos/porsche-q40993.webp",
+      "tone": "light",
+      "brand": "Porsche",
+      "wikidata": "Q40993"
+    },
+    "q40993": {
+      "path": "assets/repair-logos/porsche-q40993.webp",
+      "tone": "light",
+      "brand": "Porsche",
+      "wikidata": "Q40993"
+    },
+    "Q116232": {
+      "path": "assets/repair-logos/mini-q116232.webp",
+      "tone": "light",
+      "brand": "Mini",
+      "wikidata": "Q116232"
+    },
+    "q116232": {
+      "path": "assets/repair-logos/mini-q116232.webp",
+      "tone": "light",
+      "brand": "Mini",
+      "wikidata": "Q116232"
+    },
+    "Q30055": {
+      "path": "assets/repair-logos/jaguar-q30055.webp",
+      "tone": "dark",
+      "brand": "Jaguar",
+      "wikidata": "Q30055"
+    },
+    "q30055": {
+      "path": "assets/repair-logos/jaguar-q30055.webp",
+      "tone": "dark",
+      "brand": "Jaguar",
+      "wikidata": "Q30055"
+    },
+    "Q26777551": {
+      "path": "assets/repair-logos/land-rover-q26777551.webp",
+      "tone": "dark",
+      "brand": "Land Rover",
+      "wikidata": "Q26777551"
+    },
+    "q26777551": {
+      "path": "assets/repair-logos/land-rover-q26777551.webp",
+      "tone": "dark",
+      "brand": "Land Rover",
+      "wikidata": "Q26777551"
+    },
+    "Q21451523": {
+      "path": "assets/repair-logos/genesis-q21451523.webp",
+      "tone": "light",
+      "brand": "Genesis",
+      "wikidata": "Q21451523"
+    },
+    "q21451523": {
+      "path": "assets/repair-logos/genesis-q21451523.webp",
+      "tone": "light",
+      "brand": "Genesis",
+      "wikidata": "Q21451523"
+    },
+    "Q27597": {
+      "path": "assets/repair-logos/fiat-q27597.webp",
+      "tone": "light",
+      "brand": "Fiat",
+      "wikidata": "Q27597"
+    },
+    "q27597": {
+      "path": "assets/repair-logos/fiat-q27597.webp",
+      "tone": "light",
+      "brand": "Fiat",
+      "wikidata": "Q27597"
+    },
+    "Q26921": {
+      "path": "assets/repair-logos/alfa-romeo-q26921.webp",
+      "tone": "light",
+      "brand": "Alfa Romeo",
+      "wikidata": "Q26921"
+    },
+    "q26921": {
+      "path": "assets/repair-logos/alfa-romeo-q26921.webp",
+      "tone": "light",
+      "brand": "Alfa Romeo",
+      "wikidata": "Q26921"
+    },
+    "Q192814": {
+      "path": "assets/repair-logos/harley-davidson-q192814.webp",
+      "tone": "light",
+      "brand": "Harley-Davidson",
+      "wikidata": "Q192814"
+    },
+    "q192814": {
+      "path": "assets/repair-logos/harley-davidson-q192814.webp",
+      "tone": "light",
+      "brand": "Harley-Davidson",
+      "wikidata": "Q192814"
+    },
+    "Q158888": {
+      "path": "assets/repair-logos/yamaha-q158888.webp",
+      "tone": "light",
+      "brand": "Yamaha",
+      "wikidata": "Q158888"
+    },
+    "q158888": {
+      "path": "assets/repair-logos/yamaha-q158888.webp",
+      "tone": "light",
+      "brand": "Yamaha",
+      "wikidata": "Q158888"
+    },
+    "Q249033": {
+      "path": "assets/repair-logos/kawasaki-q249033.webp",
+      "tone": "light",
+      "brand": "Kawasaki",
+      "wikidata": "Q249033"
+    },
+    "q249033": {
+      "path": "assets/repair-logos/kawasaki-q249033.webp",
+      "tone": "light",
+      "brand": "Kawasaki",
+      "wikidata": "Q249033"
+    },
+    "Q181642": {
+      "path": "assets/repair-logos/suzuki-q181642.webp",
+      "tone": "light",
+      "brand": "Suzuki",
+      "wikidata": "Q181642"
+    },
+    "q181642": {
+      "path": "assets/repair-logos/suzuki-q181642.webp",
+      "tone": "light",
+      "brand": "Suzuki",
+      "wikidata": "Q181642"
+    },
+    "Q1850587": {
+      "path": "assets/repair-logos/polaris-q1850587.webp",
+      "tone": "light",
+      "brand": "Polaris",
+      "wikidata": "Q1850587"
+    },
+    "q1850587": {
+      "path": "assets/repair-logos/polaris-q1850587.webp",
+      "tone": "light",
+      "brand": "Polaris",
+      "wikidata": "Q1850587"
+    },
+    "Q19876636": {
+      "path": "assets/repair-logos/can-am-q19876636.webp",
+      "tone": "dark",
+      "brand": "Can-Am",
+      "wikidata": "Q19876636"
+    },
+    "q19876636": {
+      "path": "assets/repair-logos/can-am-q19876636.webp",
+      "tone": "dark",
+      "brand": "Can-Am",
+      "wikidata": "Q19876636"
+    },
+    "Q1091034": {
+      "path": "assets/repair-logos/indian-motorcycle-q1091034.webp",
+      "tone": "dark",
+      "brand": "Indian Motorcycle",
+      "wikidata": "Q1091034"
+    },
+    "q1091034": {
+      "path": "assets/repair-logos/indian-motorcycle-q1091034.webp",
+      "tone": "dark",
+      "brand": "Indian Motorcycle",
+      "wikidata": "Q1091034"
+    },
+    "Q215657": {
+      "path": "assets/repair-logos/ktm-q215657.webp",
+      "tone": "light",
+      "brand": "KTM",
+      "wikidata": "Q215657"
+    },
+    "q215657": {
+      "path": "assets/repair-logos/ktm-q215657.webp",
+      "tone": "light",
+      "brand": "KTM",
+      "wikidata": "Q215657"
+    },
+    "Q638036": {
+      "path": "assets/repair-logos/arctic-cat-q638036.webp",
+      "tone": "dark",
+      "brand": "Arctic Cat",
+      "wikidata": "Q638036"
+    },
+    "q638036": {
+      "path": "assets/repair-logos/arctic-cat-q638036.webp",
+      "tone": "dark",
+      "brand": "Arctic Cat",
+      "wikidata": "Q638036"
+    },
+    "Q17025504": {
+      "path": "assets/repair-logos/cfmoto-q17025504.webp",
+      "tone": "light",
+      "brand": "CFMoto",
+      "wikidata": "Q17025504"
+    },
+    "q17025504": {
+      "path": "assets/repair-logos/cfmoto-q17025504.webp",
+      "tone": "light",
+      "brand": "CFMoto",
+      "wikidata": "Q17025504"
+    },
+    "Q5493297": {
+      "path": "assets/repair-logos/husqvarna-q5493297.webp",
+      "tone": "light",
+      "brand": "Husqvarna",
+      "wikidata": "Q5493297"
+    },
+    "q5493297": {
+      "path": "assets/repair-logos/husqvarna-q5493297.webp",
+      "tone": "light",
+      "brand": "Husqvarna",
+      "wikidata": "Q5493297"
+    },
+    "Q1140383": {
+      "path": "assets/repair-logos/triumph-q1140383.webp",
+      "tone": "dark",
+      "brand": "Triumph",
+      "wikidata": "Q1140383"
+    },
+    "q1140383": {
+      "path": "assets/repair-logos/triumph-q1140383.webp",
+      "tone": "dark",
+      "brand": "Triumph",
+      "wikidata": "Q1140383"
+    },
+    "Q3476640": {
+      "path": "assets/repair-logos/sea-doo-q3476640.webp",
+      "tone": "light",
+      "brand": "Sea-Doo",
+      "wikidata": "Q3476640"
+    },
+    "q3476640": {
+      "path": "assets/repair-logos/sea-doo-q3476640.webp",
+      "tone": "light",
+      "brand": "Sea-Doo",
+      "wikidata": "Q3476640"
+    },
+    "Q3486247": {
+      "path": "assets/repair-logos/ski-doo-q3486247.webp",
+      "tone": "light",
+      "brand": "Ski-Doo",
+      "wikidata": "Q3486247"
+    },
+    "q3486247": {
+      "path": "assets/repair-logos/ski-doo-q3486247.webp",
+      "tone": "light",
+      "brand": "Ski-Doo",
+      "wikidata": "Q3486247"
+    },
+    "Q4826087": {
+      "path": "assets/repair-logos/autozone-q4826087.webp",
+      "tone": "dark",
+      "brand": "AutoZone",
+      "wikidata": "Q4826087"
+    },
+    "q4826087": {
+      "path": "assets/repair-logos/autozone-q4826087.webp",
+      "tone": "dark",
+      "brand": "AutoZone",
+      "wikidata": "Q4826087"
+    },
+    "Q7071951": {
+      "path": "assets/repair-logos/oreilly-auto-parts-q7071951.webp",
+      "tone": "dark",
+      "brand": "O'Reilly Auto Parts",
+      "wikidata": "Q7071951"
+    },
+    "q7071951": {
+      "path": "assets/repair-logos/oreilly-auto-parts-q7071951.webp",
+      "tone": "dark",
+      "brand": "O'Reilly Auto Parts",
+      "wikidata": "Q7071951"
+    },
+    "Q4686051": {
+      "path": "assets/repair-logos/advance-auto-parts-q4686051.webp",
+      "tone": "light",
+      "brand": "Advance Auto Parts",
+      "wikidata": "Q4686051"
+    },
+    "q4686051": {
+      "path": "assets/repair-logos/advance-auto-parts-q4686051.webp",
+      "tone": "light",
+      "brand": "Advance Auto Parts",
+      "wikidata": "Q4686051"
+    },
+    "Q6970842": {
+      "path": "assets/repair-logos/napa-auto-parts-q6970842.webp",
+      "tone": "dark",
+      "brand": "NAPA Auto Parts",
+      "wikidata": "Q6970842"
+    },
+    "q6970842": {
+      "path": "assets/repair-logos/napa-auto-parts-q6970842.webp",
+      "tone": "dark",
+      "brand": "NAPA Auto Parts",
+      "wikidata": "Q6970842"
+    },
+    "Q420837": {
+      "path": "assets/repair-logos/firestone-q420837.webp",
+      "tone": "light",
+      "brand": "Firestone",
+      "wikidata": "Q420837"
+    },
+    "q420837": {
+      "path": "assets/repair-logos/firestone-q420837.webp",
+      "tone": "light",
+      "brand": "Firestone",
+      "wikidata": "Q420837"
+    },
+    "Q6192247": {
+      "path": "assets/repair-logos/jiffy-lube-q6192247.webp",
+      "tone": "light",
+      "brand": "Jiffy Lube",
+      "wikidata": "Q6192247"
+    },
+    "q6192247": {
+      "path": "assets/repair-logos/jiffy-lube-q6192247.webp",
+      "tone": "light",
+      "brand": "Jiffy Lube",
+      "wikidata": "Q6192247"
+    },
+    "Q5281735": {
+      "path": "assets/repair-logos/discount-tire-q5281735.webp",
+      "tone": "dark",
+      "brand": "Discount Tire",
+      "wikidata": "Q5281735"
+    },
+    "q5281735": {
+      "path": "assets/repair-logos/discount-tire-q5281735.webp",
+      "tone": "dark",
+      "brand": "Discount Tire",
+      "wikidata": "Q5281735"
+    },
+    "Q54950036": {
+      "path": "assets/repair-logos/midas-q54950036.webp",
+      "tone": "dark",
+      "brand": "Midas",
+      "wikidata": "Q54950036"
+    },
+    "q54950036": {
+      "path": "assets/repair-logos/midas-q54950036.webp",
+      "tone": "dark",
+      "brand": "Midas",
+      "wikidata": "Q54950036"
+    },
+    "Q6810159": {
+      "path": "assets/repair-logos/meineke-q6810159.webp",
+      "tone": "dark",
+      "brand": "Meineke",
+      "wikidata": "Q6810159"
+    },
+    "q6810159": {
+      "path": "assets/repair-logos/meineke-q6810159.webp",
+      "tone": "dark",
+      "brand": "Meineke",
+      "wikidata": "Q6810159"
+    },
+    "Q3375007": {
+      "path": "assets/repair-logos/pep-boys-q3375007.webp",
+      "tone": "dark",
+      "brand": "Pep Boys",
+      "wikidata": "Q3375007"
+    },
+    "q3375007": {
+      "path": "assets/repair-logos/pep-boys-q3375007.webp",
+      "tone": "dark",
+      "brand": "Pep Boys",
+      "wikidata": "Q3375007"
+    },
+    "Q7912852": {
+      "path": "assets/repair-logos/valvoline-instant-oil-change-q7912852.webp",
+      "tone": "light",
+      "brand": "Valvoline Instant Oil Change",
+      "wikidata": "Q7912852"
+    },
+    "q7912852": {
+      "path": "assets/repair-logos/valvoline-instant-oil-change-q7912852.webp",
+      "tone": "light",
+      "brand": "Valvoline Instant Oil Change",
+      "wikidata": "Q7912852"
+    },
+    "Q6529977": {
+      "path": "assets/repair-logos/les-schwab-q6529977.webp",
+      "tone": "dark",
+      "brand": "Les Schwab",
+      "wikidata": "Q6529977"
+    },
+    "q6529977": {
+      "path": "assets/repair-logos/les-schwab-q6529977.webp",
+      "tone": "dark",
+      "brand": "Les Schwab",
+      "wikidata": "Q6529977"
+    },
+    "Q620875": {
+      "path": "assets/repair-logos/goodyear-q620875.webp",
+      "tone": "dark",
+      "brand": "Goodyear",
+      "wikidata": "Q620875"
+    },
+    "q620875": {
+      "path": "assets/repair-logos/goodyear-q620875.webp",
+      "tone": "dark",
+      "brand": "Goodyear",
+      "wikidata": "Q620875"
+    },
+    "Q4906085": {
+      "path": "assets/repair-logos/big-o-tires-q4906085.webp",
+      "tone": "light",
+      "brand": "Big O Tires",
+      "wikidata": "Q4906085"
+    },
+    "q4906085": {
+      "path": "assets/repair-logos/big-o-tires-q4906085.webp",
+      "tone": "light",
+      "brand": "Big O Tires",
+      "wikidata": "Q4906085"
+    },
+    "Q112359190": {
+      "path": "assets/repair-logos/take-5-oil-change-q112359190.webp",
+      "tone": "light",
+      "brand": "Take 5 Oil Change",
+      "wikidata": "Q112359190"
+    },
+    "q112359190": {
+      "path": "assets/repair-logos/take-5-oil-change-q112359190.webp",
+      "tone": "light",
+      "brand": "Take 5 Oil Change",
+      "wikidata": "Q112359190"
+    },
+    "Q126478117": {
+      "path": "assets/repair-logos/christian-brothers-automotive-q126478117.webp",
+      "tone": "light",
+      "brand": "Christian Brothers Automotive",
+      "wikidata": "Q126478117"
+    },
+    "q126478117": {
+      "path": "assets/repair-logos/christian-brothers-automotive-q126478117.webp",
+      "tone": "light",
+      "brand": "Christian Brothers Automotive",
+      "wikidata": "Q126478117"
+    },
+    "Q4649902": {
+      "path": "assets/repair-logos/aamco-q4649902.webp",
+      "tone": "dark",
+      "brand": "AAMCO",
+      "wikidata": "Q4649902"
+    },
+    "q4649902": {
+      "path": "assets/repair-logos/aamco-q4649902.webp",
+      "tone": "dark",
+      "brand": "AAMCO",
+      "wikidata": "Q4649902"
+    },
+    "Q6902090": {
+      "path": "assets/repair-logos/monro-q6902090.webp",
+      "tone": "light",
+      "brand": "Monro",
+      "wikidata": "Q6902090"
+    },
+    "q6902090": {
+      "path": "assets/repair-logos/monro-q6902090.webp",
+      "tone": "light",
+      "brand": "Monro",
+      "wikidata": "Q6902090"
+    },
+    "Q65058420": {
+      "path": "assets/repair-logos/mavis-tire-q65058420.webp",
+      "tone": "dark",
+      "brand": "Mavis Tire",
+      "wikidata": "Q65058420"
+    },
+    "q65058420": {
+      "path": "assets/repair-logos/mavis-tire-q65058420.webp",
+      "tone": "dark",
+      "brand": "Mavis Tire",
+      "wikidata": "Q65058420"
+    },
+    "Q16984061": {
+      "path": "assets/repair-logos/belle-tire-q16984061.webp",
+      "tone": "dark",
+      "brand": "Belle Tire",
+      "wikidata": "Q16984061"
+    },
+    "q16984061": {
+      "path": "assets/repair-logos/belle-tire-q16984061.webp",
+      "tone": "dark",
+      "brand": "Belle Tire",
+      "wikidata": "Q16984061"
+    },
+    "Q5045948": {
+      "path": "assets/repair-logos/carquest-q5045948.webp",
+      "tone": "light",
+      "brand": "Carquest",
+      "wikidata": "Q5045948"
+    },
+    "q5045948": {
+      "path": "assets/repair-logos/carquest-q5045948.webp",
+      "tone": "light",
+      "brand": "Carquest",
+      "wikidata": "Q5045948"
+    },
+    "Q6714015": {
+      "path": "assets/repair-logos/maaco-q6714015.webp",
+      "tone": "dark",
+      "brand": "Maaco",
+      "wikidata": "Q6714015"
+    },
+    "q6714015": {
+      "path": "assets/repair-logos/maaco-q6714015.webp",
+      "tone": "dark",
+      "brand": "Maaco",
+      "wikidata": "Q6714015"
+    },
+    "Q109329782": {
+      "path": "assets/repair-logos/caliber-collision-q109329782.webp",
+      "tone": "dark",
+      "brand": "Caliber Collision",
+      "wikidata": "Q109329782"
+    },
+    "q109329782": {
+      "path": "assets/repair-logos/caliber-collision-q109329782.webp",
+      "tone": "dark",
+      "brand": "Caliber Collision",
+      "wikidata": "Q109329782"
+    },
+    "Q28797369": {
+      "path": "assets/repair-logos/safelite-q28797369.webp",
+      "tone": "light",
+      "brand": "Safelite",
+      "wikidata": "Q28797369"
+    },
+    "q28797369": {
+      "path": "assets/repair-logos/safelite-q28797369.webp",
+      "tone": "light",
+      "brand": "Safelite",
+      "wikidata": "Q28797369"
+    },
+    "Q5598563": {
+      "path": "assets/repair-logos/grease-monkey-q5598563.webp",
+      "tone": "dark",
+      "brand": "Grease Monkey",
+      "wikidata": "Q5598563"
+    },
+    "q5598563": {
+      "path": "assets/repair-logos/grease-monkey-q5598563.webp",
+      "tone": "dark",
+      "brand": "Grease Monkey",
+      "wikidata": "Q5598563"
+    },
+    "Q39057654": {
+      "path": "assets/repair-logos/express-oil-change-q39057654.webp",
+      "tone": "dark",
+      "brand": "Express Oil Change",
+      "wikidata": "Q39057654"
+    },
+    "q39057654": {
+      "path": "assets/repair-logos/express-oil-change-q39057654.webp",
+      "tone": "dark",
+      "brand": "Express Oil Change",
+      "wikidata": "Q39057654"
+    },
+    "Q120717427": {
+      "path": "assets/repair-logos/precision-tune-auto-care-q120717427.webp",
+      "tone": "dark",
+      "brand": "Precision Tune Auto Care",
+      "wikidata": "Q120717427"
+    },
+    "q120717427": {
+      "path": "assets/repair-logos/precision-tune-auto-care-q120717427.webp",
+      "tone": "dark",
+      "brand": "Precision Tune Auto Care",
+      "wikidata": "Q120717427"
+    },
+    "Q6978944": {
+      "path": "assets/repair-logos/ntb-q6978944.webp",
+      "tone": "dark",
+      "brand": "NTB",
+      "wikidata": "Q6978944"
+    },
+    "q6978944": {
+      "path": "assets/repair-logos/ntb-q6978944.webp",
+      "tone": "dark",
+      "brand": "NTB",
+      "wikidata": "Q6978944"
+    },
+    "Q121422824": {
+      "path": "assets/repair-logos/sullivan-tire-q121422824.webp",
+      "tone": "light",
+      "brand": "Sullivan Tire",
+      "wikidata": "Q121422824"
+    },
+    "q121422824": {
+      "path": "assets/repair-logos/sullivan-tire-q121422824.webp",
+      "tone": "light",
+      "brand": "Sullivan Tire",
+      "wikidata": "Q121422824"
+    },
+    "Q64015091": {
+      "path": "assets/repair-logos/tires-plus-q64015091.webp",
+      "tone": "light",
+      "brand": "Tires Plus",
+      "wikidata": "Q64015091"
+    },
+    "q64015091": {
+      "path": "assets/repair-logos/tires-plus-q64015091.webp",
+      "tone": "light",
+      "brand": "Tires Plus",
+      "wikidata": "Q64015091"
+    },
+    "Q1514221": {
+      "path": "assets/repair-logos/kubota-q1514221.webp",
+      "tone": "dark",
+      "brand": "Kubota",
+      "wikidata": "Q1514221"
+    },
+    "q1514221": {
+      "path": "assets/repair-logos/kubota-q1514221.webp",
+      "tone": "dark",
+      "brand": "Kubota",
+      "wikidata": "Q1514221"
+    },
+    "Q496302": {
+      "path": "assets/repair-logos/john-deere-q496302.webp",
+      "tone": "light",
+      "brand": "John Deere",
+      "wikidata": "Q496302"
+    },
+    "q496302": {
+      "path": "assets/repair-logos/john-deere-q496302.webp",
+      "tone": "light",
+      "brand": "John Deere",
+      "wikidata": "Q496302"
+    },
+    "Q894368": {
+      "path": "assets/repair-logos/bosch-car-service-q894368.webp",
+      "tone": "dark",
+      "brand": "Bosch Car Service",
+      "wikidata": "Q894368"
+    },
+    "q894368": {
+      "path": "assets/repair-logos/bosch-car-service-q894368.webp",
+      "tone": "dark",
+      "brand": "Bosch Car Service",
+      "wikidata": "Q894368"
+    },
+    "Q5037190": {
+      "path": "assets/repair-logos/carmax-q5037190.webp",
+      "tone": "light",
+      "brand": "CarMax",
+      "wikidata": "Q5037190"
+    },
+    "q5037190": {
+      "path": "assets/repair-logos/carmax-q5037190.webp",
+      "tone": "light",
+      "brand": "CarMax",
+      "wikidata": "Q5037190"
+    }
+  },
+  "byBrand": {
+    "chevrolet": {
+      "path": "assets/repair-logos/chevrolet-q29570.webp",
+      "tone": "light",
+      "brand": "Chevrolet",
+      "wikidata": "Q29570"
+    },
+    "chevy": {
+      "path": "assets/repair-logos/chevrolet-q29570.webp",
+      "tone": "light",
+      "brand": "Chevrolet",
+      "wikidata": "Q29570"
+    },
+    "ford": {
+      "path": "assets/repair-logos/ford-q44294.webp",
+      "tone": "light",
+      "brand": "Ford",
+      "wikidata": "Q44294"
+    },
+    "ford motor company": {
+      "path": "assets/repair-logos/ford-q44294.webp",
+      "tone": "light",
+      "brand": "Ford",
+      "wikidata": "Q44294"
+    },
+    "ford motor": {
+      "path": "assets/repair-logos/ford-q44294.webp",
+      "tone": "light",
+      "brand": "Ford",
+      "wikidata": "Q44294"
+    },
+    "toyota": {
+      "path": "assets/repair-logos/toyota-q53268.webp",
+      "tone": "light",
+      "brand": "Toyota",
+      "wikidata": "Q53268"
+    },
+    "toyota motor": {
+      "path": "assets/repair-logos/toyota-q53268.webp",
+      "tone": "light",
+      "brand": "Toyota",
+      "wikidata": "Q53268"
+    },
+    "honda": {
+      "path": "assets/repair-logos/honda-q9584.webp",
+      "tone": "light",
+      "brand": "Honda",
+      "wikidata": "Q9584"
+    },
+    "honda powersports": {
+      "path": "assets/repair-logos/honda-q9584.webp",
+      "tone": "light",
+      "brand": "Honda",
+      "wikidata": "Q9584"
+    },
+    "honda motor": {
+      "path": "assets/repair-logos/honda-q9584.webp",
+      "tone": "light",
+      "brand": "Honda",
+      "wikidata": "Q9584"
+    },
+    "gmc": {
+      "path": "assets/repair-logos/gmc-q28993.webp",
+      "tone": "light",
+      "brand": "GMC",
+      "wikidata": "Q28993"
+    },
+    "ram": {
+      "path": "assets/repair-logos/ram-q165708.webp",
+      "tone": "light",
+      "brand": "Ram",
+      "wikidata": "Q165708"
+    },
+    "ram trucks": {
+      "path": "assets/repair-logos/ram-q165708.webp",
+      "tone": "light",
+      "brand": "Ram",
+      "wikidata": "Q165708"
+    },
+    "ram truck": {
+      "path": "assets/repair-logos/ram-q165708.webp",
+      "tone": "light",
+      "brand": "Ram",
+      "wikidata": "Q165708"
+    },
+    "jeep": {
+      "path": "assets/repair-logos/jeep-q30113.webp",
+      "tone": "light",
+      "brand": "Jeep",
+      "wikidata": "Q30113"
+    },
+    "dodge": {
+      "path": "assets/repair-logos/dodge-q27564.webp",
+      "tone": "dark",
+      "brand": "Dodge",
+      "wikidata": "Q27564"
+    },
+    "chrysler": {
+      "path": "assets/repair-logos/chrysler-q29610.webp",
+      "tone": "light",
+      "brand": "Chrysler",
+      "wikidata": "Q29610"
+    },
+    "nissan": {
+      "path": "assets/repair-logos/nissan-q20165.webp",
+      "tone": "light",
+      "brand": "Nissan",
+      "wikidata": "Q20165"
+    },
+    "hyundai": {
+      "path": "assets/repair-logos/hyundai-q55931.webp",
+      "tone": "light",
+      "brand": "Hyundai",
+      "wikidata": "Q55931"
+    },
+    "hyundai motor": {
+      "path": "assets/repair-logos/hyundai-q55931.webp",
+      "tone": "light",
+      "brand": "Hyundai",
+      "wikidata": "Q55931"
+    },
+    "kia": {
+      "path": "assets/repair-logos/kia-q35349.webp",
+      "tone": "light",
+      "brand": "Kia",
+      "wikidata": "Q35349"
+    },
+    "kia motors": {
+      "path": "assets/repair-logos/kia-q35349.webp",
+      "tone": "light",
+      "brand": "Kia",
+      "wikidata": "Q35349"
+    },
+    "subaru": {
+      "path": "assets/repair-logos/subaru-q172741.webp",
+      "tone": "dark",
+      "brand": "Subaru",
+      "wikidata": "Q172741"
+    },
+    "mazda": {
+      "path": "assets/repair-logos/mazda-q35996.webp",
+      "tone": "dark",
+      "brand": "Mazda",
+      "wikidata": "Q35996"
+    },
+    "volkswagen": {
+      "path": "assets/repair-logos/volkswagen-q246.webp",
+      "tone": "light",
+      "brand": "Volkswagen",
+      "wikidata": "Q246"
+    },
+    "vw": {
+      "path": "assets/repair-logos/volkswagen-q246.webp",
+      "tone": "light",
+      "brand": "Volkswagen",
+      "wikidata": "Q246"
+    },
+    "bmw": {
+      "path": "assets/repair-logos/bmw-q26678.webp",
+      "tone": "dark",
+      "brand": "BMW",
+      "wikidata": "Q26678"
+    },
+    "mercedes-benz": {
+      "path": "assets/repair-logos/mercedes-benz-q36008.webp",
+      "tone": "light",
+      "brand": "Mercedes-Benz",
+      "wikidata": "Q36008"
+    },
+    "mercedes benz": {
+      "path": "assets/repair-logos/mercedes-benz-q36008.webp",
+      "tone": "light",
+      "brand": "Mercedes-Benz",
+      "wikidata": "Q36008"
+    },
+    "mercedes": {
+      "path": "assets/repair-logos/mercedes-benz-q36008.webp",
+      "tone": "light",
+      "brand": "Mercedes-Benz",
+      "wikidata": "Q36008"
+    },
+    "audi": {
+      "path": "assets/repair-logos/audi-q23317.webp",
+      "tone": "light",
+      "brand": "Audi",
+      "wikidata": "Q23317"
+    },
+    "lexus": {
+      "path": "assets/repair-logos/lexus-q35919.webp",
+      "tone": "light",
+      "brand": "Lexus",
+      "wikidata": "Q35919"
+    },
+    "acura": {
+      "path": "assets/repair-logos/acura-q53097.webp",
+      "tone": "light",
+      "brand": "Acura",
+      "wikidata": "Q53097"
+    },
+    "buick": {
+      "path": "assets/repair-logos/buick-q27415.webp",
+      "tone": "dark",
+      "brand": "Buick",
+      "wikidata": "Q27415"
+    },
+    "cadillac": {
+      "path": "assets/repair-logos/cadillac-q27436.webp",
+      "tone": "dark",
+      "brand": "Cadillac",
+      "wikidata": "Q27436"
+    },
+    "lincoln": {
+      "path": "assets/repair-logos/lincoln-q216796.webp",
+      "tone": "light",
+      "brand": "Lincoln",
+      "wikidata": "Q216796"
+    },
+    "lincoln motor company": {
+      "path": "assets/repair-logos/lincoln-q216796.webp",
+      "tone": "light",
+      "brand": "Lincoln",
+      "wikidata": "Q216796"
+    },
+    "infiniti": {
+      "path": "assets/repair-logos/infiniti-q29714.webp",
+      "tone": "light",
+      "brand": "Infiniti",
+      "wikidata": "Q29714"
+    },
+    "volvo": {
+      "path": "assets/repair-logos/volvo-q215293.webp",
+      "tone": "light",
+      "brand": "Volvo",
+      "wikidata": "Q215293"
+    },
+    "volvo cars": {
+      "path": "assets/repair-logos/volvo-q215293.webp",
+      "tone": "light",
+      "brand": "Volvo",
+      "wikidata": "Q215293"
+    },
+    "mitsubishi": {
+      "path": "assets/repair-logos/mitsubishi-q36033.webp",
+      "tone": "light",
+      "brand": "Mitsubishi",
+      "wikidata": "Q36033"
+    },
+    "mitsubishi motors": {
+      "path": "assets/repair-logos/mitsubishi-q36033.webp",
+      "tone": "light",
+      "brand": "Mitsubishi",
+      "wikidata": "Q36033"
+    },
+    "tesla": {
+      "path": "assets/repair-logos/tesla-q478214.webp",
+      "tone": "light",
+      "brand": "Tesla",
+      "wikidata": "Q478214"
+    },
+    "tesla motors": {
+      "path": "assets/repair-logos/tesla-q478214.webp",
+      "tone": "light",
+      "brand": "Tesla",
+      "wikidata": "Q478214"
+    },
+    "porsche": {
+      "path": "assets/repair-logos/porsche-q40993.webp",
+      "tone": "light",
+      "brand": "Porsche",
+      "wikidata": "Q40993"
+    },
+    "mini": {
+      "path": "assets/repair-logos/mini-q116232.webp",
+      "tone": "light",
+      "brand": "Mini",
+      "wikidata": "Q116232"
+    },
+    "mini cooper": {
+      "path": "assets/repair-logos/mini-q116232.webp",
+      "tone": "light",
+      "brand": "Mini",
+      "wikidata": "Q116232"
+    },
+    "jaguar": {
+      "path": "assets/repair-logos/jaguar-q30055.webp",
+      "tone": "dark",
+      "brand": "Jaguar",
+      "wikidata": "Q30055"
+    },
+    "jaguar cars": {
+      "path": "assets/repair-logos/jaguar-q30055.webp",
+      "tone": "dark",
+      "brand": "Jaguar",
+      "wikidata": "Q30055"
+    },
+    "land rover": {
+      "path": "assets/repair-logos/land-rover-q26777551.webp",
+      "tone": "dark",
+      "brand": "Land Rover",
+      "wikidata": "Q26777551"
+    },
+    "genesis": {
+      "path": "assets/repair-logos/genesis-q21451523.webp",
+      "tone": "light",
+      "brand": "Genesis",
+      "wikidata": "Q21451523"
+    },
+    "genesis motor": {
+      "path": "assets/repair-logos/genesis-q21451523.webp",
+      "tone": "light",
+      "brand": "Genesis",
+      "wikidata": "Q21451523"
+    },
+    "fiat": {
+      "path": "assets/repair-logos/fiat-q27597.webp",
+      "tone": "light",
+      "brand": "Fiat",
+      "wikidata": "Q27597"
+    },
+    "alfa romeo": {
+      "path": "assets/repair-logos/alfa-romeo-q26921.webp",
+      "tone": "light",
+      "brand": "Alfa Romeo",
+      "wikidata": "Q26921"
+    },
+    "harley-davidson": {
+      "path": "assets/repair-logos/harley-davidson-q192814.webp",
+      "tone": "light",
+      "brand": "Harley-Davidson",
+      "wikidata": "Q192814"
+    },
+    "harley davidson": {
+      "path": "assets/repair-logos/harley-davidson-q192814.webp",
+      "tone": "light",
+      "brand": "Harley-Davidson",
+      "wikidata": "Q192814"
+    },
+    "harley": {
+      "path": "assets/repair-logos/harley-davidson-q192814.webp",
+      "tone": "light",
+      "brand": "Harley-Davidson",
+      "wikidata": "Q192814"
+    },
+    "yamaha": {
+      "path": "assets/repair-logos/yamaha-q158888.webp",
+      "tone": "light",
+      "brand": "Yamaha",
+      "wikidata": "Q158888"
+    },
+    "yamaha motor": {
+      "path": "assets/repair-logos/yamaha-q158888.webp",
+      "tone": "light",
+      "brand": "Yamaha",
+      "wikidata": "Q158888"
+    },
+    "yamaha motors": {
+      "path": "assets/repair-logos/yamaha-q158888.webp",
+      "tone": "light",
+      "brand": "Yamaha",
+      "wikidata": "Q158888"
+    },
+    "kawasaki": {
+      "path": "assets/repair-logos/kawasaki-q249033.webp",
+      "tone": "light",
+      "brand": "Kawasaki",
+      "wikidata": "Q249033"
+    },
+    "kawasaki motors": {
+      "path": "assets/repair-logos/kawasaki-q249033.webp",
+      "tone": "light",
+      "brand": "Kawasaki",
+      "wikidata": "Q249033"
+    },
+    "suzuki": {
+      "path": "assets/repair-logos/suzuki-q181642.webp",
+      "tone": "light",
+      "brand": "Suzuki",
+      "wikidata": "Q181642"
+    },
+    "suzuki motor": {
+      "path": "assets/repair-logos/suzuki-q181642.webp",
+      "tone": "light",
+      "brand": "Suzuki",
+      "wikidata": "Q181642"
+    },
+    "polaris": {
+      "path": "assets/repair-logos/polaris-q1850587.webp",
+      "tone": "light",
+      "brand": "Polaris",
+      "wikidata": "Q1850587"
+    },
+    "polaris industries": {
+      "path": "assets/repair-logos/polaris-q1850587.webp",
+      "tone": "light",
+      "brand": "Polaris",
+      "wikidata": "Q1850587"
+    },
+    "polaris off-road": {
+      "path": "assets/repair-logos/polaris-q1850587.webp",
+      "tone": "light",
+      "brand": "Polaris",
+      "wikidata": "Q1850587"
+    },
+    "can-am": {
+      "path": "assets/repair-logos/can-am-q19876636.webp",
+      "tone": "dark",
+      "brand": "Can-Am",
+      "wikidata": "Q19876636"
+    },
+    "can am": {
+      "path": "assets/repair-logos/can-am-q19876636.webp",
+      "tone": "dark",
+      "brand": "Can-Am",
+      "wikidata": "Q19876636"
+    },
+    "can-am off-road": {
+      "path": "assets/repair-logos/can-am-q19876636.webp",
+      "tone": "dark",
+      "brand": "Can-Am",
+      "wikidata": "Q19876636"
+    },
+    "brp": {
+      "path": "assets/repair-logos/can-am-q19876636.webp",
+      "tone": "dark",
+      "brand": "Can-Am",
+      "wikidata": "Q19876636"
+    },
+    "indian motorcycle": {
+      "path": "assets/repair-logos/indian-motorcycle-q1091034.webp",
+      "tone": "dark",
+      "brand": "Indian Motorcycle",
+      "wikidata": "Q1091034"
+    },
+    "indian": {
+      "path": "assets/repair-logos/indian-motorcycle-q1091034.webp",
+      "tone": "dark",
+      "brand": "Indian Motorcycle",
+      "wikidata": "Q1091034"
+    },
+    "ktm": {
+      "path": "assets/repair-logos/ktm-q215657.webp",
+      "tone": "light",
+      "brand": "KTM",
+      "wikidata": "Q215657"
+    },
+    "arctic cat": {
+      "path": "assets/repair-logos/arctic-cat-q638036.webp",
+      "tone": "dark",
+      "brand": "Arctic Cat",
+      "wikidata": "Q638036"
+    },
+    "cfmoto": {
+      "path": "assets/repair-logos/cfmoto-q17025504.webp",
+      "tone": "light",
+      "brand": "CFMoto",
+      "wikidata": "Q17025504"
+    },
+    "cf moto": {
+      "path": "assets/repair-logos/cfmoto-q17025504.webp",
+      "tone": "light",
+      "brand": "CFMoto",
+      "wikidata": "Q17025504"
+    },
+    "husqvarna": {
+      "path": "assets/repair-logos/husqvarna-q5493297.webp",
+      "tone": "light",
+      "brand": "Husqvarna",
+      "wikidata": "Q5493297"
+    },
+    "husqvarna motorcycles": {
+      "path": "assets/repair-logos/husqvarna-q5493297.webp",
+      "tone": "light",
+      "brand": "Husqvarna",
+      "wikidata": "Q5493297"
+    },
+    "triumph": {
+      "path": "assets/repair-logos/triumph-q1140383.webp",
+      "tone": "dark",
+      "brand": "Triumph",
+      "wikidata": "Q1140383"
+    },
+    "triumph motorcycles": {
+      "path": "assets/repair-logos/triumph-q1140383.webp",
+      "tone": "dark",
+      "brand": "Triumph",
+      "wikidata": "Q1140383"
+    },
+    "sea-doo": {
+      "path": "assets/repair-logos/sea-doo-q3476640.webp",
+      "tone": "light",
+      "brand": "Sea-Doo",
+      "wikidata": "Q3476640"
+    },
+    "sea doo": {
+      "path": "assets/repair-logos/sea-doo-q3476640.webp",
+      "tone": "light",
+      "brand": "Sea-Doo",
+      "wikidata": "Q3476640"
+    },
+    "ski-doo": {
+      "path": "assets/repair-logos/ski-doo-q3486247.webp",
+      "tone": "light",
+      "brand": "Ski-Doo",
+      "wikidata": "Q3486247"
+    },
+    "ski doo": {
+      "path": "assets/repair-logos/ski-doo-q3486247.webp",
+      "tone": "light",
+      "brand": "Ski-Doo",
+      "wikidata": "Q3486247"
+    },
+    "autozone": {
+      "path": "assets/repair-logos/autozone-q4826087.webp",
+      "tone": "dark",
+      "brand": "AutoZone",
+      "wikidata": "Q4826087"
+    },
+    "auto zone": {
+      "path": "assets/repair-logos/autozone-q4826087.webp",
+      "tone": "dark",
+      "brand": "AutoZone",
+      "wikidata": "Q4826087"
+    },
+    "o'reilly auto parts": {
+      "path": "assets/repair-logos/oreilly-auto-parts-q7071951.webp",
+      "tone": "dark",
+      "brand": "O'Reilly Auto Parts",
+      "wikidata": "Q7071951"
+    },
+    "o'reilly": {
+      "path": "assets/repair-logos/oreilly-auto-parts-q7071951.webp",
+      "tone": "dark",
+      "brand": "O'Reilly Auto Parts",
+      "wikidata": "Q7071951"
+    },
+    "oreilly": {
+      "path": "assets/repair-logos/oreilly-auto-parts-q7071951.webp",
+      "tone": "dark",
+      "brand": "O'Reilly Auto Parts",
+      "wikidata": "Q7071951"
+    },
+    "o reilly auto parts": {
+      "path": "assets/repair-logos/oreilly-auto-parts-q7071951.webp",
+      "tone": "dark",
+      "brand": "O'Reilly Auto Parts",
+      "wikidata": "Q7071951"
+    },
+    "advance auto parts": {
+      "path": "assets/repair-logos/advance-auto-parts-q4686051.webp",
+      "tone": "light",
+      "brand": "Advance Auto Parts",
+      "wikidata": "Q4686051"
+    },
+    "advance auto": {
+      "path": "assets/repair-logos/advance-auto-parts-q4686051.webp",
+      "tone": "light",
+      "brand": "Advance Auto Parts",
+      "wikidata": "Q4686051"
+    },
+    "napa auto parts": {
+      "path": "assets/repair-logos/napa-auto-parts-q6970842.webp",
+      "tone": "dark",
+      "brand": "NAPA Auto Parts",
+      "wikidata": "Q6970842"
+    },
+    "napa": {
+      "path": "assets/repair-logos/napa-auto-parts-q6970842.webp",
+      "tone": "dark",
+      "brand": "NAPA Auto Parts",
+      "wikidata": "Q6970842"
+    },
+    "firestone": {
+      "path": "assets/repair-logos/firestone-q420837.webp",
+      "tone": "light",
+      "brand": "Firestone",
+      "wikidata": "Q420837"
+    },
+    "firestone complete auto care": {
+      "path": "assets/repair-logos/firestone-q420837.webp",
+      "tone": "light",
+      "brand": "Firestone",
+      "wikidata": "Q420837"
+    },
+    "firestone tire": {
+      "path": "assets/repair-logos/firestone-q420837.webp",
+      "tone": "light",
+      "brand": "Firestone",
+      "wikidata": "Q420837"
+    },
+    "jiffy lube": {
+      "path": "assets/repair-logos/jiffy-lube-q6192247.webp",
+      "tone": "light",
+      "brand": "Jiffy Lube",
+      "wikidata": "Q6192247"
+    },
+    "discount tire": {
+      "path": "assets/repair-logos/discount-tire-q5281735.webp",
+      "tone": "dark",
+      "brand": "Discount Tire",
+      "wikidata": "Q5281735"
+    },
+    "midas": {
+      "path": "assets/repair-logos/midas-q54950036.webp",
+      "tone": "dark",
+      "brand": "Midas",
+      "wikidata": "Q54950036"
+    },
+    "midas auto service": {
+      "path": "assets/repair-logos/midas-q54950036.webp",
+      "tone": "dark",
+      "brand": "Midas",
+      "wikidata": "Q54950036"
+    },
+    "meineke": {
+      "path": "assets/repair-logos/meineke-q6810159.webp",
+      "tone": "dark",
+      "brand": "Meineke",
+      "wikidata": "Q6810159"
+    },
+    "meineke car care": {
+      "path": "assets/repair-logos/meineke-q6810159.webp",
+      "tone": "dark",
+      "brand": "Meineke",
+      "wikidata": "Q6810159"
+    },
+    "meineke car care center": {
+      "path": "assets/repair-logos/meineke-q6810159.webp",
+      "tone": "dark",
+      "brand": "Meineke",
+      "wikidata": "Q6810159"
+    },
+    "pep boys": {
+      "path": "assets/repair-logos/pep-boys-q3375007.webp",
+      "tone": "dark",
+      "brand": "Pep Boys",
+      "wikidata": "Q3375007"
+    },
+    "valvoline instant oil change": {
+      "path": "assets/repair-logos/valvoline-instant-oil-change-q7912852.webp",
+      "tone": "light",
+      "brand": "Valvoline Instant Oil Change",
+      "wikidata": "Q7912852"
+    },
+    "valvoline": {
+      "path": "assets/repair-logos/valvoline-instant-oil-change-q7912852.webp",
+      "tone": "light",
+      "brand": "Valvoline Instant Oil Change",
+      "wikidata": "Q7912852"
+    },
+    "les schwab": {
+      "path": "assets/repair-logos/les-schwab-q6529977.webp",
+      "tone": "dark",
+      "brand": "Les Schwab",
+      "wikidata": "Q6529977"
+    },
+    "les schwab tire": {
+      "path": "assets/repair-logos/les-schwab-q6529977.webp",
+      "tone": "dark",
+      "brand": "Les Schwab",
+      "wikidata": "Q6529977"
+    },
+    "les schwab tire centers": {
+      "path": "assets/repair-logos/les-schwab-q6529977.webp",
+      "tone": "dark",
+      "brand": "Les Schwab",
+      "wikidata": "Q6529977"
+    },
+    "goodyear": {
+      "path": "assets/repair-logos/goodyear-q620875.webp",
+      "tone": "dark",
+      "brand": "Goodyear",
+      "wikidata": "Q620875"
+    },
+    "goodyear auto service": {
+      "path": "assets/repair-logos/goodyear-q620875.webp",
+      "tone": "dark",
+      "brand": "Goodyear",
+      "wikidata": "Q620875"
+    },
+    "big o tires": {
+      "path": "assets/repair-logos/big-o-tires-q4906085.webp",
+      "tone": "light",
+      "brand": "Big O Tires",
+      "wikidata": "Q4906085"
+    },
+    "big o": {
+      "path": "assets/repair-logos/big-o-tires-q4906085.webp",
+      "tone": "light",
+      "brand": "Big O Tires",
+      "wikidata": "Q4906085"
+    },
+    "take 5 oil change": {
+      "path": "assets/repair-logos/take-5-oil-change-q112359190.webp",
+      "tone": "light",
+      "brand": "Take 5 Oil Change",
+      "wikidata": "Q112359190"
+    },
+    "take 5": {
+      "path": "assets/repair-logos/take-5-oil-change-q112359190.webp",
+      "tone": "light",
+      "brand": "Take 5 Oil Change",
+      "wikidata": "Q112359190"
+    },
+    "christian brothers automotive": {
+      "path": "assets/repair-logos/christian-brothers-automotive-q126478117.webp",
+      "tone": "light",
+      "brand": "Christian Brothers Automotive",
+      "wikidata": "Q126478117"
+    },
+    "christian brothers": {
+      "path": "assets/repair-logos/christian-brothers-automotive-q126478117.webp",
+      "tone": "light",
+      "brand": "Christian Brothers Automotive",
+      "wikidata": "Q126478117"
+    },
+    "aamco": {
+      "path": "assets/repair-logos/aamco-q4649902.webp",
+      "tone": "dark",
+      "brand": "AAMCO",
+      "wikidata": "Q4649902"
+    },
+    "aamco transmissions": {
+      "path": "assets/repair-logos/aamco-q4649902.webp",
+      "tone": "dark",
+      "brand": "AAMCO",
+      "wikidata": "Q4649902"
+    },
+    "monro": {
+      "path": "assets/repair-logos/monro-q6902090.webp",
+      "tone": "light",
+      "brand": "Monro",
+      "wikidata": "Q6902090"
+    },
+    "monro muffler": {
+      "path": "assets/repair-logos/monro-q6902090.webp",
+      "tone": "light",
+      "brand": "Monro",
+      "wikidata": "Q6902090"
+    },
+    "monro auto service": {
+      "path": "assets/repair-logos/monro-q6902090.webp",
+      "tone": "light",
+      "brand": "Monro",
+      "wikidata": "Q6902090"
+    },
+    "mavis tire": {
+      "path": "assets/repair-logos/mavis-tire-q65058420.webp",
+      "tone": "dark",
+      "brand": "Mavis Tire",
+      "wikidata": "Q65058420"
+    },
+    "mavis discount tire": {
+      "path": "assets/repair-logos/mavis-tire-q65058420.webp",
+      "tone": "dark",
+      "brand": "Mavis Tire",
+      "wikidata": "Q65058420"
+    },
+    "mavis": {
+      "path": "assets/repair-logos/mavis-tire-q65058420.webp",
+      "tone": "dark",
+      "brand": "Mavis Tire",
+      "wikidata": "Q65058420"
+    },
+    "belle tire": {
+      "path": "assets/repair-logos/belle-tire-q16984061.webp",
+      "tone": "dark",
+      "brand": "Belle Tire",
+      "wikidata": "Q16984061"
+    },
+    "carquest": {
+      "path": "assets/repair-logos/carquest-q5045948.webp",
+      "tone": "light",
+      "brand": "Carquest",
+      "wikidata": "Q5045948"
+    },
+    "carquest auto parts": {
+      "path": "assets/repair-logos/carquest-q5045948.webp",
+      "tone": "light",
+      "brand": "Carquest",
+      "wikidata": "Q5045948"
+    },
+    "maaco": {
+      "path": "assets/repair-logos/maaco-q6714015.webp",
+      "tone": "dark",
+      "brand": "Maaco",
+      "wikidata": "Q6714015"
+    },
+    "caliber collision": {
+      "path": "assets/repair-logos/caliber-collision-q109329782.webp",
+      "tone": "dark",
+      "brand": "Caliber Collision",
+      "wikidata": "Q109329782"
+    },
+    "caliber": {
+      "path": "assets/repair-logos/caliber-collision-q109329782.webp",
+      "tone": "dark",
+      "brand": "Caliber Collision",
+      "wikidata": "Q109329782"
+    },
+    "safelite": {
+      "path": "assets/repair-logos/safelite-q28797369.webp",
+      "tone": "light",
+      "brand": "Safelite",
+      "wikidata": "Q28797369"
+    },
+    "safelite autoglass": {
+      "path": "assets/repair-logos/safelite-q28797369.webp",
+      "tone": "light",
+      "brand": "Safelite",
+      "wikidata": "Q28797369"
+    },
+    "grease monkey": {
+      "path": "assets/repair-logos/grease-monkey-q5598563.webp",
+      "tone": "dark",
+      "brand": "Grease Monkey",
+      "wikidata": "Q5598563"
+    },
+    "express oil change": {
+      "path": "assets/repair-logos/express-oil-change-q39057654.webp",
+      "tone": "dark",
+      "brand": "Express Oil Change",
+      "wikidata": "Q39057654"
+    },
+    "express oil": {
+      "path": "assets/repair-logos/express-oil-change-q39057654.webp",
+      "tone": "dark",
+      "brand": "Express Oil Change",
+      "wikidata": "Q39057654"
+    },
+    "precision tune auto care": {
+      "path": "assets/repair-logos/precision-tune-auto-care-q120717427.webp",
+      "tone": "dark",
+      "brand": "Precision Tune Auto Care",
+      "wikidata": "Q120717427"
+    },
+    "precision tune": {
+      "path": "assets/repair-logos/precision-tune-auto-care-q120717427.webp",
+      "tone": "dark",
+      "brand": "Precision Tune Auto Care",
+      "wikidata": "Q120717427"
+    },
+    "ntb": {
+      "path": "assets/repair-logos/ntb-q6978944.webp",
+      "tone": "dark",
+      "brand": "NTB",
+      "wikidata": "Q6978944"
+    },
+    "national tire and battery": {
+      "path": "assets/repair-logos/ntb-q6978944.webp",
+      "tone": "dark",
+      "brand": "NTB",
+      "wikidata": "Q6978944"
+    },
+    "national tire & battery": {
+      "path": "assets/repair-logos/ntb-q6978944.webp",
+      "tone": "dark",
+      "brand": "NTB",
+      "wikidata": "Q6978944"
+    },
+    "sullivan tire": {
+      "path": "assets/repair-logos/sullivan-tire-q121422824.webp",
+      "tone": "light",
+      "brand": "Sullivan Tire",
+      "wikidata": "Q121422824"
+    },
+    "sullivan tire and auto service": {
+      "path": "assets/repair-logos/sullivan-tire-q121422824.webp",
+      "tone": "light",
+      "brand": "Sullivan Tire",
+      "wikidata": "Q121422824"
+    },
+    "tires plus": {
+      "path": "assets/repair-logos/tires-plus-q64015091.webp",
+      "tone": "light",
+      "brand": "Tires Plus",
+      "wikidata": "Q64015091"
+    },
+    "kubota": {
+      "path": "assets/repair-logos/kubota-q1514221.webp",
+      "tone": "dark",
+      "brand": "Kubota",
+      "wikidata": "Q1514221"
+    },
+    "john deere": {
+      "path": "assets/repair-logos/john-deere-q496302.webp",
+      "tone": "light",
+      "brand": "John Deere",
+      "wikidata": "Q496302"
+    },
+    "deere": {
+      "path": "assets/repair-logos/john-deere-q496302.webp",
+      "tone": "light",
+      "brand": "John Deere",
+      "wikidata": "Q496302"
+    },
+    "bosch car service": {
+      "path": "assets/repair-logos/bosch-car-service-q894368.webp",
+      "tone": "dark",
+      "brand": "Bosch Car Service",
+      "wikidata": "Q894368"
+    },
+    "carmax": {
+      "path": "assets/repair-logos/carmax-q5037190.webp",
+      "tone": "light",
+      "brand": "CarMax",
+      "wikidata": "Q5037190"
+    }
+  },
+  "byName": {
+    "chevrolet": {
+      "path": "assets/repair-logos/chevrolet-q29570.webp",
+      "tone": "light",
+      "brand": "Chevrolet",
+      "wikidata": "Q29570"
+    },
+    "chevy": {
+      "path": "assets/repair-logos/chevrolet-q29570.webp",
+      "tone": "light",
+      "brand": "Chevrolet",
+      "wikidata": "Q29570"
+    },
+    "ford": {
+      "path": "assets/repair-logos/ford-q44294.webp",
+      "tone": "light",
+      "brand": "Ford",
+      "wikidata": "Q44294"
+    },
+    "ford motor": {
+      "path": "assets/repair-logos/ford-q44294.webp",
+      "tone": "light",
+      "brand": "Ford",
+      "wikidata": "Q44294"
+    },
+    "toyota": {
+      "path": "assets/repair-logos/toyota-q53268.webp",
+      "tone": "light",
+      "brand": "Toyota",
+      "wikidata": "Q53268"
+    },
+    "toyota motor": {
+      "path": "assets/repair-logos/toyota-q53268.webp",
+      "tone": "light",
+      "brand": "Toyota",
+      "wikidata": "Q53268"
+    },
+    "honda": {
+      "path": "assets/repair-logos/honda-q9584.webp",
+      "tone": "light",
+      "brand": "Honda",
+      "wikidata": "Q9584"
+    },
+    "honda powersports": {
+      "path": "assets/repair-logos/honda-q9584.webp",
+      "tone": "light",
+      "brand": "Honda",
+      "wikidata": "Q9584"
+    },
+    "honda motor": {
+      "path": "assets/repair-logos/honda-q9584.webp",
+      "tone": "light",
+      "brand": "Honda",
+      "wikidata": "Q9584"
+    },
+    "gmc": {
+      "path": "assets/repair-logos/gmc-q28993.webp",
+      "tone": "light",
+      "brand": "GMC",
+      "wikidata": "Q28993"
+    },
+    "ram": {
+      "path": "assets/repair-logos/ram-q165708.webp",
+      "tone": "light",
+      "brand": "Ram",
+      "wikidata": "Q165708"
+    },
+    "ram trucks": {
+      "path": "assets/repair-logos/ram-q165708.webp",
+      "tone": "light",
+      "brand": "Ram",
+      "wikidata": "Q165708"
+    },
+    "ram truck": {
+      "path": "assets/repair-logos/ram-q165708.webp",
+      "tone": "light",
+      "brand": "Ram",
+      "wikidata": "Q165708"
+    },
+    "jeep": {
+      "path": "assets/repair-logos/jeep-q30113.webp",
+      "tone": "light",
+      "brand": "Jeep",
+      "wikidata": "Q30113"
+    },
+    "dodge": {
+      "path": "assets/repair-logos/dodge-q27564.webp",
+      "tone": "dark",
+      "brand": "Dodge",
+      "wikidata": "Q27564"
+    },
+    "chrysler": {
+      "path": "assets/repair-logos/chrysler-q29610.webp",
+      "tone": "light",
+      "brand": "Chrysler",
+      "wikidata": "Q29610"
+    },
+    "nissan": {
+      "path": "assets/repair-logos/nissan-q20165.webp",
+      "tone": "light",
+      "brand": "Nissan",
+      "wikidata": "Q20165"
+    },
+    "hyundai": {
+      "path": "assets/repair-logos/hyundai-q55931.webp",
+      "tone": "light",
+      "brand": "Hyundai",
+      "wikidata": "Q55931"
+    },
+    "hyundai motor": {
+      "path": "assets/repair-logos/hyundai-q55931.webp",
+      "tone": "light",
+      "brand": "Hyundai",
+      "wikidata": "Q55931"
+    },
+    "kia": {
+      "path": "assets/repair-logos/kia-q35349.webp",
+      "tone": "light",
+      "brand": "Kia",
+      "wikidata": "Q35349"
+    },
+    "kia motors": {
+      "path": "assets/repair-logos/kia-q35349.webp",
+      "tone": "light",
+      "brand": "Kia",
+      "wikidata": "Q35349"
+    },
+    "subaru": {
+      "path": "assets/repair-logos/subaru-q172741.webp",
+      "tone": "dark",
+      "brand": "Subaru",
+      "wikidata": "Q172741"
+    },
+    "mazda": {
+      "path": "assets/repair-logos/mazda-q35996.webp",
+      "tone": "dark",
+      "brand": "Mazda",
+      "wikidata": "Q35996"
+    },
+    "volkswagen": {
+      "path": "assets/repair-logos/volkswagen-q246.webp",
+      "tone": "light",
+      "brand": "Volkswagen",
+      "wikidata": "Q246"
+    },
+    "vw": {
+      "path": "assets/repair-logos/volkswagen-q246.webp",
+      "tone": "light",
+      "brand": "Volkswagen",
+      "wikidata": "Q246"
+    },
+    "bmw": {
+      "path": "assets/repair-logos/bmw-q26678.webp",
+      "tone": "dark",
+      "brand": "BMW",
+      "wikidata": "Q26678"
+    },
+    "mercedes benz": {
+      "path": "assets/repair-logos/mercedes-benz-q36008.webp",
+      "tone": "light",
+      "brand": "Mercedes-Benz",
+      "wikidata": "Q36008"
+    },
+    "mercedes": {
+      "path": "assets/repair-logos/mercedes-benz-q36008.webp",
+      "tone": "light",
+      "brand": "Mercedes-Benz",
+      "wikidata": "Q36008"
+    },
+    "audi": {
+      "path": "assets/repair-logos/audi-q23317.webp",
+      "tone": "light",
+      "brand": "Audi",
+      "wikidata": "Q23317"
+    },
+    "lexus": {
+      "path": "assets/repair-logos/lexus-q35919.webp",
+      "tone": "light",
+      "brand": "Lexus",
+      "wikidata": "Q35919"
+    },
+    "acura": {
+      "path": "assets/repair-logos/acura-q53097.webp",
+      "tone": "light",
+      "brand": "Acura",
+      "wikidata": "Q53097"
+    },
+    "buick": {
+      "path": "assets/repair-logos/buick-q27415.webp",
+      "tone": "dark",
+      "brand": "Buick",
+      "wikidata": "Q27415"
+    },
+    "cadillac": {
+      "path": "assets/repair-logos/cadillac-q27436.webp",
+      "tone": "dark",
+      "brand": "Cadillac",
+      "wikidata": "Q27436"
+    },
+    "lincoln": {
+      "path": "assets/repair-logos/lincoln-q216796.webp",
+      "tone": "light",
+      "brand": "Lincoln",
+      "wikidata": "Q216796"
+    },
+    "lincoln motor": {
+      "path": "assets/repair-logos/lincoln-q216796.webp",
+      "tone": "light",
+      "brand": "Lincoln",
+      "wikidata": "Q216796"
+    },
+    "infiniti": {
+      "path": "assets/repair-logos/infiniti-q29714.webp",
+      "tone": "light",
+      "brand": "Infiniti",
+      "wikidata": "Q29714"
+    },
+    "volvo": {
+      "path": "assets/repair-logos/volvo-q215293.webp",
+      "tone": "light",
+      "brand": "Volvo",
+      "wikidata": "Q215293"
+    },
+    "volvo cars": {
+      "path": "assets/repair-logos/volvo-q215293.webp",
+      "tone": "light",
+      "brand": "Volvo",
+      "wikidata": "Q215293"
+    },
+    "mitsubishi": {
+      "path": "assets/repair-logos/mitsubishi-q36033.webp",
+      "tone": "light",
+      "brand": "Mitsubishi",
+      "wikidata": "Q36033"
+    },
+    "mitsubishi motors": {
+      "path": "assets/repair-logos/mitsubishi-q36033.webp",
+      "tone": "light",
+      "brand": "Mitsubishi",
+      "wikidata": "Q36033"
+    },
+    "tesla": {
+      "path": "assets/repair-logos/tesla-q478214.webp",
+      "tone": "light",
+      "brand": "Tesla",
+      "wikidata": "Q478214"
+    },
+    "tesla motors": {
+      "path": "assets/repair-logos/tesla-q478214.webp",
+      "tone": "light",
+      "brand": "Tesla",
+      "wikidata": "Q478214"
+    },
+    "porsche": {
+      "path": "assets/repair-logos/porsche-q40993.webp",
+      "tone": "light",
+      "brand": "Porsche",
+      "wikidata": "Q40993"
+    },
+    "mini": {
+      "path": "assets/repair-logos/mini-q116232.webp",
+      "tone": "light",
+      "brand": "Mini",
+      "wikidata": "Q116232"
+    },
+    "mini cooper": {
+      "path": "assets/repair-logos/mini-q116232.webp",
+      "tone": "light",
+      "brand": "Mini",
+      "wikidata": "Q116232"
+    },
+    "jaguar": {
+      "path": "assets/repair-logos/jaguar-q30055.webp",
+      "tone": "dark",
+      "brand": "Jaguar",
+      "wikidata": "Q30055"
+    },
+    "jaguar cars": {
+      "path": "assets/repair-logos/jaguar-q30055.webp",
+      "tone": "dark",
+      "brand": "Jaguar",
+      "wikidata": "Q30055"
+    },
+    "land rover": {
+      "path": "assets/repair-logos/land-rover-q26777551.webp",
+      "tone": "dark",
+      "brand": "Land Rover",
+      "wikidata": "Q26777551"
+    },
+    "genesis": {
+      "path": "assets/repair-logos/genesis-q21451523.webp",
+      "tone": "light",
+      "brand": "Genesis",
+      "wikidata": "Q21451523"
+    },
+    "genesis motor": {
+      "path": "assets/repair-logos/genesis-q21451523.webp",
+      "tone": "light",
+      "brand": "Genesis",
+      "wikidata": "Q21451523"
+    },
+    "fiat": {
+      "path": "assets/repair-logos/fiat-q27597.webp",
+      "tone": "light",
+      "brand": "Fiat",
+      "wikidata": "Q27597"
+    },
+    "alfa romeo": {
+      "path": "assets/repair-logos/alfa-romeo-q26921.webp",
+      "tone": "light",
+      "brand": "Alfa Romeo",
+      "wikidata": "Q26921"
+    },
+    "harley davidson": {
+      "path": "assets/repair-logos/harley-davidson-q192814.webp",
+      "tone": "light",
+      "brand": "Harley-Davidson",
+      "wikidata": "Q192814"
+    },
+    "harley": {
+      "path": "assets/repair-logos/harley-davidson-q192814.webp",
+      "tone": "light",
+      "brand": "Harley-Davidson",
+      "wikidata": "Q192814"
+    },
+    "yamaha": {
+      "path": "assets/repair-logos/yamaha-q158888.webp",
+      "tone": "light",
+      "brand": "Yamaha",
+      "wikidata": "Q158888"
+    },
+    "yamaha motor": {
+      "path": "assets/repair-logos/yamaha-q158888.webp",
+      "tone": "light",
+      "brand": "Yamaha",
+      "wikidata": "Q158888"
+    },
+    "yamaha motors": {
+      "path": "assets/repair-logos/yamaha-q158888.webp",
+      "tone": "light",
+      "brand": "Yamaha",
+      "wikidata": "Q158888"
+    },
+    "kawasaki": {
+      "path": "assets/repair-logos/kawasaki-q249033.webp",
+      "tone": "light",
+      "brand": "Kawasaki",
+      "wikidata": "Q249033"
+    },
+    "kawasaki motors": {
+      "path": "assets/repair-logos/kawasaki-q249033.webp",
+      "tone": "light",
+      "brand": "Kawasaki",
+      "wikidata": "Q249033"
+    },
+    "suzuki": {
+      "path": "assets/repair-logos/suzuki-q181642.webp",
+      "tone": "light",
+      "brand": "Suzuki",
+      "wikidata": "Q181642"
+    },
+    "suzuki motor": {
+      "path": "assets/repair-logos/suzuki-q181642.webp",
+      "tone": "light",
+      "brand": "Suzuki",
+      "wikidata": "Q181642"
+    },
+    "polaris": {
+      "path": "assets/repair-logos/polaris-q1850587.webp",
+      "tone": "light",
+      "brand": "Polaris",
+      "wikidata": "Q1850587"
+    },
+    "polaris industries": {
+      "path": "assets/repair-logos/polaris-q1850587.webp",
+      "tone": "light",
+      "brand": "Polaris",
+      "wikidata": "Q1850587"
+    },
+    "polaris off road": {
+      "path": "assets/repair-logos/polaris-q1850587.webp",
+      "tone": "light",
+      "brand": "Polaris",
+      "wikidata": "Q1850587"
+    },
+    "can am": {
+      "path": "assets/repair-logos/can-am-q19876636.webp",
+      "tone": "dark",
+      "brand": "Can-Am",
+      "wikidata": "Q19876636"
+    },
+    "can am off road": {
+      "path": "assets/repair-logos/can-am-q19876636.webp",
+      "tone": "dark",
+      "brand": "Can-Am",
+      "wikidata": "Q19876636"
+    },
+    "brp": {
+      "path": "assets/repair-logos/can-am-q19876636.webp",
+      "tone": "dark",
+      "brand": "Can-Am",
+      "wikidata": "Q19876636"
+    },
+    "indian motorcycle": {
+      "path": "assets/repair-logos/indian-motorcycle-q1091034.webp",
+      "tone": "dark",
+      "brand": "Indian Motorcycle",
+      "wikidata": "Q1091034"
+    },
+    "indian": {
+      "path": "assets/repair-logos/indian-motorcycle-q1091034.webp",
+      "tone": "dark",
+      "brand": "Indian Motorcycle",
+      "wikidata": "Q1091034"
+    },
+    "ktm": {
+      "path": "assets/repair-logos/ktm-q215657.webp",
+      "tone": "light",
+      "brand": "KTM",
+      "wikidata": "Q215657"
+    },
+    "arctic cat": {
+      "path": "assets/repair-logos/arctic-cat-q638036.webp",
+      "tone": "dark",
+      "brand": "Arctic Cat",
+      "wikidata": "Q638036"
+    },
+    "cfmoto": {
+      "path": "assets/repair-logos/cfmoto-q17025504.webp",
+      "tone": "light",
+      "brand": "CFMoto",
+      "wikidata": "Q17025504"
+    },
+    "cf moto": {
+      "path": "assets/repair-logos/cfmoto-q17025504.webp",
+      "tone": "light",
+      "brand": "CFMoto",
+      "wikidata": "Q17025504"
+    },
+    "husqvarna": {
+      "path": "assets/repair-logos/husqvarna-q5493297.webp",
+      "tone": "light",
+      "brand": "Husqvarna",
+      "wikidata": "Q5493297"
+    },
+    "husqvarna motorcycles": {
+      "path": "assets/repair-logos/husqvarna-q5493297.webp",
+      "tone": "light",
+      "brand": "Husqvarna",
+      "wikidata": "Q5493297"
+    },
+    "triumph": {
+      "path": "assets/repair-logos/triumph-q1140383.webp",
+      "tone": "dark",
+      "brand": "Triumph",
+      "wikidata": "Q1140383"
+    },
+    "triumph motorcycles": {
+      "path": "assets/repair-logos/triumph-q1140383.webp",
+      "tone": "dark",
+      "brand": "Triumph",
+      "wikidata": "Q1140383"
+    },
+    "sea doo": {
+      "path": "assets/repair-logos/sea-doo-q3476640.webp",
+      "tone": "light",
+      "brand": "Sea-Doo",
+      "wikidata": "Q3476640"
+    },
+    "ski doo": {
+      "path": "assets/repair-logos/ski-doo-q3486247.webp",
+      "tone": "light",
+      "brand": "Ski-Doo",
+      "wikidata": "Q3486247"
+    },
+    "autozone": {
+      "path": "assets/repair-logos/autozone-q4826087.webp",
+      "tone": "dark",
+      "brand": "AutoZone",
+      "wikidata": "Q4826087"
+    },
+    "auto zone": {
+      "path": "assets/repair-logos/autozone-q4826087.webp",
+      "tone": "dark",
+      "brand": "AutoZone",
+      "wikidata": "Q4826087"
+    },
+    "oreilly auto parts": {
+      "path": "assets/repair-logos/oreilly-auto-parts-q7071951.webp",
+      "tone": "dark",
+      "brand": "O'Reilly Auto Parts",
+      "wikidata": "Q7071951"
+    },
+    "oreilly": {
+      "path": "assets/repair-logos/oreilly-auto-parts-q7071951.webp",
+      "tone": "dark",
+      "brand": "O'Reilly Auto Parts",
+      "wikidata": "Q7071951"
+    },
+    "o reilly auto parts": {
+      "path": "assets/repair-logos/oreilly-auto-parts-q7071951.webp",
+      "tone": "dark",
+      "brand": "O'Reilly Auto Parts",
+      "wikidata": "Q7071951"
+    },
+    "advance auto parts": {
+      "path": "assets/repair-logos/advance-auto-parts-q4686051.webp",
+      "tone": "light",
+      "brand": "Advance Auto Parts",
+      "wikidata": "Q4686051"
+    },
+    "advance auto": {
+      "path": "assets/repair-logos/advance-auto-parts-q4686051.webp",
+      "tone": "light",
+      "brand": "Advance Auto Parts",
+      "wikidata": "Q4686051"
+    },
+    "napa auto parts": {
+      "path": "assets/repair-logos/napa-auto-parts-q6970842.webp",
+      "tone": "dark",
+      "brand": "NAPA Auto Parts",
+      "wikidata": "Q6970842"
+    },
+    "napa": {
+      "path": "assets/repair-logos/napa-auto-parts-q6970842.webp",
+      "tone": "dark",
+      "brand": "NAPA Auto Parts",
+      "wikidata": "Q6970842"
+    },
+    "firestone": {
+      "path": "assets/repair-logos/firestone-q420837.webp",
+      "tone": "light",
+      "brand": "Firestone",
+      "wikidata": "Q420837"
+    },
+    "firestone complete auto care": {
+      "path": "assets/repair-logos/firestone-q420837.webp",
+      "tone": "light",
+      "brand": "Firestone",
+      "wikidata": "Q420837"
+    },
+    "firestone tire": {
+      "path": "assets/repair-logos/firestone-q420837.webp",
+      "tone": "light",
+      "brand": "Firestone",
+      "wikidata": "Q420837"
+    },
+    "jiffy lube": {
+      "path": "assets/repair-logos/jiffy-lube-q6192247.webp",
+      "tone": "light",
+      "brand": "Jiffy Lube",
+      "wikidata": "Q6192247"
+    },
+    "discount tire": {
+      "path": "assets/repair-logos/discount-tire-q5281735.webp",
+      "tone": "dark",
+      "brand": "Discount Tire",
+      "wikidata": "Q5281735"
+    },
+    "midas": {
+      "path": "assets/repair-logos/midas-q54950036.webp",
+      "tone": "dark",
+      "brand": "Midas",
+      "wikidata": "Q54950036"
+    },
+    "midas auto service": {
+      "path": "assets/repair-logos/midas-q54950036.webp",
+      "tone": "dark",
+      "brand": "Midas",
+      "wikidata": "Q54950036"
+    },
+    "meineke": {
+      "path": "assets/repair-logos/meineke-q6810159.webp",
+      "tone": "dark",
+      "brand": "Meineke",
+      "wikidata": "Q6810159"
+    },
+    "meineke car care": {
+      "path": "assets/repair-logos/meineke-q6810159.webp",
+      "tone": "dark",
+      "brand": "Meineke",
+      "wikidata": "Q6810159"
+    },
+    "meineke car care center": {
+      "path": "assets/repair-logos/meineke-q6810159.webp",
+      "tone": "dark",
+      "brand": "Meineke",
+      "wikidata": "Q6810159"
+    },
+    "pep boys": {
+      "path": "assets/repair-logos/pep-boys-q3375007.webp",
+      "tone": "dark",
+      "brand": "Pep Boys",
+      "wikidata": "Q3375007"
+    },
+    "valvoline instant oil change": {
+      "path": "assets/repair-logos/valvoline-instant-oil-change-q7912852.webp",
+      "tone": "light",
+      "brand": "Valvoline Instant Oil Change",
+      "wikidata": "Q7912852"
+    },
+    "valvoline": {
+      "path": "assets/repair-logos/valvoline-instant-oil-change-q7912852.webp",
+      "tone": "light",
+      "brand": "Valvoline Instant Oil Change",
+      "wikidata": "Q7912852"
+    },
+    "les schwab": {
+      "path": "assets/repair-logos/les-schwab-q6529977.webp",
+      "tone": "dark",
+      "brand": "Les Schwab",
+      "wikidata": "Q6529977"
+    },
+    "les schwab tire": {
+      "path": "assets/repair-logos/les-schwab-q6529977.webp",
+      "tone": "dark",
+      "brand": "Les Schwab",
+      "wikidata": "Q6529977"
+    },
+    "les schwab tire centers": {
+      "path": "assets/repair-logos/les-schwab-q6529977.webp",
+      "tone": "dark",
+      "brand": "Les Schwab",
+      "wikidata": "Q6529977"
+    },
+    "goodyear": {
+      "path": "assets/repair-logos/goodyear-q620875.webp",
+      "tone": "dark",
+      "brand": "Goodyear",
+      "wikidata": "Q620875"
+    },
+    "goodyear auto service": {
+      "path": "assets/repair-logos/goodyear-q620875.webp",
+      "tone": "dark",
+      "brand": "Goodyear",
+      "wikidata": "Q620875"
+    },
+    "big o tires": {
+      "path": "assets/repair-logos/big-o-tires-q4906085.webp",
+      "tone": "light",
+      "brand": "Big O Tires",
+      "wikidata": "Q4906085"
+    },
+    "big o": {
+      "path": "assets/repair-logos/big-o-tires-q4906085.webp",
+      "tone": "light",
+      "brand": "Big O Tires",
+      "wikidata": "Q4906085"
+    },
+    "take 5 oil change": {
+      "path": "assets/repair-logos/take-5-oil-change-q112359190.webp",
+      "tone": "light",
+      "brand": "Take 5 Oil Change",
+      "wikidata": "Q112359190"
+    },
+    "take 5": {
+      "path": "assets/repair-logos/take-5-oil-change-q112359190.webp",
+      "tone": "light",
+      "brand": "Take 5 Oil Change",
+      "wikidata": "Q112359190"
+    },
+    "christian brothers automotive": {
+      "path": "assets/repair-logos/christian-brothers-automotive-q126478117.webp",
+      "tone": "light",
+      "brand": "Christian Brothers Automotive",
+      "wikidata": "Q126478117"
+    },
+    "christian brothers": {
+      "path": "assets/repair-logos/christian-brothers-automotive-q126478117.webp",
+      "tone": "light",
+      "brand": "Christian Brothers Automotive",
+      "wikidata": "Q126478117"
+    },
+    "aamco": {
+      "path": "assets/repair-logos/aamco-q4649902.webp",
+      "tone": "dark",
+      "brand": "AAMCO",
+      "wikidata": "Q4649902"
+    },
+    "aamco transmissions": {
+      "path": "assets/repair-logos/aamco-q4649902.webp",
+      "tone": "dark",
+      "brand": "AAMCO",
+      "wikidata": "Q4649902"
+    },
+    "monro": {
+      "path": "assets/repair-logos/monro-q6902090.webp",
+      "tone": "light",
+      "brand": "Monro",
+      "wikidata": "Q6902090"
+    },
+    "monro muffler": {
+      "path": "assets/repair-logos/monro-q6902090.webp",
+      "tone": "light",
+      "brand": "Monro",
+      "wikidata": "Q6902090"
+    },
+    "monro auto service": {
+      "path": "assets/repair-logos/monro-q6902090.webp",
+      "tone": "light",
+      "brand": "Monro",
+      "wikidata": "Q6902090"
+    },
+    "mavis tire": {
+      "path": "assets/repair-logos/mavis-tire-q65058420.webp",
+      "tone": "dark",
+      "brand": "Mavis Tire",
+      "wikidata": "Q65058420"
+    },
+    "mavis discount tire": {
+      "path": "assets/repair-logos/mavis-tire-q65058420.webp",
+      "tone": "dark",
+      "brand": "Mavis Tire",
+      "wikidata": "Q65058420"
+    },
+    "mavis": {
+      "path": "assets/repair-logos/mavis-tire-q65058420.webp",
+      "tone": "dark",
+      "brand": "Mavis Tire",
+      "wikidata": "Q65058420"
+    },
+    "belle tire": {
+      "path": "assets/repair-logos/belle-tire-q16984061.webp",
+      "tone": "dark",
+      "brand": "Belle Tire",
+      "wikidata": "Q16984061"
+    },
+    "carquest": {
+      "path": "assets/repair-logos/carquest-q5045948.webp",
+      "tone": "light",
+      "brand": "Carquest",
+      "wikidata": "Q5045948"
+    },
+    "carquest auto parts": {
+      "path": "assets/repair-logos/carquest-q5045948.webp",
+      "tone": "light",
+      "brand": "Carquest",
+      "wikidata": "Q5045948"
+    },
+    "maaco": {
+      "path": "assets/repair-logos/maaco-q6714015.webp",
+      "tone": "dark",
+      "brand": "Maaco",
+      "wikidata": "Q6714015"
+    },
+    "caliber collision": {
+      "path": "assets/repair-logos/caliber-collision-q109329782.webp",
+      "tone": "dark",
+      "brand": "Caliber Collision",
+      "wikidata": "Q109329782"
+    },
+    "caliber": {
+      "path": "assets/repair-logos/caliber-collision-q109329782.webp",
+      "tone": "dark",
+      "brand": "Caliber Collision",
+      "wikidata": "Q109329782"
+    },
+    "safelite": {
+      "path": "assets/repair-logos/safelite-q28797369.webp",
+      "tone": "light",
+      "brand": "Safelite",
+      "wikidata": "Q28797369"
+    },
+    "safelite autoglass": {
+      "path": "assets/repair-logos/safelite-q28797369.webp",
+      "tone": "light",
+      "brand": "Safelite",
+      "wikidata": "Q28797369"
+    },
+    "grease monkey": {
+      "path": "assets/repair-logos/grease-monkey-q5598563.webp",
+      "tone": "dark",
+      "brand": "Grease Monkey",
+      "wikidata": "Q5598563"
+    },
+    "express oil change": {
+      "path": "assets/repair-logos/express-oil-change-q39057654.webp",
+      "tone": "dark",
+      "brand": "Express Oil Change",
+      "wikidata": "Q39057654"
+    },
+    "express oil": {
+      "path": "assets/repair-logos/express-oil-change-q39057654.webp",
+      "tone": "dark",
+      "brand": "Express Oil Change",
+      "wikidata": "Q39057654"
+    },
+    "precision tune auto care": {
+      "path": "assets/repair-logos/precision-tune-auto-care-q120717427.webp",
+      "tone": "dark",
+      "brand": "Precision Tune Auto Care",
+      "wikidata": "Q120717427"
+    },
+    "precision tune": {
+      "path": "assets/repair-logos/precision-tune-auto-care-q120717427.webp",
+      "tone": "dark",
+      "brand": "Precision Tune Auto Care",
+      "wikidata": "Q120717427"
+    },
+    "ntb": {
+      "path": "assets/repair-logos/ntb-q6978944.webp",
+      "tone": "dark",
+      "brand": "NTB",
+      "wikidata": "Q6978944"
+    },
+    "national tire and battery": {
+      "path": "assets/repair-logos/ntb-q6978944.webp",
+      "tone": "dark",
+      "brand": "NTB",
+      "wikidata": "Q6978944"
+    },
+    "sullivan tire": {
+      "path": "assets/repair-logos/sullivan-tire-q121422824.webp",
+      "tone": "light",
+      "brand": "Sullivan Tire",
+      "wikidata": "Q121422824"
+    },
+    "sullivan tire and auto service": {
+      "path": "assets/repair-logos/sullivan-tire-q121422824.webp",
+      "tone": "light",
+      "brand": "Sullivan Tire",
+      "wikidata": "Q121422824"
+    },
+    "tires plus": {
+      "path": "assets/repair-logos/tires-plus-q64015091.webp",
+      "tone": "light",
+      "brand": "Tires Plus",
+      "wikidata": "Q64015091"
+    },
+    "kubota": {
+      "path": "assets/repair-logos/kubota-q1514221.webp",
+      "tone": "dark",
+      "brand": "Kubota",
+      "wikidata": "Q1514221"
+    },
+    "john deere": {
+      "path": "assets/repair-logos/john-deere-q496302.webp",
+      "tone": "light",
+      "brand": "John Deere",
+      "wikidata": "Q496302"
+    },
+    "deere": {
+      "path": "assets/repair-logos/john-deere-q496302.webp",
+      "tone": "light",
+      "brand": "John Deere",
+      "wikidata": "Q496302"
+    },
+    "bosch car service": {
+      "path": "assets/repair-logos/bosch-car-service-q894368.webp",
+      "tone": "dark",
+      "brand": "Bosch Car Service",
+      "wikidata": "Q894368"
+    },
+    "carmax": {
+      "path": "assets/repair-logos/carmax-q5037190.webp",
+      "tone": "light",
+      "brand": "CarMax",
+      "wikidata": "Q5037190"
+    }
+  },
+  "keywords": [
+    {
+      "k": "christian brothers",
+      "qid": "Q126478117"
+    },
+    {
+      "k": "triumph motorcycle",
+      "qid": "Q1140383"
+    },
+    {
+      "k": "bosch car service",
+      "qid": "Q894368"
+    },
+    {
+      "k": "caliber collision",
+      "qid": "Q109329782"
+    },
+    {
+      "k": "indian motorcycle",
+      "qid": "Q1091034"
+    },
+    {
+      "k": "harley davidson",
+      "qid": "Q192814"
+    },
+    {
+      "k": "mavis discount",
+      "qid": "Q65058420"
+    },
+    {
+      "k": "precision tune",
+      "qid": "Q120717427"
+    },
+    {
+      "k": "discount tire",
+      "qid": "Q5281735"
+    },
+    {
+      "k": "grease monkey",
+      "qid": "Q5598563"
+    },
+    {
+      "k": "mercedes benz",
+      "qid": "Q36008"
+    },
+    {
+      "k": "national tire",
+      "qid": "Q6978944"
+    },
+    {
+      "k": "sullivan tire",
+      "qid": "Q121422824"
+    },
+    {
+      "k": "advance auto",
+      "qid": "Q4686051"
+    },
+    {
+      "k": "big o tires",
+      "qid": "Q4906085"
+    },
+    {
+      "k": "express oil",
+      "qid": "Q39057654"
+    },
+    {
+      "k": "mini cooper",
+      "qid": "Q116232"
+    },
+    {
+      "k": "alfa romeo",
+      "qid": "Q26921"
+    },
+    {
+      "k": "arctic cat",
+      "qid": "Q638036"
+    },
+    {
+      "k": "belle tire",
+      "qid": "Q16984061"
+    },
+    {
+      "k": "jiffy lube",
+      "qid": "Q6192247"
+    },
+    {
+      "k": "john deere",
+      "qid": "Q496302"
+    },
+    {
+      "k": "land rover",
+      "qid": "Q26777551"
+    },
+    {
+      "k": "les schwab",
+      "qid": "Q6529977"
+    },
+    {
+      "k": "mavis tire",
+      "qid": "Q65058420"
+    },
+    {
+      "k": "mitsubishi",
+      "qid": "Q36033"
+    },
+    {
+      "k": "ram trucks",
+      "qid": "Q165708"
+    },
+    {
+      "k": "tires plus",
+      "qid": "Q64015091"
+    },
+    {
+      "k": "volkswagen",
+      "qid": "Q246"
+    },
+    {
+      "k": "auto zone",
+      "qid": "Q4826087"
+    },
+    {
+      "k": "chevrolet",
+      "qid": "Q29570"
+    },
+    {
+      "k": "firestone",
+      "qid": "Q420837"
+    },
+    {
+      "k": "husqvarna",
+      "qid": "Q5493297"
+    },
+    {
+      "k": "napa auto",
+      "qid": "Q6970842"
+    },
+    {
+      "k": "ram truck",
+      "qid": "Q165708"
+    },
+    {
+      "k": "valvoline",
+      "qid": "Q7912852"
+    },
+    {
+      "k": "autozone",
+      "qid": "Q4826087"
+    },
+    {
+      "k": "cadillac",
+      "qid": "Q27436"
+    },
+    {
+      "k": "carquest",
+      "qid": "Q5045948"
+    },
+    {
+      "k": "chrysler",
+      "qid": "Q29610"
+    },
+    {
+      "k": "goodyear",
+      "qid": "Q620875"
+    },
+    {
+      "k": "infiniti",
+      "qid": "Q29714"
+    },
+    {
+      "k": "kawasaki",
+      "qid": "Q249033"
+    },
+    {
+      "k": "mercedes",
+      "qid": "Q36008"
+    },
+    {
+      "k": "o reilly",
+      "qid": "Q7071951"
+    },
+    {
+      "k": "pep boys",
+      "qid": "Q3375007"
+    },
+    {
+      "k": "safelite",
+      "qid": "Q28797369"
+    },
+    {
+      "k": "cf moto",
+      "qid": "Q17025504"
+    },
+    {
+      "k": "genesis",
+      "qid": "Q21451523"
+    },
+    {
+      "k": "hyundai",
+      "qid": "Q55931"
+    },
+    {
+      "k": "lincoln",
+      "qid": "Q216796"
+    },
+    {
+      "k": "meineke",
+      "qid": "Q6810159"
+    },
+    {
+      "k": "mini of",
+      "qid": "Q116232"
+    },
+    {
+      "k": "oreilly",
+      "qid": "Q7071951"
+    },
+    {
+      "k": "polaris",
+      "qid": "Q1850587"
+    },
+    {
+      "k": "porsche",
+      "qid": "Q40993"
+    },
+    {
+      "k": "sea doo",
+      "qid": "Q3476640"
+    },
+    {
+      "k": "ski doo",
+      "qid": "Q3486247"
+    },
+    {
+      "k": "triumph",
+      "qid": "Q1140383"
+    },
+    {
+      "k": "can am",
+      "qid": "Q19876636"
+    },
+    {
+      "k": "carmax",
+      "qid": "Q5037190"
+    },
+    {
+      "k": "cfmoto",
+      "qid": "Q17025504"
+    },
+    {
+      "k": "harley",
+      "qid": "Q192814"
+    },
+    {
+      "k": "jaguar",
+      "qid": "Q30055"
+    },
+    {
+      "k": "kubota",
+      "qid": "Q1514221"
+    },
+    {
+      "k": "nissan",
+      "qid": "Q20165"
+    },
+    {
+      "k": "seadoo",
+      "qid": "Q3476640"
+    },
+    {
+      "k": "skidoo",
+      "qid": "Q3486247"
+    },
+    {
+      "k": "subaru",
+      "qid": "Q172741"
+    },
+    {
+      "k": "suzuki",
+      "qid": "Q181642"
+    },
+    {
+      "k": "take 5",
+      "qid": "Q112359190"
+    },
+    {
+      "k": "toyota",
+      "qid": "Q53268"
+    },
+    {
+      "k": "yamaha",
+      "qid": "Q158888"
+    },
+    {
+      "k": "aamco",
+      "qid": "Q4649902"
+    },
+    {
+      "k": "acura",
+      "qid": "Q53097"
+    },
+    {
+      "k": "big o",
+      "qid": "Q4906085"
+    },
+    {
+      "k": "buick",
+      "qid": "Q27415"
+    },
+    {
+      "k": "canam",
+      "qid": "Q19876636"
+    },
+    {
+      "k": "chevy",
+      "qid": "Q29570"
+    },
+    {
+      "k": "dodge",
+      "qid": "Q27564"
+    },
+    {
+      "k": "honda",
+      "qid": "Q9584"
+    },
+    {
+      "k": "lexus",
+      "qid": "Q35919"
+    },
+    {
+      "k": "maaco",
+      "qid": "Q6714015"
+    },
+    {
+      "k": "mavis",
+      "qid": "Q65058420"
+    },
+    {
+      "k": "mazda",
+      "qid": "Q35996"
+    },
+    {
+      "k": "midas",
+      "qid": "Q54950036"
+    },
+    {
+      "k": "monro",
+      "qid": "Q6902090"
+    },
+    {
+      "k": "tesla",
+      "qid": "Q478214"
+    },
+    {
+      "k": "volvo",
+      "qid": "Q215293"
+    },
+    {
+      "k": "audi",
+      "qid": "Q23317"
+    },
+    {
+      "k": "fiat",
+      "qid": "Q27597"
+    },
+    {
+      "k": "ford",
+      "qid": "Q44294"
+    },
+    {
+      "k": "jeep",
+      "qid": "Q30113"
+    },
+    {
+      "k": "napa",
+      "qid": "Q6970842"
+    },
+    {
+      "k": "bmw",
+      "qid": "Q26678"
+    },
+    {
+      "k": "gmc",
+      "qid": "Q28993"
+    },
+    {
+      "k": "kia",
+      "qid": "Q35349"
+    },
+    {
+      "k": "ktm",
+      "qid": "Q215657"
+    },
+    {
+      "k": "ntb",
+      "qid": "Q6978944"
+    },
+    {
+      "k": "ram",
+      "qid": "Q165708"
+    }
+  ],
+  "byOsm": {}
+}

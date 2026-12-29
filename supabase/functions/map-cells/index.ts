@@ -105,7 +105,7 @@ function buildQuery(s: number, w: number, n: number, e: number, nCells: number) 
     ["fuel", ['nw["amenity"="fuel"]' + b], L(60)],
     ["food", ['nw["amenity"~"^(restaurant|fast_food|cafe|pub|bar|diner|food_court)$"]["name"]' + b], L(110)],
     ["rep", [
-      'nw["shop"~"^(car_repair|motorcycle_repair|bicycle_repair|tyres|car_parts|atv)$"]' + b,
+      'nw["shop"~"^(car_repair|motorcycle_repair|bicycle_repair|tyres|car_parts|atv|car|motorcycle)$"]' + b,
       'nw["amenity"="car_repair"]' + b,
       'nw["craft"~"^(car_repair|mechanic)$"]' + b,
       'nw["service:vehicle:repair"="yes"]' + b,
@@ -189,7 +189,7 @@ function classify(t: Record<string, string>): { cat: string; kind?: string } | n
   if (/^(hospital|clinic|police|fire_station|ranger_station)$/.test(am) ||
       /^(hospital|clinic|urgent_care)$/.test(t.healthcare || "") ||
       /^(mountain_rescue|ambulance_station)$/.test(t.emergency || "")) return { cat: "emergency" };
-  if (/^(car_repair|motorcycle_repair|bicycle_repair|tyres|car_parts|atv)$/.test(t.shop || "") ||
+  if (/^(car_repair|motorcycle_repair|bicycle_repair|tyres|car_parts|atv|car|motorcycle)$/.test(t.shop || "") ||
       am === "car_repair" || /^(car_repair|mechanic)$/.test(t.craft || "") ||
       (t["service:vehicle:repair"] === "yes" && am !== "fuel")) return { cat: "poi", kind: "repair" };
   const sport = (t.sport || "").toLowerCase();

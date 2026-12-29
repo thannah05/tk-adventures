@@ -290,6 +290,8 @@
     var urls = [
       "./data/ohv-parks.json",
       "./data/park-logos.json",
+      "./data/restaurant-logos.json",
+      "./data/repair-logos.json",
       "./data/status.json",
       "./data/boh-trails.json",
       "./data/radio/meta.json",

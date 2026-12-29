@@ -269,7 +269,7 @@
     }
     if (has.poi) {
       clauses.push('  nw["amenity"~"^(restaurant|fast_food|cafe|pub|bar|diner|food_court)$"]["name"](' + box + ');');
-      clauses.push('  nw["shop"~"^(car_repair|motorcycle_repair|bicycle_repair|tyres|car_parts|atv)$"](' + box + ');');
+      clauses.push('  nw["shop"~"^(car_repair|motorcycle_repair|bicycle_repair|tyres|car_parts|atv|car|motorcycle)$"](' + box + ');');
       clauses.push('  nw["amenity"="car_repair"](' + box + ');');
       clauses.push('  nw["craft"~"^(car_repair|mechanic)$"](' + box + ');');
       clauses.push('  nw["service:vehicle:repair"="yes"](' + box + ');');
@@ -539,7 +539,7 @@
 
     // 4b. Points of Interest: Repair shops (check before fuel so service stations with repair are caught cleanly unless primary amenity is fuel)
     var isRepair =
-      /^(car_repair|motorcycle_repair|bicycle_repair|tyres|car_parts|atv)$/.test(t.shop || "") ||
+      /^(car_repair|motorcycle_repair|bicycle_repair|tyres|car_parts|atv|car|motorcycle)$/.test(t.shop || "") ||
       t.amenity === "car_repair" ||
       /^(car_repair|mechanic)$/.test(t.craft || "") ||
       (t["service:vehicle:repair"] === "yes" && t.amenity !== "fuel");
@@ -551,6 +551,8 @@
       else if (t.shop === "tyres") rSub = "Tire Shop";
       else if (t.shop === "car_parts") rSub = "Auto Parts";
       else if (t.shop === "atv") rSub = "ATV / Powersports";
+      else if (t.shop === "car") rSub = "Car Dealership";
+      else if (t.shop === "motorcycle") rSub = "Motorcycle Dealership";
       else if (t.craft === "mechanic") rSub = "Mechanic";
       return { category: "poi", poiKind: "repair", subtype: rSub };
     }
