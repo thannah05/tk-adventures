@@ -9,6 +9,8 @@
   var HILLSHADE_LAYER_ID = "tk-terrain-hillshade";
   var TRAILS_SOURCE_ID = "tk-trails";
   var TRAILS_LAYER_ID = "tk-trails-line";
+  var OHV_TRAILS_SOURCE_ID = "tk-ohv-trails";
+  var OHV_TRAILS_LAYER_ID = "tk-ohv-trails-line";
   var GPX_SOURCE_ID = "tk-gpx-lines";
   var GPX_CASING_ID = "tk-gpx-casing";
   var GPX_STROKE_ID = "tk-gpx-stroke";
@@ -148,6 +150,7 @@
       overlayVis[c.id] = true;
     });
     var trailsData = emptyFC();
+    var ohvTrailsData = emptyFC();
     var gpxData = emptyFC();
     var selectedData = emptyFC();
 
@@ -278,6 +281,37 @@
             "line-width": 3,
             "line-opacity": 0.85,
             "line-dasharray": [2, 1.6]
+          }
+        });
+      }
+
+      if (!map.getSource(OHV_TRAILS_SOURCE_ID)) {
+        map.addSource(OHV_TRAILS_SOURCE_ID, { type: "geojson", data: ohvTrailsData });
+      } else {
+        map.getSource(OHV_TRAILS_SOURCE_ID).setData(ohvTrailsData);
+      }
+      if (!map.getLayer(OHV_TRAILS_LAYER_ID)) {
+        map.addLayer({
+          id: OHV_TRAILS_LAYER_ID,
+          type: "line",
+          source: OHV_TRAILS_SOURCE_ID,
+          layout: {
+            "line-join": "round",
+            "line-cap": "round",
+            "visibility": overlayVis.ohv === false ? "none" : "visible"
+          },
+          paint: {
+            "line-color": [
+              "match", ["get", "level"],
+              1, "#16a34a",
+              2, "#2563eb",
+              3, "#2563eb",
+              4, "#111827",
+              5, "#111827",
+              "#9a3412"
+            ],
+            "line-width": 3.2,
+            "line-opacity": 0.9
           }
         });
       }
@@ -529,6 +563,19 @@
     map.on("mouseleave", TRAILS_LAYER_ID, function () {
       if (!isPickMode()) map.getCanvas().style.cursor = "";
     });
+    map.on("click", OHV_TRAILS_LAYER_ID, function (e) {
+      if (isPickMode()) return;
+      var feat = e.features && e.features[0];
+      if (feat && feat.properties && feat.properties.id) {
+        onSelectPlace(feat.properties.id);
+      }
+    });
+    map.on("mouseenter", OHV_TRAILS_LAYER_ID, function () {
+      if (!isPickMode()) map.getCanvas().style.cursor = "pointer";
+    });
+    map.on("mouseleave", OHV_TRAILS_LAYER_ID, function () {
+      if (!isPickMode()) map.getCanvas().style.cursor = "";
+    });
 
     /* ---------- Public Engine API ---------- */
     function setBasemap(key) {
@@ -568,6 +615,14 @@
       var src = map.getSource(TRAILS_SOURCE_ID);
       if (src && typeof src.setData === "function") {
         src.setData(trailsData);
+      }
+    }
+
+    function setOhvTrailFeatures(features) {
+      ohvTrailsData = { type: "FeatureCollection", features: features || [] };
+      var src = map.getSource(OHV_TRAILS_SOURCE_ID);
+      if (src && typeof src.setData === "function") {
+        src.setData(ohvTrailsData);
       }
     }
 
@@ -684,6 +739,9 @@
       if (catId === "hiking" && map.getLayer(TRAILS_LAYER_ID)) {
         map.setLayoutProperty(TRAILS_LAYER_ID, "visibility", val);
       }
+      if (catId === "ohv" && map.getLayer(OHV_TRAILS_LAYER_ID)) {
+        map.setLayoutProperty(OHV_TRAILS_LAYER_ID, "visibility", val);
+      }
     }
 
     function setSelectedPlace(place, color) {
@@ -712,6 +770,7 @@
     function clearAllOverlays() {
       geoCategories.forEach(function (c) { setCategoryFeatures(c.id, []); });
       setTrailFeatures([]);
+      setOhvTrailFeatures([]);
       clearClubMarkers();
       setSelectedPlace(null);
     }
@@ -725,6 +784,7 @@
       toggle3D: function () { return set3D(!terrain3D); },
       setCategoryFeatures: setCategoryFeatures,
       setTrailFeatures: setTrailFeatures,
+      setOhvTrailFeatures: setOhvTrailFeatures,
       setGPXLines: setGPXLines,
       clearGPX: clearGPX,
       addGPXMarker: addGPXMarker,

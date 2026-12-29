@@ -109,7 +109,33 @@
     }
     // Nearby list (within 100 mi of active center/route/pins) for the side panel
     state.ohvPlaces = merged.filter(function (p) { return p.distanceMi <= OHV_NEARBY_MI; }).concat(bohNearby);
+    var hf = window.TK_TRAIL_DIFFICULTY && window.TK_TRAIL_DIFFICULTY.hiddenFalls && window.TK_TRAIL_DIFFICULTY.hiddenFalls();
+    if (hf && hf.places && hf.places.length) {
+      var hfWithDist = hf.places.map(function (p) {
+        var copy = Object.assign({}, p);
+        copy.distanceMi = refs && refs.length ? minDistToRefs(p.lat, p.lon, refs) : 0;
+        return copy;
+      });
+      hfWithDist.forEach(function (p) {
+        if (p.lines && p.lines.length) state.ohvAllById[p.id] = p;
+      });
+      state.ohvPlaces = state.ohvPlaces.concat(hfWithDist.filter(function (p) {
+        return p.lines && p.lines.length && p.distanceMi <= OHV_NEARBY_MI;
+      }));
+    }
     state.ohvPlaces.sort(function (a, b) { return a.distanceMi - b.distanceMi; });
+  }
+
+  function minDistToRefs(lat, lon, refs) {
+    if (!refs || !refs.length) return 0;
+    var best = Infinity;
+    for (var i = 0; i < refs.length; i++) {
+      var d = window.TK_GPX && window.TK_GPX.haversineMiles
+        ? window.TK_GPX.haversineMiles(lat, lon, refs[i].lat, refs[i].lon)
+        : 0;
+      if (d < best) best = d;
+    }
+    return best === Infinity ? 0 : best;
   }
 
   function combinePlaces() {
@@ -457,6 +483,10 @@
       ohvKind: p.ohvKind || (p.category === "ohv" && window.TK_OVERLAYS && window.TK_OVERLAYS.classifyOhvKind ? window.TK_OVERLAYS.classifyOhvKind(p) : null),
       mustseeKind: p.mustseeKind || (p.category === "mustsee" && window.TK_OVERLAYS && window.TK_OVERLAYS.classifyMustseeKind ? window.TK_OVERLAYS.classifyMustseeKind(p) : null),
       placeKind: p.placeKind || null,
+      officialRating: p.officialRating || "",
+      officialLevel: p.officialLevel || null,
+      estimate: p.estimate == null ? null : p.estimate,
+      tags: p.tags || null,
       customKind: p.customKind || null,
       subtype: p.subtype,
       badgeText: vis.badge,
@@ -864,7 +894,30 @@
       engine.setCategoryFeatures(catId, buckets[catId]);
     });
     engine.setTrailFeatures(trailFeatures);
+    var ohvTrailFeatures = [];
+    if (state.activeOverlays.ohv !== false) {
+      Object.keys(state.ohvAllById).forEach(function (id) {
+        var p = state.ohvAllById[id];
+        if (!p || p.placeKind !== "hfap" || !p.lines || !p.lines.length) return;
+        p.lines.forEach(function (seg) {
+          if (seg && seg.length >= 2) {
+            ohvTrailFeatures.push({
+              type: "Feature",
+              geometry: {
+                type: "LineString",
+                coordinates: seg.map(function (pt) { return [pt[1], pt[0]]; })
+              },
+              properties: { id: p.id, name: p.name || "", level: p.officialLevel || 0 }
+            });
+          }
+        });
+      });
+    }
+    if (engine.setOhvTrailFeatures) engine.setOhvTrailFeatures(ohvTrailFeatures);
     drawClubEventMarkers();
+    if (window.TK_TRAIL_RATINGS && window.TK_TRAIL_RATINGS.refreshListBadges) {
+      window.TK_TRAIL_RATINGS.refreshListBadges();
+    }
   }
 
   /* V2 Phase 5: redraw Club Events HTML logo/initials markers */
@@ -1054,6 +1107,7 @@
         '</div>' +
         '<h3 class="pc-name">' + esc(p.name) + '</h3>' +
         (window.TT_STATUS ? window.TT_STATUS.badgeHtml(p) : "") +
+        (window.TK_TRAIL_RATINGS && window.TK_TRAIL_RATINGS.listBadgeHtml ? window.TK_TRAIL_RATINGS.listBadgeHtml(p) : "") +
         (metaLines.length ? '<div class="pc-meta">' + metaLines.join("") + '</div>' : "") +
         tagsHtml +
         '<div class="pc-links">' + links.join("") + '</div>';
@@ -1762,6 +1816,16 @@
 
   if (window.TK_PARK_LOGOS && window.TK_PARK_LOGOS.load) {
     window.TK_PARK_LOGOS.load().then(function () { renderPlaceList(); });
+  }
+
+  if (window.TK_TRAIL_DIFFICULTY && window.TK_TRAIL_DIFFICULTY.loadHiddenFalls) {
+    window.TK_TRAIL_DIFFICULTY.loadHiddenFalls().then(function () {
+      combinePlaces();
+      drawPlaceOverlays();
+      renderPlaceList();
+    }).catch(function (err) {
+      console.warn("Hidden Falls trails unavailable:", err);
+    });
   }
 
   if (window.TK_BOH) {
