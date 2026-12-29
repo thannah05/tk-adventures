@@ -12,7 +12,8 @@
 # until one answers for your project.
 #
 # Options (environment variables):
-#   SKIP_SEED=1   apply schema.sql only (skip the test users)
+#   SKIP_SEED=1              apply schema.sql only (skip the test users)
+#   SEED_TEST_PASSWORD=...   required to seed test users; never commit this
 set -euo pipefail
 
 REF="${1:-}"
@@ -63,7 +64,22 @@ run_file() {
 
 run_file schema.sql
 if [[ "${SKIP_SEED:-0}" != "1" ]]; then
-  run_file seed_test_users.sql
+  if [[ -z "${SEED_TEST_PASSWORD:-}" ]]; then
+    echo "Skipping test users: set SEED_TEST_PASSWORD to seed them. The password is not stored in the repo."
+  else
+    echo "==> applying seed_test_users.sql"
+    python3 - "$DIR/seed_test_users.sql" <<'PY' | psql -h "$HOST" -p 5432 -U "$USER_NAME" -d postgres -v ON_ERROR_STOP=1 -q
+import os, sys
+pw = os.environ["SEED_TEST_PASSWORD"]
+tag = "seedpw"
+while tag in pw:
+    tag += "x"
+sys.stdout.write("select set_config('tk.seed_password', $%s$%s$%s$, false);\n" % (tag, pw, tag))
+with open(sys.argv[1], encoding="utf-8") as fh:
+    sys.stdout.write(fh.read())
+PY
+    echo "Done. Test users were seeded from SEED_TEST_PASSWORD: kimugh, krysoverland, brianguitar, tylerjeep, darinb, keilab"
+  fi
+else
+  echo "Done. Schema applied; test users skipped."
 fi
-
-echo "Done. Test users (password1, TEST ONLY): kimugh, krysoverland, brianguitar, tylerjeep, darinb, keilab"

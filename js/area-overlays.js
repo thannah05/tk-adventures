@@ -825,6 +825,25 @@
     return processElements(elements, sampledPoints);
   }
 
+  function mergeCustomPlaces(places, cells, sampledPoints, signal) {
+    if (!window.TK_CUSTOM_PLACES || !cells || !cells.length) {
+      return Promise.resolve(places || []);
+    }
+    return window.TK_CUSTOM_PLACES.loadForCells(cells, {
+      sampledPoints: sampledPoints,
+      signal: signal
+    }).then(function (custom) {
+      if (!custom || !custom.length) return places || [];
+      var seen = {};
+      (places || []).forEach(function (p) { if (p && p.id) seen[p.id] = true; });
+      var extra = custom.filter(function (p) { return p && p.id && !seen[p.id]; });
+      return (places || []).concat(extra);
+    }).catch(function (err) {
+      if (isAbortError(err) || (signal && signal.aborted)) throw err;
+      return places || [];
+    });
+  }
+
   function resultBbox(source, cells) {
     var b = source.bounds || {};
     var centerLat = source.sampledPoints && source.sampledPoints[0] ? source.sampledPoints[0].lat : ((b.south + b.north) / 2);
@@ -915,15 +934,17 @@
       function emitMerged(partial) {
         if (!opts.onProgress) return;
         var merged = mergedElements();
-        opts.onProgress({
-          places: processElements(merged, source.sampledPoints),
-          elements: merged,
-          bbox: resultBbox(source, cells),
-          categories: OSM_CATEGORIES.slice(),
-          fromCache: !!(latestOutdoor && latestOutdoor.fromCache),
-          partial: !!partial,
-          outdoorPreload: !!(latestOutdoor && latestOutdoor.places && latestOutdoor.places.length)
-        });
+        mergeCustomPlaces(processElements(merged, source.sampledPoints), cells, source.sampledPoints, opts.signal).then(function (places) {
+          opts.onProgress({
+            places: places,
+            elements: merged,
+            bbox: resultBbox(source, cells),
+            categories: OSM_CATEGORIES.slice(),
+            fromCache: !!(latestOutdoor && latestOutdoor.fromCache),
+            partial: !!partial,
+            outdoorPreload: !!(latestOutdoor && latestOutdoor.places && latestOutdoor.places.length)
+          });
+        }).catch(function () { /* progress is best-effort */ });
       }
 
       var outdoorPromise = outdoorApi
@@ -987,12 +1008,19 @@
       return Promise.all([outdoorPromise, cellsPromise]).then(function (pair) {
         var outdoor = pair[0];
         var cached = pair[1];
+        function finish(payload) {
+          return mergeCustomPlaces(payload.places, cells, source.sampledPoints, opts.signal).then(function (places) {
+            payload.places = places;
+            payload.cells = cells;
+            return payload;
+          });
+        }
         if (cached && cached.error) {
           if (outdoor && outdoor.places && outdoor.places.length) {
             return overpassFallback(source, opts, bbox).then(function (fallback) {
               var amenity = outdoorApi.amenityPlaces(fallback.elements || []);
               var merged = (outdoor.places || []).concat(amenity);
-              return {
+              return finish({
                 places: processElements(merged, source.sampledPoints),
                 elements: merged,
                 bbox: resultBbox(source, cells),
@@ -1000,9 +1028,9 @@
                 fromCache: !!outdoor.fromCache,
                 cells: cells,
                 outdoorPreload: true
-              };
+              });
             }).catch(function () {
-              return {
+              return finish({
                 places: placesFromCellResult(outdoor, source.sampledPoints),
                 elements: outdoor.places || [],
                 bbox: resultBbox(source, cells),
@@ -1010,13 +1038,13 @@
                 fromCache: !!outdoor.fromCache,
                 cells: cells,
                 outdoorPreload: true
-              };
+              });
             });
           }
           throw cached.error;
         }
         var merged = mergedElements();
-        return {
+        return finish({
           places: processElements(merged, source.sampledPoints),
           elements: merged,
           bbox: resultBbox(source, cells),
@@ -1024,10 +1052,16 @@
           fromCache: !!(cached && cached.fromCache && outdoor && outdoor.fromCache),
           cells: cells,
           outdoorPreload: !!(outdoor && outdoor.places && outdoor.places.length)
-        };
+        });
       }).catch(function (err) {
         if (isAbortError(err) || (opts.signal && opts.signal.aborted)) throw err;
-        return overpassFallback(source, opts, bbox);
+        return overpassFallback(source, opts, bbox).then(function (fallback) {
+          return mergeCustomPlaces(fallback.places, cells, source.sampledPoints, opts.signal).then(function (places) {
+            fallback.places = places;
+            fallback.cells = cells;
+            return fallback;
+          });
+        });
       });
     }
 
@@ -1041,7 +1075,13 @@
       });
     }
 
-    return overpassFallback(source, opts, bbox);
+    return overpassFallback(source, opts, bbox).then(function (fallback) {
+      return mergeCustomPlaces(fallback.places, cells, source.sampledPoints, opts.signal).then(function (places) {
+        fallback.places = places;
+        fallback.cells = cells;
+        return fallback;
+      });
+    });
   }
 
   function fetchAreaOverlays(gpxData, opts) {

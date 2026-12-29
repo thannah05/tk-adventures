@@ -16,12 +16,12 @@ body.acct-open{overflow:hidden}
 .acct-panel{width:min(560px,100%);background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);color:var(--ink);padding:20px 20px 22px;outline:none}
 .acct-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
 .acct-head h2{font-family:var(--display);font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
-.acct-sub{font-size:12.5px;color:var(--ink-soft);margin-top:3px;word-break:break-all}
+.acct-sub{font-size:12.5px;color:var(--ink-soft);margin-top:3px;overflow-wrap:anywhere}
 .acct-x{appearance:none;border:0;background:transparent;font-size:28px;line-height:1;color:var(--ink-soft);cursor:pointer;padding:0 6px;border-radius:8px}
 .acct-x:hover{color:var(--ink)}
 .acct-x:focus-visible{outline:2px solid var(--pine-mid);outline-offset:1px}
 :is(.acct-panel,.club-manage-card) label{display:block;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin:12px 0 5px}
-:is(.acct-panel,.club-manage-card) input[type=text],:is(.acct-panel,.club-manage-card) input[type=password],:is(.acct-panel,.club-manage-card) input[type=number],:is(.acct-panel,.club-manage-card) textarea{width:100%;font:500 14px var(--font);color:var(--ink);background:var(--paper-2);border:1.5px solid var(--line-strong);border-radius:9px;padding:9px 11px;outline:none}
+:is(.acct-panel,.club-manage-card) input[type=text],:is(.acct-panel,.club-manage-card) input[type=email],:is(.acct-panel,.club-manage-card) input[type=url],:is(.acct-panel,.club-manage-card) input[type=password],:is(.acct-panel,.club-manage-card) input[type=number],:is(.acct-panel,.club-manage-card) textarea{width:100%;font:500 14px var(--font);color:var(--ink);background:var(--paper-2);border:1.5px solid var(--line-strong);border-radius:9px;padding:9px 11px;outline:none}
 :is(.acct-panel,.club-manage-card) textarea{resize:vertical}
 :is(.acct-panel,.club-manage-card) input:focus,:is(.acct-panel,.club-manage-card) textarea:focus{border-color:var(--rust);box-shadow:0 0 0 3px rgba(200,16,46,.16)}
 .acct-form .btn{margin-top:14px;width:100%}
@@ -168,6 +168,13 @@ body.acct-open{overflow:hidden}
 .ntf-empty{padding:16px 14px;font-size:13px;color:var(--ink-mute)}
 @media(max-width:560px){.ntf-btn{width:36px;height:36px}}
 .acct-forgot{margin-top:10px}.acct-forgot summary{cursor:pointer;font-weight:600;font-size:13px}
+.acct-switch{margin-top:12px;font-size:13.5px;color:var(--ink-soft)}
+.acct-link{appearance:none;border:0;background:none;padding:0;color:var(--t-link,#b00d28);font:700 13.5px var(--font);cursor:pointer;text-decoration:underline}
+.acct-confirm{margin-top:8px;font-size:14.5px;line-height:1.45;color:var(--ink)}
+.ma-place-form{display:flex;flex-direction:column;gap:0}
+.ma-place-form .btn{width:auto}
+.ma-coord-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ma-place-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 
 /* V2 Phase 2: My Favorites (replaces Saved itineraries) */
 .fav-sec h3{display:flex;align-items:center;gap:8px}
@@ -261,7 +268,7 @@ body.acct-open{overflow:hidden}
 .ma-sec .ma-refresh{width:auto;margin:0}
 .ma-root{margin-top:12px}
 .ma-root[hidden]{display:none}
-.ma-tabs{display:flex;gap:4px;padding:4px;background:var(--paper-2);border:1px solid var(--line);border-radius:11px}
+.ma-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--paper-2);border:1px solid var(--line);border-radius:11px}
 .ma-tab{flex:1;appearance:none;border:0;background:transparent;cursor:pointer;font:600 13px var(--font);color:var(--ink-soft);padding:8px 10px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px}
 .ma-tab:hover{color:var(--ink)}
 .ma-tab.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}

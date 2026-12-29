@@ -8,10 +8,13 @@ live table only after the full import succeeds.
 Upload modes:
   --upload function   POST to outdoor-places-import (needs OUTDOOR_IMPORT_SECRET)
   --upload rest       PostgREST with SUPABASE_SERVICE_ROLE_KEY
+  --upload postgres   Direct Postgres via the Supabase session pooler
+                      (SUPABASE_DB_PASSWORD; IPv4-friendly on GitHub runners)
   --upload none       write NDJSON only
 
 Examples:
   python3 tools/import-outdoor-places.py --states colorado --upload none
+  python3 tools/import-outdoor-places.py --upload postgres --check-db
   python3 tools/import-outdoor-places.py --upload rest
 """
 from __future__ import annotations
@@ -518,6 +521,211 @@ def upload_rest(conn: sqlite3.Connection, supabase_url: str, service_key: str, s
         raise
 
 
+PROJECT_REF = "wzfiregeeecuymziwjji"
+POOLER_PORT = 5432
+POOLER_HOSTS_US_WEST_2 = (
+    "aws-0-us-west-2.pooler.supabase.com",
+    "aws-1-us-west-2.pooler.supabase.com",
+)
+
+
+def redact_secret(text: str, secret: str) -> str:
+    if not secret:
+        return text
+    return str(text).replace(secret, "***")
+
+
+def postgres_driver():
+    try:
+        import psycopg2  # type: ignore
+        return "psycopg2", psycopg2
+    except ImportError:
+        pass
+    try:
+        import psycopg  # type: ignore
+        return "psycopg", psycopg
+    except ImportError as err:
+        raise SystemExit(
+            "Install a Postgres driver first: pip install psycopg2-binary"
+        ) from err
+
+
+def pooler_user() -> str:
+    ref = os.environ.get("SUPABASE_PROJECT_REF", PROJECT_REF).strip() or PROJECT_REF
+    return "postgres." + ref
+
+
+def candidate_pooler_hosts() -> list[str]:
+    explicit = os.environ.get("SUPABASE_POOLER_HOST", "").strip()
+    if explicit:
+        return [explicit]
+    hosts = list(POOLER_HOSTS_US_WEST_2)
+    # Fall back to the same probe list apply.sh uses if the us-west-2 hosts refuse.
+    regions = [
+        "us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1",
+        "sa-east-1", "eu-west-1", "eu-west-2", "eu-west-3", "eu-central-1",
+        "eu-central-2", "eu-north-1", "ap-south-1", "ap-southeast-1",
+        "ap-southeast-2", "ap-northeast-1", "ap-northeast-2",
+    ]
+    for n in (1, 0):
+        for region in regions:
+            host = f"aws-{n}-{region}.pooler.supabase.com"
+            if host not in hosts:
+                hosts.append(host)
+    return hosts
+
+
+def connect_postgres():
+    password = os.environ.get("SUPABASE_DB_PASSWORD", "")
+    if not password:
+        raise SystemExit("SUPABASE_DB_PASSWORD is required for --upload postgres")
+    driver_name, driver = postgres_driver()
+    user = pooler_user()
+    last_error = None
+    for host in candidate_pooler_hosts():
+        try:
+            if driver_name == "psycopg2":
+                conn = driver.connect(
+                    host=host,
+                    port=POOLER_PORT,
+                    dbname="postgres",
+                    user=user,
+                    password=password,
+                    sslmode="require",
+                    connect_timeout=8,
+                )
+            else:
+                conn = driver.connect(
+                    host=host,
+                    port=POOLER_PORT,
+                    dbname="postgres",
+                    user=user,
+                    password=password,
+                    sslmode="require",
+                    connect_timeout=8,
+                )
+            conn.autocommit = False
+            print(f"Connected through session pooler {host}:{POOLER_PORT} as {user}", flush=True)
+            return conn
+        except Exception as err:
+            last_error = redact_secret(str(err), password)
+            continue
+    raise SystemExit(
+        "Could not connect through the Supabase session pooler. "
+        "Set SUPABASE_POOLER_HOST to the host from Dashboard > Connect > Session pooler. "
+        f"Last error: {last_error or 'no hosts tried'}"
+    )
+
+
+def pg_check(conn) -> dict:
+    with conn.cursor() as cur:
+        cur.execute("select current_user, inet_server_addr() is not null")
+        user, _ = cur.fetchone()
+        cur.execute(
+            """
+            select
+              to_regclass('public.outdoor_places') is not null,
+              to_regclass('public.outdoor_places_staging') is not null,
+              to_regclass('public.outdoor_places_meta') is not null
+            """
+        )
+        live, staging, meta = cur.fetchone()
+        imported_at = None
+        place_count = 0
+        if meta:
+            cur.execute("select imported_at, place_count from public.outdoor_places_meta where id = 1")
+            row = cur.fetchone()
+            if row:
+                imported_at, place_count = row
+    conn.rollback()
+    return {
+        "user": user,
+        "outdoor_places": bool(live),
+        "outdoor_places_staging": bool(staging),
+        "outdoor_places_meta": bool(meta),
+        "imported_at": imported_at.isoformat() if imported_at else None,
+        "place_count": int(place_count or 0),
+    }
+
+
+def upload_postgres(sqlite_conn: sqlite3.Connection, source: str) -> dict:
+    pg = connect_postgres()
+    password = os.environ.get("SUPABASE_DB_PASSWORD", "")
+    sent = 0
+    try:
+        with pg.cursor() as cur:
+            cur.execute("select public.outdoor_places_reset_staging()")
+            batch = []
+
+            def flush():
+                nonlocal batch, sent
+                if not batch:
+                    return
+                args = []
+                for row in batch:
+                    args.append((
+                        row["osm_type"], row["osm_id"], row["category"], row["subtype"],
+                        row["name"], row["lat"], row["lon"], row["cell_x"], row["cell_y"],
+                        row["ele_m"], json.dumps(row["tags"]),
+                        json.dumps(row["geometry"]) if row["geometry"] is not None else None,
+                        row["imported_at"],
+                    ))
+                cur.executemany(
+                    """
+                    insert into public.outdoor_places_staging (
+                      osm_type, osm_id, category, subtype, name, lat, lon,
+                      cell_x, cell_y, ele_m, tags, geometry, imported_at
+                    ) values (
+                      %s, %s, %s, %s, %s, %s, %s,
+                      %s, %s, %s, %s::jsonb, %s::jsonb, %s::timestamptz
+                    )
+                    on conflict (osm_type, osm_id) do update set
+                      category = excluded.category,
+                      subtype = excluded.subtype,
+                      name = excluded.name,
+                      lat = excluded.lat,
+                      lon = excluded.lon,
+                      cell_x = excluded.cell_x,
+                      cell_y = excluded.cell_y,
+                      ele_m = excluded.ele_m,
+                      tags = excluded.tags,
+                      geometry = excluded.geometry,
+                      imported_at = excluded.imported_at
+                    """,
+                    args,
+                )
+                sent += len(batch)
+                print(f"  uploaded {sent}", flush=True)
+                batch = []
+
+            for row in iter_rows(sqlite_conn):
+                batch.append(row)
+                if len(batch) >= 250:
+                    flush()
+            flush()
+            cur.execute("select public.outdoor_places_prepare_staging()")
+            cur.execute(
+                "select public.outdoor_places_commit_import(%s, %s)",
+                (source, f"rows={sent}"),
+            )
+            result = cur.fetchone()[0]
+        pg.commit()
+        if isinstance(result, str):
+            result = json.loads(result)
+        return result
+    except Exception as err:
+        pg.rollback()
+        try:
+            with pg.cursor() as cur:
+                cur.execute("select public.outdoor_places_reset_staging()")
+            pg.commit()
+        except Exception:
+            pg.rollback()
+        raise RuntimeError(redact_secret(str(err), password)) from None
+    finally:
+        pg.close()
+
+
 def write_ndjson(conn: sqlite3.Connection, path: str) -> None:
     with open(path, "w", encoding="utf-8") as out:
         for row in iter_rows(conn):
@@ -528,7 +736,9 @@ def parse_args():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--states", nargs="*", default=None, help="Geofabrik state slugs; default is all US states")
     p.add_argument("--work-dir", default="", help="Directory for downloads and the local sqlite staging file")
-    p.add_argument("--upload", choices=["none", "function", "rest"], default="none")
+    p.add_argument("--upload", choices=["none", "function", "rest", "postgres"], default="none")
+    p.add_argument("--check-db", action="store_true",
+                   help="Connect through the session pooler, print table status, and exit")
     p.add_argument("--ndjson", default="", help="Optional NDJSON output path")
     p.add_argument("--keep-downloads", action="store_true")
     p.add_argument("--skip-if-fresh-hours", type=float, default=0,
@@ -565,6 +775,18 @@ def main() -> int:
     conn.execute("create table if not exists done_states (state text primary key)")
     conn.commit()
 
+    if args.check_db:
+        pg = connect_postgres()
+        try:
+            info = pg_check(pg)
+        finally:
+            pg.close()
+        print("DB check:", json.dumps(info), flush=True)
+        missing = [name for name in ("outdoor_places", "outdoor_places_staging", "outdoor_places_meta") if not info[name]]
+        if missing:
+            raise SystemExit("Missing tables: " + ", ".join(missing))
+        return 0
+
     supabase_url = os.environ.get("SUPABASE_URL", "https://wzfiregeeecuymziwjji.supabase.co")
     anon_key = os.environ.get("SUPABASE_ANON_KEY", "")
     if args.skip_if_fresh_hours > 0 and anon_key:
@@ -595,6 +817,9 @@ def main() -> int:
             if not service_key:
                 raise SystemExit("SUPABASE_SERVICE_ROLE_KEY is required for --upload rest")
             result = upload_rest(conn, supabase_url, service_key, source)
+            print("Commit:", json.dumps(result), flush=True)
+        elif args.upload == "postgres":
+            result = upload_postgres(conn, source)
             print("Commit:", json.dumps(result), flush=True)
         print(f"Done in {time.time() - t0:.0f}s", flush=True)
         return 0
@@ -645,6 +870,9 @@ def main() -> int:
         if not service_key:
             raise SystemExit("SUPABASE_SERVICE_ROLE_KEY is required for --upload rest")
         result = upload_rest(conn, supabase_url, service_key, source)
+        print("Commit:", json.dumps(result), flush=True)
+    elif args.upload == "postgres":
+        result = upload_postgres(conn, source)
         print("Commit:", json.dumps(result), flush=True)
     else:
         print("Upload skipped (--upload none). Live table was not changed.", flush=True)

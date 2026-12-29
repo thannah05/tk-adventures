@@ -7,9 +7,18 @@
 --   Darin B        darinb@tkadventures.test
 --   Keila B        keilab@tkadventures.test
 --
--- !!  These accounts share the password "password1". That is a TEST-ONLY password.
--- !!  Change it or delete these users before real people sign up
--- !!  (see "Retiring the test users" at the bottom of this file).
+-- The shared password is NOT stored in this file. Supply it at run time:
+--
+--   SQL editor:
+--     select set_config('tk.seed_password', 'REPLACE_WITH_A_STRONG_PASSWORD', false);
+--     -- then run the rest of this file in the same session
+--
+--   psql / supabase/apply.sh:
+--     export SEED_TEST_PASSWORD='...'   # never commit this
+--     supabase/apply.sh uses SEED_TEST_PASSWORD and never writes it to disk
+--
+-- Rotate any password that was previously committed. Git history still contains
+-- the old value; treat those accounts as compromised until the passwords change.
 --
 -- Run schema.sql first. Idempotent: running again resets the password, re-confirms
 -- the email and refreshes the profile name, without creating duplicates.
@@ -22,7 +31,15 @@ do $$
 declare
   u record;
   v_id uuid;
+  v_password text := nullif(current_setting('tk.seed_password', true), '');
 begin
+  if v_password is null or v_password in ('REPLACE_WITH_A_STRONG_PASSWORD', 'CHANGE_ME') then
+    raise exception 'Set tk.seed_password before seeding test users. Do not put the password in this file.';
+  end if;
+  if char_length(v_password) < 12 then
+    raise exception 'tk.seed_password must be at least 12 characters.';
+  end if;
+
   for u in
     select * from (values
       ('a1b2c3d4-0001-4a00-8000-000000000001'::uuid, 'kimugh',        'Kim Ugh',        'kimugh@tkadventures.test'),
@@ -44,7 +61,7 @@ begin
         email_change_token_current, phone_change, phone_change_token, reauthentication_token
       ) values (
         '00000000-0000-0000-0000-000000000000', v_id, 'authenticated', 'authenticated', u.email,
-        extensions.crypt('password1', extensions.gen_salt('bf')), now(),
+        extensions.crypt(v_password, extensions.gen_salt('bf')), now(),
         '{"provider":"email","providers":["email"]}'::jsonb,
         jsonb_build_object('username', u.username, 'display_name', u.display_name, 'email_verified', true),
         now(), now(),
@@ -52,7 +69,7 @@ begin
       );
     else
       update auth.users
-         set encrypted_password = extensions.crypt('password1', extensions.gen_salt('bf')),
+         set encrypted_password = extensions.crypt(v_password, extensions.gen_salt('bf')),
              email_confirmed_at = coalesce(email_confirmed_at, now()),
              raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb)
                || jsonb_build_object('username', u.username, 'display_name', u.display_name),
