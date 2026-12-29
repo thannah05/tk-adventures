@@ -1,0 +1,150 @@
+brand,wikidata,osm_brand_wikidata_count,logo_found,logo_source,logo_file,bytes,notes
+McDonald's,Q38076,37026,yes,https://commons.wikimedia.org/wiki/File:McDonald%27s_with_slogan_2020.svg,assets/restaurant-logos/mcdonalds-q38076.webp,4432,"Matched by brand:wikidata, then brand, then normalized name."
+Subway,Q244457,24089,yes,https://commons.wikimedia.org/wiki/File:Subway_2016_logo.svg,assets/restaurant-logos/subway-q244457.webp,5270,"Matched by brand:wikidata, then brand, then normalized name."
+Starbucks,Q37158,23755,yes,https://www.starbucks.com/apple-touch-icon.png,assets/restaurant-logos/starbucks-q37158.webp,6266,Official Starbucks site icon. The Commons wordmark is too wide for the badge.
+KFC,Q524757,17040,yes,https://commons.wikimedia.org/wiki/File:Kfc_textlogo.svg,assets/restaurant-logos/kfc-q524757.webp,4814,"Matched by brand:wikidata, then brand, then normalized name."
+Burger King,Q177054,15647,yes,https://commons.wikimedia.org/wiki/File:Burger_King_2020.svg,assets/restaurant-logos/burger-king-q177054.webp,9372,"Matched by brand:wikidata, then brand, then normalized name."
+Domino's Pizza,Q839466,11429,yes,https://commons.wikimedia.org/wiki/File:Domino%27s_2025.svg,assets/restaurant-logos/dominos-pizza-q839466.webp,5650,"Matched by brand:wikidata, then brand, then normalized name."
+Dunkin',Q847743,8801,yes,https://commons.wikimedia.org/wiki/File:Dunkin%27_2022.svg,assets/restaurant-logos/dunkin-q847743.webp,3708,Wikidata P154 also lists a storefront photo; used the Commons Dunkin' 2022 logo instead.
+Pizza Hut,Q191615,8484,yes,https://commons.wikimedia.org/wiki/File:Pizza_Hut_classic_logo.svg,assets/restaurant-logos/pizza-hut-q191615.webp,7780,"Matched by brand:wikidata, then brand, then normalized name."
+Taco Bell,Q752941,7516,yes,https://commons.wikimedia.org/wiki/File:1984TacoBellSign.svg,assets/restaurant-logos/taco-bell-q752941.webp,6958,"Matched by brand:wikidata, then brand, then normalized name."
+Wendy's,Q550258,6242,yes,https://commons.wikimedia.org/wiki/File:Wendy%27s_logo_2012.svg,assets/restaurant-logos/wendys-q550258.webp,9132,"Matched by brand:wikidata, then brand, then normalized name."
+Tim Hortons,Q175106,4414,yes,https://commons.wikimedia.org/wiki/File:Tim_Hortons_Logo.svg,assets/restaurant-logos/tim-hortons-q175106.webp,7476,"Matched by brand:wikidata, then brand, then normalized name."
+Dairy Queen,Q1141226,4407,yes,https://commons.wikimedia.org/wiki/File:Dairy_Queen_logo.svg,assets/restaurant-logos/dairy-queen-q1141226.webp,7812,"Matched by brand:wikidata, then brand, then normalized name."
+Popeyes,Q1330910,3490,yes,https://commons.wikimedia.org/wiki/File:Logo_of_Popeyes_Louisiana_Kitchen.svg,assets/restaurant-logos/popeyes-q1330910.webp,4286,Official logo from Wikimedia Commons or the brand site.
+Chipotle,Q465751,3338,yes,https://www.chipotle.com/content/experience-fragments/chipotle/us/en/xf-header/master/_jcr_content/root/container_712714414/image_411084835.coreimg.svg/1689182077517/cmg-medallion-logo.svg,assets/restaurant-logos/chipotle-q465751.webp,13764,Official logo from Wikimedia Commons or the brand site.
+Little Caesars,Q1393809,3269,yes,https://commons.wikimedia.org/wiki/File:Little_Caesars_wordmark.svg,assets/restaurant-logos/little-caesars-q1393809.webp,7434,"Matched by brand:wikidata, then brand, then normalized name."
+Papa John's,Q2759586,3192,yes,https://commons.wikimedia.org/wiki/File:Papa_John%27s_Logo_2019.svg,assets/restaurant-logos/papa-johns-q2759586.webp,6848,"Matched by brand:wikidata, then brand, then normalized name."
+Arby's,Q630866,3092,yes,https://commons.wikimedia.org/wiki/File:Arby%27s_logo.svg,assets/restaurant-logos/arbys-q630866.webp,14000,"Matched by brand:wikidata, then brand, then normalized name."
+Sonic Drive-In,Q7561808,2916,yes,https://commons.wikimedia.org/wiki/File:SONIC_New_Logo_2020.svg,assets/restaurant-logos/sonic-drive-in-q7561808.webp,9736,"Matched by brand:wikidata, then brand, then normalized name."
+Chick-fil-A,Q491516,2873,yes,https://commons.wikimedia.org/wiki/File:Chick-fil-A_Logo.svg,assets/restaurant-logos/chick-fil-a-q491516.webp,11084,"Matched by brand:wikidata, then brand, then normalized name."
+Panda Express,Q1358690,2260,yes,https://www.pandarg.com/sites/default/files/2026-07/PX%20Logo_Lockup_No%20Registered%20R_0.png,assets/restaurant-logos/panda-express-q1358690.webp,13754,Official Panda Restaurant Group logo. Wikidata P154 is a drive-thru sign photo.
+Jimmy John's,Q1689380,2181,yes,https://commons.wikimedia.org/wiki/File:Jimmy_Johns_logo.svg,assets/restaurant-logos/jimmy-johns-q1689380.webp,12880,"Matched by brand:wikidata, then brand, then normalized name."
+Panera Bread,Q7130852,2039,yes,https://commons.wikimedia.org/wiki/File:Panera_Bread_wordmark.svg,assets/restaurant-logos/panera-bread-q7130852.webp,10526,"Matched by brand:wikidata, then brand, then normalized name."
+Jack in the Box,Q1538507,1953,yes,https://commons.wikimedia.org/wiki/File:Jack_in_the_Box_2009_logo.svg,assets/restaurant-logos/jack-in-the-box-q1538507.webp,9126,"Matched by brand:wikidata, then brand, then normalized name."
+Jersey Mike's Subs,Q6184897,1726,yes,https://commons.wikimedia.org/wiki/File:Jersey_Mike%27s_logo.svg,assets/restaurant-logos/jersey-mikes-subs-q6184897.webp,14550,"Matched by brand:wikidata, then brand, then normalized name."
+Waffle House,Q1701206,1698,yes,https://commons.wikimedia.org/wiki/File:Waffle_House_Logo.svg,assets/restaurant-logos/waffle-house-q1701206.webp,5686,"Matched by brand:wikidata, then brand, then normalized name."
+Five Guys,Q1131810,1695,yes,https://commons.wikimedia.org/wiki/File:Five_Guys_logo.svg,assets/restaurant-logos/five-guys-q1131810.webp,8112,"Matched by brand:wikidata, then brand, then normalized name."
+IHOP,Q1185675,1576,yes,https://commons.wikimedia.org/wiki/File:IHOP_Restaurant_logo.svg,assets/restaurant-logos/ihop-q1185675.webp,7512,"Matched by brand:wikidata, then brand, then normalized name."
+Applebee's,Q621532,1529,yes,https://commons.wikimedia.org/wiki/File:AB_Brand_Refresh_Logo_R.svg,assets/restaurant-logos/applebees-q621532.webp,9950,"Matched by brand:wikidata, then brand, then normalized name."
+Hardee's,Q1585088,1524,yes,https://www.hardees.com/getContentAsset/ada9e385-b2aa-4cfe-b9de-7cb2eb716344/dfc3d011-8f63-43f6-9ed8-4b444333a1d0/hardees_logo.svg,assets/restaurant-logos/hardees-q1585088.webp,4806,Official Hardee's site logo. The earlier Commons raster dropped the wordmark.
+Wingstop,Q8025339,1508,yes,https://www.wingstop.com/assets/images/wingstop_logo.ico,assets/restaurant-logos/wingstop-q8025339.webp,3092,Official logo from Wikimedia Commons or the brand site.
+Denny's,Q1189695,1360,yes,https://commons.wikimedia.org/wiki/File:Denny%27s_Logo_06.2022.svg,assets/restaurant-logos/dennys-q1189695.webp,13772,"Matched by brand:wikidata, then brand, then normalized name."
+Carl's Jr.,Q1043486,1351,yes,https://commons.wikimedia.org/wiki/File:Carl%27s_Jr_logo.svg,assets/restaurant-logos/carls-jr-q1043486.webp,8024,"Matched by brand:wikidata, then brand, then normalized name."
+Chili's,Q1072948,1344,yes,https://commons.wikimedia.org/wiki/File:Chili%27s_Logo.svg,assets/restaurant-logos/chilis-q1072948.webp,7384,"Matched by brand:wikidata, then brand, then normalized name."
+Jollibee,Q37614,1327,yes,https://commons.wikimedia.org/wiki/File:Jollibee_2011_wordmark.svg,assets/restaurant-logos/jollibee-q37614.webp,6296,"Matched by brand:wikidata, then brand, then normalized name."
+Buffalo Wild Wings,Q509255,1148,yes,https://www.buffalowildwings.com/brands/bww/logo.svg,assets/restaurant-logos/buffalo-wild-wings-q509255.webp,6918,Official logo from Wikimedia Commons or the brand site.
+Yoshinoya,Q776272,1136,yes,https://commons.wikimedia.org/wiki/File:Yoshinoya_Logo.svg,assets/restaurant-logos/yoshinoya-q776272.webp,6296,"Matched by brand:wikidata, then brand, then normalized name."
+Whataburger,Q376627,1068,yes,https://commons.wikimedia.org/wiki/File:Whataburger_logo.svg,assets/restaurant-logos/whataburger-q376627.webp,14662,"Matched by brand:wikidata, then brand, then normalized name."
+Culver's,Q1143589,1047,yes,https://commons.wikimedia.org/wiki/File:Culver%27s_logo.svg,assets/restaurant-logos/culvers-q1143589.webp,9762,"Matched by brand:wikidata, then brand, then normalized name."
+Firehouse Subs,Q5451873,960,yes,https://commons.wikimedia.org/wiki/File:Firehosue_Subs_Logo_2024.png,assets/restaurant-logos/firehouse-subs-q5451873.webp,5892,"Matched by brand:wikidata, then brand, then normalized name."
+Church's Texas Chicken,Q1089932,921,yes,https://commons.wikimedia.org/wiki/File:Churchs-logo.svg,assets/restaurant-logos/churchs-texas-chicken-q1089932.webp,12312,Official logo from Wikimedia Commons or the brand site.
+Nando's,Q3472954,919,yes,https://commons.wikimedia.org/wiki/File:Nando%27s_wordmark.svg,assets/restaurant-logos/nandos-q3472954.webp,6978,"Matched by brand:wikidata, then brand, then normalized name."
+Olive Garden,Q3045312,916,yes,https://www.darden.com/wp-content/uploads/2021/06/olive_garden_logo.png,assets/restaurant-logos/olive-garden-q3045312.webp,8994,Official Darden media-library logo.
+Zaxby's,Q8067525,847,yes,https://www.zaxbys.com/app-icon/rebrand-icon-180x180.png,assets/restaurant-logos/zaxbys-q8067525.webp,3342,Official logo from Wikimedia Commons or the brand site.
+Dutch Bros. Coffee,Q5317253,820,yes,https://commons.wikimedia.org/wiki/File:Dutch_Bros_Coffee_wordmark.svg,assets/restaurant-logos/dutch-bros-coffee-q5317253.webp,8052,"Matched by brand:wikidata, then brand, then normalized name."
+Papa Murphy's,Q7132349,818,yes,https://commons.wikimedia.org/wiki/File:Papa_Murphy%27s_logo.svg,assets/restaurant-logos/papa-murphys-q7132349.webp,7164,"Matched by brand:wikidata, then brand, then normalized name."
+Outback Steakhouse,Q1064893,773,yes,https://commons.wikimedia.org/wiki/File:OutbackLogo.png,assets/restaurant-logos/outback-steakhouse-q1064893.webp,4098,Commons logo sourced from outbacksteakhouse.com.
+Krispy Kreme,Q1192805,768,yes,https://commons.wikimedia.org/wiki/File:Logo.KrispyKreme.svg,assets/restaurant-logos/krispy-kreme-q1192805.webp,11920,"Matched by brand:wikidata, then brand, then normalized name."
+Raising Cane's Chicken Fingers,Q7285144,767,yes,https://commons.wikimedia.org/wiki/File:Raising_Cane%27s_Chicken_Fingers_logo.png,assets/restaurant-logos/raising-canes-chicken-fingers-q7285144.webp,11834,"Matched by brand:wikidata, then brand, then normalized name."
+Tropical Smoothie Cafe,Q7845817,740,yes,https://commons.wikimedia.org/wiki/File:Tropical_Smoothie_Cafe_logo.svg,assets/restaurant-logos/tropical-smoothie-cafe-q7845817.webp,8128,"Matched by brand:wikidata, then brand, then normalized name."
+Bojangles,Q891163,729,yes,https://bojangles.com/,assets/restaurant-logos/bojangles-q891163.webp,9266,Official logo from Wikimedia Commons or the brand site.
+Cracker Barrel,Q4492609,651,yes,https://commons.wikimedia.org/wiki/File:Cracker_Barrel_logo_2025.svg,assets/restaurant-logos/cracker-barrel-q4492609.webp,9572,"Matched by brand:wikidata, then brand, then normalized name."
+Qdoba Mexican Eats,Q1363885,638,yes,https://commons.wikimedia.org/wiki/File:Qdoba_Logo.svg,assets/restaurant-logos/qdoba-mexican-eats-q1363885.webp,6998,"Matched by brand:wikidata, then brand, then normalized name."
+Auntie Anne's,Q4822010,632,yes,https://commons.wikimedia.org/wiki/File:Auntie_Anne%27s_logo_and_slogan.png,assets/restaurant-logos/auntie-annes-q4822010.webp,4168,"Matched by brand:wikidata, then brand, then normalized name."
+Texas Roadhouse,Q7707945,621,yes,https://www.texasroadhouse.com/themes/texasroadhouse/favicon/apple-touch-icon.png,assets/restaurant-logos/texas-roadhouse-q7707945.webp,7278,Official logo from Wikimedia Commons or the brand site.
+Jamba,Q3088784,615,yes,https://commons.wikimedia.org/wiki/File:Jamba_logo.svg,assets/restaurant-logos/jamba-q3088784.webp,10962,"Matched by brand:wikidata, then brand, then normalized name."
+Smoothie King,Q5491421,613,yes,https://commons.wikimedia.org/wiki/File:Smoothie_King_logo.svg,assets/restaurant-logos/smoothie-king-q5491421.webp,14786,"Matched by brand:wikidata, then brand, then normalized name."
+Red Lobster,Q846301,597,yes,https://www.redlobster.com/favicon.ico,assets/restaurant-logos/red-lobster-q846301.webp,1318,Official logo from Wikimedia Commons or the brand site.
+Pret a Manger,Q2109109,574,yes,https://commons.wikimedia.org/wiki/File:PretAManger_logo.svg,assets/restaurant-logos/pret-a-manger-q2109109.webp,4728,"Matched by brand:wikidata, then brand, then normalized name."
+Marco's Pizza,Q6757382,549,yes,https://momspublicstorage.blob.core.windows.net/content/moms/logo.png,assets/restaurant-logos/marcos-pizza-q6757382.webp,4178,Official logo from Wikimedia Commons or the brand site.
+LongHorn Steakhouse,Q3259007,542,yes,https://www.darden.com/wp-content/uploads/2021/06/longhorn_steakhouse_logo.png,assets/restaurant-logos/longhorn-steakhouse-q3259007.webp,4420,Official Darden media-library logo.
+Marugame Seimen,Q10877253,536,yes,https://commons.wikimedia.org/wiki/File:Marugame_Seimen_logo.svg,assets/restaurant-logos/marugame-seimen-q10877253.webp,8634,"Matched by brand:wikidata, then brand, then normalized name."
+Del Taco,Q1183818,514,yes,https://commons.wikimedia.org/wiki/File:Logo_of_Del_Taco.png,assets/restaurant-logos/del-taco-q1183818.webp,14838,"Matched by brand:wikidata, then brand, then normalized name."
+The Coffee Bean & Tea Leaf,Q1141384,503,yes,https://commons.wikimedia.org/wiki/File:TCB%26TL_wordmark.svg,assets/restaurant-logos/the-coffee-bean-and-tea-leaf-q1141384.webp,2680,"Matched by brand:wikidata, then brand, then normalized name."
+Cinnabon,Q1092539,501,yes,https://commons.wikimedia.org/wiki/File:Cinnabon_logo.svg,assets/restaurant-logos/cinnabon-q1092539.webp,5332,"Matched by brand:wikidata, then brand, then normalized name."
+Kura Sushi,Q6445491,500,yes,https://commons.wikimedia.org/wiki/File:Kura_sushi.svg,assets/restaurant-logos/kura-sushi-q6445491.webp,12564,"Matched by brand:wikidata, then brand, then normalized name."
+Einstein Bros. Bagels,Q5349788,474,yes,https://www.einsteinbros.com/wp-content/uploads/2023/07/cropped-einstein-logo.webp,assets/restaurant-logos/einstein-bros-bagels-q5349788.webp,13348,Official logo from Wikimedia Commons or the brand site.
+Shake Shack,Q1058722,473,yes,https://commons.wikimedia.org/wiki/File:Shake_Shack_logo.svg,assets/restaurant-logos/shake-shack-q1058722.webp,4692,"Matched by brand:wikidata, then brand, then normalized name."
+Red Robin,Q7304886,467,yes,https://commons.wikimedia.org/wiki/File:Red_Robin_logo.svg,assets/restaurant-logos/red-robin-q7304886.webp,14500,"Matched by brand:wikidata, then brand, then normalized name."
+Long John Silver's,Q1535221,458,yes,https://storyblok.pleinaircdn.com/f/261627/169x100/8ca84a4909/logo-stacked-blue.svg,assets/restaurant-logos/long-john-silvers-q1535221.webp,10346,Official logo from Wikimedia Commons or the brand site.
+Moe's Southwest Grill,Q6889938,458,yes,https://commons.wikimedia.org/wiki/File:Moes_Southwest_Grill_logo.png,assets/restaurant-logos/moes-southwest-grill-q6889938.webp,5576,"Matched by brand:wikidata, then brand, then normalized name."
+In-N-Out Burger,Q1205312,451,yes,https://commons.wikimedia.org/wiki/File:InNOut_2021_logo.svg,assets/restaurant-logos/in-n-out-burger-q1205312.webp,10720,"Matched by brand:wikidata, then brand, then normalized name."
+Freddy's Frozen Custard & Steakburgers,Q5496837,450,yes,https://commons.wikimedia.org/wiki/File:Freddy%27s_Frozen_Custard_%26_Steakburgers_logo.svg,assets/restaurant-logos/freddys-frozen-custard-and-steakburgers-q5496837.webp,13206,"Matched by brand:wikidata, then brand, then normalized name."
+El Pollo Loco,Q2353849,436,yes,https://www.elpolloloco.com/content/img/svgs/loco-logo.svg,assets/restaurant-logos/el-pollo-loco-q2353849.webp,7264,Official logo from Wikimedia Commons or the brand site.
+Captain D's,Q5036616,419,yes,https://www.captainds.com/wp-content/uploads/2022/10/logo.png,assets/restaurant-logos/captain-ds-q5036616.webp,9844,Official logo from Wikimedia Commons or the brand site.
+MOD Pizza,Q19903469,419,yes,https://commons.wikimedia.org/wiki/File:Mod_Logo.svg,assets/restaurant-logos/mod-pizza-q19903469.webp,5244,Commons MOD Pizza shield logo from modpizza.com. The earlier site SVG crop was incomplete.
+Chuck E. Cheese,Q2438391,416,yes,https://commons.wikimedia.org/wiki/File:Chuck_E._Cheese_2019_wordmark.svg,assets/restaurant-logos/chuck-e-cheese-q2438391.webp,11664,"Matched by brand:wikidata, then brand, then normalized name."
+TGI Fridays,Q1524184,408,yes,https://commons.wikimedia.org/wiki/File:Tgi_fridays_logo13.svg,assets/restaurant-logos/tgi-fridays-q1524184.webp,6058,"Matched by brand:wikidata, then brand, then normalized name."
+Bob Evans,Q4932386,406,yes,https://www.bobevans.com/apple-touch-icon.png,assets/restaurant-logos/bob-evans-q4932386.webp,2032,Official logo from Wikimedia Commons or the brand site.
+Caribou Coffee,Q5039494,402,yes,https://commons.wikimedia.org/wiki/File:Caribou_coffee_logo_detail.gif,assets/restaurant-logos/caribou-coffee-q5039494.webp,5044,Official logo from Wikimedia Commons or the brand site.
+Noodles & Company,Q7049673,395,yes,https://www.noodles.com/themes/custom/noodles/favicon/apple-touch-icon.png,assets/restaurant-logos/noodles-and-company-q7049673.webp,2598,Official logo from Wikimedia Commons or the brand site.
+Checkers,Q63919315,394,yes,https://commons.wikimedia.org/wiki/File:Checkers_logo.svg,assets/restaurant-logos/checkers-q63919315.webp,9216,"Matched by brand:wikidata, then brand, then normalized name."
+Potbelly Sandwich Shop,Q7234777,381,yes,https://commons.wikimedia.org/wiki/File:PotbellyLogo.jpg,assets/restaurant-logos/potbelly-sandwich-shop-q7234777.webp,7684,"Matched by brand:wikidata, then brand, then normalized name."
+McAlister's Deli,Q17020829,378,yes,https://commons.wikimedia.org/wiki/File:McAlister%27s_Deli_logo.svg,assets/restaurant-logos/mcalisters-deli-q17020829.webp,8582,"Matched by brand:wikidata, then brand, then normalized name."
+Boston Pizza,Q894578,377,yes,https://commons.wikimedia.org/wiki/File:Boston_Pizza_logo_2025.svg,assets/restaurant-logos/boston-pizza-q894578.webp,8570,"Matched by brand:wikidata, then brand, then normalized name."
+First Watch,Q5454064,370,yes,https://firstwatch.com/wp-content/themes/firstwatch/assets/images/apple-touch-icon.png,assets/restaurant-logos/first-watch-q5454064.webp,1380,Official logo from Wikimedia Commons or the brand site.
+Steak 'n Shake,Q7605233,361,yes,https://commons.wikimedia.org/wiki/File:Steak_%27n_Shake_logo.svg,assets/restaurant-logos/steak-n-shake-q7605233.webp,10420,Wikidata P154 is a restaurant photo; used the Commons Steak 'n Shake logo.
+Quiznos,Q1936229,359,yes,https://commons.wikimedia.org/wiki/File:Quiznos_logo.svg,assets/restaurant-logos/quiznos-q1936229.webp,14278,"Matched by brand:wikidata, then brand, then normalized name."
+A&W Restaurants,Q277641,355,yes,https://commons.wikimedia.org/wiki/File:All_American_Food_Logo.svg,assets/restaurant-logos/a-and-w-restaurants-q277641.webp,14252,"Matched by brand:wikidata, then brand, then normalized name."
+Schlotzsky's,Q2244796,342,yes,https://commons.wikimedia.org/wiki/File:Schlotzsky%27s_logo.png,assets/restaurant-logos/schlotzskys-q2244796.webp,8956,"Matched by brand:wikidata, then brand, then normalized name."
+Golden Corral,Q4039560,337,yes,https://commons.wikimedia.org/wiki/File:Golden_Corral_logo.svg,assets/restaurant-logos/golden-corral-q4039560.webp,7274,"Matched by brand:wikidata, then brand, then normalized name."
+Pita Pit,Q7757289,325,yes,https://commons.wikimedia.org/wiki/File:PitaPit_logo.jpg,assets/restaurant-logos/pita-pit-q7757289.webp,2830,"Matched by brand:wikidata, then brand, then normalized name."
+Scooter's Coffee,Q117280308,319,yes,https://www.scooterscoffee.com/media/logo/default/scooters-coffee-logo-400x400.png,assets/restaurant-logos/scooters-coffee-q117280308.webp,11874,Official logo from Wikimedia Commons or the brand site.
+White Castle,Q1244034,306,yes,https://www.whitecastle.com/dA/288ae6e9b2/white-castle-logo-no-border.77628c6.png,assets/restaurant-logos/white-castle-q1244034.webp,6212,Wikidata P154 is a roadside sign photo; used the official White Castle site logo.
+Cook Out,Q5166992,305,yes,https://cookout.com/wp-content/uploads/COOK-OUT-1.svg,assets/restaurant-logos/cook-out-q5166992.webp,3842,Official logo from Wikimedia Commons or the brand site.
+Charleys Cheesesteaks,Q1066777,298,yes,https://commons.wikimedia.org/wiki/File:Charleys_Philly_Steaks_logo.svg,assets/restaurant-logos/charleys-cheesesteaks-q1066777.webp,10126,"Matched by brand:wikidata, then brand, then normalized name."
+Sbarro,Q2589409,297,yes,https://commons.wikimedia.org/wiki/File:Sbarro_LLC_logo.svg,assets/restaurant-logos/sbarro-q2589409.webp,12576,"Matched by brand:wikidata, then brand, then normalized name."
+Habit Burger & Grill,Q18158741,292,yes,https://commons.wikimedia.org/wiki/File:Habit_Burger_%26_Grill_logo.png,assets/restaurant-logos/habit-burger-and-grill-q18158741.webp,12820,"Matched by brand:wikidata, then brand, then normalized name."
+CAVA,Q85751038,289,yes,https://cava.com/,assets/restaurant-logos/cava-q85751038.webp,2662,Official logo from Wikimedia Commons or the brand site.
+Krystal,Q472195,282,yes,https://commons.wikimedia.org/wiki/File:Krystal_logo.svg,assets/restaurant-logos/krystal-q472195.webp,7476,"Matched by brand:wikidata, then brand, then normalized name."
+Hooters,Q1025921,278,yes,https://www.hooters.com/assets/images/favicons/apple-touch-icon-152x152.png,assets/restaurant-logos/hooters-q1025921.webp,9112,Wikidata P154 is a storefront photo; used the official Hooters site icon.
+Lavazza,Q543750,277,yes,https://commons.wikimedia.org/wiki/File:Lavazza_-_logo_%28Italy%2C_1995%29.svg,assets/restaurant-logos/lavazza-q543750.webp,8156,"Matched by brand:wikidata, then brand, then normalized name."
+McCafé,Q3114287,275,yes,https://commons.wikimedia.org/wiki/File:McCaf%C3%A9_logo_2026.svg,assets/restaurant-logos/mccaf-q3114287.webp,9994,"Matched by brand:wikidata, then brand, then normalized name."
+Braum's,Q4958263,269,yes,https://www.braums.com/wp-content/uploads/2023/08/2023-Braums-Vertical-Logo-RGB.png,assets/restaurant-logos/braums-q4958263.webp,12366,Official logo from Wikimedia Commons or the brand site.
+Peet's Coffee,Q1094101,263,yes,https://commons.wikimedia.org/wiki/File:Peet%27s_Coffee_logo.svg,assets/restaurant-logos/peets-coffee-q1094101.webp,7358,"Matched by brand:wikidata, then brand, then normalized name."
+Ruby Tuesday,Q7376400,262,yes,https://commons.wikimedia.org/wiki/File:Rubytuesday.svg,assets/restaurant-logos/ruby-tuesday-q7376400.webp,6518,"Matched by brand:wikidata, then brand, then normalized name."
+Jet's Pizza,Q16997713,256,yes,https://www.jetspizza.com/wp-content/uploads/2020/03/logo.png,assets/restaurant-logos/jets-pizza-q16997713.webp,5256,Official logo from Wikimedia Commons or the brand site.
+Wienerschnitzel,Q324679,249,yes,https://commons.wikimedia.org/wiki/File:Wienerschnitzel_logo.svg,assets/restaurant-logos/wienerschnitzel-q324679.webp,11614,"Matched by brand:wikidata, then brand, then normalized name."
+Perkins Restaurant & Bakery,Q7169056,245,yes,https://commons.wikimedia.org/wiki/File:Perkins_Logo.gif,assets/restaurant-logos/perkins-restaurant-and-bakery-q7169056.webp,8224,"Matched by brand:wikidata, then brand, then normalized name."
+Pollo Campero,Q942741,241,yes,https://commons.wikimedia.org/wiki/File:PolloCampero_Logo.png,assets/restaurant-logos/pollo-campero-q942741.webp,9068,"Matched by brand:wikidata, then brand, then normalized name."
+7 Brew,Q131838275,226,yes,https://7brew.com/icons/apple-touch-icon.png,assets/restaurant-logos/7-brew-q131838275.webp,4808,Official logo from Wikimedia Commons or the brand site.
+P. F. Chang's China Bistro,Q5360181,216,yes,https://commons.wikimedia.org/wiki/File:P_F_Chang%27s_Logo.svg,assets/restaurant-logos/p-f-changs-china-bistro-q5360181.webp,3652,"Matched by brand:wikidata, then brand, then normalized name."
+Biggby Coffee,Q4906876,215,yes,https://commons.wikimedia.org/wiki/File:Biggby_Coffee_logo.svg,assets/restaurant-logos/biggby-coffee-q4906876.webp,8210,"Matched by brand:wikidata, then brand, then normalized name."
+Dave's Hot Chicken,Q108292298,215,yes,https://a.storyblok.com/f/269701/288x25/df19a90193/dhc_logo_red.svg,assets/restaurant-logos/daves-hot-chicken-q108292298.webp,3878,Official logo from Wikimedia Commons or the brand site.
+Rally's,Q63919323,215,yes,https://commons.wikimedia.org/wiki/File:Rally%27s_logo.svg,assets/restaurant-logos/rallys-q63919323.webp,8798,"Matched by brand:wikidata, then brand, then normalized name."
+BJ's Restaurant & Brewery,Q4835755,212,yes,https://commons.wikimedia.org/wiki/File:BJ%27s_Restaurants_logo.svg,assets/restaurant-logos/bjs-restaurant-and-brewery-q4835755.webp,7278,"Matched by brand:wikidata, then brand, then normalized name."
+Cicis,Q2972189,210,yes,https://commons.wikimedia.org/wiki/File:Logo_of_CiCis_Pizza.svg,assets/restaurant-logos/cicis-q2972189.webp,7946,"Matched by brand:wikidata, then brand, then normalized name."
+The Cheesecake Factory,Q1045842,206,yes,https://commons.wikimedia.org/wiki/File:CheesecakeFactoryLogo1.png,assets/restaurant-logos/the-cheesecake-factory-q1045842.webp,6498,"Matched by brand:wikidata, then brand, then normalized name."
+The Honey Baked Ham Company,Q5893363,204,yes,https://commons.wikimedia.org/wiki/File:The_Honey_Baked_Ham_Company.svg,assets/restaurant-logos/the-honey-baked-ham-company-q5893363.webp,12610,"Matched by brand:wikidata, then brand, then normalized name."
+Chicken Express,Q5096235,182,yes,https://chickene.com/,assets/restaurant-logos/chicken-express-q5096235.webp,7832,Official logo from Wikimedia Commons or the brand site.
+Mixue Ice Cream & Tea,Q107406476,2009,no,,,,No Wikidata P154 logo and no NSI/Commons logo URL.
+Luckin Coffee,Q56811344,1571,no,,,,No Wikidata P154 logo and no NSI/Commons logo URL.
+Cafe Amazon,Q43247503,1049,no,,,,No Wikidata P154 logo and no NSI/Commons logo URL.
+Bafang Dumpling,Q28417381,1002,no,,,,No Wikidata P154 logo and no NSI/Commons logo URL.
+Saizeriya,Q886564,914,no,,,,No Wikidata P154 logo and no NSI/Commons logo URL.
+CoCo Fresh Tea & Juice,Q65084369,649,no,,,,No Wikidata P154 logo and no NSI/Commons logo URL.
+Gong Cha,Q5581670,541,no,,,,No Wikidata P154 logo and no NSI/Commons logo URL.
+85°C Bakery Cafe,Q4644852,421,no,,,,No Wikidata P154 logo and no NSI/Commons logo URL.
+50 Lan,Q106926258,375,no,,,,No Wikidata P154 logo and no NSI/Commons logo URL.
+Chagee,Q125052867,371,no,,,,No Wikidata P154 logo and no NSI/Commons logo URL.
+Haidilao,Q5638920,335,no,,,,No Wikidata P154 logo and no NSI/Commons logo URL.
+Joe & The Juice,Q26221514,323,no,,,,No Wikidata P154 logo and no NSI/Commons logo URL.
+Chatime,Q16829306,293,no,,,,No Wikidata P154 logo and no NSI/Commons logo URL.
+Round Table Pizza,Q7371139,293,no,,,,No Wikidata P154 / Commons logo found.
+Gloria Jean's Coffees,Q2666365,281,no,,,,No Wikidata P154 logo and no NSI/Commons logo URL.
+Taco John's,Q7673962,275,no,,,,No Wikidata P154 / Commons logo found.
+Cotti Coffee,Q123370986,260,no,,,,No Wikidata P154 logo and no NSI/Commons logo URL.
+Segafredo Zanetti,Q21282762,252,no,,,,No Wikidata P154 logo and no NSI/Commons logo URL.
+Yayoiken,Q11280577,246,no,,,,No Wikidata P154 logo and no NSI/Commons logo URL.
+Shakey's Pizza,Q6134929,237,no,,,,No Wikidata P154 / Commons logo found.
+BBQ,Q87716489,234,no,,,,No Wikidata P154 logo and no NSI/Commons logo URL.
+Hungry Howie's Pizza,Q16985303,226,no,,,,No Wikidata P154 / Commons logo found.
+Thaï Express,Q7711610,216,no,,,,No Wikidata P154 logo and no NSI/Commons logo URL.
+Guzman y Gomez,Q23019759,208,no,,,,No Wikidata P154 logo and no NSI/Commons logo URL.
+Blaze Pizza,Q23016666,205,no,,,,No Wikidata P154 / Commons logo found.
+Kung Fu Tea,Q66023886,205,no,,,,No Wikidata P154 logo and no NSI/Commons logo URL.
+Dickey's Barbecue Pit,Q19880747,199,no,,,,No Wikidata P154 / Commons logo found.
+Carrabba's Italian Grill,Q5045999,188,no,,,,No Wikidata P154 / Commons logo found.
+Slim Chickens,Q30647224,183,no,,,,No Wikidata P154 / Commons logo found.
+Godfather's Pizza,Q5576353,179,no,,,,No Wikidata P154 / Commons logo found.

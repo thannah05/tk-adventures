@@ -834,11 +834,19 @@
     return (ART[k] || ART["default"])();
   }
 
+  function isRestaurantItem(item) {
+    return !!item && item.category === "poi" && item.poiKind === "restaurant";
+  }
+
   function parkLogoUrl(item) {
     if (!item) return "";
     if (item.parkLogoUrl) return String(item.parkLogoUrl);
+    if (item.restaurantLogoUrl) return String(item.restaurantLogoUrl);
     if (item.category === "ohv" && item.placeKind !== "boh" && item.ohvKind !== "trail" && window.TK_PARK_LOGOS) {
       return window.TK_PARK_LOGOS.logoUrl(item) || "";
+    }
+    if (isRestaurantItem(item) && window.TK_RESTAURANT_LOGOS) {
+      return window.TK_RESTAURANT_LOGOS.logoUrl(item) || "";
     }
     return "";
   }
@@ -846,6 +854,10 @@
   function parkLogoTone(item) {
     if (!item) return "dark";
     if (item.parkLogoTone) return item.parkLogoTone === "light" ? "light" : "dark";
+    if (item.restaurantLogoTone) return item.restaurantLogoTone === "light" ? "light" : "dark";
+    if (isRestaurantItem(item) && window.TK_RESTAURANT_LOGOS && window.TK_RESTAURANT_LOGOS.logoTone) {
+      return window.TK_RESTAURANT_LOGOS.logoTone(item) || "dark";
+    }
     if (window.TK_PARK_LOGOS && window.TK_PARK_LOGOS.logoTone) {
       return window.TK_PARK_LOGOS.logoTone(item) || "dark";
     }
@@ -856,7 +868,57 @@
     var url = parkLogoUrl(item);
     if (!url) return "";
     var toneCls = parkLogoTone(item) === "light" ? " logo-on-light" : "";
-    return '<div class="im-park-logo-wrap' + toneCls + '"><img class="im-park-logo" src="' + esc(url) + '" alt="' + esc((item.name || "Park") + " logo") + '" onerror="this.parentNode.remove();" /></div>';
+    return '<div class="im-park-logo-wrap' + toneCls + '"><img class="im-park-logo" src="' + esc(url) + '" alt="' + esc((item.name || "Place") + " logo") + '" onerror="this.parentNode.remove();" /></div>';
+  }
+
+  function applyRestaurantLogo(item, rec) {
+    if (!item || !rec || !rec.url) return;
+    item.restaurantLogoUrl = rec.url;
+    item.restaurantLogoTone = rec.tone === "light" ? "light" : "dark";
+    if (!modalEl || modalEl.hidden) return;
+    var hero = document.getElementById("im-hero");
+    if (hero && !hero.querySelector(".im-park-logo-wrap")) {
+      var wrap = document.createElement("div");
+      wrap.innerHTML = parkLogoHeaderHtml(item);
+      if (wrap.firstChild) hero.appendChild(wrap.firstChild);
+      var badgeIco = hero.querySelector(".im-hero-badge-ico");
+      if (badgeIco) badgeIco.remove();
+    }
+    var badge = modalEl.querySelector(".im-badge");
+    if (badge && !badge.querySelector(".im-badge-park-logo")) {
+      var ico = badge.querySelector(".im-badge-ico");
+      if (ico) ico.remove();
+      var img = document.createElement("img");
+      img.className = "im-badge-park-logo" + (parkLogoTone(item) === "light" ? " logo-on-light" : "");
+      img.src = rec.url;
+      img.alt = "";
+      img.onerror = function () { img.remove(); };
+      badge.insertBefore(img, badge.firstChild);
+    }
+  }
+
+  function maybeResolveRestaurantLogo(item, seq) {
+    if (!isRestaurantItem(item)) return;
+    if (!window.TK_RESTAURANT_LOGOS) return;
+    var start = window.TK_RESTAURANT_LOGOS.load
+      ? window.TK_RESTAURANT_LOGOS.load()
+      : Promise.resolve();
+    start.then(function () {
+      if (seq !== openSeq || !openItem || openItem.id !== item.id) return;
+      var curated = window.TK_RESTAURANT_LOGOS.logoUrl(item) || "";
+      if (curated) {
+        applyRestaurantLogo(item, {
+          url: curated,
+          tone: window.TK_RESTAURANT_LOGOS.logoTone(item) || "dark"
+        });
+        return;
+      }
+      if (!window.TK_RESTAURANT_LOGOS.resolveRemote) return;
+      return window.TK_RESTAURANT_LOGOS.resolveRemote(item).then(function (rec) {
+        if (seq !== openSeq || !openItem || openItem.id !== item.id) return;
+        if (rec && rec.url) applyRestaurantLogo(item, rec);
+      });
+    }).catch(function () { /* keep the restaurant icon */ });
   }
 
   function visualHeaderHtml(item, stateClass) {
@@ -1105,6 +1167,8 @@
 
     // Radio stays details-first: no photo lookup at all
     if (radio) return;
+
+    maybeResolveRestaurantLogo(item, seq);
 
     function showHeroPhoto(media) {
       var heroEl = document.getElementById("im-hero");
