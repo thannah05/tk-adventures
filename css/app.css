@@ -2206,6 +2206,26 @@ a.im-credit:hover { text-decoration: underline; }
   z-index: 18;
 }
 
+/* Trail and park community ratings */
+.tr-block { margin: 10px 0 4px; padding: 10px; border: 1px solid #e7e5e4; border-radius: 12px; background: #fffaf5; }
+.tr-est { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.tr-est-label { font-weight: 700; font-size: 16px; color: #9a3412; }
+.tr-est-note, .tr-basis, .tr-official, .tr-community { font-size: 12.5px; color: #57534e; }
+.tr-basis { margin: 6px 0 0; line-height: 1.4; }
+.tr-actions, .tr-form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.tr-form label { display: block; margin-top: 8px; font-size: 12px; font-weight: 600; }
+.tr-form input, .tr-form select, .tr-form textarea { width: 100%; margin-top: 4px; }
+.tr-na { display: flex !important; align-items: center; gap: 8px; font-weight: 600; }
+.tr-na input { width: auto; margin: 0; }
+.tr-park-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tr-mod-checks { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; }
+.tr-mod-checks label { display: inline-flex; align-items: center; gap: 6px; margin: 0; text-transform: none; letter-spacing: 0; font-size: 13px; }
+.bath-badge { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 28px; color: #0f766e; line-height: 1; }
+.bath-badge-num { font-size: 11px; font-weight: 700; }
+.bath-badge-ico svg { width: 16px; height: 16px; display: block; }
+.pc-name + .bath-badge-slot, .place-card .bath-badge-slot { display: inline-flex; margin: 4px 0 0; }
+.bath-badge-slot:empty { display: none; }
+
 /* Park / trail open-closed status (read-only) */
 .st-badge {
   margin-top: 7px;
