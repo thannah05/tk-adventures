@@ -34,6 +34,7 @@ Source files:
 - `supabase/outdoor_places.sql` — tables, RLS, read RPC, and atomic import commit
 - `tools/import-outdoor-places.py` — Geofabrik extract → classify → thin peaks/trails → upload
 - `.github/workflows/outdoor-places-refresh.yml` — daily cron; skips unless data is at least 72 hours old; writes through the Supabase session pooler with `SUPABASE_DB_PASSWORD`
+- `supabase/outdoor_places_fast_import.sql` — marks staging UNLOGGED and keeps the swapped live table LOGGED. Apply before the next refresh. The importer also does this itself.
 
 Named peaks are capped at 12 per 0.25° cell and named trail lines at 25 per cell so the database stays inside the free-tier size limit.
 

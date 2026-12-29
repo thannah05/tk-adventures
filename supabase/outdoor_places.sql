@@ -259,7 +259,11 @@ begin
     for select to anon, authenticated
     using (true);
 
+  -- The load table may have been UNLOGGED. The live table must be logged.
+  alter table public.outdoor_places set logged;
+
   truncate public.outdoor_places_staging;
+  alter table public.outdoor_places_staging set unlogged;
   alter table public.outdoor_places_staging enable row level security;
   revoke all on table public.outdoor_places_staging from public, anon, authenticated;
   grant all on table public.outdoor_places_staging to service_role;
