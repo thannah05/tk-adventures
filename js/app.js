@@ -692,7 +692,9 @@
       { id: "camp", label: "Campground", vis: CAMP_SUB.camp },
       { id: "dispersed", label: "Dispersed camping", vis: CAMP_SUB.dispersed },
       { id: "rv", label: "RV park", vis: CAMP_SUB.rv },
-      { id: "boh", label: "Badge of Honor", vis: BOH_VIS }
+      { id: "boh", label: "Badge of Honor", vis: BOH_VIS },
+      { id: "restaurant", label: "Restaurant", vis: POI_SUB.restaurant },
+      { id: "repair", label: "Repair Shop", vis: POI_SUB.repair }
     ];
     host.innerHTML = items.map(function (item) {
       if (!item.vis) return "";
