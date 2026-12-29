@@ -9,12 +9,11 @@ Sources: `data/ohv-parks.json` (the catalog the map shows first) and live `publi
 - Live parks hidden by the site merge: 214. Live parks still shown beside the catalog: 14.
 - Badge of Honor trails are out of scope.
 - Published custom places currently include no OHV parks. User-suggested pins are not a fixed park list.
-- St. Joe State Park Campground 1 (ORV Area) is a live park, but the site hides it because it falls within 0.5 mile of a catalog row classified as an off-road trail. It is not displayed, so it is not in the park counts.
 - Entries the site displays as parks are kept even when they are clearly not OHV parks. Those rows are flagged in the notes. Nothing was removed from the map or the database.
 
 - Distinct displayed parks reviewed: **559**
-- Logos found: **69**
-- Logos missing: **490**
+- Logos found: **70**
+- Logos missing: **489**
 - Logo files: `assets/park-logos/` (632820 bytes)
 - Manifest: `data/park-logos.json`
 
@@ -85,6 +84,7 @@ Logos come from the park’s own website when a park-specific mark was present, 
 | General Sam's Off-Road Park | TX | way/281625482 | https://media.base44.com/images/public/6a5ed70e6988cfed27f62e79/0d4d58c2c_image.png |
 | Hidden Falls Adventure Park | TX |  | https://static.wixstatic.com/media/ed99b8_a1223752d92f4a4988b8cf28d65ec3d2~mv2.png |
 | Katemcy Rocks Off-Road Park | TX |  | https://katemcyrocks.com/wp-content/uploads/2016/02/katemcy_Rocks_Logo.png |
+| Katemcy Rocks Offroad Park | TX | way/988388348 | https://katemcyrocks.com/wp-content/uploads/2016/02/katemcy_Rocks_Logo.png |
 | Wolf Caves Offroad Park | TX | way/475716605 | https://img1.wsimg.com/isteam/ip/c413ef5d-09ac-47eb-a238-81ffb940dda0/blob-f33cad1.png/:/rs=w:120,h:120,m |
 | Hot Springs Raceway | UT | way/699280465 | https://www.ocamx.club/wp-content/uploads/2024/04/White2Asset-1.svg |
 | Rider Hill | VT | way/1103232323 | https://www.vermontmotocross.com/uploads/1/2/9/8/129868161/vma-logo-2026.jpg |
@@ -495,7 +495,6 @@ Logos come from the park’s own website when a park-specific mark was present, 
 | Cross Bar Management Area (BLM OHV) | TX |  | Catalog id: tx-cross-bar. Official or managing-agency page found, but no park-specific logo. Generic agency marks were not used. |
 | Dino Off Road Adventure | TX | way/1507580555 | No official website or Wikidata logo found for this park. |
 | Escondido Draw Recreational Area | TX |  | Catalog id: tx-escondido-draw. Park website checked; no verified park-specific logo. |
-| Katemcy Rocks Offroad Park | TX | way/988388348 | No official website or Wikidata logo found for this park. |
 | Lake Buffalo OHV Park | TX | node/9136106924 | Catalog id: osm-n9136106924. No official website or Wikidata logo found for this park. |
 | MERUS Adventure Park | TX |  | Catalog id: tk-merus. Listed website could not be fetched, and no other verified park logo was found. |
 | MUD park | TX | way/736410308 | Catalog id: osm-w736410308. No official website or Wikidata logo found for this park. |

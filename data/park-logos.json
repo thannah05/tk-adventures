@@ -2133,6 +2133,30 @@
       "source": "https://images.squarespace-cdn.com/content/v1/69b9f49f32c8814c50e92782/0994e20a-8a0c-48ec-b624-2db746c1fe63/Bazaart_7F86B8BE-6F54-4DBA-B48C-B547F31C6586.png",
       "name": "Powder Basin Motocross",
       "tone": "light"
+    },
+    "way/988388348": {
+      "path": "assets/park-logos/katemcy-rocks-off-road-park-katemcyrocks.webp",
+      "source": "https://katemcyrocks.com/wp-content/uploads/2016/02/katemcy_Rocks_Logo.png",
+      "name": "Katemcy Rocks Off-Road Park",
+      "tone": "light"
+    },
+    "way:988388348": {
+      "path": "assets/park-logos/katemcy-rocks-off-road-park-katemcyrocks.webp",
+      "source": "https://katemcyrocks.com/wp-content/uploads/2016/02/katemcy_Rocks_Logo.png",
+      "name": "Katemcy Rocks Off-Road Park",
+      "tone": "light"
+    },
+    "osm-w988388348": {
+      "path": "assets/park-logos/katemcy-rocks-off-road-park-katemcyrocks.webp",
+      "source": "https://katemcyrocks.com/wp-content/uploads/2016/02/katemcy_Rocks_Logo.png",
+      "name": "Katemcy Rocks Off-Road Park",
+      "tone": "light"
+    },
+    "ohv:way:988388348": {
+      "path": "assets/park-logos/katemcy-rocks-off-road-park-katemcyrocks.webp",
+      "source": "https://katemcyrocks.com/wp-content/uploads/2016/02/katemcy_Rocks_Logo.png",
+      "name": "Katemcy Rocks Off-Road Park",
+      "tone": "light"
     }
   },
   "byName": {
@@ -2620,6 +2644,12 @@
       "path": "assets/park-logos/powder-basin-motocross-1255272357.webp",
       "source": "https://images.squarespace-cdn.com/content/v1/69b9f49f32c8814c50e92782/0994e20a-8a0c-48ec-b624-2db746c1fe63/Bazaart_7F86B8BE-6F54-4DBA-B48C-B547F31C6586.png",
       "name": "Powder Basin Motocross",
+      "tone": "light"
+    },
+    "katemcy rocks offroad park": {
+      "path": "assets/park-logos/katemcy-rocks-off-road-park-katemcyrocks.webp",
+      "source": "https://katemcyrocks.com/wp-content/uploads/2016/02/katemcy_Rocks_Logo.png",
+      "name": "Katemcy Rocks Off-Road Park",
       "tone": "light"
     }
   },

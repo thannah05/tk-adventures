@@ -457,7 +457,7 @@ Gator Run Offroad Park,TX,node/13926860763,https://www.gatorrunoffroadpark.com/,
 General Sam's Off-Road Park,TX,way/281625482,,yes,https://media.base44.com/images/public/6a5ed70e6988cfed27f62e79/0d4d58c2c_image.png,Catalog id: osm-w281625482. Verified park-specific logo.
 Hidden Falls Adventure Park,TX,,https://www.hiddenfallsadventurepark.com/,yes,https://static.wixstatic.com/media/ed99b8_a1223752d92f4a4988b8cf28d65ec3d2~mv2.png,Catalog id: tx-hidden-falls. Verified park-specific logo.
 Katemcy Rocks Off-Road Park,TX,,https://katemcyrocks.com/,yes,https://katemcyrocks.com/wp-content/uploads/2016/02/katemcy_Rocks_Logo.png,Catalog id: tx-katemcy-rocks. Verified park-specific logo.
-Katemcy Rocks Offroad Park,TX,way/988388348,,no,,No official website or Wikidata logo found for this park.
+Katemcy Rocks Offroad Park,TX,way/988388348,https://katemcyrocks.com/,yes,https://katemcyrocks.com/wp-content/uploads/2016/02/katemcy_Rocks_Logo.png,Same park as catalog listing Katemcy Rocks Off-Road Park; the site shows this live pin separately because the two coordinates are about 9 miles apart. Verified park-specific logo.
 Lake Buffalo OHV Park,TX,node/9136106924,,no,,Catalog id: osm-n9136106924. No official website or Wikidata logo found for this park.
 MERUS Adventure Park,TX,,https://merusadventure.com/,no,,"Catalog id: tk-merus. Listed website could not be fetched, and no other verified park logo was found."
 MUD park,TX,way/736410308,,no,,Catalog id: osm-w736410308. No official website or Wikidata logo found for this park.
