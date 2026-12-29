@@ -834,6 +834,31 @@
     return (ART[k] || ART["default"])();
   }
 
+  function parkLogoUrl(item) {
+    if (!item) return "";
+    if (item.parkLogoUrl) return String(item.parkLogoUrl);
+    if (item.category === "ohv" && item.placeKind !== "boh" && item.ohvKind !== "trail" && window.TK_PARK_LOGOS) {
+      return window.TK_PARK_LOGOS.logoUrl(item) || "";
+    }
+    return "";
+  }
+
+  function parkLogoTone(item) {
+    if (!item) return "dark";
+    if (item.parkLogoTone) return item.parkLogoTone === "light" ? "light" : "dark";
+    if (window.TK_PARK_LOGOS && window.TK_PARK_LOGOS.logoTone) {
+      return window.TK_PARK_LOGOS.logoTone(item) || "dark";
+    }
+    return "dark";
+  }
+
+  function parkLogoHeaderHtml(item) {
+    var url = parkLogoUrl(item);
+    if (!url) return "";
+    var toneCls = parkLogoTone(item) === "light" ? " logo-on-light" : "";
+    return '<div class="im-park-logo-wrap' + toneCls + '"><img class="im-park-logo" src="' + esc(url) + '" alt="' + esc((item.name || "Park") + " logo") + '" onerror="this.parentNode.remove();" /></div>';
+  }
+
   function visualHeaderHtml(item, stateClass) {
     var color = item.accentColor || "#334155";
     var icon = item.accentIcon || "";
@@ -843,8 +868,9 @@
       '<div class="im-hero-fallback im-hero-art im-art-' + kind + " " + (stateClass || "") + '" style="--im-c:' + esc(color) + '">' +
         artSvg(item) +
         '<div class="im-hero-shade" aria-hidden="true"></div>' +
+        parkLogoHeaderHtml(item) +
         '<div class="im-hero-caption">' +
-          (icon ? '<span class="im-hero-badge-ico" aria-hidden="true">' + icon + '</span>' : "") +
+          (icon && !parkLogoUrl(item) ? '<span class="im-hero-badge-ico" aria-hidden="true">' + icon + '</span>' : "") +
           '<span class="im-hero-cat-tag">' + esc(label) + '</span>' +
         '</div>' +
         '<a class="im-google-photos-pill" href="' + googlePhotosUrl(item) + '" target="_blank" rel="noopener">View photos on Google &nearr;</a>' +
@@ -1047,7 +1073,9 @@
         (radio ? '<button type="button" class="im-close im-close-inline" id="im-close-btn" aria-label="Close details">&times;</button>' : "") +
         '<div class="im-head-row">' +
           '<span class="im-badge" style="--im-c:' + esc(color) + ';--im-bg:' + esc(bg) + '">' +
-            (item.accentIcon ? '<span class="im-badge-ico" aria-hidden="true">' + item.accentIcon + '</span>' : "") +
+            (parkLogoUrl(item)
+              ? '<img class="im-badge-park-logo' + (parkLogoTone(item) === "light" ? " logo-on-light" : "") + '" src="' + esc(parkLogoUrl(item)) + '" alt="" onerror="this.remove();" />'
+              : (item.accentIcon ? '<span class="im-badge-ico" aria-hidden="true">' + item.accentIcon + '</span>' : "")) +
             esc(item.badgeText || item.subtype || "Place") +
           '</span>' +
           distHtml +
@@ -1090,6 +1118,7 @@
         if (!img.naturalWidth) return;
         heroEl.innerHTML =
           '<img class="im-photo im-photo-in" src="' + esc(media.url) + '" alt="' + esc(item.name) + '" loading="lazy" decoding="async" />' +
+          parkLogoHeaderHtml(item) +
           creditHtml(media) +
           '<a class="im-google-photos-pill im-photos-on-photo" href="' + googlePhotosUrl(item) + '" target="_blank" rel="noopener">More photos &nearr;</a>' +
           '<button type="button" class="im-close" id="im-close-btn" aria-label="Close details">&times;</button>';
