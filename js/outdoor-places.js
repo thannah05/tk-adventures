@@ -218,7 +218,7 @@
     if (/^(hospital|clinic|police|fire_station|ranger_station)$/.test(t.amenity || "")) return true;
     if (/^(viewpoint|attraction|museum)$/.test(t.tourism || "")) return true;
     if (t.waterway === "waterfall") return true;
-    if (/^(hot_spring|arch|cave_entrance|peak)$/.test(t.natural || "")) return true;
+    if (/^(hot_spring|arch|cave_entrance|peak|volcano)$/.test(t.natural || "")) return true;
     if (/^(monument|memorial|ruins|mine|ghost_town|castle)$/.test(t.historic || "")) return true;
     return false;
   }

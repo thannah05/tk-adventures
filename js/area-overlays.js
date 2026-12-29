@@ -145,6 +145,27 @@
     }
   };
 
+  var MUSTSEE_SUB = {
+    peak: {
+      label: "Peak",
+      color: "#6d28d9",
+      bg: "#ede9fe",
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18L14.2 6.4 11 12.6 8.6 9.2 3 20z"/><path d="M12.1 10.4L14.2 6.4l2.2 3.8-1.4-.6-1.1 1.1-1-.9z"/></svg>'
+    },
+    overlook: {
+      label: "Overlook",
+      color: "#7c3aed",
+      bg: "#ede9fe",
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.6" cy="14.4" r="3.8"/><circle cx="17.4" cy="14.4" r="3.8"/><path d="M10.4 14.4h3.2"/><path d="M6.6 10.6V8A1.6 1.6 0 0 1 8.2 6.4H10"/><path d="M17.4 10.6V8A1.6 1.6 0 0 0 15.8 6.4H14"/></svg>'
+    },
+    waterfall: {
+      label: "Waterfall",
+      color: "#5b21b6",
+      bg: "#ede9fe",
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6.4 7.1 6.4 11.1A6.4 6.4 0 0 1 5.6 14.1C5.6 10.1 12 3 12 3z"/></svg>'
+    }
+  };
+
   var CAT_MAP = {};
   CATEGORIES.forEach(function (c) { CAT_MAP[c.id] = c; });
 
@@ -263,6 +284,7 @@
       clauses.push('  nw["waterway"="waterfall"](' + box + ');');
       clauses.push('  nw["natural"~"^(hot_spring|arch|cave_entrance)$"](' + box + ');');
       clauses.push('  node["natural"="peak"]["name"]["ele"](' + box + ');');
+      clauses.push('  nw["natural"="volcano"]["name"](' + box + ');');
       clauses.push('  nw["historic"~"^(monument|memorial|ruins|mine|ghost_town|castle)$"]["name"](' + box + ');');
     }
 
@@ -448,6 +470,30 @@
       !/\b(repair|sales|rental|shop|store|dealer|school|hotel|motel)\b/i.test(name);
   }
 
+  function classifyMustseeKind(input) {
+    input = input || {};
+    var tags = input.tags && typeof input.tags === "object" ? input.tags : input;
+    var kind = String(input.mustseeKind || "").toLowerCase();
+    if (kind === "peak" || kind === "overlook" || kind === "waterfall") return kind;
+
+    var waterway = String(tags.waterway || input.waterway || "").toLowerCase();
+    var natural = String(tags.natural || input.natural || "").toLowerCase();
+    var tourism = String(tags.tourism || input.tourism || "").toLowerCase();
+    var subtype = String(input.subtype || tags.subtype || "").toLowerCase();
+
+    if (waterway === "waterfall" || subtype === "waterfall") return "waterfall";
+    if (
+      natural === "peak" ||
+      natural === "volcano" ||
+      subtype === "peak" ||
+      subtype === "volcano"
+    ) {
+      return "peak";
+    }
+    if (tourism === "viewpoint" || subtype === "viewpoint" || subtype === "overlook") return "overlook";
+    return null;
+  }
+
   function classifyCampKind(t) {
     t = t || {};
     var tourism = t.tourism || "";
@@ -569,14 +615,14 @@
     if (
       /^(viewpoint|attraction|museum)$/.test(t.tourism || "") ||
       t.waterway === "waterfall" ||
-      /^(hot_spring|arch|cave_entrance|peak)$/.test(t.natural || "") ||
+      /^(hot_spring|arch|cave_entrance|peak|volcano)$/.test(t.natural || "") ||
       /^(monument|memorial|ruins|mine|ghost_town|castle)$/.test(t.historic || "")
     ) {
       var mSub = t.waterway === "waterfall" ? "Waterfall"
         : t.natural ? titleCase(t.natural)
         : t.historic ? titleCase(t.historic)
         : titleCase(t.tourism);
-      return { category: "mustsee", subtype: mSub };
+      return { category: "mustsee", subtype: mSub, mustseeKind: classifyMustseeKind({ tags: t, subtype: mSub }) };
     }
 
     return null;
@@ -735,6 +781,7 @@
         poiKind: cls.poiKind || null,
         campKind: cls.campKind || null,
         ohvKind: cls.ohvKind || null,
+        mustseeKind: cls.mustseeKind || null,
         subtype: cls.subtype,
         name: name,
         lat: geo.lat,
@@ -1123,10 +1170,12 @@
     OSM_CATEGORIES: OSM_CATEGORIES,
     POI_SUB: POI_SUB,
     CAMP_SUB: CAMP_SUB,
+    MUSTSEE_SUB: MUSTSEE_SUB,
     BOH_VIS: BOH_VIS,
     OHV_TRAIL_VIS: OHV_TRAIL_VIS,
     classifyCampKind: classifyCampKind,
     classifyOhvKind: classifyOhvKind,
+    classifyMustseeKind: classifyMustseeKind,
     isAbortError: isAbortError,
     processElements: processElements,
     fetchForGPX: fetchAreaOverlays,

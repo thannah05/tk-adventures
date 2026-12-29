@@ -6,6 +6,7 @@
   var CAT_MAP = window.TK_OVERLAYS.CAT_MAP;
   var POI_SUB = window.TK_OVERLAYS.POI_SUB || {};
   var CAMP_SUB = window.TK_OVERLAYS.CAMP_SUB || {};
+  var MUSTSEE_SUB = window.TK_OVERLAYS.MUSTSEE_SUB || {};
   var BOH_VIS = window.TK_OVERLAYS.BOH_VIS || null;
   var OHV_TRAIL_VIS = window.TK_OVERLAYS.OHV_TRAIL_VIS || null;
 
@@ -226,6 +227,7 @@
       if (BOH_VIS) kinds.boh = BOH_VIS;
       if (OHV_TRAIL_VIS) kinds["ohv-trail"] = OHV_TRAIL_VIS;
       Object.keys(POI_SUB).forEach(function (k) { kinds[k] = POI_SUB[k]; });
+      Object.keys(MUSTSEE_SUB).forEach(function (k) { kinds[k] = MUSTSEE_SUB[k]; });
       kinds.noaa = { color: "#0e7490", icon: RADIO_ICONS.noaa };
       kinds.ham = { color: "#4338ca", icon: RADIO_ICONS.ham };
       kinds.gmrs = { color: "#a16207", icon: RADIO_ICONS.gmrs };
@@ -409,6 +411,22 @@
         badge: campVis.label || cat.shortLabel
       };
     }
+    if (p.category === "mustsee") {
+      var mustseeKind = p.mustseeKind;
+      if (!mustseeKind && window.TK_OVERLAYS && window.TK_OVERLAYS.classifyMustseeKind) {
+        mustseeKind = window.TK_OVERLAYS.classifyMustseeKind(p);
+      }
+      if (mustseeKind && MUSTSEE_SUB[mustseeKind]) {
+        var mustVis = MUSTSEE_SUB[mustseeKind];
+        return {
+          color: mustVis.color || cat.color,
+          bg: mustVis.bg || cat.bg,
+          icon: mustVis.icon || cat.icon,
+          iconId: mustseeKind,
+          badge: cat.shortLabel + " · " + (p.subtype || mustVis.label)
+        };
+      }
+    }
     return {
       color: cat.color,
       bg: cat.bg,
@@ -437,6 +455,7 @@
       poiKind: p.poiKind || null,
       campKind: p.campKind || (p.category === "camp" ? campKindOf(p) : null),
       ohvKind: p.ohvKind || (p.category === "ohv" && window.TK_OVERLAYS && window.TK_OVERLAYS.classifyOhvKind ? window.TK_OVERLAYS.classifyOhvKind(p) : null),
+      mustseeKind: p.mustseeKind || (p.category === "mustsee" && window.TK_OVERLAYS && window.TK_OVERLAYS.classifyMustseeKind ? window.TK_OVERLAYS.classifyMustseeKind(p) : null),
       placeKind: p.placeKind || null,
       customKind: p.customKind || null,
       subtype: p.subtype,
@@ -695,7 +714,10 @@
       { id: "rv", label: "RV park", vis: CAMP_SUB.rv },
       { id: "boh", label: "Badge of Honor", vis: BOH_VIS },
       { id: "restaurant", label: "Restaurant", vis: POI_SUB.restaurant },
-      { id: "repair", label: "Repair Shop", vis: POI_SUB.repair }
+      { id: "repair", label: "Repair Shop", vis: POI_SUB.repair },
+      { id: "peak", label: "Peak", vis: MUSTSEE_SUB.peak },
+      { id: "overlook", label: "Overlook", vis: MUSTSEE_SUB.overlook },
+      { id: "waterfall", label: "Waterfall", vis: MUSTSEE_SUB.waterfall }
     ];
     host.innerHTML = items.map(function (item) {
       if (!item.vis) return "";
@@ -1520,6 +1542,7 @@
         poiKind: item.poiKind,
         campKind: item.campKind,
         ohvKind: item.ohvKind,
+        mustseeKind: item.mustseeKind,
         placeKind: item.placeKind,
         subtype: item.subtype,
         name: item.name
