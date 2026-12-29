@@ -46,3 +46,5 @@ jobs:
           echo "::add-mask::${SUPABASE_DB_PASSWORD}"
           python3 tools/import-outdoor-places.py --upload postgres --check-db
           python3 tools/import-outdoor-places.py --upload postgres --skip-if-fresh-hours 72
+          # Upload uses COPY FROM STDIN on the session pooler. Extract still takes
+          # most of the 180-minute job timeout; the COPY itself is a few minutes.

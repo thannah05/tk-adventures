@@ -20,7 +20,9 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
+import io
 import json
 import math
 import os
@@ -577,33 +579,43 @@ def candidate_pooler_hosts() -> list[str]:
 
 def connect_postgres():
     password = os.environ.get("SUPABASE_DB_PASSWORD", "")
+    driver_name, driver = postgres_driver()
+    # Session pooler (5432) keeps one backend for the whole COPY. Transaction
+    # mode (6543) can hand the next statement to another backend, which breaks
+    # a multi-statement COPY/DDL sequence.
+    direct_host = os.environ.get("SUPABASE_DB_HOST", "").strip()
+    if direct_host:
+        user = os.environ.get("SUPABASE_DB_USER", "postgres").strip() or "postgres"
+        port = int(os.environ.get("SUPABASE_DB_PORT", "5432"))
+        sslmode = os.environ.get("SUPABASE_DB_SSLMODE", "prefer")
+        conn = driver.connect(
+            host=direct_host,
+            port=port,
+            dbname=os.environ.get("SUPABASE_DB_NAME", "postgres"),
+            user=user,
+            password=password,
+            sslmode=sslmode,
+            connect_timeout=8,
+        )
+        conn.autocommit = False
+        print(f"Connected to {direct_host}:{port} as {user}", flush=True)
+        return conn
+
     if not password:
         raise SystemExit("SUPABASE_DB_PASSWORD is required for --upload postgres")
-    driver_name, driver = postgres_driver()
     user = pooler_user()
     last_error = None
     for host in candidate_pooler_hosts():
         try:
-            if driver_name == "psycopg2":
-                conn = driver.connect(
-                    host=host,
-                    port=POOLER_PORT,
-                    dbname="postgres",
-                    user=user,
-                    password=password,
-                    sslmode="require",
-                    connect_timeout=8,
-                )
-            else:
-                conn = driver.connect(
-                    host=host,
-                    port=POOLER_PORT,
-                    dbname="postgres",
-                    user=user,
-                    password=password,
-                    sslmode="require",
-                    connect_timeout=8,
-                )
+            conn = driver.connect(
+                host=host,
+                port=POOLER_PORT,
+                dbname="postgres",
+                user=user,
+                password=password,
+                sslmode="require",
+                connect_timeout=8,
+            )
             conn.autocommit = False
             print(f"Connected through session pooler {host}:{POOLER_PORT} as {user}", flush=True)
             return conn
@@ -648,79 +660,254 @@ def pg_check(conn) -> dict:
     }
 
 
+FREE_DB_LIMIT_BYTES = int(os.environ.get("OUTDOOR_DB_LIMIT_BYTES", str(500 * 1024 * 1024)))
+DB_SIZE_RESERVE_BYTES = 8 * 1024 * 1024
+COPY_CHUNK = 50000
+COPY_COLUMNS = (
+    "osm_type", "osm_id", "category", "subtype", "name", "lat", "lon",
+    "cell_x", "cell_y", "ele_m", "tags", "geometry", "imported_at",
+)
+
+
+def db_sizes(cur) -> dict:
+    cur.execute(
+        """
+        select
+          pg_database_size(current_database()),
+          coalesce(pg_total_relation_size('public.outdoor_places'), 0),
+          coalesce(pg_relation_size('public.outdoor_places'), 0),
+          coalesce(pg_indexes_size('public.outdoor_places'), 0),
+          coalesce(pg_total_relation_size('public.outdoor_places_staging'), 0),
+          (select place_count from public.outdoor_places_meta where id = 1)
+        """
+    )
+    db_size, live_total, live_heap, live_idx, staging_total, live_rows = cur.fetchone()
+    return {
+        "db_size": int(db_size or 0),
+        "live_total": int(live_total or 0),
+        "live_heap": int(live_heap or 0),
+        "live_idx": int(live_idx or 0),
+        "staging_total": int(staging_total or 0),
+        "live_rows": int(live_rows or 0),
+    }
+
+
+def cleanup_staging(pg) -> None:
+    with pg.cursor() as cur:
+        cur.execute("truncate public.outdoor_places_staging")
+        cur.execute("alter table public.outdoor_places_staging set unlogged")
+    pg.commit()
+
+
+def prepare_staging_for_copy(cur) -> None:
+    cur.execute("truncate public.outdoor_places_staging")
+    cur.execute("alter table public.outdoor_places_staging set unlogged")
+    # After a swap, live indexes keep the old staging names. Drop only indexes
+    # that currently belong to the staging table.
+    cur.execute(
+        """
+        do $$
+        declare r record;
+        begin
+          for r in
+            select c.conname
+              from pg_constraint c
+             where c.conrelid = 'public.outdoor_places_staging'::regclass
+               and c.contype = 'p'
+          loop
+            execute format('alter table public.outdoor_places_staging drop constraint %I', r.conname);
+          end loop;
+          for r in
+            select i.relname
+              from pg_index x
+              join pg_class i on i.oid = x.indexrelid
+             where x.indrelid = 'public.outdoor_places_staging'::regclass
+          loop
+            execute format('drop index if exists public.%I', r.relname);
+          end loop;
+        end $$;
+        """
+    )
+    cur.execute("set local synchronous_commit = off")
+    cur.execute("set local statement_timeout = '15min'")
+
+
+def finish_staging_after_copy(cur) -> None:
+    suffix = str(int(time.time()))
+    cur.execute(
+        f"""
+        do $$
+        begin
+          if not exists (
+            select 1 from pg_constraint
+             where conrelid = 'public.outdoor_places_staging'::regclass
+               and contype = 'p'
+          ) then
+            alter table public.outdoor_places_staging
+              add constraint outdoor_places_load_pkey_{suffix} primary key (osm_type, osm_id);
+          end if;
+          if not exists (
+            select 1 from pg_index x
+             where x.indrelid = 'public.outdoor_places_staging'::regclass
+               and pg_get_indexdef(x.indexrelid) like '%(cell_x, cell_y)%'
+               and pg_get_indexdef(x.indexrelid) not like '%category%'
+          ) then
+            execute 'create index outdoor_places_load_cell_idx_{suffix} on public.outdoor_places_staging (cell_x, cell_y)';
+          end if;
+          if not exists (
+            select 1 from pg_index x
+             where x.indrelid = 'public.outdoor_places_staging'::regclass
+               and pg_get_indexdef(x.indexrelid) like '%(cell_x, cell_y, category)%'
+          ) then
+            execute 'create index outdoor_places_load_cell_cat_idx_{suffix} on public.outdoor_places_staging (cell_x, cell_y, category)';
+          end if;
+        end $$;
+        """
+    )
+
+
+def preflight_size(cur, new_rows: int) -> dict:
+    sizes = db_sizes(cur)
+    live_rows = sizes["live_rows"]
+    if live_rows > 0 and sizes["live_heap"] > 0:
+        scale = max(new_rows, 1) / live_rows
+        est_heap = int(sizes["live_heap"] * scale * 1.08)
+        est_idx = int(max(sizes["live_idx"], 1) * scale * 1.08)
+    else:
+        est_heap = int(new_rows * 550)
+        est_idx = int(new_rows * 90)
+    # Truncating leftover staging frees that space before COPY starts.
+    baseline = max(sizes["db_size"] - sizes["staging_total"], 0)
+    projected = baseline + est_heap + est_idx
+    sizes.update({
+        "new_rows": new_rows,
+        "estimated_staging_bytes": est_heap + est_idx,
+        "projected_peak_bytes": projected,
+        "limit_bytes": FREE_DB_LIMIT_BYTES,
+        "reserve_bytes": DB_SIZE_RESERVE_BYTES,
+    })
+    print(
+        "Size preflight: db={db:.1f} MB live={live:.1f} MB staging_now={stg:.1f} MB "
+        "projected_peak={peak:.1f} MB limit={limit:.0f} MB".format(
+            db=sizes["db_size"] / 1048576,
+            live=sizes["live_total"] / 1048576,
+            stg=sizes["staging_total"] / 1048576,
+            peak=projected / 1048576,
+            limit=FREE_DB_LIMIT_BYTES / 1048576,
+        ),
+        flush=True,
+    )
+    if projected + DB_SIZE_RESERVE_BYTES > FREE_DB_LIMIT_BYTES:
+        raise RuntimeError(
+            "outdoor places import aborted: projected peak "
+            f"{projected / 1048576:.1f} MB plus {DB_SIZE_RESERVE_BYTES / 1048576:.0f} MB reserve "
+            f"exceeds the {FREE_DB_LIMIT_BYTES / 1048576:.0f} MB database limit. Live data was not changed."
+        )
+    return sizes
+
+
+def copy_rows(cur, rows) -> int:
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    n = 0
+    for row in rows:
+        writer.writerow([
+            row["osm_type"],
+            row["osm_id"],
+            row["category"],
+            row["subtype"] if row["subtype"] is not None else "",
+            row["name"],
+            row["lat"],
+            row["lon"],
+            row["cell_x"],
+            row["cell_y"],
+            "" if row["ele_m"] is None else row["ele_m"],
+            json.dumps(row["tags"], separators=(",", ":")),
+            "" if row["geometry"] is None else json.dumps(row["geometry"], separators=(",", ":")),
+            row["imported_at"],
+        ])
+        n += 1
+    buf.seek(0)
+    cur.copy_expert(
+        "COPY public.outdoor_places_staging ("
+        + ", ".join(COPY_COLUMNS)
+        + ") FROM STDIN WITH (FORMAT csv, NULL '')",
+        buf,
+    )
+    return n
+
+
 def upload_postgres(sqlite_conn: sqlite3.Connection, source: str) -> dict:
     pg = connect_postgres()
     password = os.environ.get("SUPABASE_DB_PASSWORD", "")
     sent = 0
+    new_rows = sqlite_conn.execute("select count(*) from places").fetchone()[0]
     try:
         with pg.cursor() as cur:
-            cur.execute("select public.outdoor_places_reset_staging()")
-            batch = []
+            prepare_staging_for_copy(cur)
+        pg.commit()
 
-            def flush():
-                nonlocal batch, sent
-                if not batch:
-                    return
-                args = []
-                for row in batch:
-                    args.append((
-                        row["osm_type"], row["osm_id"], row["category"], row["subtype"],
-                        row["name"], row["lat"], row["lon"], row["cell_x"], row["cell_y"],
-                        row["ele_m"], json.dumps(row["tags"]),
-                        json.dumps(row["geometry"]) if row["geometry"] is not None else None,
-                        row["imported_at"],
-                    ))
-                cur.executemany(
-                    """
-                    insert into public.outdoor_places_staging (
-                      osm_type, osm_id, category, subtype, name, lat, lon,
-                      cell_x, cell_y, ele_m, tags, geometry, imported_at
-                    ) values (
-                      %s, %s, %s, %s, %s, %s, %s,
-                      %s, %s, %s, %s::jsonb, %s::jsonb, %s::timestamptz
-                    )
-                    on conflict (osm_type, osm_id) do update set
-                      category = excluded.category,
-                      subtype = excluded.subtype,
-                      name = excluded.name,
-                      lat = excluded.lat,
-                      lon = excluded.lon,
-                      cell_x = excluded.cell_x,
-                      cell_y = excluded.cell_y,
-                      ele_m = excluded.ele_m,
-                      tags = excluded.tags,
-                      geometry = excluded.geometry,
-                      imported_at = excluded.imported_at
-                    """,
-                    args,
+        with pg.cursor() as cur:
+            preflight_size(cur, int(new_rows))
+        pg.commit()
+
+        chunk = []
+        t0 = time.time()
+        for row in iter_rows(sqlite_conn):
+            chunk.append(row)
+            if len(chunk) >= COPY_CHUNK:
+                with pg.cursor() as cur:
+                    cur.execute("set local synchronous_commit = off")
+                    sent += copy_rows(cur, chunk)
+                pg.commit()
+                print(f"  copied {sent} in {time.time() - t0:.1f}s", flush=True)
+                chunk = []
+        if chunk:
+            with pg.cursor() as cur:
+                cur.execute("set local synchronous_commit = off")
+                sent += copy_rows(cur, chunk)
+            pg.commit()
+            print(f"  copied {sent} in {time.time() - t0:.1f}s", flush=True)
+
+        with pg.cursor() as cur:
+            finish_staging_after_copy(cur)
+            cur.execute("select count(*) from public.outdoor_places_staging")
+            staging_count = int(cur.fetchone()[0])
+            if staging_count != sent:
+                raise RuntimeError(f"staging row count {staging_count} != copied {sent}")
+            sizes = db_sizes(cur)
+            if sizes["db_size"] + DB_SIZE_RESERVE_BYTES > FREE_DB_LIMIT_BYTES:
+                raise RuntimeError(
+                    "outdoor places import aborted after COPY: database is "
+                    f"{sizes['db_size'] / 1048576:.1f} MB, too close to the "
+                    f"{FREE_DB_LIMIT_BYTES / 1048576:.0f} MB limit. Live data was not changed."
                 )
-                sent += len(batch)
-                print(f"  uploaded {sent}", flush=True)
-                batch = []
-
-            for row in iter_rows(sqlite_conn):
-                batch.append(row)
-                if len(batch) >= 250:
-                    flush()
-            flush()
-            cur.execute("select public.outdoor_places_prepare_staging()")
             cur.execute(
                 "select public.outdoor_places_commit_import(%s, %s)",
-                (source, f"rows={sent}"),
+                (source, f"rows={sent}; copy"),
             )
             result = cur.fetchone()[0]
+            # Staging was unlogged for the load. The swapped live table must be logged.
+            cur.execute("alter table public.outdoor_places set logged")
+            cur.execute("truncate public.outdoor_places_staging")
+            cur.execute("alter table public.outdoor_places_staging set unlogged")
         pg.commit()
         if isinstance(result, str):
             result = json.loads(result)
+        print(f"COPY upload finished in {time.time() - t0:.1f}s", flush=True)
         return result
     except Exception as err:
-        pg.rollback()
         try:
-            with pg.cursor() as cur:
-                cur.execute("select public.outdoor_places_reset_staging()")
-            pg.commit()
-        except Exception:
             pg.rollback()
+        except Exception:
+            pass
+        try:
+            cleanup_staging(pg)
+        except Exception:
+            try:
+                pg.rollback()
+            except Exception:
+                pass
         raise RuntimeError(redact_secret(str(err), password)) from None
     finally:
         pg.close()
