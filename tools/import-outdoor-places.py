@@ -661,7 +661,7 @@ def pg_check(conn) -> dict:
 
 
 FREE_DB_LIMIT_BYTES = int(os.environ.get("OUTDOOR_DB_LIMIT_BYTES", str(500 * 1024 * 1024)))
-DB_SIZE_RESERVE_BYTES = 8 * 1024 * 1024
+DB_SIZE_RESERVE_BYTES = 4 * 1024 * 1024
 COPY_CHUNK = 50000
 COPY_COLUMNS = (
     "osm_type", "osm_id", "category", "subtype", "name", "lat", "lon",
@@ -769,10 +769,10 @@ def finish_staging_after_copy(cur) -> None:
 def preflight_size(cur, new_rows: int) -> dict:
     sizes = db_sizes(cur)
     live_rows = sizes["live_rows"]
-    if live_rows > 0 and sizes["live_heap"] > 0:
+    if live_rows > 0 and sizes["live_total"] > 0:
         scale = max(new_rows, 1) / live_rows
-        est_heap = int(sizes["live_heap"] * scale * 1.08)
-        est_idx = int(max(sizes["live_idx"], 1) * scale * 1.08)
+        est_heap = int(sizes["live_total"] * scale * 1.05)
+        est_idx = 0
     else:
         est_heap = int(new_rows * 550)
         est_idx = int(new_rows * 90)
