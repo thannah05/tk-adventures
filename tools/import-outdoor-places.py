@@ -913,6 +913,18 @@ def upload_postgres(sqlite_conn: sqlite3.Connection, source: str) -> dict:
         pg.close()
 
 
+def resolve_photos(conn: sqlite3.Connection, args) -> None:
+    if args.skip_photos:
+        print("Photo refs skipped (--skip-photos).", flush=True)
+        return
+    tools_dir = os.path.dirname(os.path.abspath(__file__))
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    from outdoor_place_photos import resolve_place_photos
+    cache = args.photo_cache or os.environ.get("OUTDOOR_PHOTO_CACHE", "")
+    resolve_place_photos(conn, cache or None)
+
+
 def write_ndjson(conn: sqlite3.Connection, path: str) -> None:
     with open(path, "w", encoding="utf-8") as out:
         for row in iter_rows(conn):
@@ -934,6 +946,10 @@ def parse_args():
                    help="Keep an existing sqlite staging file and skip states already recorded")
     p.add_argument("--from-sqlite", action="store_true",
                    help="Skip extract and upload the existing thinned sqlite file")
+    p.add_argument("--skip-photos", action="store_true",
+                   help="Skip Wikidata/Commons photo filename resolution")
+    p.add_argument("--photo-cache", default="",
+                   help="Path to the Wikidata/Commons photo lookup cache")
     return p.parse_args()
 
 
@@ -988,6 +1004,7 @@ def main() -> int:
     if args.from_sqlite:
         summary = counts(conn)
         print("Counts:", json.dumps(summary), flush=True)
+        resolve_photos(conn, args)
         source = "geofabrik-us-states " + datetime.now(timezone.utc).strftime("%Y-%m-%d")
         if args.upload == "function":
             secret = os.environ.get("OUTDOOR_IMPORT_SECRET", "")
@@ -1038,6 +1055,8 @@ def main() -> int:
     thin_places(conn)
     summary = counts(conn)
     print("Counts:", json.dumps(summary), flush=True)
+    print("Resolving Commons photo filenames...", flush=True)
+    resolve_photos(conn, args)
     if args.ndjson:
         write_ndjson(conn, args.ndjson)
 

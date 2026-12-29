@@ -32,7 +32,7 @@ create table if not exists public.outdoor_places (
 );
 
 comment on table public.outdoor_places is
-  'Pre-loaded US outdoor OSM places for the live map. Refreshed every three days. Public read; writes by service_role only.';
+  'Pre-loaded US outdoor OSM places for the live map. Refreshed every three days. Public read; writes by service_role only. tags.photo holds a compact Wikimedia Commons filename when one was resolved at import time; image bytes are not stored.';
 
 create index if not exists outdoor_places_cell_idx
   on public.outdoor_places (cell_x, cell_y);

@@ -1,9 +1,10 @@
 /* TK Adventure Co. — Rich Item Detail Popup Window with On-Demand Photo & Info.
    Fetches real photos on demand from:
-   1. Direct OSM image URL or Wikimedia Commons file/category
-   2. OSM wikipedia / wikidata tag (Wikipedia REST summary API: thumbnail + extract)
-   3. Tight nearby Wikipedia / Wikimedia Commons geosearch (~250m)
-   4. Graceful styled category visual header fallback (zero broken images) + "View photos on Google" link.
+   1. Import-resolved Commons filename (tags.photo) hotlinked via Special:FilePath
+   2. Direct OSM image URL or Wikimedia Commons file/category
+   3. OSM wikipedia / wikidata tag (Wikipedia REST summary API: thumbnail + extract)
+   4. Tight nearby Wikipedia / Wikimedia Commons geosearch (~250m)
+   5. Graceful styled category visual header fallback (zero broken images) + "View photos on Google" link.
 
    V2 Phase 1 — photo-first popups for every non-radio item:
    - Pre-resolved photoUrl / photoCredit (e.g. OHV catalog) render immediately with no network wait.
@@ -18,7 +19,8 @@
 
   var photoCache = {}; // in-memory (per page load), also de-dupes concurrent lookups
   var inflight = {};
-  var STORE_KEY = "tk_photo_cache_v1";
+  var STORE_KEY = "tk_photo_cache_v2";
+  var THUMB_W = 400;
   var HIT_TTL_MS = 14 * 24 * 60 * 60 * 1000;
   var MISS_TTL_MS = 3 * 24 * 60 * 60 * 1000;
   var MAX_ENTRIES = 300;
@@ -172,23 +174,106 @@
       .finally(function () { clearTimeout(timer); });
   }
 
+  function stripHtml(html) {
+    return String(html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function commonsFilenameFromUrl(url) {
+    try {
+      var u = new URL(String(url || ""), "https://commons.wikimedia.org");
+      if (!/wikimedia\.org$/i.test(u.hostname) && !/wikipedia\.org$/i.test(u.hostname)) return "";
+      var path = decodeURIComponent(u.pathname || "");
+      var thumb = path.match(/\/wikipedia\/commons\/thumb\/[^/]+\/[^/]+\/([^/]+)\//i);
+      if (thumb) return commonsFilename(thumb[1]);
+      var direct = path.match(/\/wikipedia\/commons\/[^/]+\/[^/]+\/([^/]+)$/i);
+      if (direct) return commonsFilename(direct[1]);
+      if (path.indexOf("/wiki/") >= 0) {
+        var title = path.split("/wiki/")[1] || "";
+        if (/^Special:FilePath\//i.test(title)) title = title.replace(/^Special:FilePath\//i, "");
+        return commonsFilename(title);
+      }
+    } catch (e) { /* ignore */ }
+    return "";
+  }
+
+  function commonsFilename(raw) {
+    var s = String(raw || "").trim();
+    if (!s || /^Category:/i.test(s)) return "";
+    if (/^https?:\/\//i.test(s) || s.indexOf("//") === 0) {
+      return commonsFilenameFromUrl(s.indexOf("//") === 0 ? "https:" + s : s);
+    }
+    s = s.replace(/_/g, " ").trim();
+    if (/^File:/i.test(s)) s = s.slice(5).trim();
+    if (!s || s.indexOf("/") >= 0 || /^Category:/i.test(s)) return "";
+    if (!/\.(jpe?g|png|webp)$/i.test(s)) return "";
+    return s;
+  }
+
+  function commonsFilePage(filename) {
+    return "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(String(filename || "").replace(/ /g, "_")).replace(/%2F/g, "/");
+  }
+
+  function commonsThumbUrl(filename) {
+    return "https://commons.wikimedia.org/wiki/Special:FilePath/" +
+      encodeURIComponent(String(filename || "").replace(/ /g, "_")) + "?width=" + THUMB_W;
+  }
+
+  function creditFromMeta(info) {
+    var em = (info && info.extmetadata) || {};
+    var artist = stripHtml(em.Artist && em.Artist.value);
+    var lic = stripHtml(em.LicenseShortName && em.LicenseShortName.value);
+    if (artist.length > 60) artist = artist.slice(0, 57).replace(/\s+$/, "") + "…";
+    var parts = [];
+    if (artist) parts.push(artist);
+    if (lic) parts.push(lic);
+    if (parts.length) return parts.join(" / ");
+    return "Wikimedia Commons";
+  }
+
+  function mediaFromCommonsFile(filename, extra) {
+    extra = extra || {};
+    var name = commonsFilename(filename);
+    if (!name) return null;
+    return {
+      url: commonsThumbUrl(name),
+      credit: extra.credit || "Wikimedia Commons",
+      creditUrl: commonsFilePage(name),
+      extract: extra.extract || "",
+      wikiUrl: extra.wikiUrl || "",
+      commonsFile: name
+    };
+  }
+
   function resolveCommonsFile(fileTitle) {
-    var clean = String(fileTitle || "").trim();
-    if (!clean) return Promise.resolve(null);
-    if (!/^File:/i.test(clean)) clean = "File:" + clean;
-    var u = "https://commons.wikimedia.org/w/api.php?action=query&titles=" + encodeURIComponent(clean) +
-      "&prop=imageinfo&iiprop=url&iiurlwidth=720&format=json&origin=*";
+    var name = commonsFilename(fileTitle);
+    if (!name) {
+      var clean = String(fileTitle || "").trim();
+      if (/^File:/i.test(clean)) name = commonsFilename(clean);
+    }
+    if (!name) return Promise.resolve(null);
+    var instant = mediaFromCommonsFile(name);
+    var u = "https://commons.wikimedia.org/w/api.php?action=query&titles=" + encodeURIComponent("File:" + name) +
+      "&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=" + THUMB_W + "&format=json&origin=*";
     return fetchJson(u).then(function (j) {
       var pages = j && j.query && j.query.pages;
-      if (!pages) return null;
+      if (!pages) return instant;
       var keys = Object.keys(pages);
       for (var i = 0; i < keys.length; i++) {
-        var info = pages[keys[i]].imageinfo && pages[keys[i]].imageinfo[0];
-        if (info && (info.thumburl || info.url)) {
-          return { url: info.thumburl || info.url, credit: "Photo via Wikimedia Commons", extract: "" };
+        var page = pages[keys[i]];
+        if (!page || page.missing) continue;
+        var info = page.imageinfo && page.imageinfo[0];
+        if (info && /^image\/(jpeg|png|webp)/i.test(info.mime || "image/jpeg")) {
+          return {
+            url: instant.url,
+            credit: creditFromMeta(info),
+            creditUrl: commonsFilePage(name),
+            extract: "",
+            wikiUrl: "",
+            commonsFile: name
+          };
         }
       }
-      return null;
+      return instant;
     });
   }
 
@@ -197,15 +282,23 @@
     if (!clean) return Promise.resolve(null);
     if (!/^Category:/i.test(clean)) clean = "Category:" + clean;
     var u = "https://commons.wikimedia.org/w/api.php?action=query&generator=categorymembers&gcmtitle=" +
-      encodeURIComponent(clean) + "&gcmtype=file&gcmlimit=5&prop=imageinfo&iiprop=url|mime&iiurlwidth=720&format=json&origin=*";
+      encodeURIComponent(clean) + "&gcmtype=file&gcmlimit=8&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=" + THUMB_W + "&format=json&origin=*";
     return fetchJson(u).then(function (j) {
       var pages = j && j.query && j.query.pages;
       if (!pages) return null;
       var keys = Object.keys(pages);
       for (var i = 0; i < keys.length; i++) {
-        var info = pages[keys[i]].imageinfo && pages[keys[i]].imageinfo[0];
-        if (info && /^image\/(jpeg|png|webp)/i.test(info.mime || "") && (info.thumburl || info.url)) {
-          return { url: info.thumburl || info.url, credit: "Photo via Wikimedia Commons", extract: "" };
+        var page = pages[keys[i]];
+        var info = page.imageinfo && page.imageinfo[0];
+        var name = commonsFilename(page.title || "");
+        if (name && info && /^image\/(jpeg|png|webp)/i.test(info.mime || "")) {
+          return {
+            url: commonsThumbUrl(name),
+            credit: creditFromMeta(info),
+            creditUrl: commonsFilePage(name),
+            extract: "",
+            commonsFile: name
+          };
         }
       }
       return null;
@@ -224,12 +317,29 @@
       if (!j || j.type === "https://mediawiki.org/wiki/HyperSwitch/errors/not_found") return null;
       var thumb = (j.thumbnail && j.thumbnail.source) || (j.originalimage && j.originalimage.source) || "";
       var extract = j.extract || "";
+      var wikiUrl = (j.content_urls && j.content_urls.desktop && j.content_urls.desktop.page) || "";
       if (!thumb && !extract) return null;
+      var file = commonsFilenameFromUrl(thumb) || commonsFilenameFromUrl((j.originalimage && j.originalimage.source) || "");
+      if (file) {
+        return resolveCommonsFile(file).then(function (img) {
+          if (img && img.url) {
+            return {
+              url: img.url,
+              credit: img.credit,
+              creditUrl: img.creditUrl,
+              extract: extract,
+              wikiUrl: wikiUrl,
+              commonsFile: img.commonsFile
+            };
+          }
+          return { url: thumb, credit: thumb ? "Photo via Wikipedia" : "", extract: extract, wikiUrl: wikiUrl };
+        });
+      }
       return {
         url: thumb,
         credit: thumb ? "Photo via Wikipedia" : "",
         extract: extract,
-        wikiUrl: (j.content_urls && j.content_urls.desktop && j.content_urls.desktop.page) || ""
+        wikiUrl: wikiUrl
       };
     });
   }
@@ -246,19 +356,26 @@
       var p18 = ent.claims && ent.claims.P18 && ent.claims.P18[0] && ent.claims.P18[0].mainsnak &&
         ent.claims.P18[0].mainsnak.datavalue && ent.claims.P18[0].mainsnak.datavalue.value;
 
-      if (enTitle) {
-        return resolveWikipediaTitle("en:" + enTitle).then(function (res) {
-          if (res && res.url) return res;
-          if (p18) {
-            return resolveCommonsFile(p18).then(function (img) {
-              if (!img) return res;
-              return { url: img.url, credit: img.credit, extract: (res && res.extract) || "", wikiUrl: (res && res.wikiUrl) || "" };
+      if (p18) {
+        return resolveCommonsFile(p18).then(function (img) {
+          if (img && img.url) {
+            if (!enTitle) return img;
+            return resolveWikipediaTitle("en:" + enTitle).then(function (res) {
+              return {
+                url: img.url,
+                credit: img.credit,
+                creditUrl: img.creditUrl,
+                extract: (res && res.extract) || "",
+                wikiUrl: (res && res.wikiUrl) || "",
+                commonsFile: img.commonsFile
+              };
             });
           }
-          return res;
+          if (enTitle) return resolveWikipediaTitle("en:" + enTitle);
+          return null;
         });
       }
-      if (p18) return resolveCommonsFile(p18);
+      if (enTitle) return resolveWikipediaTitle("en:" + enTitle);
       return null;
     });
   }
@@ -365,48 +482,76 @@
     var media = item.media || {};
     var chain = Promise.resolve(null);
 
+    // 0. Import-resolved Commons filename: thumbnail URL is known immediately
+    if (media.photo) {
+      chain = Promise.resolve(mediaFromCommonsFile(media.photo)).then(function (instant) {
+        if (!instant) return null;
+        return resolveCommonsFile(media.photo).then(function (full) { return full || instant; });
+      });
+    }
+
     // 1. Direct OSM image URL or Wikimedia Commons tag
     if (media.image) {
-      var imgStr = String(media.image).trim();
-      if (/^https:\/\//i.test(imgStr) && /\.(jpe?g|png|webp)(\?.*)?$/i.test(imgStr)) {
-        chain = Promise.resolve({ url: imgStr, credit: "Photo via OpenStreetMap", extract: "" });
-      } else if (/^(File:|[^\/:]+\.(jpe?g|png|webp))$/i.test(imgStr) && !/^https?:/i.test(imgStr)) {
-        chain = resolveCommonsFile(imgStr);
-      }
+      chain = chain.then(function (res) {
+        if (res && res.url) return res;
+        var imgStr = String(media.image).trim();
+        var named = commonsFilename(imgStr);
+        if (named) return resolveCommonsFile(named);
+        if (/^https:\/\//i.test(imgStr) && /\.(jpe?g|png|webp)(\?.*)?$/i.test(imgStr)) {
+          return { url: imgStr, credit: "Photo via OpenStreetMap", extract: "" };
+        }
+        return resolveCommonsFile(imgStr);
+      });
     }
     if (media.wikimedia_commons) {
       chain = chain.then(function (res) {
         if (res && res.url) return res;
         var wc = String(media.wikimedia_commons).trim();
-        if (/^Category:/i.test(wc)) return resolveCommonsCategory(wc);
+        if (/^Category:/i.test(wc)) return res;
         return resolveCommonsFile(wc);
       });
     }
 
-    // 2. OSM wikipedia / wikidata tag (gives both photo and summary description)
-    if (media.wikipedia) {
+    // 2. Wikidata P18 is the preferred place photo when OSM did not name a file
+    if (media.wikidata) {
       chain = chain.then(function (res) {
-        return resolveWikipediaTitle(media.wikipedia).then(function (w) {
-          if (!w) return res;
-          return {
-            url: (res && res.url) || w.url || "",
-            credit: (res && res.url ? res.credit : w.credit) || "",
-            extract: w.extract || (res && res.extract) || "",
-            wikiUrl: w.wikiUrl || ""
-          };
-        });
-      });
-    } else if (media.wikidata) {
-      chain = chain.then(function (res) {
+        if (res && res.url && res.extract) return res;
         return resolveWikidata(media.wikidata).then(function (w) {
           if (!w) return res;
           return {
             url: (res && res.url) || w.url || "",
             credit: (res && res.url ? res.credit : w.credit) || "",
-            extract: w.extract || (res && res.extract) || "",
-            wikiUrl: w.wikiUrl || ""
+            creditUrl: (res && res.url ? res.creditUrl : w.creditUrl) || "",
+            extract: (res && res.extract) || w.extract || "",
+            wikiUrl: (res && res.wikiUrl) || w.wikiUrl || "",
+            commonsFile: (res && res.commonsFile) || w.commonsFile || ""
           };
         });
+      });
+    }
+
+    // 3. Wikipedia tag for a summary, and a photo if nothing better resolved
+    if (media.wikipedia) {
+      chain = chain.then(function (res) {
+        if (res && res.url && res.extract) return res;
+        return resolveWikipediaTitle(media.wikipedia).then(function (w) {
+          if (!w) return res;
+          return {
+            url: (res && res.url) || w.url || "",
+            credit: (res && res.url ? res.credit : w.credit) || "",
+            creditUrl: (res && res.url ? res.creditUrl : w.creditUrl) || "",
+            extract: w.extract || (res && res.extract) || "",
+            wikiUrl: w.wikiUrl || (res && res.wikiUrl) || "",
+            commonsFile: (res && res.commonsFile) || w.commonsFile || ""
+          };
+        });
+      });
+    }
+
+    if (media.wikimedia_commons && /^Category:/i.test(String(media.wikimedia_commons).trim())) {
+      chain = chain.then(function (res) {
+        if (res && res.url) return res;
+        return resolveCommonsCategory(media.wikimedia_commons);
       });
     }
 
@@ -419,8 +564,10 @@
           return {
             url: (res && res.url) || w.url || "",
             credit: (res && res.url ? res.credit : w.credit) || "",
+            creditUrl: (res && res.url ? res.creditUrl : w.creditUrl) || "",
             extract: (res && res.extract) || w.extract || "",
-            wikiUrl: (res && res.wikiUrl) || w.wikiUrl || ""
+            wikiUrl: (res && res.wikiUrl) || w.wikiUrl || "",
+            commonsFile: (res && res.commonsFile) || ""
           };
         }
         return res;
@@ -931,6 +1078,35 @@
     // Radio stays details-first: no photo lookup at all
     if (radio) return;
 
+    function showHeroPhoto(media) {
+      var heroEl = document.getElementById("im-hero");
+      if (!media || !media.url || !heroEl) return;
+      var img = document.createElement("img");
+      img.alt = item.name;
+      img.className = "im-photo";
+      img.decoding = "async";
+      img.onload = function () {
+        if (seq !== openSeq || !openItem || openItem.id !== item.id) return;
+        if (!img.naturalWidth) return;
+        heroEl.innerHTML =
+          '<img class="im-photo im-photo-in" src="' + esc(media.url) + '" alt="' + esc(item.name) + '" loading="lazy" decoding="async" />' +
+          creditHtml(media) +
+          '<a class="im-google-photos-pill im-photos-on-photo" href="' + googlePhotosUrl(item) + '" target="_blank" rel="noopener">More photos &nearr;</a>' +
+          '<button type="button" class="im-close" id="im-close-btn" aria-label="Close details">&times;</button>';
+        var cb = document.getElementById("im-close-btn");
+        if (cb) cb.addEventListener("click", close);
+      };
+      img.onerror = function () {
+        // Keep clean styled fallback header (never show broken img)
+      };
+      img.src = media.url;
+    }
+
+    // Stored Commons filename: start the thumbnail immediately; attribution can follow.
+    var instantPhoto = (!radio && item.media && item.media.photo) ? mediaFromCommonsFile(item.media.photo) : null;
+    if (!instantPhoto && pre) instantPhoto = pre;
+    if (instantPhoto) showHeroPhoto(instantPhoto);
+
     // Fetch photo + Wikipedia summary asynchronously (instant if pre-resolved or cached)
     fetchMediaForItem(item).then(function (media) {
       if (seq !== openSeq || !openItem || openItem.id !== item.id) return;
@@ -948,27 +1124,7 @@
         if (fallbackEl) fallbackEl.classList.remove("loading");
       }
 
-      if (media && media.url && heroEl) {
-        var img = new Image();
-        img.alt = item.name;
-        img.className = "im-photo";
-        img.decoding = "async";
-        img.onload = function () {
-          if (seq !== openSeq || !openItem || openItem.id !== item.id) return;
-          if (!img.naturalWidth) return;
-          heroEl.innerHTML =
-            '<img class="im-photo im-photo-in" src="' + esc(media.url) + '" alt="' + esc(item.name) + '" />' +
-            creditHtml(media) +
-            '<a class="im-google-photos-pill im-photos-on-photo" href="' + googlePhotosUrl(item) + '" target="_blank" rel="noopener">More photos &nearr;</a>' +
-            '<button type="button" class="im-close" id="im-close-btn" aria-label="Close details">&times;</button>';
-          var cb = document.getElementById("im-close-btn");
-          if (cb) cb.addEventListener("click", close);
-        };
-        img.onerror = function () {
-          // Keep clean styled fallback header (never show broken img)
-        };
-        img.src = media.url;
-      }
+      if (media && media.url) showHeroPhoto(media);
     });
   }
 

@@ -1624,9 +1624,13 @@ body {
 a.im-credit {
   text-decoration: none;
   max-width: calc(100% - 130px);
-  white-space: nowrap;
+  white-space: normal;
   overflow: hidden;
-  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  border-radius: 8px;
+  line-height: 1.25;
 }
 a.im-credit:hover { text-decoration: underline; }
 .im-photos-on-photo {
