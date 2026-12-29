@@ -1,9 +1,9 @@
 {
   "generated": "2026-12-29T20:48:18Z",
   "source": "US dealership, powersports, tire, parts, and repair-chain brands. Logos from Wikidata P154 / Wikimedia Commons or the brand's official site. Independent shop logos are keyed by OSM id.",
-  "brand_count": 82,
-  "reviewed_count": 82,
-  "bytes": 476136,
+  "brand_count": 86,
+  "reviewed_count": 86,
+  "bytes": 722304,
   "byWikidata": {
     "Q29570": {
       "path": "assets/repair-logos/chevrolet-q29570.webp",
@@ -988,6 +988,54 @@
       "tone": "light",
       "brand": "CarMax",
       "wikidata": "Q5037190"
+    },
+    "Q96202887": {
+      "path": "assets/repair-logos/cycle-gear-q96202887.webp",
+      "tone": "light",
+      "brand": "Cycle Gear",
+      "wikidata": "Q96202887"
+    },
+    "q96202887": {
+      "path": "assets/repair-logos/cycle-gear-q96202887.webp",
+      "tone": "light",
+      "brand": "Cycle Gear",
+      "wikidata": "Q96202887"
+    },
+    "Q122462764": {
+      "path": "assets/repair-logos/line-x-q122462764.webp",
+      "tone": "dark",
+      "brand": "LINE-X",
+      "wikidata": "Q122462764"
+    },
+    "q122462764": {
+      "path": "assets/repair-logos/line-x-q122462764.webp",
+      "tone": "dark",
+      "brand": "LINE-X",
+      "wikidata": "Q122462764"
+    },
+    "Q122760989": {
+      "path": "assets/repair-logos/classic-collision-q122760989.webp",
+      "tone": "dark",
+      "brand": "Classic Collision",
+      "wikidata": "Q122760989"
+    },
+    "q122760989": {
+      "path": "assets/repair-logos/classic-collision-q122760989.webp",
+      "tone": "dark",
+      "brand": "Classic Collision",
+      "wikidata": "Q122760989"
+    },
+    "Q28027517": {
+      "path": "assets/repair-logos/lucid-motors-q28027517.webp",
+      "tone": "light",
+      "brand": "Lucid Motors",
+      "wikidata": "Q28027517"
+    },
+    "q28027517": {
+      "path": "assets/repair-logos/lucid-motors-q28027517.webp",
+      "tone": "light",
+      "brand": "Lucid Motors",
+      "wikidata": "Q28027517"
     }
   },
   "byBrand": {
@@ -1896,6 +1944,48 @@
       "tone": "light",
       "brand": "CarMax",
       "wikidata": "Q5037190"
+    },
+    "cycle gear": {
+      "path": "assets/repair-logos/cycle-gear-q96202887.webp",
+      "tone": "light",
+      "brand": "Cycle Gear",
+      "wikidata": "Q96202887"
+    },
+    "line-x": {
+      "path": "assets/repair-logos/line-x-q122462764.webp",
+      "tone": "dark",
+      "brand": "LINE-X",
+      "wikidata": "Q122462764"
+    },
+    "line x": {
+      "path": "assets/repair-logos/line-x-q122462764.webp",
+      "tone": "dark",
+      "brand": "LINE-X",
+      "wikidata": "Q122462764"
+    },
+    "linex": {
+      "path": "assets/repair-logos/line-x-q122462764.webp",
+      "tone": "dark",
+      "brand": "LINE-X",
+      "wikidata": "Q122462764"
+    },
+    "classic collision": {
+      "path": "assets/repair-logos/classic-collision-q122760989.webp",
+      "tone": "dark",
+      "brand": "Classic Collision",
+      "wikidata": "Q122760989"
+    },
+    "lucid motors": {
+      "path": "assets/repair-logos/lucid-motors-q28027517.webp",
+      "tone": "light",
+      "brand": "Lucid Motors",
+      "wikidata": "Q28027517"
+    },
+    "lucid": {
+      "path": "assets/repair-logos/lucid-motors-q28027517.webp",
+      "tone": "light",
+      "brand": "Lucid Motors",
+      "wikidata": "Q28027517"
     }
   },
   "byName": {
@@ -2756,6 +2846,42 @@
       "tone": "light",
       "brand": "CarMax",
       "wikidata": "Q5037190"
+    },
+    "cycle gear": {
+      "path": "assets/repair-logos/cycle-gear-q96202887.webp",
+      "tone": "light",
+      "brand": "Cycle Gear",
+      "wikidata": "Q96202887"
+    },
+    "line x": {
+      "path": "assets/repair-logos/line-x-q122462764.webp",
+      "tone": "dark",
+      "brand": "LINE-X",
+      "wikidata": "Q122462764"
+    },
+    "linex": {
+      "path": "assets/repair-logos/line-x-q122462764.webp",
+      "tone": "dark",
+      "brand": "LINE-X",
+      "wikidata": "Q122462764"
+    },
+    "classic collision": {
+      "path": "assets/repair-logos/classic-collision-q122760989.webp",
+      "tone": "dark",
+      "brand": "Classic Collision",
+      "wikidata": "Q122760989"
+    },
+    "lucid motors": {
+      "path": "assets/repair-logos/lucid-motors-q28027517.webp",
+      "tone": "light",
+      "brand": "Lucid Motors",
+      "wikidata": "Q28027517"
+    },
+    "lucid": {
+      "path": "assets/repair-logos/lucid-motors-q28027517.webp",
+      "tone": "light",
+      "brand": "Lucid Motors",
+      "wikidata": "Q28027517"
     }
   },
   "keywords": [
@@ -2774,6 +2900,10 @@
     {
       "k": "caliber collision",
       "qid": "Q109329782"
+    },
+    {
+      "k": "classic collision",
+      "qid": "Q122760989"
     },
     {
       "k": "indian motorcycle",
@@ -2816,6 +2946,10 @@
       "qid": "Q4686051"
     },
     {
+      "k": "lucid motors",
+      "qid": "Q28027517"
+    },
+    {
       "k": "big o tires",
       "qid": "Q4906085"
     },
@@ -2838,6 +2972,10 @@
     {
       "k": "belle tire",
       "qid": "Q16984061"
+    },
+    {
+      "k": "cycle gear",
+      "qid": "Q96202887"
     },
     {
       "k": "jiffy lube",
@@ -3020,6 +3158,10 @@
       "qid": "Q1514221"
     },
     {
+      "k": "line x",
+      "qid": "Q122462764"
+    },
+    {
       "k": "nissan",
       "qid": "Q20165"
     },
@@ -3086,6 +3228,14 @@
     {
       "k": "lexus",
       "qid": "Q35919"
+    },
+    {
+      "k": "linex",
+      "qid": "Q122462764"
+    },
+    {
+      "k": "lucid",
+      "qid": "Q28027517"
     },
     {
       "k": "maaco",
@@ -3160,5 +3310,650 @@
       "qid": "Q165708"
     }
   ],
-  "byOsm": {}
+  "byOsm": {
+    "way/1550952996": {
+      "path": "assets/repair-logos/osm-way-1550952996.webp",
+      "tone": "dark",
+      "brand": "Justin Automotive",
+      "osm_id": "way/1550952996",
+      "source": "https://justinautomotive.com/wp-content/uploads/2026/08/Justin-150x150.png"
+    },
+    "way:1550952996": {
+      "path": "assets/repair-logos/osm-way-1550952996.webp",
+      "tone": "dark",
+      "brand": "Justin Automotive",
+      "osm_id": "way/1550952996",
+      "source": "https://justinautomotive.com/wp-content/uploads/2026/08/Justin-150x150.png"
+    },
+    "node/11009761322": {
+      "path": "assets/repair-logos/osm-node-11009761322.webp",
+      "tone": "light",
+      "brand": "Yes! Automotive",
+      "osm_id": "node/11009761322",
+      "source": "https://www.yesautomotiveservices.com/images/logo.webp"
+    },
+    "node:11009761322": {
+      "path": "assets/repair-logos/osm-node-11009761322.webp",
+      "tone": "light",
+      "brand": "Yes! Automotive",
+      "osm_id": "node/11009761322",
+      "source": "https://www.yesautomotiveservices.com/images/logo.webp"
+    },
+    "node/14011108911": {
+      "path": "assets/repair-logos/osm-node-14011108911.webp",
+      "tone": "dark",
+      "brand": "Mobile Ducati Service",
+      "osm_id": "node/14011108911",
+      "source": "https://mobileducatiservice.com/wp-content/smush-webp/2026/11/figma_126005_1721-100x100.png.webp"
+    },
+    "node:14011108911": {
+      "path": "assets/repair-logos/osm-node-14011108911.webp",
+      "tone": "dark",
+      "brand": "Mobile Ducati Service",
+      "osm_id": "node/14011108911",
+      "source": "https://mobileducatiservice.com/wp-content/smush-webp/2026/11/figma_126005_1721-100x100.png.webp"
+    },
+    "node/14457949360": {
+      "path": "assets/repair-logos/osm-node-14457949360.webp",
+      "tone": "light",
+      "brand": "Chloe's Auto Repair and Tire",
+      "osm_id": "node/14457949360",
+      "source": "https://www.chloesautorepair.com/icon.png?icon.2nz3c5trxvc4v.png"
+    },
+    "node:14457949360": {
+      "path": "assets/repair-logos/osm-node-14457949360.webp",
+      "tone": "light",
+      "brand": "Chloe's Auto Repair and Tire",
+      "osm_id": "node/14457949360",
+      "source": "https://www.chloesautorepair.com/icon.png?icon.2nz3c5trxvc4v.png"
+    },
+    "way/818157077": {
+      "path": "assets/repair-logos/osm-way-818157077.webp",
+      "tone": "dark",
+      "brand": "Corvette World Houston",
+      "osm_id": "way/818157077",
+      "source": "https://pictures.dealer.com/f/friendlycorvetteworldgroup/1234/f87d856ca8074617b6674c31e2d65c73.png"
+    },
+    "way:818157077": {
+      "path": "assets/repair-logos/osm-way-818157077.webp",
+      "tone": "dark",
+      "brand": "Corvette World Houston",
+      "osm_id": "way/818157077",
+      "source": "https://pictures.dealer.com/f/friendlycorvetteworldgroup/1234/f87d856ca8074617b6674c31e2d65c73.png"
+    },
+    "way/1193277108": {
+      "path": "assets/repair-logos/osm-way-1193277108.webp",
+      "tone": "light",
+      "brand": "Outback Truck Parts",
+      "osm_id": "way/1193277108",
+      "source": "https://img1.wsimg.com/isteam/ip/4a11cbf9-7542-4e46-90a5-a90e519957c1/logo/117e2e78-3514-4af7-bd01-e765b54f90d5.png/:/rs=h:80,cg:true,m/qt=q:95"
+    },
+    "way:1193277108": {
+      "path": "assets/repair-logos/osm-way-1193277108.webp",
+      "tone": "light",
+      "brand": "Outback Truck Parts",
+      "osm_id": "way/1193277108",
+      "source": "https://img1.wsimg.com/isteam/ip/4a11cbf9-7542-4e46-90a5-a90e519957c1/logo/117e2e78-3514-4af7-bd01-e765b54f90d5.png/:/rs=h:80,cg:true,m/qt=q:95"
+    },
+    "node/5844578157": {
+      "path": "assets/repair-logos/osm-node-5844578157.webp",
+      "tone": "dark",
+      "brand": "Mothers Window Tint, Car Alarm",
+      "osm_id": "node/5844578157",
+      "source": "https://motherswindowtint.com/wp-content/uploads/2025/07/Mothers-Logo-_1_-150x150.png"
+    },
+    "node:5844578157": {
+      "path": "assets/repair-logos/osm-node-5844578157.webp",
+      "tone": "dark",
+      "brand": "Mothers Window Tint, Car Alarm",
+      "osm_id": "node/5844578157",
+      "source": "https://motherswindowtint.com/wp-content/uploads/2025/07/Mothers-Logo-_1_-150x150.png"
+    },
+    "node/8304784390": {
+      "path": "assets/repair-logos/osm-node-8304784390.webp",
+      "tone": "dark",
+      "brand": "Continental Collision",
+      "osm_id": "node/8304784390",
+      "source": "https://www.continentalcollision.com/wp-content/uploads/2022/09/cropped-ContinentalCollision-FAVICON-32x32.png"
+    },
+    "node:8304784390": {
+      "path": "assets/repair-logos/osm-node-8304784390.webp",
+      "tone": "dark",
+      "brand": "Continental Collision",
+      "osm_id": "node/8304784390",
+      "source": "https://www.continentalcollision.com/wp-content/uploads/2022/09/cropped-ContinentalCollision-FAVICON-32x32.png"
+    },
+    "node/8363087463": {
+      "path": "assets/repair-logos/osm-node-8363087463.webp",
+      "tone": "light",
+      "brand": "Custom Sounds & Tint - Fiesta",
+      "osm_id": "node/8363087463",
+      "source": "https://www.customsounds.com/icon.png"
+    },
+    "node:8363087463": {
+      "path": "assets/repair-logos/osm-node-8363087463.webp",
+      "tone": "light",
+      "brand": "Custom Sounds & Tint - Fiesta",
+      "osm_id": "node/8363087463",
+      "source": "https://www.customsounds.com/icon.png"
+    },
+    "node/9702211876": {
+      "path": "assets/repair-logos/osm-node-9702211876.webp",
+      "tone": "dark",
+      "brand": "Eurofed Automotive",
+      "osm_id": "node/9702211876",
+      "source": "https://eurofedautomotive.com/wp-content/uploads/eurofed-favicon.png"
+    },
+    "node:9702211876": {
+      "path": "assets/repair-logos/osm-node-9702211876.webp",
+      "tone": "dark",
+      "brand": "Eurofed Automotive",
+      "osm_id": "node/9702211876",
+      "source": "https://eurofedautomotive.com/wp-content/uploads/eurofed-favicon.png"
+    },
+    "node/12974939164": {
+      "path": "assets/repair-logos/osm-node-12974939164.webp",
+      "tone": "light",
+      "brand": "Hail-Tech Paintless Dent Removal",
+      "osm_id": "node/12974939164",
+      "source": "https://hail-techpdr.com/wp-content/uploads/2024/07/Group-73.svg"
+    },
+    "node:12974939164": {
+      "path": "assets/repair-logos/osm-node-12974939164.webp",
+      "tone": "light",
+      "brand": "Hail-Tech Paintless Dent Removal",
+      "osm_id": "node/12974939164",
+      "source": "https://hail-techpdr.com/wp-content/uploads/2024/07/Group-73.svg"
+    },
+    "node/12975339872": {
+      "path": "assets/repair-logos/osm-node-12975339872.webp",
+      "tone": "light",
+      "brand": "Heritage Body and Frame",
+      "osm_id": "node/12975339872",
+      "source": "https://heritagebodyandframe.com/nitropack_static/MLlJNxpOPOygXefJUUQvDXoRuJvYvNKo/assets/images/optimized/rev-4bfbda1/heritagebodyandframe.com/wp-content/uploads/2019/11/cropped-transparent-02-HQ-scaled-192x192.png"
+    },
+    "node:12975339872": {
+      "path": "assets/repair-logos/osm-node-12975339872.webp",
+      "tone": "light",
+      "brand": "Heritage Body and Frame",
+      "osm_id": "node/12975339872",
+      "source": "https://heritagebodyandframe.com/nitropack_static/MLlJNxpOPOygXefJUUQvDXoRuJvYvNKo/assets/images/optimized/rev-4bfbda1/heritagebodyandframe.com/wp-content/uploads/2019/11/cropped-transparent-02-HQ-scaled-192x192.png"
+    },
+    "node/12978204509": {
+      "path": "assets/repair-logos/osm-node-12978204509.webp",
+      "tone": "light",
+      "brand": "Low Price Auto Glass",
+      "osm_id": "node/12978204509",
+      "source": "https://www.lpagcedarpark.com/wp-content/uploads/2022/08/favicon.png"
+    },
+    "node:12978204509": {
+      "path": "assets/repair-logos/osm-node-12978204509.webp",
+      "tone": "light",
+      "brand": "Low Price Auto Glass",
+      "osm_id": "node/12978204509",
+      "source": "https://www.lpagcedarpark.com/wp-content/uploads/2022/08/favicon.png"
+    },
+    "node/13757341201": {
+      "path": "assets/repair-logos/osm-node-13757341201.webp",
+      "tone": "dark",
+      "brand": "QualTech Automotive",
+      "osm_id": "node/13757341201",
+      "source": "https://irp.cdn-website.com/71fbacc7/dms3rep/multi/opt/QualTech-Logo2_upscayl_3x_upscayl-standard-4x-removebg-preview-c88b8838-1920w.png"
+    },
+    "node:13757341201": {
+      "path": "assets/repair-logos/osm-node-13757341201.webp",
+      "tone": "dark",
+      "brand": "QualTech Automotive",
+      "osm_id": "node/13757341201",
+      "source": "https://irp.cdn-website.com/71fbacc7/dms3rep/multi/opt/QualTech-Logo2_upscayl_3x_upscayl-standard-4x-removebg-preview-c88b8838-1920w.png"
+    },
+    "way/131451081": {
+      "path": "assets/repair-logos/osm-way-131451081.webp",
+      "tone": "dark",
+      "brand": "Elite Motorsports",
+      "osm_id": "way/131451081",
+      "source": "https://imagescdn.dealercarsearch.com/DealerImages/2462/33138/touchfavicon.png"
+    },
+    "way:131451081": {
+      "path": "assets/repair-logos/osm-way-131451081.webp",
+      "tone": "dark",
+      "brand": "Elite Motorsports",
+      "osm_id": "way/131451081",
+      "source": "https://imagescdn.dealercarsearch.com/DealerImages/2462/33138/touchfavicon.png"
+    },
+    "node/1143263815": {
+      "path": "assets/repair-logos/osm-node-1143263815.webp",
+      "tone": "dark",
+      "brand": "Copperfield Automotive",
+      "osm_id": "node/1143263815",
+      "source": "https://www.copperfieldautomotive.com/wp-content/uploads/2024/02/CFA-Colored-Tagline-2.webp"
+    },
+    "node:1143263815": {
+      "path": "assets/repair-logos/osm-node-1143263815.webp",
+      "tone": "dark",
+      "brand": "Copperfield Automotive",
+      "osm_id": "node/1143263815",
+      "source": "https://www.copperfieldautomotive.com/wp-content/uploads/2024/02/CFA-Colored-Tagline-2.webp"
+    },
+    "node/3765777361": {
+      "path": "assets/repair-logos/osm-node-3765777361.webp",
+      "tone": "light",
+      "brand": "My Transmission Experts",
+      "osm_id": "node/3765777361",
+      "source": "https://www.mytransmissionexperts.com/images/logo.webp"
+    },
+    "node:3765777361": {
+      "path": "assets/repair-logos/osm-node-3765777361.webp",
+      "tone": "light",
+      "brand": "My Transmission Experts",
+      "osm_id": "node/3765777361",
+      "source": "https://www.mytransmissionexperts.com/images/logo.webp"
+    },
+    "node/5265450305": {
+      "path": "assets/repair-logos/osm-node-5265450305.webp",
+      "tone": "dark",
+      "brand": "Allstar Glass Corporation",
+      "osm_id": "node/5265450305",
+      "source": "https://le-cdn.hibuwebsites.com/163999bead36439a95590ffd5897995f/dms3rep/multi/opt/logo-allstar-glass-windshield-repair-and-replacement-1920w.png"
+    },
+    "node:5265450305": {
+      "path": "assets/repair-logos/osm-node-5265450305.webp",
+      "tone": "dark",
+      "brand": "Allstar Glass Corporation",
+      "osm_id": "node/5265450305",
+      "source": "https://le-cdn.hibuwebsites.com/163999bead36439a95590ffd5897995f/dms3rep/multi/opt/logo-allstar-glass-windshield-repair-and-replacement-1920w.png"
+    },
+    "node/12272828013": {
+      "path": "assets/repair-logos/osm-node-12272828013.webp",
+      "tone": "light",
+      "brand": "Euro Logik",
+      "osm_id": "node/12272828013",
+      "source": "https://framerusercontent.com/images/pCYvfgd4ZSxxSNjtKSQKfP07qKk.png"
+    },
+    "node:12272828013": {
+      "path": "assets/repair-logos/osm-node-12272828013.webp",
+      "tone": "light",
+      "brand": "Euro Logik",
+      "osm_id": "node/12272828013",
+      "source": "https://framerusercontent.com/images/pCYvfgd4ZSxxSNjtKSQKfP07qKk.png"
+    },
+    "node/13300999411": {
+      "path": "assets/repair-logos/osm-node-13300999411.webp",
+      "tone": "light",
+      "brand": "Nexar",
+      "osm_id": "node/13300999411",
+      "source": "https://nexarautorepair.com/wp-content/uploads/sites/184/2026/07/favicon-32x32-1.png"
+    },
+    "node:13300999411": {
+      "path": "assets/repair-logos/osm-node-13300999411.webp",
+      "tone": "light",
+      "brand": "Nexar",
+      "osm_id": "node/13300999411",
+      "source": "https://nexarautorepair.com/wp-content/uploads/sites/184/2026/07/favicon-32x32-1.png"
+    },
+    "node/14145032963": {
+      "path": "assets/repair-logos/osm-node-14145032963.webp",
+      "tone": "dark",
+      "brand": "Five Star Automotive & Collision",
+      "osm_id": "node/14145032963",
+      "source": "https://irp.cdn-website.com/35c08528/dms3rep/multi/opt/logo+large-252w.png"
+    },
+    "node:14145032963": {
+      "path": "assets/repair-logos/osm-node-14145032963.webp",
+      "tone": "dark",
+      "brand": "Five Star Automotive & Collision",
+      "osm_id": "node/14145032963",
+      "source": "https://irp.cdn-website.com/35c08528/dms3rep/multi/opt/logo+large-252w.png"
+    },
+    "way/834041960": {
+      "path": "assets/repair-logos/osm-way-834041960.webp",
+      "tone": "dark",
+      "brand": "Auto Check",
+      "osm_id": "way/834041960",
+      "source": "https://autocheck.net/assets/favicons/apple-touch-icon.png"
+    },
+    "way:834041960": {
+      "path": "assets/repair-logos/osm-way-834041960.webp",
+      "tone": "dark",
+      "brand": "Auto Check",
+      "osm_id": "way/834041960",
+      "source": "https://autocheck.net/assets/favicons/apple-touch-icon.png"
+    },
+    "way/1573787218": {
+      "path": "assets/repair-logos/osm-way-1573787218.webp",
+      "tone": "dark",
+      "brand": "A+ Transmission Specialists",
+      "osm_id": "way/1573787218",
+      "source": "https://aplustransmissions.com/wp-content/uploads/2017/10/aplusbullet.png"
+    },
+    "way:1573787218": {
+      "path": "assets/repair-logos/osm-way-1573787218.webp",
+      "tone": "dark",
+      "brand": "A+ Transmission Specialists",
+      "osm_id": "way/1573787218",
+      "source": "https://aplustransmissions.com/wp-content/uploads/2017/10/aplusbullet.png"
+    },
+    "node/5844784933": {
+      "path": "assets/repair-logos/osm-node-5844784933.webp",
+      "tone": "dark",
+      "brand": "Mothers Window Tint, Car Alarm",
+      "osm_id": "node/5844784933",
+      "source": "https://motherswindowtint.com/wp-content/uploads/2025/07/Mothers-Logo-_1_-150x150.png"
+    },
+    "node:5844784933": {
+      "path": "assets/repair-logos/osm-node-5844784933.webp",
+      "tone": "dark",
+      "brand": "Mothers Window Tint, Car Alarm",
+      "osm_id": "node/5844784933",
+      "source": "https://motherswindowtint.com/wp-content/uploads/2025/07/Mothers-Logo-_1_-150x150.png"
+    },
+    "node/5844798546": {
+      "path": "assets/repair-logos/osm-node-5844798546.webp",
+      "tone": "dark",
+      "brand": "Mothers Window Tint, Car Alarm",
+      "osm_id": "node/5844798546",
+      "source": "https://motherswindowtint.com/wp-content/uploads/2025/07/Mothers-Logo-_1_-150x150.png"
+    },
+    "node:5844798546": {
+      "path": "assets/repair-logos/osm-node-5844798546.webp",
+      "tone": "dark",
+      "brand": "Mothers Window Tint, Car Alarm",
+      "osm_id": "node/5844798546",
+      "source": "https://motherswindowtint.com/wp-content/uploads/2025/07/Mothers-Logo-_1_-150x150.png"
+    },
+    "node/12551345215": {
+      "path": "assets/repair-logos/osm-node-12551345215.webp",
+      "tone": "light",
+      "brand": "Specialized Truck and Auto",
+      "osm_id": "node/12551345215",
+      "source": "https://specializedtruckandauto.com/wp-content/uploads/cropped-STAAS-Logo-favicon-150x150.png"
+    },
+    "node:12551345215": {
+      "path": "assets/repair-logos/osm-node-12551345215.webp",
+      "tone": "light",
+      "brand": "Specialized Truck and Auto",
+      "osm_id": "node/12551345215",
+      "source": "https://specializedtruckandauto.com/wp-content/uploads/cropped-STAAS-Logo-favicon-150x150.png"
+    },
+    "node/13520265201": {
+      "path": "assets/repair-logos/osm-node-13520265201.webp",
+      "tone": "dark",
+      "brand": "Wrench A Part - San Antonio",
+      "osm_id": "node/13520265201",
+      "source": "https://wrenchapart.com/images/webclip.png"
+    },
+    "node:13520265201": {
+      "path": "assets/repair-logos/osm-node-13520265201.webp",
+      "tone": "dark",
+      "brand": "Wrench A Part - San Antonio",
+      "osm_id": "node/13520265201",
+      "source": "https://wrenchapart.com/images/webclip.png"
+    },
+    "node/14457897113": {
+      "path": "assets/repair-logos/osm-node-14457897113.webp",
+      "tone": "light",
+      "brand": "Surgo Automotive",
+      "osm_id": "node/14457897113",
+      "source": "https://surgoautomotive.com/wp-content/uploads/2024/12/cropped-image-34-192x192.png"
+    },
+    "node:14457897113": {
+      "path": "assets/repair-logos/osm-node-14457897113.webp",
+      "tone": "light",
+      "brand": "Surgo Automotive",
+      "osm_id": "node/14457897113",
+      "source": "https://surgoautomotive.com/wp-content/uploads/2024/12/cropped-image-34-192x192.png"
+    },
+    "way/943429005": {
+      "path": "assets/repair-logos/osm-way-943429005.webp",
+      "tone": "light",
+      "brand": "Houston Rebuilt Axles",
+      "osm_id": "way/943429005",
+      "source": "https://www.houstonrebuiltaxles.com/wp-content/uploads/2026/12/favicon.png"
+    },
+    "way:943429005": {
+      "path": "assets/repair-logos/osm-way-943429005.webp",
+      "tone": "light",
+      "brand": "Houston Rebuilt Axles",
+      "osm_id": "way/943429005",
+      "source": "https://www.houstonrebuiltaxles.com/wp-content/uploads/2026/12/favicon.png"
+    },
+    "node/14473908701": {
+      "path": "assets/repair-logos/osm-node-14473908701.webp",
+      "tone": "light",
+      "brand": "BLACK MOON GARAGE",
+      "osm_id": "node/14473908701",
+      "source": "https://blackmoongarage.com/icon.png?icon.0wzoxg06ocxll.png"
+    },
+    "node:14473908701": {
+      "path": "assets/repair-logos/osm-node-14473908701.webp",
+      "tone": "light",
+      "brand": "BLACK MOON GARAGE",
+      "osm_id": "node/14473908701",
+      "source": "https://blackmoongarage.com/icon.png?icon.0wzoxg06ocxll.png"
+    },
+    "node/11815775840": {
+      "path": "assets/repair-logos/osm-node-11815775840.webp",
+      "tone": "dark",
+      "brand": "Avis Alaska Headquarters and Car Sales",
+      "osm_id": "node/11815775840",
+      "source": "http://www.avisalaska.com/wp-content/uploads/2020/04/AVIS-Favicon-1.png"
+    },
+    "node:11815775840": {
+      "path": "assets/repair-logos/osm-node-11815775840.webp",
+      "tone": "dark",
+      "brand": "Avis Alaska Headquarters and Car Sales",
+      "osm_id": "node/11815775840",
+      "source": "http://www.avisalaska.com/wp-content/uploads/2020/04/AVIS-Favicon-1.png"
+    },
+    "node/12058098566": {
+      "path": "assets/repair-logos/osm-node-12058098566.webp",
+      "tone": "light",
+      "brand": "Alignment Center and Alaska Car and Truck",
+      "osm_id": "node/12058098566",
+      "source": "https://www.alignmentcenterak.com/Portals/100/logo.png"
+    },
+    "node:12058098566": {
+      "path": "assets/repair-logos/osm-node-12058098566.webp",
+      "tone": "light",
+      "brand": "Alignment Center and Alaska Car and Truck",
+      "osm_id": "node/12058098566",
+      "source": "https://www.alignmentcenterak.com/Portals/100/logo.png"
+    },
+    "node/13509884671": {
+      "path": "assets/repair-logos/osm-node-13509884671.webp",
+      "tone": "light",
+      "brand": "Alaska Autostart & Tint",
+      "osm_id": "node/13509884671",
+      "source": "https://alaskaautostart.com/wp-content/uploads/2026/07/favicon-150x150.png"
+    },
+    "node:13509884671": {
+      "path": "assets/repair-logos/osm-node-13509884671.webp",
+      "tone": "light",
+      "brand": "Alaska Autostart & Tint",
+      "osm_id": "node/13509884671",
+      "source": "https://alaskaautostart.com/wp-content/uploads/2026/07/favicon-150x150.png"
+    },
+    "node/14457380590": {
+      "path": "assets/repair-logos/osm-node-14457380590.webp",
+      "tone": "dark",
+      "brand": "Culmination Motorsports",
+      "osm_id": "node/14457380590",
+      "source": "https://culminationmotorsports.com/brand/eagle.svg"
+    },
+    "node:14457380590": {
+      "path": "assets/repair-logos/osm-node-14457380590.webp",
+      "tone": "dark",
+      "brand": "Culmination Motorsports",
+      "osm_id": "node/14457380590",
+      "source": "https://culminationmotorsports.com/brand/eagle.svg"
+    },
+    "way/833604300": {
+      "path": "assets/repair-logos/osm-way-833604300.webp",
+      "tone": "dark",
+      "brand": "United Auto Sales",
+      "osm_id": "way/833604300",
+      "source": "https://static.overfuel.com/dealers/united-auto-sales/image/favicon-32x32.png"
+    },
+    "way:833604300": {
+      "path": "assets/repair-logos/osm-way-833604300.webp",
+      "tone": "dark",
+      "brand": "United Auto Sales",
+      "osm_id": "way/833604300",
+      "source": "https://static.overfuel.com/dealers/united-auto-sales/image/favicon-32x32.png"
+    },
+    "node/9718032237": {
+      "path": "assets/repair-logos/osm-node-9718032237.webp",
+      "tone": "dark",
+      "brand": "Clement's Custom Car Care",
+      "osm_id": "node/9718032237",
+      "source": "https://irp.cdn-website.com/7f241f4a/dms3rep/multi/opt/Logo-314w-1920w.png"
+    },
+    "node:9718032237": {
+      "path": "assets/repair-logos/osm-node-9718032237.webp",
+      "tone": "dark",
+      "brand": "Clement's Custom Car Care",
+      "osm_id": "node/9718032237",
+      "source": "https://irp.cdn-website.com/7f241f4a/dms3rep/multi/opt/Logo-314w-1920w.png"
+    },
+    "node/10670781188": {
+      "path": "assets/repair-logos/osm-node-10670781188.webp",
+      "tone": "dark",
+      "brand": "RW Auto Glass",
+      "osm_id": "node/10670781188",
+      "source": "https://www.rwautoglass.com/wp-content/uploads/2024/01/cropped-RWAG-Favicon-192x192.png"
+    },
+    "node:10670781188": {
+      "path": "assets/repair-logos/osm-node-10670781188.webp",
+      "tone": "dark",
+      "brand": "RW Auto Glass",
+      "osm_id": "node/10670781188",
+      "source": "https://www.rwautoglass.com/wp-content/uploads/2024/01/cropped-RWAG-Favicon-192x192.png"
+    },
+    "node/3377205464": {
+      "path": "assets/repair-logos/osm-node-3377205464.webp",
+      "tone": "light",
+      "brand": "All J Products",
+      "osm_id": "node/3377205464",
+      "source": "https://static.wixstatic.com/media/d79bd1_30e7798be4c4439586ccf70b7a0424ec~mv2.jpg/v1/fill/w_150,h_80,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/BLACK%20LOGO%20ALL%20J%20BIG.jpg"
+    },
+    "node:3377205464": {
+      "path": "assets/repair-logos/osm-node-3377205464.webp",
+      "tone": "light",
+      "brand": "All J Products",
+      "osm_id": "node/3377205464",
+      "source": "https://static.wixstatic.com/media/d79bd1_30e7798be4c4439586ccf70b7a0424ec~mv2.jpg/v1/fill/w_150,h_80,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/BLACK%20LOGO%20ALL%20J%20BIG.jpg"
+    },
+    "node/13356941217": {
+      "path": "assets/repair-logos/osm-node-13356941217.webp",
+      "tone": "dark",
+      "brand": "Exquisite Auto Body",
+      "osm_id": "node/13356941217",
+      "source": "https://cdn.webnamesandnumbers.com/wp-content/uploads/sites/1565/2023/12/06202655/FAVICON.png"
+    },
+    "node:13356941217": {
+      "path": "assets/repair-logos/osm-node-13356941217.webp",
+      "tone": "dark",
+      "brand": "Exquisite Auto Body",
+      "osm_id": "node/13356941217",
+      "source": "https://cdn.webnamesandnumbers.com/wp-content/uploads/sites/1565/2023/12/06202655/FAVICON.png"
+    },
+    "node/13860008590": {
+      "path": "assets/repair-logos/osm-node-13860008590.webp",
+      "tone": "light",
+      "brand": "Dennis George Automotive",
+      "osm_id": "node/13860008590",
+      "source": "https://irp.cdn-website.com/88b9fcc7/import/clib/dennisgeorgeautomotive_com/dms3rep/multi/opt/logo-100x100-243w.webp"
+    },
+    "node:13860008590": {
+      "path": "assets/repair-logos/osm-node-13860008590.webp",
+      "tone": "light",
+      "brand": "Dennis George Automotive",
+      "osm_id": "node/13860008590",
+      "source": "https://irp.cdn-website.com/88b9fcc7/import/clib/dennisgeorgeautomotive_com/dms3rep/multi/opt/logo-100x100-243w.webp"
+    },
+    "node/14520106764": {
+      "path": "assets/repair-logos/osm-node-14520106764.webp",
+      "tone": "light",
+      "brand": "Sixity Auto",
+      "osm_id": "node/14520106764",
+      "source": "https://smhttp-ssl-69129-sixityauto.nexcesscdn.net/media/favicon/websites/1/Sixity-Swoosh.png"
+    },
+    "node:14520106764": {
+      "path": "assets/repair-logos/osm-node-14520106764.webp",
+      "tone": "light",
+      "brand": "Sixity Auto",
+      "osm_id": "node/14520106764",
+      "source": "https://smhttp-ssl-69129-sixityauto.nexcesscdn.net/media/favicon/websites/1/Sixity-Swoosh.png"
+    },
+    "way/1279545140": {
+      "path": "assets/repair-logos/osm-way-1279545140.webp",
+      "tone": "dark",
+      "brand": "Padilla Tire",
+      "osm_id": "way/1279545140",
+      "source": "https://www.padillatireandautoca.com/Portals/62/logo.png"
+    },
+    "way:1279545140": {
+      "path": "assets/repair-logos/osm-way-1279545140.webp",
+      "tone": "dark",
+      "brand": "Padilla Tire",
+      "osm_id": "way/1279545140",
+      "source": "https://www.padillatireandautoca.com/Portals/62/logo.png"
+    },
+    "way/165396202": {
+      "path": "assets/repair-logos/osm-way-165396202.webp",
+      "tone": "dark",
+      "brand": "James Motorsports",
+      "osm_id": "way/165396202",
+      "source": "https://imagescdn.dealercarsearch.com/DealerImages/18146/22524/favicon.png"
+    },
+    "way:165396202": {
+      "path": "assets/repair-logos/osm-way-165396202.webp",
+      "tone": "dark",
+      "brand": "James Motorsports",
+      "osm_id": "way/165396202",
+      "source": "https://imagescdn.dealercarsearch.com/DealerImages/18146/22524/favicon.png"
+    },
+    "way/255721799": {
+      "path": "assets/repair-logos/osm-way-255721799.webp",
+      "tone": "light",
+      "brand": "Network Automotive Service Center",
+      "osm_id": "way/255721799",
+      "source": "https://networkautomotive.com/assets/logo-light.png"
+    },
+    "way:255721799": {
+      "path": "assets/repair-logos/osm-way-255721799.webp",
+      "tone": "light",
+      "brand": "Network Automotive Service Center",
+      "osm_id": "way/255721799",
+      "source": "https://networkautomotive.com/assets/logo-light.png"
+    },
+    "way/525779151": {
+      "path": "assets/repair-logos/osm-way-525779151.webp",
+      "tone": "dark",
+      "brand": "Walt's Body & Paint",
+      "osm_id": "way/525779151",
+      "source": "https://le-cdn.hibuwebsites.com/afd58bdb1a9a4b1a8c791adb1c7cab16/dms3rep/multi/opt/Logo-235w.png"
+    },
+    "way:525779151": {
+      "path": "assets/repair-logos/osm-way-525779151.webp",
+      "tone": "dark",
+      "brand": "Walt's Body & Paint",
+      "osm_id": "way/525779151",
+      "source": "https://le-cdn.hibuwebsites.com/afd58bdb1a9a4b1a8c791adb1c7cab16/dms3rep/multi/opt/Logo-235w.png"
+    },
+    "way/488176005": {
+      "path": "assets/repair-logos/osm-way-488176005.webp",
+      "tone": "dark",
+      "brand": "Thrive Automotive",
+      "osm_id": "way/488176005",
+      "source": "https://thriveautomotive.net/wp-content/uploads/2023/03/favicon-02-1.png"
+    },
+    "way:488176005": {
+      "path": "assets/repair-logos/osm-way-488176005.webp",
+      "tone": "dark",
+      "brand": "Thrive Automotive",
+      "osm_id": "way/488176005",
+      "source": "https://thriveautomotive.net/wp-content/uploads/2023/03/favicon-02-1.png"
+    }
+  }
 }

@@ -364,6 +364,22 @@ BRANDS = [
      "keywords": ["carmax"],
      "commons": ["CarMax Logo.svg"],
      "sites": ["https://www.carmax.com/"]},
+    {"qid": "Q96202887", "brand": "Cycle Gear", "aliases": ["Cycle Gear"],
+     "keywords": ["cycle gear"],
+     "commons": ["Cycle Gear Logo.png"],
+     "sites": ["https://www.cyclegear.com/"]},
+    {"qid": "Q122462764", "brand": "LINE-X", "aliases": ["LINE-X", "Line-X", "Line X", "LINEX"],
+     "keywords": ["line x", "linex"],
+     "commons": [],
+     "sites": ["https://www.linex.com/"]},
+    {"qid": "Q122760989", "brand": "Classic Collision", "aliases": ["Classic Collision"],
+     "keywords": ["classic collision"],
+     "commons": [],
+     "sites": ["https://classiccollision.com/"]},
+    {"qid": "Q28027517", "brand": "Lucid Motors", "aliases": ["Lucid Motors", "Lucid"],
+     "keywords": ["lucid motors", "lucid"],
+     "commons": ["Lucid Motors logo.svg"],
+     "sites": ["https://lucidmotors.com/"]},
 ]
 
 
