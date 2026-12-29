@@ -4,7 +4,7 @@
    same worker works at /tk-adventures/ and at the custom-domain root. */
 "use strict";
 
-var CACHE_VERSION = "tk-shell-v2";
+var CACHE_VERSION = "tk-shell-v3";
 var SHELL_CACHE = CACHE_VERSION;
 var TILE_CACHE = "tk-offline-tiles-v1";
 var RUNTIME_CACHE = "tk-runtime-v1";
@@ -29,8 +29,10 @@ var SHELL_PATHS = [
   "./js/ohv-parks.js",
   "./js/park-logos.js",
   "./js/boh-trails.js",
+  "./js/trail-difficulty.js",
   "./js/status.js",
   "./js/item-modal.js",
+  "./js/trail-ratings.js",
   "./js/club-events-overlay.js",
   "./js/map-engine.js",
   "./js/app.js",
@@ -58,6 +60,7 @@ var SHELL_PATHS = [
   "./data/park-logos.json",
   "./data/status.json",
   "./data/boh-trails.json",
+  "./data/hidden-falls-trails.json",
   "./data/radio/meta.json",
   "./data/radio/nwr.json",
   "./samples/alpine-loop-sample.gpx"
