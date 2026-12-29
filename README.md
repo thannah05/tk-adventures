@@ -44,6 +44,16 @@ The master account can add published pins from Master Admin → Places. Apply `s
 ## Accounts
 Apply `supabase/public_signup.sql` so new users get a Research profile. In Supabase Auth, enable sign-ups, keep Confirm email on, and allow redirects back to `https://tkadventureco.com`, `https://www.tkadventureco.com`, and `https://thannah05.github.io/tk-adventures/`.
 
+## Saved areas and premium
+Favorites live in **saved areas** (trip/area folders). Apply `supabase/saved_areas.sql` after `favorites.sql`, `account_types.sql`, and `master_admin.sql`. Until that file is applied, the site keeps the previous state-by-state favorites list.
+
+- Free accounts: 3 saved areas, 8 favorites per area.
+- Premium accounts: 30 saved areas, unlimited favorites per area.
+- Master and club accounts use the premium limits even when the premium flag is off.
+- The master turns `profiles.premium` on or off from Account → Premium access. Signed-in users cannot change the flag. Billing can set the same column later through the service role (`premium_source = 'billing'`).
+
+Limits are enforced in the database with triggers, not only in the UI. Existing favorites are grouped into auto-named areas by city and state, or into **My favorites**.
+
 Test-user passwords are not stored in the repo. Seed them with `SEED_TEST_PASSWORD`. The sample club seed no longer recreates **TK Test Jeep Club**.
 
 ## Local testing
