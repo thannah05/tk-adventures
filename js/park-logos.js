@@ -8,6 +8,7 @@
   var cachePromise = null;
   var byOsm = {};
   var byName = {};
+  var byCatalog = {};
   var ready = false;
 
   function normName(s) {
@@ -54,6 +55,10 @@
     for (var i = 0; i < keys.length; i++) {
       if (byOsm[keys[i]]) return byOsm[keys[i]];
     }
+    var id = String(place.id || "");
+    var catalogId = id.indexOf("ohv:") === 0 ? id.slice(4) : id;
+    if (catalogId && byCatalog[catalogId]) return byCatalog[catalogId];
+    if (place.catalogId && byCatalog[place.catalogId]) return byCatalog[place.catalogId];
     var n = normName(place.name);
     if (n && byName[n]) return byName[n];
     return null;
@@ -79,12 +84,14 @@
       .then(function (json) {
         byOsm = (json && json.byOsmKey) || {};
         byName = (json && json.byName) || {};
+        byCatalog = (json && json.byCatalogId) || {};
         ready = true;
         return json;
       })
       .catch(function () {
         byOsm = {};
         byName = {};
+        byCatalog = {};
         ready = true;
         return { byOsmKey: {}, byName: {} };
       });
