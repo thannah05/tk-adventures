@@ -26,7 +26,8 @@ create table if not exists public.custom_places (
   constraint custom_places_kind check (kind in (
     'campground', 'dispersed', 'rv',
     'ohv_park', 'ohv_trail', 'boh',
-    'emergency', 'mustsee', 'hiking'
+    'emergency', 'mustsee', 'hiking',
+    'hazard', 'other'
   )),
   constraint custom_places_category check (category in ('camp', 'hiking', 'ohv', 'emergency', 'mustsee')),
   constraint custom_places_camp_kind check (camp_kind is null or camp_kind in ('camp', 'dispersed', 'rv')),
@@ -91,6 +92,12 @@ begin
   elsif new.kind = 'hiking' then
     new.category := 'hiking'; new.camp_kind := null; new.ohv_kind := null; new.place_kind := null;
     new.subtype := coalesce(nullif(new.subtype, ''), 'Hiking trail');
+  elsif new.kind = 'hazard' then
+    new.category := 'emergency'; new.camp_kind := null; new.ohv_kind := null; new.place_kind := null;
+    new.subtype := coalesce(nullif(new.subtype, ''), 'Trail hazard / closure');
+  elsif new.kind = 'other' then
+    new.category := 'mustsee'; new.camp_kind := null; new.ohv_kind := null; new.place_kind := null;
+    new.subtype := coalesce(nullif(new.subtype, ''), 'Other');
   end if;
   if tg_op = 'INSERT' and new.created_by is null then
     new.created_by := (select auth.uid());

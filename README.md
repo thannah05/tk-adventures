@@ -41,6 +41,9 @@ Named peaks are capped at 12 per 0.25° cell and named trail lines at 25 per cel
 ## Custom places
 The master account can add published pins from Master Admin → Places. Apply `supabase/custom_places.sql` first. The map loads those pins per grid cell and does not store them in the 3-day outdoor-places cache.
 
+## Pin suggestions
+Signed-in users can suggest a US pin from the live map with **Suggest a pin**. Apply `supabase/place_suggestions.sql` after `custom_places.sql`. Suggestions stay pending until the master account approves them in Master Admin → Places. Submitters can see their own pending suggestions. The public map never shows pending rows.
+
 ## Accounts
 Apply `supabase/public_signup.sql` so new users get a Research profile. In Supabase Auth, enable sign-ups, keep Confirm email on, and allow redirects back to `https://tkadventureco.com`, `https://www.tkadventureco.com`, and `https://thannah05.github.io/tk-adventures/`.
 

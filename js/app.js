@@ -229,6 +229,8 @@
       kinds.noaa = { color: "#0e7490", icon: RADIO_ICONS.noaa };
       kinds.ham = { color: "#4338ca", icon: RADIO_ICONS.ham };
       kinds.gmrs = { color: "#a16207", icon: RADIO_ICONS.gmrs };
+      kinds.hazard = { color: "#b45309", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg>' };
+      kinds.other = { color: "#57534e", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>' };
       return kinds;
     })(),
     onSelectPlace: function (id) { selectPlace(id, false); },
@@ -348,6 +350,20 @@
     if (p.placeKind === "boh" && BOH_VIS) {
       return { color: BOH_VIS.color, bg: BOH_VIS.bg, icon: BOH_VIS.icon, iconId: "boh", badge: "OHV · Jeep Badge of Honor" };
     }
+    if (p.customKind === "hazard") {
+      return {
+        color: "#b45309", bg: "#fef3c7", iconId: "hazard",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg>',
+        badge: "Trail hazard / closure"
+      };
+    }
+    if (p.customKind === "other") {
+      return {
+        color: "#57534e", bg: "#f5f5f4", iconId: "other",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>',
+        badge: "Other"
+      };
+    }
     if (p.category === "ohv" && OHV_TRAIL_VIS) {
       var ohvKind = p.ohvKind;
       if (!ohvKind && window.TK_OVERLAYS && window.TK_OVERLAYS.classifyOhvKind) {
@@ -422,6 +438,7 @@
       campKind: p.campKind || (p.category === "camp" ? campKindOf(p) : null),
       ohvKind: p.ohvKind || (p.category === "ohv" && window.TK_OVERLAYS && window.TK_OVERLAYS.classifyOhvKind ? window.TK_OVERLAYS.classifyOhvKind(p) : null),
       placeKind: p.placeKind || null,
+      customKind: p.customKind || null,
       subtype: p.subtype,
       badgeText: vis.badge,
       accentColor: vis.color,

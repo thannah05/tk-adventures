@@ -7,7 +7,8 @@
                 Remove Logo (public.tk_admin_clear_club_logo + club-logos storage cleanup)
      Events   - all club events, Publish / Unpublish (public.tk_admin_set_activity_status),
                 Delete with inline confirmation (public.tk_admin_delete_activity)
-     Places   - add, edit, publish, and delete master-curated map pins
+     Places   - add, edit, publish, and delete master-curated map pins,
+                and review user-submitted pin suggestions
    Club and event moderation dispatches "tk:club-events-changed" so the Club Events map
    overlay refreshes immediately. Every RPC re-checks master on the server. */
 (function () {
@@ -40,7 +41,9 @@
     { id: "boh", label: "Badge of Honor trail" },
     { id: "emergency", label: "Emergency services" },
     { id: "mustsee", label: "Must-see" },
-    { id: "hiking", label: "Hiking" }
+    { id: "hiking", label: "Hiking" },
+    { id: "hazard", label: "Trail hazard / closure" },
+    { id: "other", label: "Other" }
   ];
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -55,12 +58,17 @@
     events: [], eventsLoaded: false, eventsLoading: false, eventsError: "",
     eventFilter: "all",
     places: [], placesLoaded: false, placesLoading: false, placesError: "",
+    suggestions: [], suggestionsLoaded: false, suggestionsLoading: false, suggestionsError: "",
+    suggestionEdit: null,
+    rejectDrafts: {},
+    miniMaps: {},
     placeDraft: null,
     confirmDeleteId: null,
     busy: {},
     messages: {}
   };
   var rootEl = null;
+  var paintTries = 0;
 
   function isMaster() { return !!(ACC.isMaster && ACC.isMaster()); }
 
@@ -75,6 +83,10 @@
     state.events = []; state.eventsLoaded = false; state.eventsError = "";
     state.eventFilter = "all";
     state.places = []; state.placesLoaded = false; state.placesError = "";
+    state.suggestions = []; state.suggestionsLoaded = false; state.suggestionsError = "";
+    state.suggestionEdit = null;
+    state.rejectDrafts = {};
+    destroyMiniMaps();
     state.placeDraft = null;
     state.confirmDeleteId = null;
     state.busy = {}; state.messages = {};
@@ -169,10 +181,26 @@
       state.placesError = rpcError(e);
     }).then(function () { state.placesLoading = false; paint(); });
   }
+  function loadSuggestions(force) {
+    if (state.suggestionsLoading || (state.suggestionsLoaded && !force)) return Promise.resolve();
+    state.suggestionsLoading = true; state.suggestionsError = "";
+    return db().from("place_suggestions").select("*").order("created_at", { ascending: false }).then(function (res) {
+      if (res.error) throw res.error;
+      state.suggestions = res.data || [];
+      state.suggestionsLoaded = true;
+    }).catch(function (e) {
+      state.suggestionsError = rpcError(e);
+    }).then(function () { state.suggestionsLoading = false; paint(); });
+  }
+  function pendingSuggestions() {
+    return (state.suggestions || []).filter(function (s) { return s.status === "pending"; });
+  }
   function loadTab(tab, force) {
     if (tab === "accounts") return loadAccounts(force);
     if (tab === "clubs") return loadClubs(force);
-    if (tab === "places") return loadPlaces(force);
+    if (tab === "places") {
+      return Promise.all([loadPlaces(force), loadSuggestions(force)]);
+    }
     return loadEvents(force);
   }
   function notifyPlaces() {
@@ -216,7 +244,12 @@
 
   /* ---------- painting (only the section body, so typing elsewhere is safe) ---------- */
   function paint() {
-    if (!rootEl || !rootEl.isConnected) return;
+    if (!rootEl) return;
+    if (!rootEl.isConnected) {
+      if (paintTries++ < 20) setTimeout(paint, 0);
+      return;
+    }
+    paintTries = 0;
     if (!isMaster()) { rootEl.textContent = ""; rootEl.hidden = true; return; }
     var active = document.activeElement;
     var focusKey = active && rootEl.contains(active) ? active.getAttribute("data-ma-focus") : null;
@@ -224,6 +257,7 @@
     if (focusKey && typeof active.selectionStart === "number" && /^(text|search)$/.test(active.type)) {
       selStart = active.selectionStart; selEnd = active.selectionEnd;
     }
+    destroyMiniMaps();
     rootEl.textContent = "";
     rootEl.hidden = false;
     rootEl.appendChild(buildTabs());
@@ -247,10 +281,11 @@
       accounts: state.accountsLoaded ? state.accounts.length : null,
       clubs: state.clubsLoaded ? state.clubs.length : null,
       events: state.eventsLoaded ? state.events.length : null,
-      places: state.placesLoaded ? state.places.length : null
+      places: state.suggestionsLoaded ? pendingSuggestions().length : (state.placesLoaded ? state.places.length : null)
     };
     return h("div", { class: "ma-tabs", role: "tablist", "aria-label": "Master Admin sections" }, TABS.map(function (t) {
       var on = state.tab === t.id;
+      var pending = t.id === "places" && state.suggestionsLoaded ? pendingSuggestions().length : 0;
       return h("button", {
         type: "button", role: "tab", id: "ma-tab-" + t.id, class: "ma-tab" + (on ? " on" : ""),
         "aria-selected": on ? "true" : "false", "aria-controls": "ma-panel-" + t.id, "data-ma-tab": t.id,
@@ -261,7 +296,7 @@
           paint();
           loadTab(t.id);
         }
-      }, [t.label, counts[t.id] != null ? h("span", { class: "ma-tab-cnt", text: String(counts[t.id]) }) : null]);
+      }, [t.label, counts[t.id] != null ? h("span", { class: "ma-tab-cnt" + (pending ? " pending" : ""), text: String(counts[t.id]) }) : null]);
     }));
   }
 
@@ -614,7 +649,200 @@
   }
 
   /* ---------- Places tab ---------- */
+  function destroyMiniMaps() {
+    Object.keys(state.miniMaps || {}).forEach(function (id) {
+      try { state.miniMaps[id].remove(); } catch (e) { /* ignore */ }
+    });
+    state.miniMaps = {};
+  }
+  function locateSuggestion(s) {
+    var APP = window.TK_APP;
+    if (!APP || !APP.map) return;
+    if (ACC.close) ACC.close();
+    APP.map.setView([Number(s.lat), Number(s.lon)], Math.max(APP.map.getZoom(), 13));
+  }
+  function mountMiniMap(container, s) {
+    if (!container || !window.maplibregl) return;
+    var id = String(s.id);
+    if (state.miniMaps[id]) {
+      try { state.miniMaps[id].remove(); } catch (e) { /* ignore */ }
+    }
+    var mini = new maplibregl.Map({
+      container: container,
+      style: {
+        version: 8,
+        sources: {
+          osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, attribution: "&copy; OpenStreetMap" }
+        },
+        layers: [{ id: "osm", type: "raster", source: "osm" }]
+      },
+      center: [Number(s.lon), Number(s.lat)],
+      zoom: 11,
+      interactive: false,
+      attributionControl: false
+    });
+    mini.on("load", function () {
+      try { mini.resize(); } catch (e) { /* ignore */ }
+      new maplibregl.Marker({ color: "#c8102e" }).setLngLat([Number(s.lon), Number(s.lat)]).addTo(mini);
+    });
+    setTimeout(function () { try { mini.resize(); } catch (e) { /* ignore */ } }, 80);
+    state.miniMaps[id] = mini;
+  }
+  function kindLabel(id) {
+    var hit = PLACE_KINDS.filter(function (k) { return k.id === id; })[0];
+    return hit ? hit.label : (id || "Place");
+  }
+  function suggestionDraft(s) {
+    return state.suggestionEdit && state.suggestionEdit.id === s.id ? state.suggestionEdit : {
+      id: s.id,
+      name: s.name || "",
+      kind: s.kind || "campground",
+      lat: String(s.lat),
+      lon: String(s.lon),
+      note: s.note || "",
+      url: s.url || ""
+    };
+  }
+  function buildSuggestionQueue(body) {
+    var pending = pendingSuggestions();
+    var box = h("div", { class: "ma-suggest-queue" }, [
+      h("h4", { text: "Pending pin suggestions" }),
+      h("p", { class: "acct-hint", text: "User-submitted pins stay hidden until you approve them. Approving publishes a custom place with the matching icon." })
+    ]);
+    if (state.suggestionsLoading && !state.suggestionsLoaded) {
+      box.appendChild(h("p", { class: "acct-empty", text: "Loading suggestions\u2026" }));
+      body.appendChild(box);
+      return;
+    }
+    if (state.suggestionsError) {
+      box.appendChild(h("p", { class: "acct-status err", role: "alert", text: state.suggestionsError }));
+      body.appendChild(box);
+      return;
+    }
+    if (!pending.length) {
+      box.appendChild(h("p", { class: "acct-empty", text: "No pending pin suggestions." }));
+      body.appendChild(box);
+      return;
+    }
+    var list = h("ul", { class: "ma-list", "data-ma-list": "suggestions" });
+    pending.forEach(function (s) { list.appendChild(suggestionRow(s)); });
+    box.appendChild(list);
+    body.appendChild(box);
+    pending.forEach(function (s) {
+      var el = body.querySelector('[data-ma-mini="' + s.id + '"]');
+      if (el) mountMiniMap(el, s);
+    });
+  }
+  function suggestionRow(s) {
+    var key = "sug-" + s.id;
+    var busy = !!state.busy[key];
+    var editing = !!(state.suggestionEdit && state.suggestionEdit.id === s.id);
+    var draft = suggestionDraft(s);
+    var who = s.submitter_username ? "@" + s.submitter_username : "Signed-in user";
+    var kids = [
+      h("div", { class: "ma-main" }, [
+        h("div", { class: "ma-title-line" }, [
+          h("b", { class: "ma-title", text: s.name || "Suggestion" }),
+          h("span", { class: "ma-pill ma-pill-pending", text: "Pending" })
+        ]),
+        h("span", { class: "ma-sub", text: who + " · " + kindLabel(s.kind) }),
+        s.note ? h("span", { class: "ma-sub", text: s.note }) : null,
+        h("span", { class: "ma-sub ma-sub-dim", text: Number(s.lat).toFixed(5) + ", " + Number(s.lon).toFixed(5) }),
+        s.url ? h("span", { class: "ma-sub ma-sub-dim", text: s.url }) : null
+      ]),
+      h("div", { class: "ma-mini-map", "data-ma-mini": s.id, "aria-hidden": "true" })
+    ];
+    if (editing) {
+      var name = h("input", { type: "text", maxlength: "120", value: draft.name, "data-ma-focus": "sug-name-" + s.id, oninput: function () { draft.name = name.value; } });
+      var kind = h("select", { class: "ma-role-select", "data-ma-focus": "sug-kind-" + s.id, onchange: function () { draft.kind = kind.value; } }, PLACE_KINDS.map(function (k) {
+        return h("option", { value: k.id, selected: k.id === draft.kind }, [k.label]);
+      }));
+      var lat = h("input", { type: "text", inputmode: "decimal", value: draft.lat, "data-ma-focus": "sug-lat-" + s.id, oninput: function () { draft.lat = lat.value; } });
+      var lon = h("input", { type: "text", inputmode: "decimal", value: draft.lon, "data-ma-focus": "sug-lon-" + s.id, oninput: function () { draft.lon = lon.value; } });
+      var note = h("textarea", { rows: "2", maxlength: "500", "data-ma-focus": "sug-note-" + s.id, oninput: function () { draft.note = note.value; } });
+      note.value = draft.note || "";
+      var url = h("input", { type: "url", maxlength: "500", value: draft.url, "data-ma-focus": "sug-url-" + s.id, oninput: function () { draft.url = url.value; } });
+      state.suggestionEdit = draft;
+      kids.push(h("div", { class: "ma-suggest-edit" }, [
+        h("label", { text: "Name" }), name,
+        h("label", { text: "Type" }), kind,
+        h("div", { class: "ma-coord-row" }, [
+          h("div", {}, [h("label", { text: "Latitude" }), lat]),
+          h("div", {}, [h("label", { text: "Longitude" }), lon])
+        ]),
+        h("label", { text: "Note" }), note,
+        h("label", { text: "URL" }), url
+      ]));
+    }
+    var reason = h("input", {
+      type: "text", maxlength: "500", placeholder: "Optional reject reason",
+      value: state.rejectDrafts[s.id] || "", "data-ma-focus": "sug-reason-" + s.id,
+      oninput: function () { state.rejectDrafts[s.id] = reason.value; }
+    });
+    kids.push(h("div", { class: "ma-actions" }, [
+      h("button", { type: "button", class: "btn alt sm", text: "Locate", disabled: busy, onclick: function () { locateSuggestion(s); } }),
+      editing
+        ? h("button", { type: "button", class: "btn sm", text: "Save and approve", disabled: busy, onclick: function () { approveSuggestion(s, draft); } })
+        : h("button", { type: "button", class: "btn sm", text: "Approve", disabled: busy, onclick: function () { approveSuggestion(s, null); } }),
+      editing
+        ? h("button", { type: "button", class: "btn alt sm", text: "Cancel edit", disabled: busy, onclick: function () { state.suggestionEdit = null; paint(); } })
+        : h("button", { type: "button", class: "btn alt sm", text: "Edit then approve", disabled: busy, onclick: function () { state.suggestionEdit = suggestionDraft(s); paint(); } }),
+      h("button", { type: "button", class: "btn alt sm ma-danger-text", text: "Reject", disabled: busy, onclick: function () { rejectSuggestion(s); } })
+    ]));
+    kids.push(reason);
+    kids.push(msgEl(key));
+    return h("li", { class: "ma-row", "data-ma-suggestion": s.id }, kids);
+  }
+  function approveSuggestion(s, draft) {
+    var key = "sug-" + s.id;
+    var payload = { p_id: s.id };
+    if (draft) {
+      var name = String(draft.name || "").trim();
+      var lat = parseFloat(draft.lat), lon = parseFloat(draft.lon);
+      var url = String(draft.url || "").trim();
+      if (!name) { setMsg(key, "Enter a place name.", "err"); paint(); return; }
+      if (!isFinite(lat) || !isFinite(lon) || lat < 17.5 || lat > 72.5 || lon < -180 || lon > -64.5) {
+        setMsg(key, "Custom places must be in the US.", "err"); paint(); return;
+      }
+      if (url && !/^https?:\/\//i.test(url)) { setMsg(key, "URL must start with http:// or https://.", "err"); paint(); return; }
+      payload.p_name = name;
+      payload.p_kind = draft.kind;
+      payload.p_lat = lat;
+      payload.p_lon = lon;
+      payload.p_note = String(draft.note || "").trim();
+      payload.p_url = url;
+    }
+    state.busy[key] = true;
+    setMsg(key, "Approving\u2026");
+    paint();
+    db().rpc("tk_approve_place_suggestion", payload).then(function (res) {
+      if (res.error) throw res.error;
+      state.suggestionEdit = null;
+      setMsg(key, "Approved and published to the map.", "ok");
+      notifyPlaces();
+      try { window.dispatchEvent(new CustomEvent("tk:place-suggestions-changed")); } catch (e) { /* ignore */ }
+      return Promise.all([loadPlaces(true), loadSuggestions(true)]);
+    }).catch(function (e) {
+      setMsg(key, rpcError(e), "err");
+    }).then(function () { state.busy[key] = false; paint(); });
+  }
+  function rejectSuggestion(s) {
+    var key = "sug-" + s.id;
+    state.busy[key] = true;
+    setMsg(key, "Rejecting\u2026");
+    paint();
+    db().rpc("tk_reject_place_suggestion", { p_id: s.id, p_reason: String(state.rejectDrafts[s.id] || "").trim() || null }).then(function (res) {
+      if (res.error) throw res.error;
+      delete state.rejectDrafts[s.id];
+      setMsg(key, "Suggestion rejected.", "ok");
+      return loadSuggestions(true);
+    }).catch(function (e) {
+      setMsg(key, rpcError(e), "err");
+    }).then(function () { state.busy[key] = false; paint(); });
+  }
+
   function buildPlaces(body) {
+    buildSuggestionQueue(body);
     var draft = state.placeDraft || emptyPlaceDraft();
     state.placeDraft = draft;
     var name = h("input", { type: "text", maxlength: "120", value: draft.name, "data-ma-focus": "place-name", oninput: function () { draft.name = name.value; } });
@@ -755,23 +983,25 @@
           if (state.tab !== "accounts") loadAccounts(true);
         } })
       ]),
-      h("p", { class: "acct-hint", text: "Manage account roles, approve or suspend clubs, moderate events, and add custom map places." }),
+      h("p", { class: "acct-hint", text: "Manage account roles, approve or suspend clubs, moderate events, add custom map places, and review pin suggestions." }),
       rootEl
     ]);
-    paint();
-    loadTab(state.tab);
-    // Prefetch the other tabs' counts quietly.
-    if (state.tab !== "clubs") loadClubs();
-    if (state.tab !== "events") loadEvents();
-    if (state.tab !== "places") loadPlaces();
-    if (state.tab !== "accounts") loadAccounts();
+    setTimeout(function () {
+      paint();
+      loadTab(state.tab);
+      // Prefetch the other tabs' counts quietly.
+      if (state.tab !== "clubs") loadClubs();
+      if (state.tab !== "events") loadEvents();
+      if (state.tab !== "places") { loadPlaces(); loadSuggestions(); }
+      if (state.tab !== "accounts") loadAccounts();
+    }, 0);
     return sec;
   }
 
   ACC.registerSection(accountSection);
 
   window.TK_MASTER_ADMIN = {
-    refresh: function () { loadAccounts(true); loadClubs(true); loadEvents(true); loadPlaces(true); },
+    refresh: function () { loadAccounts(true); loadClubs(true); loadEvents(true); loadPlaces(true); loadSuggestions(true); },
     state: function () { return state; }
   };
 })();
