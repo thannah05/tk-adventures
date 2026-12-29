@@ -2,7 +2,9 @@
    camp, hiking, fuel, poi (restaurants & repair shops), emergency, mustsee, plus radio.
    Outdoor categories load from pre-loaded Supabase outdoor_places.
    Fuel / restaurants / repair stay on the 0.25° map-cells cache.
-   Direct Overpass remains a silent fallback if those sources are unreachable. */
+   Direct Overpass remains a silent fallback if those sources are unreachable.
+   Car and motorcycle dealerships are also loaded from Overpass when the cached
+   cells do not yet include shop=car / shop=motorcycle. */
 (function () {
   "use strict";
 
@@ -909,6 +911,70 @@
     };
   }
 
+  function dealerQuery(b) {
+    var box = [b.south, b.west, b.north, b.east].map(function (v) {
+      return Number(v).toFixed(4);
+    }).join(",");
+    return [
+      "[out:json][timeout:18];",
+      "(",
+      '  nw["shop"="car"](' + box + ");",
+      '  nw["shop"="motorcycle"](' + box + ");",
+      ");",
+      "out tags center;"
+    ].join("\n");
+  }
+
+  function isDealershipElement(el) {
+    var shop = ((el && el.tags) || {}).shop || "";
+    return shop === "car" || shop === "motorcycle";
+  }
+
+  var dealerMemory = {};
+
+  function loadDealerships(bbox, signal) {
+    var key = bboxKey(bbox);
+    if (dealerMemory[key]) return Promise.resolve(dealerMemory[key]);
+    try {
+      var cached = sessionStorage.getItem("tk_repair_dealers_v1:" + key);
+      if (cached) {
+        var parsed = JSON.parse(cached);
+        if (parsed && Array.isArray(parsed.elements)) {
+          dealerMemory[key] = parsed.elements;
+          return Promise.resolve(parsed.elements);
+        }
+      }
+    } catch (e) { /* ignore storage errors */ }
+
+    return fetchWithFallback(dealerQuery(bbox), signal).then(function (json) {
+      var els = (json.elements || []).filter(isDealershipElement);
+      dealerMemory[key] = els;
+      try {
+        sessionStorage.setItem("tk_repair_dealers_v1:" + key, JSON.stringify({ elements: els, at: Date.now() }));
+      } catch (e) { /* quota exceeded is fine */ }
+      return els;
+    }).catch(function (err) {
+      if (isAbortError(err) || (signal && signal.aborted)) throw err;
+      return [];
+    });
+  }
+
+  function mergeDealerships(elements, dealers) {
+    var out = (elements || []).slice();
+    var seen = {};
+    out.forEach(function (el) {
+      if (el && el.type && el.id != null) seen[el.type + "/" + el.id] = true;
+    });
+    (dealers || []).forEach(function (el) {
+      if (!el || !el.type || el.id == null) return;
+      var key = el.type + "/" + el.id;
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push(el);
+    });
+    return out;
+  }
+
   function overpassFallback(source, opts, bbox) {
     if (window.TK_MAP_CELLS && window.TK_MAP_CELLS.noteFallback) window.TK_MAP_CELLS.noteFallback();
     var cats = OSM_CATEGORIES.slice();
@@ -1099,14 +1165,17 @@
           throw cached.error;
         }
         var merged = mergedElements();
-        return finish({
-          places: processElements(merged, source.sampledPoints),
-          elements: merged,
-          bbox: resultBbox(source, cells),
-          categories: OSM_CATEGORIES.slice(),
-          fromCache: !!(cached && cached.fromCache && outdoor && outdoor.fromCache),
-          cells: cells,
-          outdoorPreload: !!(outdoor && outdoor.places && outdoor.places.length)
+        return loadDealerships(bbox, opts.signal).then(function (dealers) {
+          merged = mergeDealerships(merged, dealers);
+          return finish({
+            places: processElements(merged, source.sampledPoints),
+            elements: merged,
+            bbox: resultBbox(source, cells),
+            categories: OSM_CATEGORIES.slice(),
+            fromCache: !!(cached && cached.fromCache && outdoor && outdoor.fromCache),
+            cells: cells,
+            outdoorPreload: !!(outdoor && outdoor.places && outdoor.places.length)
+          });
         });
       }).catch(function (err) {
         if (isAbortError(err) || (opts.signal && opts.signal.aborted)) throw err;

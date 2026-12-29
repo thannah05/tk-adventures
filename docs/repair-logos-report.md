@@ -19,6 +19,8 @@ The independent pass queried Overpass for repair shops and dealerships within ab
 
 Logos come from Wikidata P154 / Wikimedia Commons, the brand's official site, or the independent shop's own website. Stock images, Facebook avatars, and guessed marks were not used.
 
+Cached `map_cells` rows were built before `shop=car` and `shop=motorcycle` were added to the repair query, so the live overlay also loads dealerships from Overpass and merges them into the repair list. No live database rows were changed.
+
 ## Brands covered
 
 - AAMCO
