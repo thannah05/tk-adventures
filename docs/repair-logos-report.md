@@ -1,0 +1,811 @@
+# Repair shop and dealership logos
+
+Curated logos for car and powersports dealerships, tire/parts chains, and repair chains that appear in the Points of Interest overlay. Independent shops near OHV parks were checked for an official logo on the shop's own website. Places match by OSM id, then `brand:wikidata`, then `brand`, then normalized name, then name keywords. Shops without a match keep the wrench icon. Map markers stay on the wrench.
+
+The independent pass queried Overpass for repair shops and dealerships within about 10 miles of OHV parks, Texas parks first, then other states, and stopped at 180 parks so the pass could finish. Remaining parks are listed below. Candidate website marks were visually checked; generic theme icons and 32px favicons that were unreadable on the badge were left off and recorded as missing.
+
+## Counts
+
+- Brand logos: **86**
+- Independent shops checked: **1296**
+- Independent logos found: **46**
+- Independent logos missing: **1250**
+- Brand-matched shops skipped in the independent pass: **1112**
+- OHV parks queried: **180**
+- OHV parks remaining (pass cap): **644**
+- Logo files: `assets/repair-logos/` (722304 bytes)
+- Manifest: `data/repair-logos.json`
+- Missing CSV: `docs/repair-logos-missing.csv`
+
+Logos come from Wikidata P154 / Wikimedia Commons, the brand's official site, or the independent shop's own website. Stock images, Facebook avatars, and guessed marks were not used.
+
+## Brands covered
+
+- AAMCO
+- Acura
+- Advance Auto Parts
+- Alfa Romeo
+- Arctic Cat
+- Audi
+- AutoZone
+- BMW
+- Belle Tire
+- Big O Tires
+- Bosch Car Service
+- Buick
+- CFMoto
+- Cadillac
+- Caliber Collision
+- Can-Am
+- CarMax
+- Carquest
+- Chevrolet
+- Christian Brothers Automotive
+- Chrysler
+- Classic Collision
+- Cycle Gear
+- Discount Tire
+- Dodge
+- Express Oil Change
+- Fiat
+- Firestone
+- Ford
+- GMC
+- Genesis
+- Goodyear
+- Grease Monkey
+- Harley-Davidson
+- Honda
+- Husqvarna
+- Hyundai
+- Indian Motorcycle
+- Infiniti
+- Jaguar
+- Jeep
+- Jiffy Lube
+- John Deere
+- KTM
+- Kawasaki
+- Kia
+- Kubota
+- LINE-X
+- Land Rover
+- Les Schwab
+- Lexus
+- Lincoln
+- Lucid Motors
+- Maaco
+- Mavis Tire
+- Mazda
+- Meineke
+- Mercedes-Benz
+- Midas
+- Mini
+- Mitsubishi
+- Monro
+- NAPA Auto Parts
+- NTB
+- Nissan
+- O'Reilly Auto Parts
+- Pep Boys
+- Polaris
+- Porsche
+- Precision Tune Auto Care
+- Ram
+- Safelite
+- Sea-Doo
+- Ski-Doo
+- Subaru
+- Sullivan Tire
+- Suzuki
+- Take 5 Oil Change
+- Tesla
+- Tires Plus
+- Toyota
+- Triumph
+- Valvoline Instant Oil Change
+- Volkswagen
+- Volvo
+- Yamaha
+
+## Independent logos found
+
+| Name | OSM id | Nearest park | Source |
+| --- | --- | --- | --- |
+| A+ Transmission Specialists | way/1573787218 | MUD park | https://aplustransmissions.com/wp-content/uploads/2017/10/aplusbullet.png |
+| Alaska Autostart & Tint | node/13509884671 | Jodphur Motocross Track | https://alaskaautostart.com/wp-content/uploads/2026/07/favicon-150x150.png |
+| Alignment Center and Alaska Car and Truck | node/12058098566 | Jodphur Motocross Track | https://www.alignmentcenterak.com/Portals/100/logo.png |
+| All J Products | node/3377205464 | Cactus Flat OHV Staging Area | https://static.wixstatic.com/media/d79bd1_30e7798be4c4439586ccf70b7a0424ec~mv2.jpg/v1/fill/w_150,h_80,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/BLACK%20LOGO%20ALL%20J%20BIG.jpg |
+| Allstar Glass Corporation | node/5265450305 | MUD park | https://le-cdn.hibuwebsites.com/163999bead36439a95590ffd5897995f/dms3rep/multi/opt/logo-allstar-glass-windshield-repair-and-replacement-1920w.png |
+| Auto Check | way/834041960 | MUD park | https://autocheck.net/assets/favicons/apple-touch-icon.png |
+| Avis Alaska Headquarters and Car Sales | node/11815775840 | Jodphur Motocross Track | http://www.avisalaska.com/wp-content/uploads/2020/04/AVIS-Favicon-1.png |
+| BLACK MOON GARAGE | node/14473908701 | Swan MX | https://blackmoongarage.com/icon.png?icon.0wzoxg06ocxll.png |
+| Chloe's Auto Repair and Tire | node/14457949360 | Bridgestone MUD Park | https://www.chloesautorepair.com/icon.png?icon.2nz3c5trxvc4v.png |
+| Clement's Custom Car Care | node/9718032237 | Hot Springs Off-Road Park | https://irp.cdn-website.com/7f241f4a/dms3rep/multi/opt/Logo-314w-1920w.png |
+| Continental Collision | node/8304784390 | Emma Long Metropolitan Park Motorcycle Trails | https://www.continentalcollision.com/wp-content/uploads/2022/09/cropped-ContinentalCollision-FAVICON-32x32.png |
+| Copperfield Automotive | node/1143263815 | MUD park | https://www.copperfieldautomotive.com/wp-content/uploads/2024/02/CFA-Colored-Tagline-2.webp |
+| Corvette World Houston | way/818157077 | Bridgestone MUD Park | https://pictures.dealer.com/f/friendlycorvetteworldgroup/1234/f87d856ca8074617b6674c31e2d65c73.png |
+| Culmination Motorsports | node/14457380590 | Jodphur Motocross Track | https://culminationmotorsports.com/brand/eagle.svg |
+| Custom Sounds & Tint - Fiesta | node/8363087463 | Emma Long Metropolitan Park Motorcycle Trails | https://www.customsounds.com/icon.png |
+| Dennis George Automotive | node/13860008590 | Dirt Digger's OHV | https://irp.cdn-website.com/88b9fcc7/import/clib/dennisgeorgeautomotive_com/dms3rep/multi/opt/logo-100x100-243w.webp |
+| Elite Motorsports | way/131451081 | Emma Long Metropolitan Park Motorcycle Trails | https://imagescdn.dealercarsearch.com/DealerImages/2462/33138/touchfavicon.png |
+| Euro Logik | node/12272828013 | MUD park | https://framerusercontent.com/images/pCYvfgd4ZSxxSNjtKSQKfP07qKk.png |
+| Eurofed Automotive | node/9702211876 | Emma Long Metropolitan Park Motorcycle Trails | https://eurofedautomotive.com/wp-content/uploads/eurofed-favicon.png |
+| Exquisite Auto Body | node/13356941217 | Divide Peak OHV Trailhead | https://cdn.webnamesandnumbers.com/wp-content/uploads/sites/1565/2023/12/06202655/FAVICON.png |
+| Five Star Automotive & Collision | node/14145032963 | MUD park | https://irp.cdn-website.com/35c08528/dms3rep/multi/opt/logo+large-252w.png |
+| Hail-Tech Paintless Dent Removal | node/12974939164 | Emma Long Metropolitan Park Motorcycle Trails | https://hail-techpdr.com/wp-content/uploads/2024/07/Group-73.svg |
+| Heritage Body and Frame | node/12975339872 | Emma Long Metropolitan Park Motorcycle Trails | https://heritagebodyandframe.com/nitropack_static/MLlJNxpOPOygXefJUUQvDXoRuJvYvNKo/assets/images/optimized/rev-4bfbda1/heritagebodyandframe.com/wp-content/uploads/2019/11/cropped-transparent-02-HQ-scaled-192x192.png |
+| Houston Rebuilt Axles | way/943429005 | Rio Bravo Motocross Park | https://www.houstonrebuiltaxles.com/wp-content/uploads/2026/12/favicon.png |
+| James Motorsports | way/165396202 | Bulldog Canyon OHV Permit Zone | https://imagescdn.dealercarsearch.com/DealerImages/18146/22524/favicon.png |
+| Justin Automotive | way/1550952996 | ATV & Motorcross Area | https://justinautomotive.com/wp-content/uploads/2026/08/Justin-150x150.png |
+| Low Price Auto Glass | node/12978204509 | Emma Long Metropolitan Park Motorcycle Trails | https://www.lpagcedarpark.com/wp-content/uploads/2022/08/favicon.png |
+| Mobile Ducati Service | node/14011108911 | Bridgestone MUD Park | https://mobileducatiservice.com/wp-content/smush-webp/2026/11/figma_126005_1721-100x100.png.webp |
+| Mothers Window Tint, Car Alarm | node/5844578157 | Emma Long Metropolitan Park Motorcycle Trails | https://motherswindowtint.com/wp-content/uploads/2025/07/Mothers-Logo-_1_-150x150.png |
+| Mothers Window Tint, Car Alarm | node/5844784933 | Off-Road Adventure Ride | https://motherswindowtint.com/wp-content/uploads/2025/07/Mothers-Logo-_1_-150x150.png |
+| Mothers Window Tint, Car Alarm | node/5844798546 | Off-Road Adventure Ride | https://motherswindowtint.com/wp-content/uploads/2025/07/Mothers-Logo-_1_-150x150.png |
+| My Transmission Experts | node/3765777361 | MUD park | https://www.mytransmissionexperts.com/images/logo.webp |
+| Network Automotive Service Center | way/255721799 | Bulldog Canyon OHV Permit Zone | https://networkautomotive.com/assets/logo-light.png |
+| Nexar | node/13300999411 | MUD park | https://nexarautorepair.com/wp-content/uploads/sites/184/2026/07/favicon-32x32-1.png |
+| Outback Truck Parts | way/1193277108 | Bridgestone MUD Park | https://img1.wsimg.com/isteam/ip/4a11cbf9-7542-4e46-90a5-a90e519957c1/logo/117e2e78-3514-4af7-bd01-e765b54f90d5.png/:/rs=h:80,cg:true,m/qt=q:95 |
+| Padilla Tire | way/1279545140 | Jody Weisel · Motocross Action Gang Testing Bikes | https://www.padillatireandautoca.com/Portals/62/logo.png |
+| QualTech Automotive | node/13757341201 | Emma Long Metropolitan Park Motorcycle Trails | https://irp.cdn-website.com/71fbacc7/dms3rep/multi/opt/QualTech-Logo2_upscayl_3x_upscayl-standard-4x-removebg-preview-c88b8838-1920w.png |
+| RW Auto Glass | node/10670781188 | Desert Wells OHV Multi Use | https://www.rwautoglass.com/wp-content/uploads/2024/01/cropped-RWAG-Favicon-192x192.png |
+| Sixity Auto | node/14520106764 | Intermediate MX Track | https://smhttp-ssl-69129-sixityauto.nexcesscdn.net/media/favicon/websites/1/Sixity-Swoosh.png |
+| Specialized Truck and Auto | node/12551345215 | Rio Bravo Motocross Park | https://specializedtruckandauto.com/wp-content/uploads/cropped-STAAS-Logo-favicon-150x150.png |
+| Surgo Automotive | node/14457897113 | Off-Road Adventure Ride | https://surgoautomotive.com/wp-content/uploads/2024/12/cropped-image-34-192x192.png |
+| Thrive Automotive | way/488176005 | Escape Trail | https://thriveautomotive.net/wp-content/uploads/2023/03/favicon-02-1.png |
+| United Auto Sales | way/833604300 | Jodphur Motocross Track | https://static.overfuel.com/dealers/united-auto-sales/image/favicon-32x32.png |
+| Walt's Body & Paint | way/525779151 | Bulldog Canyon OHV Permit Zone | https://le-cdn.hibuwebsites.com/afd58bdb1a9a4b1a8c791adb1c7cab16/dms3rep/multi/opt/Logo-235w.png |
+| Wrench A Part - San Antonio | node/13520265201 | Off-Road Adventure Ride | https://wrenchapart.com/images/webclip.png |
+| Yes! Automotive | node/11009761322 | Bridgestone MUD Park | https://www.yesautomotiveservices.com/images/logo.webp |
+
+## Parks not queried
+
+The independent-shop pass queried 180 parks (all Texas parks, then other states) and stopped at that cap. Remaining parks:
+
+- Johnson Valley OHV Area (CA)
+- Johnson Valley OHV Area (Shared-Use) (CA)
+- Juan Diego Flat OHV Road 7S04 (CA)
+- Juan Diego OHV Road 6S89 (CA)
+- Juniper Flat OHV Area (CA)
+- Juniper Flats (CA)
+- Knoxville Management Area (CA)
+- La Grange Off-Highway Vehicle Park (CA)
+- La Panza Campground (CA)
+- Lark Canyon OHV Area (CA)
+- Little Truckee Summit OHV/Snowmobile Staging Area (CA)
+- Los Gatos Motorcycle Club (CA)
+- MX Track (CA)
+- Mellor Ranch OHV Road 4S05 (CA)
+- Metcalf Motorcycle County Park (CA)
+- Miller Canyon OHV Road 2N37 (CA)
+- Millwood OHV Staging Area (CA)
+- Mini Bikes Track (CA)
+- Motocross Track (CA)
+- Motorcycle Practice Track (CA)
+- Moymell , off road vehicle recreation area (CA)
+- Nail Track OHV Play Area (CA)
+- Navajo Flat OHV Staging Area (CA)
+- Niagara OHV Campground (CA)
+- Noonchester 14N34A (CA)
+- Nordhoff Ridge Road (CA)
+- OHV Road 2N61Y (CA)
+- OHV Road 2N69Y (CA)
+- Oakwood Springs OHV Staging Area (Day Use Only) (CA)
+- Oceano Dunes State Vehicular Recreation Area (CA)
+- Ocotillo Wells State Vehicular Recreation Area (CA)
+- Olancha Dunes OHV Area (CA)
+- Parker Flat Staging Area - (530)-478-6254 x228 (CA)
+- Pilot Fuelbreak OHV Route 2N17X (CA)
+- Pilot Knob Long Term Visitor Area (CA)
+- Pilot Rock OHV Road 2N33 (CA)
+- Pilot Rock Ridge OHV Road 2N36 (CA)
+- Pinnacles OHV Staging Area (CA)
+- Plantation OHV Road 2N29Y (CA)
+- Plaster City OHV Area (CA)
+- Poleta Canyon OHV Area (CA)
+- Prairie City State Vehicular Recreation Area (CA)
+- Raceway Antelope Valley (CA)
+- Rasor Off-Highway Vehicle Recreation Area (CA)
+- Red Elephant Mine Trail (CA)
+- Rice Canyon OHV Area (CA)
+- Rouse Ranch OHV Road 2N25 (CA)
+- Rowher Flats OHV Area (CA)
+- Rowher Flats OHV Area #1 (CA)
+- SMUD (CA)
+- Saline Valley Road OHV Trailhead (CA)
+- Salton Sea Offroad Camp (CA)
+- Samoa Dunes (CA)
+- San Gabriel Canyon Off-Highway Vehicle (OHV) Area (CA)
+- Sand Hills Summit Range OHV (CA)
+- Sand Pit OHV Area (12N28) (CA)
+- Sawmill Pond Picnic Area (CA)
+- Saxon Creek (CA)
+- Smud Park (CA)
+- South Cow Mountain OHV Management Area (CA)
+- South Spit OHV Area (CA)
+- Spangler Hills OHV Area (CA)
+- Stoddard Valey OHV (CA)
+- Stoddard Valley OHV Area (CA)
+- Stonyford OHV Recreation Area (CA)
+- Sugar Pine Staging Area (CA)
+- Sunrise Motorcycle Park (CA)
+- Superstition Mountain OHV Area (CA)
+- Tamarisk Long Term Visitor Area (CA)
+- Teagle Wash OHV Staging Area (CA)
+- Temblor Recreation Area (CA)
+- The Drags at Dumont Dunes (CA)
+- Tip Top Mountain OHV Road 2N90 (CA)
+- Truckhaven Hills 4x4 Training Area (CA)
+- Turkey Flats OHV Staging Area (CA)
+- Upper Oso OHV Staging Area-Buckhorn-Camuesa OHV Rd (CA)
+- Wendel Open OHV Area (CA)
+- White Mountain Connector OHV Road 3N56 (CA)
+- Wildomar OHV Area (CA)
+- Williams Hill (CA)
+- Woodward OHV Staging Area (CA)
+- Wright Mine OHV Road 3N11 (CA)
+- Yuba Pass Snowpark (CA)
+- Aldrich Lakes Rim #2251 (CO)
+- Allen Basin Trailhead (CO)
+- Alpine Loop Back Country Byway (CO)
+- Alpine Loop National Backcountry Byway (CO)
+- Antonito Open OHV Area (CO)
+- Archuleta Trailhead - Trails  # 741 &  # 740 (CO)
+- BLM Open OHV Area (CO)
+- Bangs Canyon OHV Trails (CO)
+- Bar HL/Hay Flat Trailhead FR #211 (CO)
+- Battlement Jeep (Forest Road 847) (CO)
+- Berthoud Moto Park (CO)
+- Blair Mountain TH  #601.1 (CO)
+- Blair Overlook TH #601.2E (CO)
+- Bocco Mountain (CO)
+- Boiler Creek #1843 (CO)
+- Buford-New Castle Parallel OHV #2290 (CO)
+- Burn Canyon Trail System (CO)
+- Cabin Ridge Trailhead (CO)
+- Canyons of the Ancients National Monument (CO)
+- Coal Creek #2214 (CO)
+- Columbine #2265 (CO)
+- Coney Flats Trailhead (CO)
+- Deadhorse-Long Park Loop FR#230 (CO)
+- Deer Creek Road TH #5 (CO)
+- Dutch Fred Trailhead (CO)
+- East Beaver / Sleepy Cat Road #250 (CO)
+- Ellison Mountain #2273 (CO)
+- Flat Rocks Campground (CO)
+- Four Mile FR#214 / Widow Springs FR#212 (CO)
+- Garber Creek Trailhead (CO)
+- Georgia Pass Road (South Fork Swan) TH #355 (CO)
+- Grand Valley Open OHV Area (CO)
+- Grand Valley Open OHV Area (CO)
+- Gunnison Gorge National Conservation Area (CO)
+- Gunnison Gorge Wilderness (CO)
+- Gypsum Hills (CO)
+- Hall Valley Campground (CO)
+- Hardscrabble - East Eagle (CO)
+- Holy Cross City Jeep Road TH #759 (CO)
+- Horse Mountain Open OHV Area (CO)
+- Hubbard Mesa Open OHV Area (CO)
+- Indiana Creek Road TH #593 (CO)
+- Jewell Motocross (CO)
+- Kremmling Recreation Management Area (CO)
+- Long Park #1809 (CO)
+- Main Draw OHV Area (CO)
+- Marci Camp #2270 (CO)
+- McAllister Gulch Road TH #708 (CO)
+- McCabe's Motorcycle Terrain Park (CO)
+- McInnis Canyons National Conservation Area (CO)
+- Middle Fork Road (Swan River) TH #6 (CO)
+- Middle Miller #2201 (CO)
+- Middle Mountain TH #2200 (CO)
+- Moeller Creek FR#290 (via Fawn Creek FR #280) (CO)
+- Morrison Divide North Trailhead (CO)
+- Morrison Divide South Trailhead (CO)
+- Mosquito Peaks (CO)
+- Moto/ATV Practice Track (CO)
+- North Desert (CO)
+- North Fork Road (Swan River) TH #354 (CO)
+- North Fruita Desert Open OHV Area (CO)
+- North Sand Hills Open OHV Area (CO)
+- Pagoda #1804 (CO)
+- Pattison Park #2292 (CO)
+- Pennsylvania Creek Road TH #611 (CO)
+- Pole Creek Trailhead #820 (CO)
+- Pole Patch #2271 (CO)
+- Pro MX Track (CO)
+- RAM Off-Road Park (CO)
+- Rainbow Falls OHV Trailhead (CO)
+- Rangely Rock Crawling Park (CO)
+- Rawley 12 Trailhead (CO)
+- San Luis Hills Open OHV Area (CO)
+- Sand Wash Open OHV Area (CO)
+- Sawmill Mountain #2266 (CO)
+- Seep Springs OHV Area (CO)
+- Silt Mesa (CO)
+- Sterry Lake #2240 (CO)
+- Stove Gulch #2278 (CO)
+- Sugar Creek Lower Trailhead (CO)
+- Sugar Creek Upper Trailhead (CO)
+- TI Cutoff #2217 (CO)
+- Tabeguache Trail (CO)
+- Tewksberry Trailhead #842 (CO)
+- Texas Creek (CO)
+- Trout Trailhead #831 (CO)
+- Two Rivers Racing (CO)
+- Ute Heart Trailhead (CO)
+- Valdez Trailhead, Trail 717 (CO)
+- Wearyman Road #747 (CO)
+- West Fish Creek Trailhead (CO)
+- West Frisco Trailhead #850 (CO)
+- Windy Point Bypass TH #1846 (CO)
+- Wolford OHV Play Area (CO)
+- Wolford Recreation Special Recreation Management Area (CO)
+- Big Scrub Campground (FL)
+- Centennial OHV Trailhead (FL)
+- Clear Creek OHV Park (FL)
+- Croom Motorcycle Area (Withlacoochee State Forest) (FL)
+- Delancy West OHV Trailhead (FL)
+- Hog Waller Mud Bog & ATV (FL)
+- Lake Delancy West OHV Campground (FL)
+- Lazy Springs Recreation Park (FL)
+- Mesa Motocross Park (FL)
+- Motorcycle Loop OHV Trailhead (FL)
+- OHV (FL)
+- Ocala National Forest OHV Trail System (FL)
+- Orlando MX Park (FL)
+- Pipeline OHV Trailhead (FL)
+- Rodman OHV Trailhead (FL)
+- Silver Lake OHV Trailhead (FL)
+- Springhill Motorcycle Trailhead (FL)
+- Wandering Wiregrass OHV Trail and Trailhead (FL)
+- ATV track (GA)
+- Alma MX Park (GA)
+- Fat Daddy's ATV Park (GA)
+- Houston Valley ORV Area (GA)
+- Locust Stake ORV Area (GA)
+- Offroad vehicle obstacle cource (GA)
+- Okefenokee MX Park (GA)
+- West Georgia Mud Park (GA)
+- Whissenhunt OHV trails (GA)
+- Omao Motocross Track (HI)
+- ATV Park (IA)
+- Lakeview OHV Park (IA)
+- Nicholson-Ford OHV Park (IA)
+- River Valley OHV Park (IA)
+- Air Force Base OHV Area (ID)
+- Bender Creek Trailhead (ID)
+- Blackrock Canyon Recreation Site (ID)
+- Cache Valley MX (ID)
+- Challis Foothills Trail System (ID)
+- Chaulky Butte OHV (ID)
+- China Cup Butte ISA Wilderness Study Area (ID)
+- Clay Peak (ID)
+- EC Enterprises Motorsports Park (ID)
+- Fossil Creek OHV Trail (ID)
+- Hemingway Butte OHV (ID)
+- Kane Springs OHV (ID)
+- Kilpatrick Day Use Area (ID)
+- Lower Salmon River (ID)
+- Morgan Bar Recreation Site (ID)
+- Pickle Butte OHV (ID)
+- Rabbit Creek OHV Trailhead (ID)
+- Salmon Falls Creek Reservoir (ID)
+- Scorpion Creek OHV (ID)
+- Skyline MX Park & Events Center (ID)
+- Smokey Cubs Recreation Site (ID)
+- St. Anthony Sand Dunes (ID)
+- Archview MX Park (IL)
+- B-52 Hangar MX (IL)
+- Sahara Woods OHV Area (IL)
+- Williams Pass & OHV Park (IL)
+- ATV Range (IN)
+- Badlands Off Road Park (IN)
+- Haspin Acres (IN)
+- IRONMAN (IN)
+- Interlake Off-Road State Recreation Area (IN)
+- Motocross Track (IN)
+- Motoland (IN)
+- Redbird Off-Road State Recreation Area (IN)
+- Fancy Creek Motocross Park (KS)
+- Riverside ATV Park (KS)
+- Tuttle Creek Off Road Vehicle Area (KS)
+- Kentucky XC Racing (KY)
+- Land Rover Off Road Experience (KY)
+- Southfork Motoplex (KY)
+- Turkey Bay OHV Area (KY)
+- Wildcat Off-road (KY)
+- Muddy Bottoms ATV & Recreation Park (LA)
+- Crow Hill Motor Sports Park (MA)
+- ORV (MA)
+- The Wick 338 (MA)
+- Spud Speedway (ME)
+- Alpena Cycle Club (MI)
+- Atlanta ORV and Snowmobile Trailhead (MI)
+- Big Air Motocross (MI)
+- Bull Gap ORV Hill Climb and Trailhead (MI)
+- Bundy Hill Off Road Park (MI)
+- Cadillac Motorcycle Club (MI)
+- Days River ORV Route (MI)
+- Drumlin HIlls MX (MI)
+- Dutch Sport Park (MI)
+- Haywire Grade ORV Trail TH (MI)
+- Holly Oaks ORV Park (MI)
+- I-500 Snowmobile Race Grounds (MI)
+- Mack Lake ORV Campground (MI)
+- Mayhem Racing Compound (MI)
+- Meadows ORV Complex (MI)
+- ORV (MI)
+- Ogemaw Sport and Trail Center (MI)
+- Private Motocross Track (MI)
+- Redbud Professional Motocross Track (MI)
+- Rocks and Valleys Off-Road Park (MI)
+- Sand Pit ORV Area (MI)
+- Silver Lake State Park ORV Scramble Area (MI)
+- TMC MX Flat Track (MI)
+- Twisted Trails Offroad Park (MI)
+- Xmas Motorsports Park (MI)
+- Axtell Technical Riding Area (MN)
+- Brooks International Speedway (MN)
+- Echo Valley Motocross (MN)
+- Indy 500 Raceway (MN)
+- Iron Range Off-Highway Vehicle Recreation Area (MN)
+- Iron Range Off-Highway Vehicle State Recreation Area (MN)
+- Meadow Valley Motocross (MN)
+- Meeker County OHV Park (MN)
+- OHM Track (MN)
+- OHV Trail Overlook (MN)
+- Spring Creek Motocross Park (MN)
+- Camp Ridge Trailhead (MO)
+- Dirt Bike Track (MO)
+- Grain Valley MX (MO)
+- KC Pavilion Trailhead (MO)
+- Motocross Track (MO)
+- ORV Trail System (MO)
+- ORV Trail System (MO)
+- Oak Camp Trailhead (MO)
+- Primitive Camping and Horseback Riding Area (MO)
+- Southern Missouri Off Road Ranch (SMORR) (MO)
+- St. Joe State Park Campground 1 (ORV Area) (MO)
+- Sutton Bluff ATV 11 Trailhead (MO)
+- Sutton Bluff ATV 4 & 14 Trailhead (MO)
+- Sutton Bluff ATV 8 Trailhead (MO)
+- Timber Racetrack (MO)
+- Burden's Creek ATV Park (MS)
+- Wild Country Off-road (MS)
+- 4 Wheel Drive Barricade (MT)
+- Bishop Park (Olson/Miles Creek Trailheads) (MT)
+- FRESNO OFF HIGHWAY VEHICLE AREA (MT)
+- GLASGOW OHV AREA (MT)
+- Garnet Back Country Byway (MT)
+- Glendive OHV Area (MT)
+- Hungry Horse Motocross Track (MT)
+- Jackson Creek Trailhead (MT)
+- Johnson Canyon Trailhead (MT)
+- King Mountain Hiking and Riding Area (MT)
+- Little Rockies Recreation Management Area (MT)
+- Lower Blackfoot River Corridor (MT)
+- Millpond Motocross Park (MT)
+- Niarada Raceway (MT)
+- Radersburg Open OHV Area (MT)
+- Shepherd Ah Nei OHV Area (MT)
+- Shepherd Ah Nei SRMA (MT)
+- Tongue River Breaks Hiding and Riding Area (MT)
+- 221 Motocross (NC)
+- Brushy Mountain Motor Sports Park (NC)
+- Top Gun MX Park (NC)
+- Uwharrie National Forest — Badin Lake OHV Trail Complex (NC)
+- Wayehutta OHV Trail System (NC)
+- River Cities Speedway (ND)
+- Cedar Run ATV Trail (NE)
+- MUD Parking Structure (NE)
+- Off Road Ranch (NE)
+- Pleasanton Motocross Grounds (NE)
+- Canaan Lions Club - Motocross Track (NH)
+- Jonathon S. Simeone Memorial ATV Park (NH)
+- New Hampshire Motocross Park (NH)
+- Safari Off Road Adventure (NJ)
+- Aden Hills Off-Highway Vehicle Area (NM)
+- Alkali Lake OHV Area (NM)
+- Buckman Track ATV/MX Park (NM)
+- Dunes OHV Area (NM)
+- Fort Stanton-Snowy River Cave National Conservation Area (NM)
+- Glade Run Recreation Area (NM)
+- Hackberry Lake Off-Highway Vehicle Use Area (NM)
+- Haystack Mountain Off-Highway Vehicle Area (NM)
+- Head Canyon OHV Recreation Area (NM)
+- Johnson (Gordy's) Hill OHV Area (NM)
+- Mescalero Sands North Dune Off-Highway Vehicle Area (NM)
+- Moriarty Motocross (NM)
+- Organ Mountains-Desert Peaks National Monument (NM)
+- Orilla Verde Recreation Area (NM)
+- Prehistoric Trackways  National Monument (NM)
+- Red Sands Off-Highway Vehicle Area (NM)
+- Rio Grande del Norte National Monument (NM)
+- Robledo Mountains OHV Trail System (NM)
+- Big Dune East (NV)
+- Big Dune West (NV)
+- Black Rock Desert-High Rock Canyon Emigrant Trails National Conservation Area (NV)
+- Dry Valley OHV Area (NV)
+- Genoa Peak Road 14N32 (NV)
+- Gold Butte Back Country Byway (NV)
+- Gold Butte National Monument (NV)
+- High Rock Canyon (NV)
+- Jean Staging 1 (NV)
+- Jean Staging 2 (NV)
+- Jean Staging 3 (NV)
+- Jean Staging 4 (NV)
+- Johnson Lane OHV Main Staging Area (NV)
+- Johnson Lane OHV Play Area (NV)
+- Jumbo Grade Trailhead (NV)
+- Kingsbury Stinger 18E39.3 (NV)
+- MOON ROCKS-HUNGRY VALLEY OHV (NV)
+- Moon Rocks OHV Area (NV)
+- Mt Siegel OHV Staging Area (NV)
+- Nellis Dunes NW 1 (NV)
+- Nellis Dunes Offroad (NV)
+- Nelson 1 (NV)
+- Nelson Dunes N 1 (NV)
+- Pine Forest Recreation Area (NV)
+- Raven Rock (NV)
+- SHOSHONE OHV TRAIL (NV)
+- Sand Mountain Recreation Area (NV)
+- Southern Nevada ERMA (NV)
+- Southern Nevada ERMA (NV)
+- Southern Nevada ERMA (NV)
+- Southern Nevada ERMA (NV)
+- Southern Nevada ERMA (NV)
+- Whitney Pockets East (NV)
+- Whitney Pockets West (NV)
+- Wilson Canyon (NV)
+- Winnemucca Sand Dunes (NV)
+- 10th Street Motocross (NY)
+- Area 51 (NY)
+- The Compound Mx Facility (NY)
+- Big Game Raceway (OH)
+- Dirt Country Raceway (OH)
+- Doug Dunaway Memorial Motocross Park (OH)
+- Hanging Rock OHV System (OH)
+- Monday Creek OHV System (OH)
+- Ohio International Raceway (OH)
+- Pine Creek OHV System (OH)
+- Pine Lake OHV Trails (OH)
+- Richland Furnace ATV Area (OH)
+- Southington Offroad Park (OH)
+- Superior OHV System (OH)
+- TV Land MX (OH)
+- Crosstimbers Off-Road Vehicle Park (OK)
+- Gruber Off-road Vehicle County Park (OK)
+- Little Sahara State Park (OK)
+- Pig Farm ATV Area (OK)
+- Sweet 16 Motocross Park (OK)
+- ATV Staging Area (Douglas County Parks) (OR)
+- Albany Motorsports Park (OR)
+- Browns Camp OHV Staging Area (OR)
+- Bull Run OHV Staging Area (OR)
+- Camp II OHV Staging Area (OR)
+- China Creek Riding Area (OR)
+- Christmas Valley Back Country Byway (OR)
+- Cow Creek Back Country Byway (OR)
+- Crooked Finger OHV Area (OR)
+- Derrick Road Dispersed Camping Area (OR)
+- Driftwood II Campground (OR)
+- East Dunes Campground (OR)
+- Goosepasture  OHV Staging Area (OR)
+- Ground Hog Rock Crawl and OHV Play Area (OR)
+- Hauser Sand Camping (OR)
+- Henderson Flat Staging Area (OR)
+- Horsfall Beach Campground (OR)
+- Horsfall Campground (OR)
+- Huckleberry Flats OHV Trailhead & Staging Area (OR)
+- Hyatt Reservoir (OR)
+- Jordan Creek OHV Staging Area (OR)
+- Lake County ATV Track (OR)
+- Lakeview (OR)
+- Lyda Camp OHV Staging Area (OR)
+- McCoy Motorized Recreation Area (OR)
+- McCubbins Gulch Picnic Site (OR)
+- Millican Valley OHV Trail System (OR)
+- Morrow County OHV Park (OR)
+- Motocross (OR)
+- ODOT Pit Play Area (OR)
+- Oregon OHV Trailhead (OR)
+- Oxbow/Brownlee (OR)
+- Prospect OHV Staging / Trailhead (OR)
+- Radar Hill OHV Area (OR)
+- Road 25 OHV Staging Area (OR)
+- Santiam Pass OHV Motorized Recreation Area (OR)
+- Shotgun Creek OHV Staging Area (OR)
+- South Jetty OHV Staging Area (OR)
+- South Lava OHV Staging Area (OR)
+- Spinreel Campground (OR)
+- Steens Mountain Cooperative Management & Protection Area (OR)
+- The North Spit (OR)
+- Umapine OHV Trailhead (OR)
+- Umpqua Beach #2 Day Use & OHV Staging Area (OR)
+- Umpqua Beach #3 Day Use & OHV Staging Area (OR)
+- Virtue Flat Off-Highway Vehicle Area (OR)
+- Weiser Dunes (OR)
+- ATV Training Area (PA)
+- Adrenaline Ridge MX (PA)
+- Alvin's Offroad Playground (PA)
+- Anthracite Outdoor Adventure Area (AOAA) (PA)
+- Breezewood Proving Ground (PA)
+- Happy Ramblers Motorcycle Club (PA)
+- Rausch Creek Off Road Park (PA)
+- Stairs Track (PA)
+- Susquehanna SCCA Rallycross (PA)
+- Whiskey Springs ATV Area (PA)
+- Enoree OHV Trailhead (SC)
+- Gulches ORV Park (SC)
+- Honda Test Track (SC)
+- SOBMX Motocross Training Facility (SC)
+- Southside BMX Track (SC)
+- Antelope Springs Trailhead (SD)
+- Bluebird Trailhead (SD)
+- Bogus System (SD)
+- Camp 5 Trailhead (SD)
+- Coal Ridge Trailhead (SD)
+- Ditch Creek Trailhead (SD)
+- GLMC South Shore Riding Area (SD)
+- Hawkwright Trailhead (SD)
+- Merritt System (SD)
+- Newton System (SD)
+- Piedmont Trailhead (SD)
+- Railroad Buttes OHV Area (SD)
+- Red Fern Trailhead (SD)
+- Red Lake Trailhead (SD)
+- Richardson Trailhead (SD)
+- Riley Hill Trailhead (SD)
+- Schroeder Trailhead (SD)
+- Shanks Trailhead (SD)
+- Stageyard Trailhead (SD)
+- Adventure Off Road Park (TN)
+- CMRA (TN)
+- R3 Motoworx (TN)
+- Windrock Park (TN)
+- Access to OHV Trails (UT)
+- Anthony Flat Trailhead (UT)
+- BETENSON FLAT TRAILHEAD (UT)
+- BICKNELL BOTTOMS GWT TRAILHEAD (UT)
+- BIG JOHN'S FLAT CUA DISPERSED (UT)
+- BOSMAN-BIG JOHN FLAT TRAILHEAD (UT)
+- Bears Ears National Monument (UT)
+- Beckwith Plateau Route (UT)
+- Behind Reef Trail (UT)
+- Bunker Hill Motocross Track (UT)
+- CITY CREEK TRAILHEAD (UT)
+- Caineville OHV Area (UT)
+- Centerville ATV Area (UT)
+- Chimney Rock M/C Trail System (UT)
+- Coral Pink Sand Dunes BLM Open OHV Area (UT)
+- Devils Racetrack / Fix It PassTrailheads (UT)
+- Devils Racetrack Trailhead (UT)
+- Docs Beach Recreation Area (UT)
+- Eva Conover Trailhead (UT)
+- FISH CREEK TRAILHEAD (UT)
+- Factory Butte OHV Area (UT)
+- Fivemile Pass OHV Area (UT)
+- Fix It Pass / Cane Wash Trailhead (UT)
+- Great Western Trail North Staging Area (UT)
+- Great Western Trail South Staging Area (UT)
+- HOGAN PASS TRAILHEAD (UT)
+- Hog Canyon OHV Trail System - East Kiosk (UT)
+- Hog Canyon OHV Trail System - West Staging Area (UT)
+- Hot Springs Raceway (UT)
+- House Range Recreation Area (UT)
+- JIMMY REED TRAILHEAD (UT)
+- Jordan River OHV/ Modelport State Park (UT)
+- Justensen Flat Staging Area (UT)
+- Knolls OHV Area (UT)
+- Knolls Off-Highway Vehicle Special Recreation Management Area (SRMA) (UT)
+- Koosharem Canyon/Paiute ATV Trailhead (UT)
+- Koosharem Reservoir (UT)
+- LEBARON TRAILHEAD (UT)
+- Limestone Bench Parking OHV Access (UT)
+- Little Sahara Recreation Area (UT)
+- Lower Box Creek Trailhead (UT)
+- MAX REID (PAIUTE) TRAILHEAD (UT)
+- Middle Box Creek Trailhead (UT)
+- Milo's Kitchen Trailhead (UT)
+- Moab Field Office (BLM) (UT)
+- Moab Rim Trail (UT)
+- Motocross track (UT)
+- Mountain West Motocross Park (UT)
+- Murdock Basin ATV Trailhead (UT)
+- Nephi Pasture Staging Area (UT)
+- Oak Ridge Trailhead (UT)
+- Offroad RV Resort (UT)
+- PLANTATION FLATS CAMPING AREA (UT)
+- Red Cliffs Recreation Area (UT)
+- Rocky Mountain ATV/MC (UT)
+- SAND CREEK GWT TRAILHEAD (UT)
+- SOUTH CREEK (LOWER) TRAILHEAD (UT)
+- Sand Flats Recreation Area (UT)
+- Sand Hollow State Park (Sand Mountain OHV) (UT)
+- Sand Mountain OHV Area (UT)
+- Santa Clara River Reserve (UT)
+- Screamin' Eagle Raceway (UT)
+- Secret Mesa Parking (UT)
+- Sheep Creek Trailhead (UT)
+- Slickrock National Recreation Trail (UT)
+- Swing Arm City OHV Area (UT)
+- TIMID SPRINGS TRAILHEAD (UT)
+- Taylor Fork ATV Trailhead (UT)
+- Temple Mountain Trail System M/C (UT)
+- Upper Box Creek Trailhead (UT)
+- White Wash Sand Dunes OHV Area (UT)
+- Whitewash Sand Dunes Open OHV Area and Trail System (UT)
+- Wolverine ATV Trailhead/Campground (UT)
+- Motorcross Track (VA)
+- Peters Mill Run/Taskers Gap OHV System (VA)
+- Rider Hill (VT)
+- Alder Ridge OHV Trailhead (WA)
+- Beehive ORV Trailhead (WA)
+- Beverly Dunes ORV Area (WA)
+- Bradley Hills ORV Area (WA)
+- Castle Rock Race Track (WA)
+- Chikamin Creek OHV Trailhead (WA)
+- Chikamin Tie OHV Trailhead (WA)
+- Devils Gulch ORV Trailhead (WA)
+- Elbe Hills ORV Campground (WA)
+- Elbe Hills ORV Park Trailhead (WA)
+- Evans Creek Off Road Vehicle Trail Area (WA)
+- Gillette Ridge Motorcycle #131 (WA)
+- Granite View Trailhead (WA)
+- Jones Creek ORV Area (WA)
+- Mitchell Creek Loop ATV/ORV Route (WA)
+- Motocross Course (WA)
+- Muckamuck #346 (WA)
+- ORV (WA)
+- Reiter Foothills ORV ATV Parking Area (WA)
+- Ruby Creek ORV Trailhead (WA)
+- Rufus Route ORV #148 (WA)
+- Saddle Mountains (WA)
+- Sadie Creek 4x4 Course (WA)
+- Snow Dog Trailhead (WA)
+- South Huckleberry Mountains (WA)
+- Split Rock Day Use Area (WA)
+- Spokane County ORV Park (WA)
+- Spokane County ORV Park (WA)
+- Staddle Mountain ORV Parking Area (WA)
+- Trailhead: Blue Lake ORV (WA)
+- Tronsen Ridge ORV Trailhead (WA)
+- Upper Tronsen Ridge ORV Trailhead (WA)
+- Walker Valley ORV Recreational Area (WA)
+- Washougal Motocross Park (WA)
+- Woodland Motocross Park (WA)
+- ATV Area (WI)
+- Aztalan Cycle Park (WI)
+- Brillion ATV Park (WI)
+- CMJ Raceway (WI)
+- Crandon International Off-Road Raceway (WI)
+- Tigerton MX (WI)
+- Pyramid Valley Motorcross (WV)
+- Basin Gardens OHV Area (WY)
+- Blacktail Trailhead (WY)
+- Boulder Lake Recreation Area (WY)
+- Clarks Fork of The Yellowstone (WY)
+- Deadhorse Trailhead (WY)
+- Dirt Bike Track (WY)
+- Dugway Recreation Site (WY)
+- Dune Ponds OHV Area (WY)
+- Fontenelle Creek Recreation Area (WY)
+- Greater Sand Dunes SRMA (WY)
+- Green River/Warren Bridge River Access Area (WY)
+- Hypoxia Dragway (WY)
+- Killpecker Sand Dunes Open Play Area (WY)
+- Leavitt Bench Hill Climb (WY)
+- Muddy Mountain Environmental Education Area (WY)
+- North Platte River (WY)
+- Ogden Creek Trailhead (WY)
+- Pine Creek Camp Area (WY)
+- Poison Spider OHV Park (WY)
+- Powder Basin Motocross (WY)
+- Reuter Trailhead (WY)
+- Scab Creek Recreation Area (WY)
+- South Pass Historic Mining Area (WY)
+- Weston Hills (WY)
+- Weston Recreation Area (WY)
+
+Generated 2026-12-29T21:32:43Z.
