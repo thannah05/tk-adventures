@@ -30,6 +30,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y osmium-tool
           pip install osmium psycopg2-binary
+      - name: Restore photo lookup cache
+        uses: actions/cache@v4
+        with:
+          path: tools/.outdoor-photo-cache.json
+          key: outdoor-photo-cache-v1-${{ github.run_id }}
+          restore-keys: |
+            outdoor-photo-cache-v1-
       - name: Refresh outdoor places
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -48,3 +55,5 @@ jobs:
           python3 tools/import-outdoor-places.py --upload postgres --skip-if-fresh-hours 72
           # Upload uses COPY FROM STDIN on the session pooler. Extract still takes
           # most of the 180-minute job timeout; the COPY itself is a few minutes.
+          # Photo refs add a Commons filename on tags.photo. Lookups are cached
+          # between runs so later refreshes only query new Wikidata IDs / files.

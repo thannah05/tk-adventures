@@ -470,7 +470,8 @@
         image: p.image || "",
         wikimedia_commons: p.wikimedia_commons || "",
         wikipedia: p.wikipedia || "",
-        wikidata: p.wikidata || ""
+        wikidata: p.wikidata || "",
+        photo: p.photo || ""
       },
       isClubEvent: p.category === "club",
       clubId: p.clubId || "",

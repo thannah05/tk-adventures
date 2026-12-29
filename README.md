@@ -38,6 +38,8 @@ Source files:
 
 Named peaks are capped at 12 per 0.25° cell and named trail lines at 25 per cell so the database stays inside the free-tier size limit.
 
+Must-see popups show a real place photo when one can be resolved from the OSM `image` / `wikimedia_commons` tags or Wikidata P18. The importer stores only the Commons filename in `tags.photo` (no image bytes). The map hotlinks a ~400px thumbnail from Wikimedia at display time and credits the Commons file page. Lookup results are cached in GitHub Actions so the 3-day refresh does not re-query every Wikidata ID.
+
 ## Custom places
 The master account can add published pins from Master Admin → Places. Apply `supabase/custom_places.sql` first. The map loads those pins per grid cell and does not store them in the 3-day outdoor-places cache.
 

@@ -752,7 +752,8 @@
           image: t.image || "",
           wikimedia_commons: t.wikimedia_commons || "",
           wikipedia: t.wikipedia || "",
-          wikidata: t.wikidata || ""
+          wikidata: t.wikidata || "",
+          photo: t.photo || ""
         },
         osmUrl: "https://www.openstreetmap.org/" + key
       });
