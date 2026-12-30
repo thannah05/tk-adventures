@@ -259,37 +259,10 @@
     document.body.classList.remove("trip-map-active");
   }
 
-  function lineData(stops) {
-    var coords = stops.filter(function (s) {
+  function tripCoordinates(stops) {
+    return stops.filter(function (s) {
       return isFinite(Number(s.lat)) && isFinite(Number(s.lon));
     }).map(function (s) { return [Number(s.lon), Number(s.lat)]; });
-    return { type: "Feature", geometry: { type: "LineString", coordinates: coords }, properties: {} };
-  }
-
-  function drawTripLine(m) {
-    var data = lineData(focusedStops);
-    if (!m || data.geometry.coordinates.length < 2 || !m.addSource) return;
-    try {
-      if (!m.getSource("tk-trip-line")) m.addSource("tk-trip-line", { type: "geojson", data: data });
-      if (!m.getLayer("tk-trip-line-casing")) {
-        m.addLayer({
-          id: "tk-trip-line-casing",
-          type: "line",
-          source: "tk-trip-line",
-          layout: { "line-join": "round", "line-cap": "round" },
-          paint: { "line-color": "#ffffff", "line-width": 6, "line-opacity": 0.9 }
-        });
-      }
-      if (!m.getLayer("tk-trip-line")) {
-        m.addLayer({
-          id: "tk-trip-line",
-          type: "line",
-          source: "tk-trip-line",
-          layout: { "line-join": "round", "line-cap": "butt" },
-          paint: { "line-color": "#c8102e", "line-width": 3, "line-dasharray": [2, 1.5] }
-        });
-      }
-    } catch (e) {}
   }
 
   var syncingMap = false;
@@ -298,14 +271,13 @@
     syncingMap = true;
     try {
       fadePlaces(focusedMap);
-      drawTripLine(focusedMap);
       spreadTripMarkers();
     } finally {
       syncingMap = false;
     }
   }
 
-function overlapRect(a, b, gap) {
+  function overlapRect(a, b, gap) {
     gap = gap || 0;
     return a.left < b.right + gap && a.right > b.left - gap &&
       a.top < b.bottom + gap && a.bottom > b.top - gap;
@@ -320,7 +292,7 @@ function overlapRect(a, b, gap) {
   }
 
   // Offset nearby pins so every stop number remains readable.
-  // The dashed route and stored coordinates stay at the actual locations.
+  // Stored coordinates stay at the actual locations.
   function spreadTripMarkers() {
     if (!mapFocus || !focusedMap || !panel || panel.hidden) return;
     var m = focusedMap;
@@ -344,10 +316,8 @@ function overlapRect(a, b, gap) {
     }
 
     var placed = [];
-    var labelMarker = null;
     markers.forEach(function (marker) {
       var el = marker.getElement();
-      if (el.classList.contains("trip-line-label")) { labelMarker = marker; return; }
       var pt = m.project(marker.getLngLat());
       var w = el.offsetWidth || 34, h = el.offsetHeight || 44;
       function boxAt(dx, dy) {
@@ -367,68 +337,12 @@ function overlapRect(a, b, gap) {
       }
       setMarkerOffset(marker, best.x, best.y);
       placed.push(boxAt(best.x, best.y));
-      var leader = el.querySelector(".trip-stop-leader");
-      if (leader) {
-        var dist = Math.sqrt(best.x * best.x + best.y * best.y);
-        leader.hidden = dist < 1;
-        if (dist >= 1) {
-          leader.style.width = dist + "px";
-          leader.style.transform = "rotate(" + Math.atan2(-best.y, -best.x) + "rad)";
-        }
-      }
     });
-
-    if (labelMarker) {
-      var coords = lineData(focusedStops).geometry.coordinates.map(function (c) { return m.project(c); });
-      var lel = labelMarker.getElement();
-      var lw = lel.offsetWidth || 80, lh = lel.offsetHeight || 20;
-      var bestLabel = null;
-      var start = m.project(labelMarker.getLngLat());
-      for (var j = 1; j < coords.length; j++) {
-        [0.5, 0.4, 0.6, 0.3, 0.7].forEach(function (t) {
-          [[0, 0], [0, -18], [0, 18], [lw / 2 + 8, 0], [-lw / 2 - 8, 0]].forEach(function (o) {
-            var x = coords[j - 1].x + (coords[j].x - coords[j - 1].x) * t + o[0];
-            var y = coords[j - 1].y + (coords[j].y - coords[j - 1].y) * t + o[1];
-            var box = { left: x - lw / 2, right: x + lw / 2, top: y - lh / 2, bottom: y + lh / 2 };
-            var score = penalty(box, placed) + Math.abs(t - 0.5) * 40 + (o[0] || o[1] ? 30 : 0);
-            if (!bestLabel || score < bestLabel.score) bestLabel = { x: x, y: y, score: score };
-          });
-        });
-      }
-      if (!bestLabel || bestLabel.score >= 1000) {
-        for (var gy = lh / 2 + 4; gy <= host.height - lh / 2 - 4; gy += 8) {
-          for (var gx = lw / 2 + 4; gx <= host.width - lw / 2 - 4; gx += 8) {
-            var candidate = { left: gx - lw / 2, right: gx + lw / 2, top: gy - lh / 2, bottom: gy + lh / 2 };
-            var nearest = Infinity;
-            for (var k = 1; k < coords.length; k++) {
-              var p1 = coords[k - 1], p2 = coords[k];
-              var vx = p2.x - p1.x, vy = p2.y - p1.y;
-              var length2 = vx * vx + vy * vy;
-              var fraction = length2 ? Math.max(0, Math.min(1, ((gx - p1.x) * vx + (gy - p1.y) * vy) / length2)) : 0;
-              var ex = gx - (p1.x + fraction * vx), ey = gy - (p1.y + fraction * vy);
-              nearest = Math.min(nearest, Math.sqrt(ex * ex + ey * ey));
-            }
-            var candidateScore = penalty(candidate, placed) + 60 + nearest;
-            if (!bestLabel || candidateScore < bestLabel.score) bestLabel = { x: gx, y: gy, score: candidateScore };
-          }
-        }
-      }
-      if (bestLabel) setMarkerOffset(labelMarker, bestLabel.x - start.x, bestLabel.y - start.y);
-    }
   }
 
   function removeTripMarkers() {
     markers.forEach(function (m) { try { m.remove(); } catch (e) {} });
     markers = [];
-    var m = focusedMap || map();
-    if (m && m.getLayer) {
-      try {
-        ["tk-trip-line", "tk-trip-line-casing"].forEach(function (id) {
-          if (m.getLayer(id)) m.removeLayer(id);
-        });
-        if (m.getSource && m.getSource("tk-trip-line")) m.removeSource("tk-trip-line");
-      } catch (e) {}
-    }
   }
 
   function clearMarkers() {
@@ -460,14 +374,12 @@ function overlapRect(a, b, gap) {
       m.on("move", spreadTripMarkers);
       m.on("resize", spreadTripMarkers);
     }
-    var coords = [];
     stops.forEach(function (s, i) {
       var lat = Number(s.lat), lon = Number(s.lon);
       if (!isFinite(lat) || !isFinite(lon)) return;
-      coords.push([lon, lat]);
       var el = document.createElement("div");
       el.className = "trip-stop-marker";
-      el.innerHTML = '<svg viewBox="0 0 36 46" aria-hidden="true"><path d="M18 44C15 38 2 28 2 17.5C2 8.4 9.1 2 18 2s16 6.4 16 15.5C34 28 21 38 18 44z" fill="#c8102e" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/></svg><span>' + (i + 1) + '</span><i class="trip-stop-leader" hidden></i>';
+      el.innerHTML = '<svg viewBox="0 0 36 46" aria-hidden="true"><path d="M18 44C15 38 2 28 2 17.5C2 8.4 9.1 2 18 2s16 6.4 16 15.5C34 28 21 38 18 44z" fill="#c8102e" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/></svg><span>' + (i + 1) + '</span>';
       el.setAttribute("role", "img");
       el.setAttribute("aria-label", "Stop " + (i + 1) + ": " + s.name);
       el.title = "Stop " + (i + 1) + ": " + s.name;
@@ -476,23 +388,6 @@ function overlapRect(a, b, gap) {
       markers.push(marker);
     });
     syncTripMap();
-    if (coords.length > 1) {
-      // Label the longest leg so the label stays readable.
-      var best = 0, bestLen = -1;
-      for (var i = 1; i < coords.length; i++) {
-        var len = milesBetween({ lon: coords[i - 1][0], lat: coords[i - 1][1] }, { lon: coords[i][0], lat: coords[i][1] });
-        if (len > bestLen) { bestLen = len; best = i; }
-      }
-      var a = coords[best - 1], b = coords[best];
-      var label = document.createElement("div");
-      label.className = "trip-line-label";
-      label.textContent = "Straight-line";
-      label.title = "Dashed line shows straight-line distance, not driving";
-      var lm = new maplibregl.Marker({ element: label, anchor: "center" })
-        .setLngLat([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]).addTo(m);
-      label.style.zIndex = "10";
-      markers.push(lm);
-    }
     spreadTripMarkers();
     fitTripMap();
   }
@@ -500,7 +395,7 @@ function overlapRect(a, b, gap) {
   function fitTripMap() {
     var m = map();
     if (!mapFocus || !m || !panel || panel.hidden) return;
-    var coords = lineData(focusedStops).geometry.coordinates;
+    var coords = tripCoordinates(focusedStops);
     if (!coords.length) return;
     var phone = window.matchMedia("(max-width: 760px)").matches;
     var pad;
