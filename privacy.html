@@ -85,12 +85,13 @@
       <li><strong>Trail ratings.</strong> Trail name, a 1–10 score, optional note, date driven, and a snapshot of the vehicle you used.</li>
       <li><strong>Park and restroom ratings.</strong> Park name, a 1–10 score, optional note, optional visit date, and restroom scores or a “no facilities” mark.</li>
       <li><strong>Suggested pins.</strong> Name, type, optional note, optional web link, and US coordinates. If you tap <strong>Use my location</strong>, the browser asks for location permission and the site uses that reading to place the pin. The site does not keep a separate live-location history.</li>
+      <li><strong>Private camp spots.</strong> Premium members can save camp spots on the account: name, optional notes, type, optional rating and tags, optional date visited, and US coordinates. Private photos are not collected for this feature. These spots are stored with the account and are visible only to the person who saved them.</li>
       <li><strong>Clubs and events.</strong> If you create or join a club, the site stores club details you enter (name, description, home base, website, contact link, vehicle focus, map color, logo) and your membership role. Officers can publish events with dates, meeting points, destinations, trails, difficulty, and map coordinates. The site also stores in-site notifications about club events and pin-suggestion reviews. Event emails are not sent today.</li>
     </ul>
 
     <h3>Location</h3>
     <p>The map does not follow your location in the background. Location is used only if you allow it for a feature that asks. The <strong>Near me</strong> button asks only when you tap it. The browser reading stays on your device so the map can center on you, show a you-are-here marker, and sort nearby places. That reading is not stored and is not sent to a TK Adventure Co. server. Suggested-pin <strong>Use my location</strong> also asks only when you tap it, and uses the reading to place the pin. You can refuse the browser prompt and pan or click the map instead.</p>
-    <p>Saved favorites, suggested pins, club events, and GPX routes contain coordinates. Those coordinates can show places you care about or routes you planned. Treat them as sensitive if they point to a home, campsite, or other private spot.</p>
+    <p>Saved favorites, suggested pins, private camp spots, club events, and GPX routes contain coordinates. Those coordinates can show places you care about or routes you planned. Treat them as sensitive if they point to a home, campsite, or other private spot.</p>
 
     <h2 id="device">Information stored on your device</h2>
     <p>The map keeps some information in your browser so it can work quickly and offline:</p>
@@ -109,7 +110,7 @@
     <ul>
       <li>To show the map, places, photos, logos, and club events</li>
       <li>To create and secure accounts, confirm email, and reset passwords</li>
-      <li>To save your profile, rig, preferences, favorites, vehicles, ratings, and suggestions</li>
+      <li>To save your profile, rig, preferences, favorites, vehicles, ratings, suggestions, and private camp spots</li>
       <li>To show community averages for trails, parks, and restrooms</li>
       <li>To review suggested pins, ratings, clubs, and events</li>
       <li>To enforce free-account limits on saved areas and favorites</li>
@@ -122,10 +123,10 @@
 
     <h2 id="share">Who can see information</h2>
     <ul>
-      <li><strong>You</strong> can see your own account details, saved items, ratings, and pending pin suggestions.</li>
+      <li><strong>You</strong> can see your own account details, saved items, ratings, pending pin suggestions, and private camp spots.</li>
       <li><strong>Other visitors</strong> can see public map data, published club pages and events, club officer display names, public club logos, and community rating averages. Rating notes, usernames, and vehicle details are not shown in those public averages.</li>
       <li><strong>Club members and officers</strong> can see membership and club tools that match their role.</li>
-      <li><strong>The master account</strong> can review accounts (including email, username, display name, and last sign-in), change account type or premium access, moderate clubs and events, review ratings, approve or reject pin suggestions, and read the anonymous visitor and event totals.</li>
+      <li><strong>The master account</strong> can review accounts (including email, username, display name, and last sign-in), change account type or premium access, moderate clubs and events, review ratings, approve or reject pin suggestions, and read the anonymous visitor and event totals. Private camp spots stay hidden from the master account in the site tools.</li>
       <li><strong>Service providers</strong> that host the site or store account data, listed below.</li>
     </ul>
     <p>TK Adventure Co. does not sell personal information and does not share it for advertising. Information may be shared if required by law, or to protect the site, its users, or the public.</p>
@@ -157,7 +158,7 @@
       <li>Refuse location permission.</li>
       <li>Turn on Do Not Track or Global Privacy Control so visits and counted events are skipped.</li>
       <li>Clear site data on your device.</li>
-      <li>Delete your account from the Account panel. You must type DELETE to confirm. Deletion removes your profile, picture, rig, preferences, favorites, saved areas, saved vehicles, club memberships, notifications, and sign-in record.</li>
+      <li>Delete your account from the Account panel. You must type DELETE to confirm. Deletion removes your profile, picture, rig, preferences, favorites, saved areas, private camp spots, saved vehicles, club memberships, notifications, and sign-in record.</li>
       <li>Ask for a copy of your account data by emailing <a href="mailto:contact@tkadventureco.com">contact@tkadventureco.com</a> from the email address on the account.</li>
     </ul>
     <p>If you delete your account, trail ratings, park ratings, restroom ratings, and suggested pins you submitted stay on the site in anonymous form. The account link and submitter username are removed. Vehicle details stored with a rating may stay because they describe the vehicle class, not your name or email. Approved pins that were already published on the public map also stay, without your account attached.</p>
@@ -166,7 +167,7 @@
     <p>Accounts are for people 18 or older. The sign-up form requires that confirmation. The map can still be browsed without an account. If you believe someone under 18 created an account, email <a href="mailto:contact@tkadventureco.com">contact@tkadventureco.com</a>.</p>
 
     <h2 id="retention">How long information is kept</h2>
-    <p>Account data is kept until you delete the account. Deletion removes that account data from the live database right away. Routine Supabase backups can still hold a copy until those backups roll off on Supabase’s normal schedule.</p>
+    <p>Account data is kept until you delete the account. Deletion removes that account data from the live database right away, including private camp spots. Routine Supabase backups can still hold a copy until those backups roll off on Supabase’s normal schedule.</p>
     <p>Anonymous ratings and suggested pins stay after deletion so community scores and submitted places are not wiped. Daily visitor and event totals are counts only and stay until the master account clears them. Device caches last until they expire or you clear them. Photo-cache entries on the device currently expire after 14 days for hits and 3 days for misses. Offline map areas stay until you delete them or the browser clears storage. The random visitor ID stays in local storage until you clear site data.</p>
 
     <h2 id="security">Security</h2>

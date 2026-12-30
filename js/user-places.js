@@ -363,6 +363,7 @@
         '<textarea id="ad-note" rows="3" maxlength="300">' + esc(existing ? existing.note : "") + '</textarea>' +
         '<div class="ad-actions">' +
           (editingId ? "" : '<button type="button" class="btn alt" data-act="close">Cancel</button>') +
+          (editingId ? "" : '<button type="button" class="btn alt" data-act="save-camp">Save camp spot</button>') +
           '<button type="submit" class="btn gold" id="ad-save">Save</button>' +
         '</div>' +
       '</form>'
@@ -399,6 +400,12 @@
     });
     dialog.onclick = function (e) {
       if (e.target === dialog || e.target.closest('[data-act="close"]')) closeDialog();
+      if (e.target.closest('[data-act="save-camp"]')) {
+        closeDialog();
+        if (window.TK_CAMP_SPOTS && TK_CAMP_SPOTS.startSaveAt) {
+          TK_CAMP_SPOTS.startSaveAt(info.lat, info.lon);
+        }
+      }
     };
   }
 
@@ -437,6 +444,10 @@
     cancelDrop();
     setMenu(false);
     map.closePopup();
+    if (window.TK_CAMP_SPOTS && TK_CAMP_SPOTS.openPinChoice) {
+      TK_CAMP_SPOTS.openPinChoice(latlng);
+      return;
+    }
     openDetailsDialog({ type: "pin", lat: latlng.lat, lon: latlng.lng, address: "" });
   }
   map.on("contextmenu", function (e) {
@@ -721,7 +732,10 @@
   window.TK_USER_PLACES = {
     list: function () { return places.slice(); },
     onAreaCleared: APP.onAreaCleared,
-    refresh: function () { drawMarkers(); renderList(); }
+    refresh: function () { drawMarkers(); renderList(); },
+    openPinDialog: function (info) {
+      openDetailsDialog({ type: "pin", lat: info.lat, lon: info.lon, address: info.address || "" });
+    }
   };
 
   // Keep "Area center" tag in sync after scans triggered elsewhere (e.g. GPX cleared).

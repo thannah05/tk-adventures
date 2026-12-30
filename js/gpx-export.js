@@ -29,6 +29,7 @@
   function categoryMeta(p) {
     var cat = p.category || "mustsee";
     var sub = p.subtype || "";
+    if (p.privateCampSpot) return { type: "Campground", sym: "Campground" };
     if (cat === "camp") {
       if (p.campKind === "rv" || /rv/i.test(sub)) return { type: "RV Park", sym: "RV Park" };
       if (p.campKind === "dispersed" || /dispersed|backcountry/i.test(sub)) return { type: "Campground", sym: "Campground" };
@@ -103,6 +104,9 @@
       });
     } else if (window.TK_APP && TK_APP.getVisiblePlaces) {
       places = TK_APP.getVisiblePlaces();
+    }
+    if (!opts.favoritesOnly && window.TK_CAMP_SPOTS && TK_CAMP_SPOTS.exportPlaces) {
+      places = (places || []).concat(TK_CAMP_SPOTS.exportPlaces());
     }
     return (places || []).filter(function (p) {
       return p && isFinite(Number(p.lat)) && isFinite(Number(p.lon)) && p.name;
@@ -196,7 +200,7 @@
     var visible = placesForExport({ favoritesOnly: false });
     var p = document.createElement("p");
     p.className = "offline-note";
-    p.textContent = "Downloads waypoints only — no tracks and no map tiles — for pins currently shown with the active overlay filters. The file imports into onX, Gaia GPS, Garmin, and CalTopo.";
+    p.textContent = "Downloads waypoints only — no tracks and no map tiles — for pins currently shown with the active overlay filters. Your private camp spots are included when you are signed in. The file imports into onX, Gaia GPS, Garmin, and CalTopo.";
     card.appendChild(p);
     var count = document.createElement("p");
     count.className = "offline-estimate";
