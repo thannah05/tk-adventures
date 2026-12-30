@@ -35,10 +35,6 @@
 .ep-attendees{margin:8px 0 0;padding:0;list-style:none}
 .ep-attendees li{font-size:13px;padding:4px 0;border-bottom:1px solid var(--line,#eee)}
 .ep-radio{font-size:13.5px;margin:6px 0}
-/* Desktop / tablet: sit below the Near me control (added in #33), which ends near y=224. */
-@media (min-width:761px){
-  .ep-launch{top:234px}
-}
 @media (min-width:720px){
   .ep-scrim{align-items:center;padding:24px}
   .ep-sheet{border-radius:18px;max-height:86vh}
@@ -46,6 +42,10 @@
 }
 @media (max-width:760px){
   .ep-launch{left:10px;top:214px}
+}
+/* Desktop / tablet: sit below the Near me control (added in #33), which ends near y=224. */
+@media (min-width:761px){
+  .ep-launch{top:234px}
 }
 @media (max-width:420px){
   .ep-grid{grid-template-columns:1fr}
