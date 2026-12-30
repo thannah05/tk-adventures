@@ -1,0 +1,48 @@
+/* Club & group event planner. Mobile-first overlay, independent of account.css layout. */
+.ep-launch{position:absolute;z-index:730;left:12px;top:132px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.ep-launch .btn{pointer-events:auto;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.ep-scrim{position:fixed;inset:0;z-index:5600;background:rgba(14,14,14,.55);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.ep-sheet{width:min(560px,100%);max-height:min(92vh,820px);overflow:auto;background:var(--paper,#f7f4ee);color:var(--ink,#1a1a1a);border-radius:18px 18px 0 0;padding:16px 16px 22px;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.ep-sheet h2{font-family:var(--display,Georgia,serif);font-size:24px;margin:0 0 4px;letter-spacing:-.02em}
+.ep-kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft,#666)}
+.ep-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.ep-x{appearance:none;border:0;background:transparent;font-size:28px;line-height:1;cursor:pointer;color:var(--ink-soft,#666);padding:0 4px}
+.ep-sheet label{display:block;font-size:12.5px;font-weight:700;margin:10px 0 4px}
+.ep-sheet input[type=text],.ep-sheet input[type=date],.ep-sheet input[type=time],.ep-sheet input[type=number],.ep-sheet input[type=search],.ep-sheet select,.ep-sheet textarea{width:100%;font:500 15px var(--font,system-ui);color:var(--ink,#1a1a1a);background:var(--paper-2,#fff);border:1.5px solid var(--line-strong,#ccc);border-radius:10px;padding:10px 12px;outline:none}
+.ep-sheet textarea{min-height:84px;resize:vertical}
+.ep-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ep-hits{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.ep-hit{appearance:none;width:100%;text-align:left;border:1px solid var(--line,#ddd);background:var(--paper-2,#fff);border-radius:10px;padding:10px 12px;cursor:pointer}
+.ep-hit strong{display:block;font-size:14.5px}
+.ep-hit span{display:block;font-size:12.5px;color:var(--ink-soft,#666);margin-top:2px}
+.ep-hit:hover,.ep-hit:focus{border-color:var(--rust,#c8102e)}
+.ep-picked{margin-top:8px;padding:10px 12px;border-radius:10px;background:#ecfdf3;border:1px solid #bbf7d0;font-size:13.5px}
+.ep-picked b{display:block}
+.ep-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ep-actions .btn{width:auto}
+.ep-status{min-height:1.2em;font-size:13px;margin-top:8px}
+.ep-status.err{color:#b91c1c}
+.ep-status.ok{color:#166534}
+.ep-hint{font-size:12.5px;color:var(--ink-soft,#666);margin:4px 0 0}
+.ep-check{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}
+.ep-check input{width:18px;height:18px}
+.ep-my-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ep-my-item{border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px;background:var(--paper-2,#fff)}
+.ep-my-item h4{margin:0 0 4px;font-size:15px}
+.ep-my-meta{font-size:12.5px;color:var(--ink-soft,#666)}
+.ep-pop{margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#e5e5e5)}
+.ep-pop-count{font-weight:700;margin:0 0 8px}
+.ep-attendees{margin:8px 0 0;padding:0;list-style:none}
+.ep-attendees li{font-size:13px;padding:4px 0;border-bottom:1px solid var(--line,#eee)}
+.ep-radio{font-size:13.5px;margin:6px 0}
+@media (min-width:720px){
+  .ep-scrim{align-items:center;padding:24px}
+  .ep-sheet{border-radius:18px;max-height:86vh}
+  .ep-launch{left:16px;top:136px}
+}
+@media (max-width:760px){
+  .ep-launch{left:10px;top:214px}
+}
+@media (max-width:420px){
+  .ep-grid{grid-template-columns:1fr}
+}

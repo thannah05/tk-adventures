@@ -4,7 +4,7 @@
    same worker works at /tk-adventures/ and at the custom-domain root. */
 "use strict";
 
-var CACHE_VERSION = "tk-shell-v11";
+var CACHE_VERSION = "tk-shell-v12";
 var SHELL_CACHE = CACHE_VERSION;
 var TILE_CACHE = "tk-offline-tiles-v1";
 var RUNTIME_CACHE = "tk-runtime-v1";
@@ -21,6 +21,7 @@ var SHELL_PATHS = [
   "./css/offline.css",
   "./css/legal.css",
   "./css/near-me.css",
+  "./css/event-planner.css",
   "./js/config.js",
   "./js/auth.js",
   "./js/account.js",
@@ -47,6 +48,7 @@ var SHELL_PATHS = [
   "./js/saved-areas.js",
   "./js/favorites.js",
   "./js/club-events.js",
+  "./js/event-planner.js",
   "./js/master-admin.js",
   "./js/place-suggestions.js",
   "./js/master-premium.js",
