@@ -20,6 +20,8 @@ Camp sites stay in the Camp sites overlay. Campgrounds, dispersed / backcountry 
 ## Public site files
 GitHub Pages currently deploys from the `main` branch root. `_config.yml` excludes `supabase/`, `tools/`, workflows, and other non-site files so they are not downloadable. `.github/workflows/pages.yml` publishes the same allowlist if Pages is switched to GitHub Actions. `tools/copy-site-files.sh` copies that allowlist for other hosts. `.htaccess` blocks those paths on the Apache custom-domain copy.
 
+The public allowlist includes `privacy.html`, `terms.html`, and `css/legal.css`. Those pages use relative links so they work at the custom-domain root and under `/tk-adventures/`.
+
 ## Map cell cache (Supabase)
 Fuel stops, restaurants, and repair shops still load from `POST /functions/v1/map-cells` on the TKA project. Source files:
 - `supabase/map_cells.sql` — `public.map_cells` table, RLS, and hit-counter RPC
@@ -47,7 +49,9 @@ The master account can add published pins from Master Admin → Places. Apply `s
 Signed-in users can suggest a US pin from the live map with **Suggest a pin**. Apply `supabase/place_suggestions.sql` after `custom_places.sql`. Suggestions stay pending until the master account approves them in Master Admin → Places. Submitters can see their own pending suggestions. The public map never shows pending rows.
 
 ## Accounts
-Apply `supabase/public_signup.sql` so new users get a Research profile. In Supabase Auth, enable sign-ups, keep Confirm email on, and allow redirects back to `https://tkadventureco.com`, `https://www.tkadventureco.com`, and `https://thannah05.github.io/tk-adventures/`.
+Apply `supabase/public_signup.sql` so new users get a Research profile. In Supabase Auth, enable sign-ups, keep Confirm email on, and allow redirects back to `https://tkadventureco.com`, `https://www.tkadventureco.com`, and `https://thannah05.github.io/tk-adventures/`. Sign-up requires the visitor to confirm they are 18 or older.
+
+Self-serve account deletion lives in `supabase/delete_account.sql`. Apply that file in the SQL editor after the other account tables. Do not apply it from the app. The site first checks `public.tk_account_delete_guard()`, removes the user's `avatars` files through the Storage API, then calls `public.delete_my_account()`. That function deletes only the signed-in user and does not delete `storage.objects` rows. Ratings and suggested pins stay with the user reference cleared.
 
 ## Saved areas and premium
 Favorites live in **saved areas** (trip/area folders). Apply `supabase/saved_areas.sql` after `favorites.sql`, `account_types.sql`, and `master_admin.sql`. Until that file is applied, the site keeps the previous state-by-state favorites list.

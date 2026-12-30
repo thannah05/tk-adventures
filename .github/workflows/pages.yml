@@ -38,6 +38,9 @@ jobs:
           done
           test -f "$site/index.html"
           test -f "$site/404.html"
+          test -f "$site/privacy.html"
+          test -f "$site/terms.html"
+          test -f "$site/css/legal.css"
           test -f "$site/js/config.js"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

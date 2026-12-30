@@ -504,6 +504,10 @@ body {
   outline-offset: 2px;
   border-radius: 4px;
 }
+.app-footer-sep {
+  color: var(--t-on-dark-soft);
+  font-weight: 600;
+}
 
 /* Side Panel: Everything in the Area */
 .area-panel {
@@ -959,7 +963,7 @@ body {
   #btn-sample-header { display: none; }
   .mobile-only { display: grid; }
   .app-footer { padding: 7px 10px; }
-  .app-footer-contact { font-size: 12.5px; }
+  .app-footer-contact { font-size: 12.5px; gap: 4px 8px; }
 
   .overlay-bar {
     left: 8px;
