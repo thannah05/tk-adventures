@@ -19,8 +19,9 @@
   var DEFAULT_WINDOW = 14;
   var CHANGED_EVENT = "tk:club-events-changed";
 
-  var SELECT = "id,club_id,title,event_date,end_date,start_time,meeting_point,destination,trail,difficulty,description,status,lat,lon,state," +
+  var SELECT_BASE = "id,club_id,title,event_date,end_date,start_time,meeting_point,destination,trail,difficulty,description,status,lat,lon,state," +
     "clubs(id,name,status,logo_path,map_color,event_window_days,vehicle_focus,contact_link)";
+  var SELECT = SELECT_BASE + ",visibility,capacity,rsvp_count,nearest_town,place_kind,place_name,place_key,min_tire_size,require_lockers,require_winch,trail_rating,gmrs_channel,gmrs_privacy,ham_frequency,ham_repeater";
 
   var DIFFICULTY_LABELS = { easy: "Easy", moderate: "Moderate", difficult: "Difficult", extreme: "Extreme" };
   var VEHICLE_LABELS = {
@@ -125,6 +126,7 @@
     var lat = Number(row.lat), lon = Number(row.lon);
     if (!isFinite(lat) || !isFinite(lon)) return null;
     if (row.status && row.status !== "published") return null;
+    if (row.visibility && row.visibility !== "public") return null;
     // Defense in depth: pending or suspended clubs never appear on the public map
     // (RLS already hides them from non-members; master/members may still receive them).
     if (club.status && club.status !== "active") return null;
@@ -171,12 +173,27 @@
       distanceMi: 0,
       address: "",
       details: details,
-      source: "Club event"
+      source: "Club event",
+      visibility: row.visibility || "public",
+      capacity: row.capacity != null ? row.capacity : null,
+      rsvpCount: row.rsvp_count != null ? row.rsvp_count : 0,
+      nearestTown: row.nearest_town || "",
+      placeKind: row.place_kind || "",
+      placeName: row.place_name || "",
+      placeKey: row.place_key || "",
+      minTireSize: row.min_tire_size || "",
+      requireLockers: !!row.require_lockers,
+      requireWinch: !!row.require_winch,
+      trailRating: row.trail_rating != null ? row.trail_rating : null,
+      gmrsChannel: row.gmrs_channel || "",
+      gmrsPrivacy: row.gmrs_privacy || "",
+      hamFrequency: row.ham_frequency || "",
+      hamRepeater: row.ham_repeater || ""
     };
   }
 
-  function fetchRows() {
-    var q = URL_ + "/rest/v1/club_activities?select=" + encodeURIComponent(SELECT) +
+  function fetchRows(select) {
+    var q = URL_ + "/rest/v1/club_activities?select=" + encodeURIComponent(select || SELECT) +
       "&status=eq.published&lat=not.is.null&lon=not.is.null&order=event_date.asc&limit=1000";
     return fetch(q, {
       headers: { apikey: KEY, Authorization: "Bearer " + KEY, Accept: "application/json" },
@@ -196,7 +213,7 @@
   function refresh() {
     if (!enabled()) { loaded = true; events = []; return Promise.resolve(events); }
     var mySeq = ++seq;
-    inflight = fetchRows().then(function (rows) {
+    inflight = fetchRows(SELECT).catch(function () { return fetchRows(SELECT_BASE); }).then(function (rows) {
       if (mySeq !== seq) return events;
       var todayIso = localIso(new Date());
       events = (Array.isArray(rows) ? rows : []).map(function (r) { return normalize(r, todayIso); }).filter(Boolean);

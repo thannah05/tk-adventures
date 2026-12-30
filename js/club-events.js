@@ -1119,6 +1119,10 @@
       id: "ce-add-event-btn",
       text: "+ Add event",
       onclick: function () {
+        if (window.TK_EVENT_PLANNER && TK_EVENT_PLANNER.openCreate) {
+          TK_EVENT_PLANNER.openCreate({ club_id: club.id });
+          return;
+        }
         state.formOpen = true;
         state.editingId = null;
         state.formDraft = emptyDraft();
@@ -1171,6 +1175,10 @@
             class: "btn alt sm",
             text: "Edit",
             onclick: function () {
+              if (window.TK_EVENT_PLANNER && TK_EVENT_PLANNER.openCreate) {
+                TK_EVENT_PLANNER.openCreate({ club_id: club.id, event: ev });
+                return;
+              }
               state.formOpen = true;
               state.editingId = ev.id;
               state.formDraft = draftFromActivity(ev);
