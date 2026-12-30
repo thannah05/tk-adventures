@@ -9,6 +9,18 @@
   var markers = [];
   var modalItem = null;
   var dragId = null;
+  var summaryEl;
+  var mapFocus = false;
+  var focusedStops = [];
+  var fadedLayers = {};
+  var focusedMap = null;
+  var expandedStop = null;
+  var detailsOpen = false;
+  var lastRenderedTrip = null;
+  var tripCount = 0;
+  var tripPlan = null;
+  var headerSeq = 0;
+  var statusTimer = null;
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -77,8 +89,17 @@
 
   function setStatus(text, kind) {
     if (!statusEl) return;
+    clearTimeout(statusTimer);
     statusEl.textContent = text || "";
     statusEl.dataset.kind = kind || "";
+    if (text && kind === "ok") {
+      statusTimer = setTimeout(function () {
+        if (statusEl.textContent === text) {
+          statusEl.textContent = "";
+          statusEl.dataset.kind = "";
+        }
+      }, 3000);
+    }
   }
 
   function friendly(err) {
@@ -141,6 +162,7 @@
         '<h2 id="trip-panel-title">My trips</h2>' +
         '<button type="button" class="trip-close" id="trip-close" aria-label="Close trips">\u00d7</button>' +
       '</div>' +
+      '<div class="trip-summary" id="trip-summary" hidden></div>' +
       '<p class="trip-status" id="trip-status" role="status"></p>' +
       '<div class="trip-panel-body" id="trip-list-view"></div>' +
       '<div class="trip-panel-body" id="trip-detail-view" hidden></div>';
@@ -148,6 +170,7 @@
     listView = $("trip-list-view");
     detailView = $("trip-detail-view");
     statusEl = $("trip-status");
+    summaryEl = $("trip-summary");
     $("trip-close").addEventListener("click", closePanel);
     $("trip-back").addEventListener("click", function () { showList(); });
 
@@ -161,32 +184,282 @@
     document.body.appendChild(picker);
   }
 
+  function resizeTripMap() {
+    var m = map();
+    try { if (m && m.resize) m.resize(); } catch (e) {}
+  }
   function openPanel() {
     ensureUi();
+    var wasHidden = panel.hidden;
     panel.hidden = false;
     document.body.classList.add("trip-panel-open");
+    if (wasHidden && window.matchMedia("(min-width: 761px) and (max-width: 1100px)").matches) resizeTripMap();
   }
   function closePanel() {
     if (!panel) return;
     panel.hidden = true;
     document.body.classList.remove("trip-panel-open");
     clearMarkers();
+    if (window.matchMedia("(min-width: 761px) and (max-width: 1100px)").matches) resizeTripMap();
+  }
+
+  function placeLayerProps(layer) {
+    if (!layer || !layer.id) return [];
+    if (/^tk-(cluster-bg|cluster-lbl|point)-/.test(layer.id)) {
+      if (layer.type === "circle") return ["circle-opacity", "circle-stroke-opacity"];
+      if (layer.type === "symbol") return ["icon-opacity", "text-opacity"];
+    }
+    if (layer.id === "tk-selected" || /^tk-selected/.test(layer.id)) return ["circle-stroke-opacity"];
+    return [];
+  }
+
+  function fadePlaces(m) {
+    if (!m || !m.getStyle) return;
+    var style;
+    try { style = m.getStyle(); } catch (e) { return; }
+    if (!style || !style.layers) return;
+    style.layers.forEach(function (layer) {
+      placeLayerProps(layer).forEach(function (prop) {
+        try {
+          var key = layer.id + "|" + prop;
+          var live = m.getLayer(layer.id);
+          var saved = fadedLayers[key];
+          var now = m.getPaintProperty(layer.id, prop);
+          if (saved && saved.live === live && (now === saved.faded || JSON.stringify(now) === JSON.stringify(saved.faded))) return;
+          var original = now;
+          var faded = 0.35;
+          if (typeof now === "number") faded = now * 0.35;
+          else if (now != null) faded = ["*", 0.35, now];
+          fadedLayers[key] = { id: layer.id, prop: prop, original: original, faded: faded, live: live };
+          m.setPaintProperty(layer.id, prop, faded);
+          // MapLibre may return a normalized value for the same property.
+          var applied = m.getPaintProperty(layer.id, prop);
+          if (applied !== undefined) fadedLayers[key].faded = applied;
+        } catch (e) {}
+      });
+    });
+  }
+
+  function restorePlaces() {
+    var m = focusedMap || map();
+    if (m && m.getLayer) {
+      Object.keys(fadedLayers).forEach(function (key) {
+        var saved = fadedLayers[key];
+        try {
+          if (m.getLayer(saved.id)) {
+            var now = m.getPaintProperty(saved.id, saved.prop);
+            if (JSON.stringify(now) === JSON.stringify(saved.faded)) {
+              m.setPaintProperty(saved.id, saved.prop, saved.original == null ? null : saved.original);
+            }
+          }
+        } catch (e) {}
+      });
+    }
+    fadedLayers = {};
+    document.body.classList.remove("trip-map-active");
+  }
+
+  function lineData(stops) {
+    var coords = stops.filter(function (s) {
+      return isFinite(Number(s.lat)) && isFinite(Number(s.lon));
+    }).map(function (s) { return [Number(s.lon), Number(s.lat)]; });
+    return { type: "Feature", geometry: { type: "LineString", coordinates: coords }, properties: {} };
+  }
+
+  function drawTripLine(m) {
+    var data = lineData(focusedStops);
+    if (!m || data.geometry.coordinates.length < 2 || !m.addSource) return;
+    try {
+      if (!m.getSource("tk-trip-line")) m.addSource("tk-trip-line", { type: "geojson", data: data });
+      if (!m.getLayer("tk-trip-line-casing")) {
+        m.addLayer({
+          id: "tk-trip-line-casing",
+          type: "line",
+          source: "tk-trip-line",
+          layout: { "line-join": "round", "line-cap": "round" },
+          paint: { "line-color": "#ffffff", "line-width": 6, "line-opacity": 0.9 }
+        });
+      }
+      if (!m.getLayer("tk-trip-line")) {
+        m.addLayer({
+          id: "tk-trip-line",
+          type: "line",
+          source: "tk-trip-line",
+          layout: { "line-join": "round", "line-cap": "butt" },
+          paint: { "line-color": "#c8102e", "line-width": 3, "line-dasharray": [2, 1.5] }
+        });
+      }
+    } catch (e) {}
+  }
+
+  var syncingMap = false;
+  function syncTripMap() {
+    if (!mapFocus || syncingMap || !focusedMap) return;
+    syncingMap = true;
+    try {
+      fadePlaces(focusedMap);
+      drawTripLine(focusedMap);
+      spreadTripMarkers();
+    } finally {
+      syncingMap = false;
+    }
+  }
+
+function overlapRect(a, b, gap) {
+    gap = gap || 0;
+    return a.left < b.right + gap && a.right > b.left - gap &&
+      a.top < b.bottom + gap && a.bottom > b.top - gap;
+  }
+
+  function setMarkerOffset(marker, x, y) {
+    x = Math.round(x); y = Math.round(y);
+    if (marker._tripX === x && marker._tripY === y) return;
+    marker._tripX = x;
+    marker._tripY = y;
+    if (marker.setOffset) marker.setOffset([x, y]);
+  }
+
+  // Offset nearby pins so every stop number remains readable.
+  // The dashed route and stored coordinates stay at the actual locations.
+  function spreadTripMarkers() {
+    if (!mapFocus || !focusedMap || !panel || panel.hidden) return;
+    var m = focusedMap;
+    var container = m.getContainer ? m.getContainer() : stage();
+    var host = container.getBoundingClientRect();
+    var blockers = [];
+    [panel, document.getElementById("map-icon-rail"), document.getElementById("live-pill")].forEach(function (e) {
+      if (!e || e.hidden) return;
+      var r = e.getBoundingClientRect();
+      if (r.width && r.height && getComputedStyle(e).display !== "none") {
+        blockers.push({ left: r.left - host.left, right: r.right - host.left, top: r.top - host.top, bottom: r.bottom - host.top });
+      }
+    });
+
+    function penalty(box, placed) {
+      var score = 0;
+      if (box.left < 4 || box.top < 4 || box.right > host.width - 4 || box.bottom > host.height - 4) score += 10000;
+      blockers.forEach(function (b) { if (overlapRect(box, b, 3)) score += 10000; });
+      placed.forEach(function (b) { if (overlapRect(box, b, 2)) score += 1000; });
+      return score;
+    }
+
+    var placed = [];
+    var labelMarker = null;
+    markers.forEach(function (marker) {
+      var el = marker.getElement();
+      if (el.classList.contains("trip-line-label")) { labelMarker = marker; return; }
+      var pt = m.project(marker.getLngLat());
+      var w = el.offsetWidth || 34, h = el.offsetHeight || 44;
+      function boxAt(dx, dy) {
+        return { left: pt.x + dx - w / 2, right: pt.x + dx + w / 2, top: pt.y + dy - h, bottom: pt.y + dy };
+      }
+      var best = { x: 0, y: 0, score: penalty(boxAt(0, 0), placed) };
+      if (best.score > 0) {
+        [28, 38, 48, 60, 74, 90, 110].forEach(function (radius) {
+          for (var k = 0; k < 16; k++) {
+            var angle = k * Math.PI / 8;
+            var dx = Math.round(Math.cos(angle) * radius);
+            var dy = Math.round(Math.sin(angle) * radius);
+            var score = penalty(boxAt(dx, dy), placed) + radius;
+            if (score < best.score) best = { x: dx, y: dy, score: score };
+          }
+        });
+      }
+      setMarkerOffset(marker, best.x, best.y);
+      placed.push(boxAt(best.x, best.y));
+      var leader = el.querySelector(".trip-stop-leader");
+      if (leader) {
+        var dist = Math.sqrt(best.x * best.x + best.y * best.y);
+        leader.hidden = dist < 1;
+        if (dist >= 1) {
+          leader.style.width = dist + "px";
+          leader.style.transform = "rotate(" + Math.atan2(-best.y, -best.x) + "rad)";
+        }
+      }
+    });
+
+    if (labelMarker) {
+      var coords = lineData(focusedStops).geometry.coordinates.map(function (c) { return m.project(c); });
+      var lel = labelMarker.getElement();
+      var lw = lel.offsetWidth || 80, lh = lel.offsetHeight || 20;
+      var bestLabel = null;
+      var start = m.project(labelMarker.getLngLat());
+      for (var j = 1; j < coords.length; j++) {
+        [0.5, 0.4, 0.6, 0.3, 0.7].forEach(function (t) {
+          [[0, 0], [0, -18], [0, 18], [lw / 2 + 8, 0], [-lw / 2 - 8, 0]].forEach(function (o) {
+            var x = coords[j - 1].x + (coords[j].x - coords[j - 1].x) * t + o[0];
+            var y = coords[j - 1].y + (coords[j].y - coords[j - 1].y) * t + o[1];
+            var box = { left: x - lw / 2, right: x + lw / 2, top: y - lh / 2, bottom: y + lh / 2 };
+            var score = penalty(box, placed) + Math.abs(t - 0.5) * 40 + (o[0] || o[1] ? 30 : 0);
+            if (!bestLabel || score < bestLabel.score) bestLabel = { x: x, y: y, score: score };
+          });
+        });
+      }
+      if (!bestLabel || bestLabel.score >= 1000) {
+        for (var gy = lh / 2 + 4; gy <= host.height - lh / 2 - 4; gy += 8) {
+          for (var gx = lw / 2 + 4; gx <= host.width - lw / 2 - 4; gx += 8) {
+            var candidate = { left: gx - lw / 2, right: gx + lw / 2, top: gy - lh / 2, bottom: gy + lh / 2 };
+            var nearest = Infinity;
+            for (var k = 1; k < coords.length; k++) {
+              var p1 = coords[k - 1], p2 = coords[k];
+              var vx = p2.x - p1.x, vy = p2.y - p1.y;
+              var length2 = vx * vx + vy * vy;
+              var fraction = length2 ? Math.max(0, Math.min(1, ((gx - p1.x) * vx + (gy - p1.y) * vy) / length2)) : 0;
+              var ex = gx - (p1.x + fraction * vx), ey = gy - (p1.y + fraction * vy);
+              nearest = Math.min(nearest, Math.sqrt(ex * ex + ey * ey));
+            }
+            var candidateScore = penalty(candidate, placed) + 60 + nearest;
+            if (!bestLabel || candidateScore < bestLabel.score) bestLabel = { x: gx, y: gy, score: candidateScore };
+          }
+        }
+      }
+      if (bestLabel) setMarkerOffset(labelMarker, bestLabel.x - start.x, bestLabel.y - start.y);
+    }
+  }
+
+  function removeTripMarkers() {
+    markers.forEach(function (m) { try { m.remove(); } catch (e) {} });
+    markers = [];
+    var m = focusedMap || map();
+    if (m && m.getLayer) {
+      try {
+        ["tk-trip-line", "tk-trip-line-casing"].forEach(function (id) {
+          if (m.getLayer(id)) m.removeLayer(id);
+        });
+        if (m.getSource && m.getSource("tk-trip-line")) m.removeSource("tk-trip-line");
+      } catch (e) {}
+    }
   }
 
   function clearMarkers() {
-    markers.forEach(function (m) { try { m.remove(); } catch (e) {} });
-    markers = [];
-    var m = map();
-    if (m && m.getLayer && m.getLayer("tk-trip-line")) {
-      m.removeLayer("tk-trip-line");
+    mapFocus = false;
+    focusedStops = [];
+    removeTripMarkers();
+    restorePlaces();
+    if (focusedMap && focusedMap.off) {
+      focusedMap.off("styledata", syncTripMap);
+      focusedMap.off("idle", syncTripMap);
+      focusedMap.off("move", spreadTripMarkers);
+      focusedMap.off("resize", spreadTripMarkers);
     }
-    if (m && m.getSource && m.getSource("tk-trip-line")) m.removeSource("tk-trip-line");
+    focusedMap = null;
   }
 
   function showStopsOnMap(stops) {
-    clearMarkers();
+    removeTripMarkers();
     var m = map();
-    if (!m || !window.maplibregl || !stops || !stops.length) return;
+    if (!m || !window.maplibregl || !stops) return;
+    if (focusedMap && focusedMap !== m) clearMarkers();
+    focusedStops = stops.slice();
+    if (!mapFocus) {
+      mapFocus = true;
+      focusedMap = m;
+      document.body.classList.add("trip-map-active");
+      m.on("styledata", syncTripMap);
+      m.on("idle", syncTripMap);
+      m.on("move", spreadTripMarkers);
+      m.on("resize", spreadTripMarkers);
+    }
     var coords = [];
     stops.forEach(function (s, i) {
       var lat = Number(s.lat), lon = Number(s.lon);
@@ -194,34 +467,63 @@
       coords.push([lon, lat]);
       var el = document.createElement("div");
       el.className = "trip-stop-marker";
-      el.textContent = String(i + 1);
+      el.innerHTML = '<svg viewBox="0 0 36 46" aria-hidden="true"><path d="M18 44C15 38 2 28 2 17.5C2 8.4 9.1 2 18 2s16 6.4 16 15.5C34 28 21 38 18 44z" fill="#c8102e" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/></svg><span>' + (i + 1) + '</span><i class="trip-stop-leader" hidden></i>';
+      el.setAttribute("role", "img");
       el.setAttribute("aria-label", "Stop " + (i + 1) + ": " + s.name);
-      var marker = new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([lon, lat]).addTo(m);
+      el.title = "Stop " + (i + 1) + ": " + s.name;
+      var marker = new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([lon, lat]).addTo(m);
+      el.style.zIndex = String(20 + i);
       markers.push(marker);
     });
-    if (coords.length > 1 && m.addSource) {
-      try {
-        m.addSource("tk-trip-line", {
-          type: "geojson",
-          data: { type: "Feature", geometry: { type: "LineString", coordinates: coords }, properties: {} }
-        });
-        m.addLayer({
-          id: "tk-trip-line",
-          type: "line",
-          source: "tk-trip-line",
-          paint: { "line-color": "#c4a35a", "line-width": 3, "line-dasharray": [1.5, 1.2] }
-        });
-      } catch (e) {}
+    syncTripMap();
+    if (coords.length > 1) {
+      // Label the longest leg so the label stays readable.
+      var best = 0, bestLen = -1;
+      for (var i = 1; i < coords.length; i++) {
+        var len = milesBetween({ lon: coords[i - 1][0], lat: coords[i - 1][1] }, { lon: coords[i][0], lat: coords[i][1] });
+        if (len > bestLen) { bestLen = len; best = i; }
+      }
+      var a = coords[best - 1], b = coords[best];
+      var label = document.createElement("div");
+      label.className = "trip-line-label";
+      label.textContent = "Straight-line";
+      label.title = "Dashed line shows straight-line distance, not driving";
+      var lm = new maplibregl.Marker({ element: label, anchor: "center" })
+        .setLngLat([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]).addTo(m);
+      label.style.zIndex = "10";
+      markers.push(lm);
     }
+    spreadTripMarkers();
+    fitTripMap();
+  }
+
+  function fitTripMap() {
+    var m = map();
+    if (!mapFocus || !m || !panel || panel.hidden) return;
+    var coords = lineData(focusedStops).geometry.coordinates;
     if (!coords.length) return;
     var phone = window.matchMedia("(max-width: 760px)").matches;
-    var pad = phone
-      ? { top: 56, bottom: Math.round((panel ? panel.getBoundingClientRect().height : window.innerHeight * 0.46) + 70), left: 28, right: 64 }
-      : { top: 60, bottom: 60, left: 400, right: 80 };
+    var pad;
+    if (phone) {
+      var host = stage().getBoundingClientRect();
+      var pr = panel && !panel.hidden ? panel.getBoundingClientRect() : null;
+      var bottom = pr ? Math.max(0, host.bottom - pr.top) + 18 : Math.round(host.height * 0.52);
+      var top = host.height < 450 ? 54 : 82;
+      if (top + bottom > host.height - 50) {
+        top = 46;
+        bottom = Math.max(40, host.height - top - 50);
+      }
+      pad = { top: top, bottom: Math.round(bottom + 12), left: 30, right: 76 };
+    } else {
+      var hostD = stage().getBoundingClientRect();
+      var prD = panel && !panel.hidden ? panel.getBoundingClientRect() : null;
+      pad = { top: 80, bottom: 60, left: prD ? Math.round(prD.right - hostD.left + 36) : 400, right: 84 };
+    }
     if (coords.length === 1) {
-      m.easeTo({ center: coords[0], zoom: Math.max(m.getZoom(), 11), duration: 500 });
+      m.easeTo({ center: coords[0], zoom: Math.max(m.getZoom(), 11), duration: 600, offset: [0, phone ? -Math.round(pad.bottom / 2) : 0] });
     } else {
       var bounds = coords.reduce(function (b, c) { return b.extend(c); }, new maplibregl.LngLatBounds(coords[0], coords[0]));
+      // Clear any padding left by a previous single-stop view.
       m.fitBounds(bounds, { padding: pad, maxZoom: 12, duration: 600 });
     }
   }
@@ -264,6 +566,11 @@
     shared = null;
     $("trip-back").hidden = true;
     $("trip-panel-title").textContent = "My trips";
+    summaryEl.hidden = true;
+    summaryEl.innerHTML = "";
+    panel.classList.remove("trip-panel-detail");
+    headerSeq++;
+    lastRenderedTrip = null;
     detailView.hidden = true;
     listView.hidden = false;
     clearMarkers();
@@ -313,9 +620,14 @@
     setStatus("");
     Promise.all([
       db().from("trips").select("id, name, start_date, end_date, notes, share_enabled, share_token").eq("id", id).single(),
-      loadStops(id)
+      loadStops(id),
+      loadTrips(),
+      planLimit()
     ]).then(function (pair) {
       if (pair[0].error) throw pair[0].error;
+      if (panel.hidden) return;
+      tripCount = (pair[2] || []).length;
+      tripPlan = pair[3];
       current = pair[0].data;
       current.stops = pair[1];
       shared = null;
@@ -325,82 +637,167 @@
     });
   }
 
+  function formatDay(value) {
+    if (!value) return "";
+    var parts = String(value).slice(0, 10).split("-");
+    if (parts.length !== 3) return String(value);
+    var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    if (isNaN(d.getTime())) return String(value);
+    return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  }
+
+  function formatDates(trip) {
+    if (trip.start_date && trip.end_date) {
+      if (trip.start_date === trip.end_date) return formatDay(trip.start_date);
+      return formatDay(trip.start_date) + " – " + formatDay(trip.end_date);
+    }
+    if (trip.start_date) return "From " + formatDay(trip.start_date);
+    if (trip.end_date) return "Until " + formatDay(trip.end_date);
+    return "No dates";
+  }
+
+  function updateHeader(trip, readOnly) {
+    $("trip-panel-title").textContent = trip.name;
+    $("trip-panel-title").title = trip.name || "";
+    var count = tripPlan ? '<span class="trip-head-count" id="trip-head-count">' + tripCount + " of " + tripPlan.limit + " trips</span>" : '<span class="trip-head-count" id="trip-head-count"></span>';
+    var h = '<div class="trip-summary-meta">';
+    if (readOnly) h += '<span class="trip-shared-name">Shared · read-only</span>';
+    h += '<span id="trip-head-dates">' + esc(formatDates(trip)) + "</span>";
+    if (!readOnly || user()) {
+      h += '<span aria-hidden="true">·</span>' + count;
+    }
+    h += "</div>";
+    h += '<div class="trip-summary-actions">';
+    if (!readOnly) {
+      h += '<button type="button" class="btn gold sm" id="trip-share" aria-label="' + (trip.share_enabled ? "Copy share link" : "Share") + '">' + (trip.share_enabled ? "Copy link" : "Share") + "</button>";
+    }
+    h += '<button type="button" class="btn alt sm" id="trip-gpx" aria-label="Export GPX"' + ((trip.stops || []).length ? "" : " disabled") + ">GPX</button>";
+    if (!readOnly) {
+      h += '<button type="button" class="btn alt sm" id="trip-edit" aria-expanded="' + (detailsOpen ? "true" : "false") + '" aria-controls="trip-details">Edit</button>';
+    }
+    if (!readOnly && trip.share_enabled) {
+      h += '<button type="button" class="trip-unshare" id="trip-unshare">Turn sharing off</button>';
+    }
+    if (readOnly) {
+      h += '<button type="button" class="btn gold sm" id="trip-signin-btn">' + (user() ? "My trips" : "Sign in") + "</button>";
+    }
+    h += "</div>";
+    summaryEl.innerHTML = h;
+    summaryEl.hidden = false;
+    panel.classList.add("trip-panel-detail");
+
+    if (readOnly && user()) {
+      var seq = ++headerSeq;
+      Promise.all([loadTrips(), planLimit()]).then(function (pair) {
+        if (seq !== headerSeq) return;
+        var el = $("trip-head-count");
+        if (el) el.textContent = pair[0].length + " of " + pair[1].limit + " trips";
+      }).catch(function () {});
+    }
+  }
+
   function renderDetail(readOnly) {
     var trip = readOnly ? shared : current;
     if (!trip) return;
+    if (panel.hidden) return;
+    var renderKey = (readOnly ? "shared:" : "own:") + trip.id;
+    if (lastRenderedTrip !== renderKey) {
+      expandedStop = null;
+      detailsOpen = !readOnly && !(trip.stops || []).length && trip.name === "New trip";
+      lastRenderedTrip = renderKey;
+    }
+    var prevScroll = detailView.scrollTop || 0;
     listView.hidden = true;
     detailView.hidden = false;
     $("trip-back").hidden = !!readOnly || !user();
-    $("trip-panel-title").textContent = readOnly ? "Shared trip" : "Trip";
+    updateHeader(trip, readOnly);
     var stops = trip.stops || [];
     var html = "";
     if (readOnly) {
-      html += '<h3 class="trip-name">' + esc(trip.name) + '</h3>';
-      var dates = [trip.start_date, trip.end_date].filter(Boolean).join(" – ");
-      if (dates) html += '<p class="trip-muted">' + esc(dates) + '</p>';
-      if (trip.notes) html += '<p class="trip-notes">' + esc(trip.notes) + '</p>';
+      if (trip.notes) html += '<p class="trip-notes">' + esc(trip.notes) + "</p>";
+
     } else {
-      html += '<details class="trip-details"><summary>Trip details</summary>';
+      html += '<div class="trip-details" id="trip-details"' + (detailsOpen ? "" : " hidden") + ">";
       html += '<label class="trip-field">Trip name<input id="trip-name" maxlength="80" value="' + esc(trip.name) + '"></label>';
       html += '<div class="trip-dates">' +
         '<label class="trip-field">Start<input id="trip-start" type="date" value="' + esc(trip.start_date || "") + '"></label>' +
         '<label class="trip-field">End<input id="trip-end" type="date" value="' + esc(trip.end_date || "") + '"></label>' +
-      '</div>';
-      html += '<label class="trip-field">Notes<textarea id="trip-notes" maxlength="1000" rows="2">' + esc(trip.notes || "") + '</textarea></label>';
-      html += '<button type="button" class="btn alt sm" id="trip-save-details">Save details</button></details>';
+      "</div>";
+      html += '<label class="trip-field">Notes<textarea id="trip-notes" maxlength="1000" rows="2">' + esc(trip.notes || "") + "</textarea></label>";
+      html += '<div class="trip-tools"><button type="button" class="btn gold sm" id="trip-save-details">Save details</button><button type="button" class="btn alt sm" id="trip-delete">Delete trip</button></div></div>';
     }
 
     html += '<ol class="trip-stops" id="trip-stops">';
     stops.forEach(function (s, i) {
-      html += '<li class="trip-stop" data-stop="' + esc(s.id) + '"' + (readOnly ? "" : ' draggable="true"') + '>';
-      html += '<div class="trip-stop-top"><span class="trip-stop-num">' + (i + 1) + '</span><div><b>' + esc(s.name) + '</b><span class="trip-stop-cat">' + esc(categoryLabel(s)) + '</span></div></div>';
+      var expanded = expandedStop === String(s.id);
+      html += '<li class="trip-stop' + (expanded ? " expanded" : "") + '" data-stop="' + esc(s.id) + '"' + (readOnly ? "" : ' draggable="true"') + ">";
+      html += '<button type="button" class="trip-stop-top" data-expand="' + esc(s.id) + '" aria-expanded="' + (expanded ? "true" : "false") + '" aria-controls="trip-stop-extra-' + i + '">';
+      html += '<span class="trip-stop-num">' + (i + 1) + '</span><span class="trip-stop-text"><b>' + esc(s.name) + '</b><span class="trip-stop-sub"><span class="trip-stop-cat">' + esc(categoryLabel(s)) + "</span>";
       if (i > 0) {
         var prev = stops[i - 1];
-        html += '<p class="trip-leg">' + esc(distLabel(milesBetween({ lat: Number(prev.lat), lon: Number(prev.lon) }, { lat: Number(s.lat), lon: Number(s.lon) }))) + ' from previous stop</p>';
+        html += '<span aria-hidden="true"> · </span><span class="trip-leg" title="Straight-line distance from previous stop">' + esc(distLabel(milesBetween({ lat: Number(prev.lat), lon: Number(prev.lon) }, { lat: Number(s.lat), lon: Number(s.lon) }))) + "</span>";
+      } else {
+        html += '<span aria-hidden="true"> · </span><span>Start</span>';
       }
+      html += '</span></span><svg class="trip-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+      html += '<div class="trip-stop-extra" id="trip-stop-extra-' + i + '"' + (expanded ? "" : " hidden") + ">";
       if (readOnly) {
-        if (s.note) html += '<p class="trip-stop-note">' + esc(s.note) + '</p>';
+        if (s.note) html += '<p class="trip-stop-note">' + esc(s.note) + "</p>";
       } else {
         html += '<label class="trip-field">Stop note<input class="trip-stop-note-input" data-note="' + esc(s.id) + '" maxlength="500" value="' + esc(s.note || "") + '" placeholder="Optional note"></label>';
       }
-      html += '<div class="trip-stop-actions">';
+      html += '<div class="trip-directions-label">Directions</div><div class="trip-stop-actions">';
       html += '<a class="btn gold sm" href="' + googleUrl(s.lat, s.lon) + '" target="_blank" rel="noopener">Google Maps</a>';
       html += '<a class="btn alt sm" href="' + appleUrl(s.lat, s.lon, s.name) + '" target="_blank" rel="noopener">Apple Maps</a>';
+      html += "</div>";
       if (!readOnly) {
+        html += '<div class="trip-stop-actions">';
         html += '<button type="button" class="btn alt sm trip-up" data-up="' + esc(s.id) + '"' + (i === 0 ? " disabled" : "") + ' aria-label="Move stop up">Up</button>';
         html += '<button type="button" class="btn alt sm trip-down" data-down="' + esc(s.id) + '"' + (i === stops.length - 1 ? " disabled" : "") + ' aria-label="Move stop down">Down</button>';
         html += '<button type="button" class="btn alt sm trip-remove" data-remove="' + esc(s.id) + '">Remove</button>';
+        html += "</div>";
       }
-      html += '</div></li>';
+      html += "</div></li>";
     });
-    html += '</ol>';
+    html += "</ol>";
     if (!stops.length) html += '<p class="trip-muted">No stops yet. Use Add to trip on a place.</p>';
-    if (stops.length > 1) html += '<p class="trip-muted">Distances are straight-line, not driving.</p>';
+    if (stops.length > 1) html += '<p class="trip-muted trip-distance-note">Distances are straight-line, not driving.</p>';
 
-    html += '<div class="trip-tools">';
-    html += '<button type="button" class="btn alt sm" id="trip-gpx"' + (stops.length ? "" : " disabled") + '>Export GPX</button>';
-    if (!readOnly) {
-      html += '<button type="button" class="btn gold sm" id="trip-share">' + (trip.share_enabled ? "Copy share link" : "Share") + '</button>';
-      if (trip.share_enabled) html += '<button type="button" class="btn alt sm" id="trip-unshare">Turn sharing off</button>';
-      html += '<button type="button" class="btn alt sm" id="trip-delete">Delete trip</button>';
-    }
-    html += '</div>';
-    if (readOnly) {
-      html += signInPrompt(user() ? "This shared trip is read-only. Open My trips to plan your own." : "Sign in to make your own trip. This shared link is read-only.");
-      if (user()) {
-        html = html.replace('id="trip-signin-btn">Sign in', 'id="trip-signin-btn">My trips');
-      }
+    if (readOnly && !user()) {
+      html += '<p class="trip-muted trip-shared-prompt">Sign in to make your own trip.</p>';
     }
     detailView.innerHTML = html;
+    detailView.scrollTop = prevScroll;
     showStopsOnMap(stops);
     wireDetail(readOnly);
   }
 
   function wireDetail(readOnly) {
+    detailView.querySelectorAll("[data-expand]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-expand");
+        var open = b.getAttribute("aria-expanded") !== "true";
+        detailView.querySelectorAll("[data-expand]").forEach(function (other) {
+          var active = other === b && open;
+          other.setAttribute("aria-expanded", active ? "true" : "false");
+          var extra = $(other.getAttribute("aria-controls"));
+          if (extra) extra.hidden = !active;
+          other.closest(".trip-stop").classList.toggle("expanded", active);
+        });
+        expandedStop = open ? id : null;
+      });
+    });
+    var edit = $("trip-edit");
+    if (edit) edit.addEventListener("click", function () {
+      detailsOpen = !detailsOpen;
+      $("trip-details").hidden = !detailsOpen;
+      edit.setAttribute("aria-expanded", detailsOpen ? "true" : "false");
+      if (detailsOpen) detailView.scrollTop = 0;
+    });
     var gpx = $("trip-gpx");
     if (gpx) gpx.addEventListener("click", exportGpx);
     if (readOnly) {
-      var btn = detailView.querySelector("#trip-signin-btn");
+      var btn = panel.querySelector("#trip-signin-btn");
       if (btn) btn.addEventListener("click", function () {
         if (user()) showList();
         else if ($("acct-btn")) $("acct-btn").click();
@@ -426,7 +823,13 @@
       input.addEventListener("change", function () {
         db().from("trip_stops").update({ note: input.value.trim() || null }).eq("id", input.getAttribute("data-note")).then(function (res) {
           if (res.error) setStatus(friendly(res.error), "error");
-          else setStatus("Stop note saved.", "ok");
+          else {
+            var noteId = input.getAttribute("data-note");
+            if (current && current.stops) current.stops.forEach(function (st) {
+              if (st.id === noteId) st.note = input.value.trim() || null;
+            });
+            setStatus("Stop note saved.", "ok");
+          }
         });
       });
     });
@@ -448,6 +851,12 @@
       current.start_date = res.data.start_date;
       current.end_date = res.data.end_date;
       current.notes = res.data.notes;
+      $("trip-panel-title").textContent = current.name;
+      $("trip-panel-title").title = current.name;
+      $("trip-head-dates").textContent = formatDates(current);
+      detailsOpen = false;
+      $("trip-details").hidden = true;
+      $("trip-edit").setAttribute("aria-expanded", "false");
       setStatus("Trip saved.", "ok");
     }).catch(function (err) { setStatus(friendly(err), "error"); });
   }
@@ -539,9 +948,11 @@
       var token = res.data;
       current.share_enabled = true;
       current.share_token = token;
+      renderDetail(false);
       return copyText(shareUrl(token)).then(function () {
-        renderDetail(false);
         setStatus("Share link copied. Anyone with the link can view this trip.", "ok");
+      }, function () {
+        setStatus("Sharing is on. Copy this link: " + shareUrl(token), "error");
       });
     }).catch(function (err) { setStatus(friendly(err), "error"); });
   }
@@ -606,10 +1017,22 @@
     if (picker) picker.hidden = true;
   }
 
+  function positionPicker() {
+    if (!picker || picker.hidden) return;
+    var footer = document.querySelector(".app-footer");
+    var bottom = 36;
+    if (footer) {
+      var fr = footer.getBoundingClientRect();
+      if (fr.height) bottom = Math.max(0, window.innerHeight - fr.top);
+    }
+    picker.style.setProperty("--trip-picker-bottom", Math.ceil(bottom) + "px");
+  }
+
   function openPicker(place) {
     ensureUi();
     if (!place || !isFinite(Number(place.lat))) return;
     picker.hidden = false;
+    positionPicker();
     if (!user()) {
       picker.innerHTML = '<div class="trip-picker-card"><h2 id="trip-picker-title">Add to trip</h2>' +
         signInPrompt("Sign in to add this place to a trip.") +
@@ -770,6 +1193,9 @@
       if (res.error) throw res.error;
       if (!res.data) {
         openPanel();
+        summaryEl.hidden = true;
+        panel.classList.remove("trip-panel-detail");
+        $("trip-back").hidden = true;
         detailView.hidden = false;
         listView.hidden = true;
         $("trip-panel-title").textContent = "Shared trip";
@@ -781,6 +1207,9 @@
       current = null;
       openPanel();
       renderDetail(true);
+      setTimeout(function () {
+        if (mapFocus && shared) fitTripMap();
+      }, 700);
     }).catch(function (err) {
       openPanel();
       setStatus(friendly(err), "error");
@@ -806,6 +1235,49 @@
     }, 250);
     if (window.TT_AUTH && TT_AUTH.onChange) TT_AUTH.onChange(function () {
       if (panel && !panel.hidden && !shared) showList();
+    });
+    var fitTimer = null;
+    var lastGeometry = "";
+    function panelGeometry() {
+      if (!mapFocus || !panel || panel.hidden) return "";
+      var pr = panel.getBoundingClientRect();
+      var sr = stage().getBoundingClientRect();
+      return [pr.left, pr.top, pr.right, pr.bottom, sr.width, sr.height].map(Math.round).join(",");
+    }
+    function checkGeometry() {
+      var g = panelGeometry();
+      if (!g) { lastGeometry = ""; return; }
+      if (lastGeometry && g !== lastGeometry) {
+        clearTimeout(fitTimer);
+        fitTimer = setTimeout(function () {
+          lastGeometry = panelGeometry();
+          if (mapFocus) fitTripMap();
+        }, 180);
+      }
+      lastGeometry = g;
+    }
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(checkGeometry);
+      ro.observe(panel);
+      ro.observe(stage());
+    }
+    var geomTimer = setInterval(checkGeometry, 500);
+    window.addEventListener("resize", positionPicker);
+    if (window.ResizeObserver) {
+      var footerEl = document.querySelector(".app-footer");
+      if (footerEl) new ResizeObserver(positionPicker).observe(footerEl);
+    }
+
+    ["btn-explore-welcome", "btn-close-welcome"].forEach(function (id) {
+      var b = $(id);
+      if (b) b.addEventListener("click", function () {
+        setTimeout(function () {
+          if (mapFocus) {
+            resizeTripMap();
+            fitTripMap();
+          }
+        }, 80);
+      });
     });
     openSharedFromUrl();
   }
