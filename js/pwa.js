@@ -90,7 +90,9 @@
       hint.id = "pwa-install-hint";
       hint.setAttribute("role", "dialog");
       hint.setAttribute("aria-labelledby", "pwa-install-title");
-      document.body.appendChild(hint);
+      var footer = document.querySelector(".app-footer");
+      if (footer && footer.parentNode) footer.parentNode.insertBefore(hint, footer);
+      else document.body.appendChild(hint);
     }
     hint.hidden = false;
     hint.textContent = "";
