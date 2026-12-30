@@ -30,6 +30,11 @@ body.acct-open{overflow:hidden}
 .acct-hint,.acct-fine{font-size:12px;color:var(--ink-mute);margin-top:2px}
 .acct-legal{margin-top:10px;line-height:1.45}
 .acct-legal a{color:var(--t-link,#b00d28);font-weight:700;text-decoration:underline}
+.acct-panel label.acct-agree{display:flex;align-items:flex-start;gap:8px;margin:14px 0 0;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;line-height:1.4;color:var(--ink)}
+.acct-panel label.acct-agree input{margin-top:2px;flex:none;accent-color:var(--t-red,#c8102e)}
+.acct-panel label.acct-agree a{color:var(--t-link,#b00d28);font-weight:700;text-decoration:underline}
+.acct-delete-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acct-delete-actions .btn{width:auto}
 .acct-fine{margin-top:12px}
 .acct-sec>.btn{margin-top:12px}
 .acct-row{display:flex;align-items:center;gap:14px;margin-top:10px}

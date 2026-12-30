@@ -118,29 +118,6 @@ body.legal-page {
 .legal-main a:focus-visible { text-decoration: underline; }
 .legal-main strong { color: var(--ink); font-weight: 700; }
 
-.legal-draft,
-.legal-placeholder {
-  border-radius: 12px;
-  padding: 12px 14px;
-  margin: 0 0 16px;
-}
-.legal-draft {
-  background: #fff7ed;
-  border: 1px solid #fdba74;
-  color: #9a3412;
-  font-size: 14px;
-  line-height: 1.5;
-}
-.legal-placeholder {
-  background: #fffbeb;
-  border: 1px dashed #d97706;
-  color: #92400e;
-  font-size: 14px;
-  line-height: 1.5;
-}
-.legal-placeholder strong,
-.legal-draft strong { color: inherit; }
-
 .legal-toc {
   background: var(--paper);
   border: 1px solid var(--line);

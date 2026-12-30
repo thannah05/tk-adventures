@@ -173,14 +173,18 @@
 
   var authView = "signin";
   var confirmEmail = "";
+  var accountDeleted = false;
+  var deleteStep = "";
 
   function render() {
     if (!panel) return;
     panel.textContent = "";
     var user = A.user();
     if (A.isRecovery && A.isRecovery()) { renderRecovery(); return; }
+    if (mockDeleteEnabled() && !user && !accountDeleted) { renderMockAccount(); return; }
     if (!user) {
-      if (authView === "signup") renderSignUp();
+      if (accountDeleted) renderDeleted();
+      else if (authView === "signup") renderSignUp();
       else if (authView === "forgot") renderForgot();
       else if (authView === "confirm") renderConfirmSent();
       else renderSignIn();
@@ -246,13 +250,17 @@
     var username = h("input", { id: "acct-username", type: "text", autocomplete: "username", autocapitalize: "none", spellcheck: "false", maxlength: "30", required: true, placeholder: "trailname" });
     var pass = h("input", { id: "acct-new-pass", type: "password", autocomplete: "new-password", required: true, minlength: String(A.minPassword || 8) });
     var pass2 = h("input", { id: "acct-new-pass2", type: "password", autocomplete: "new-password", required: true });
-    var btn = h("button", { type: "submit", class: "btn", text: "Create account" });
+    var btn = h("button", { type: "submit", class: "btn", text: "Create account", disabled: true });
+    var agree = h("input", { id: "acct-agree", type: "checkbox", required: true });
+    function syncAgree() { btn.disabled = !agree.checked; }
+    agree.addEventListener("change", syncAgree);
     display.addEventListener("input", function () {
       if (!username.dataset.touched) username.value = A.normalizeUsername(display.value);
     });
     username.addEventListener("input", function () { username.dataset.touched = "1"; });
     var form = h("form", { class: "acct-form", novalidate: true, onsubmit: function (e) {
       e.preventDefault();
+      if (!agree.checked) { setStatus(status, "Confirm that you are 18 or older and agree to the Terms and Privacy Policy.", "err"); agree.focus(); return; }
       if (pass.value !== pass2.value) { setStatus(status, "Those passwords do not match.", "err"); pass2.focus(); return; }
       btn.disabled = true; setStatus(status, "Creating account\u2026");
       A.signUp({
@@ -271,7 +279,7 @@
         render();
       }).catch(function (err) {
         setStatus(status, errMsg(err), "err");
-        btn.disabled = false;
+        syncAgree();
       });
     } }, [
       h("label", { for: "acct-email", text: "Email" }), email,
@@ -280,17 +288,20 @@
       h("label", { for: "acct-new-pass", text: "Password" }), pass,
       h("p", { class: "acct-hint", text: "At least " + (A.minPassword || 8) + " characters." }),
       h("label", { for: "acct-new-pass2", text: "Confirm password" }), pass2,
+      h("label", { class: "acct-agree", for: "acct-agree" }, [
+        agree,
+        h("span", {}, [
+          "I am 18 or older and agree to the ",
+          h("a", { href: "terms.html", target: "_blank", rel: "noopener", text: "Terms", onclick: function (ev) { ev.stopPropagation(); } }),
+          " and ",
+          h("a", { href: "privacy.html", target: "_blank", rel: "noopener", text: "Privacy Policy", onclick: function (ev) { ev.stopPropagation(); } }),
+          "."
+        ])
+      ]),
       btn, status
     ]);
-    panel.appendChild(titleBar("Create account", "New accounts start as a normal Research account. Club access still needs approval."));
+    panel.appendChild(titleBar("Create account", "You must be 18 or older. New accounts start as a normal Research account. Club access still needs approval."));
     panel.appendChild(form);
-    panel.appendChild(h("p", { class: "acct-fine acct-legal" }, [
-      "By signing up you agree to the ",
-      h("a", { href: "terms.html", target: "_blank", rel: "noopener", text: "Terms" }),
-      " and ",
-      h("a", { href: "privacy.html", target: "_blank", rel: "noopener", text: "Privacy Policy" }),
-      "."
-    ]));
     panel.appendChild(authSwitch("Already have an account?", "Sign in", "signin"));
   }
 
@@ -368,11 +379,100 @@
     extraSections.forEach(function (fn) {
       try { var el = fn(user); if (el) body.appendChild(el); } catch (e) { console.error("account section failed", e); }
     });
+    body.appendChild(deleteSection());
     body.appendChild(h("div", { class: "acct-foot" }, [
       h("button", { type: "button", class: "btn alt", text: "Sign out", onclick: function () {
         A.signOut().catch(function (e) { alert(errMsg(e)); });
       } })
     ]));
+  }
+
+  function renderDeleted() {
+    panel.appendChild(titleBar("Account deleted", "Your account is closed."));
+    panel.appendChild(h("p", { class: "acct-confirm", text: "Your account was deleted. You are signed out. Trail, park, and restroom ratings and suggested pins you submitted stay on the map without your name." }));
+    panel.appendChild(authSwitch("Want to browse the map?", "Close", "signin"));
+    var closeBtn = panel.querySelector(".acct-switch .acct-link");
+    if (closeBtn) closeBtn.onclick = function () { accountDeleted = false; closePanel(); };
+  }
+
+  function mockDeleteEnabled() {
+    try {
+      var host = String(location.hostname || "");
+      var local = host === "localhost" || host === "127.0.0.1";
+      return local && /(?:^|[?&])mockDelete=1(?:&|$)/.test(String(location.search || ""));
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function finishDeleted() {
+    accountDeleted = true;
+    deleteStep = "";
+    var done = A.user() ? A.signOut() : Promise.resolve();
+    return done.catch(function () {}).then(function () {
+      render();
+    });
+  }
+
+  function deleteMyAccount() {
+    if (mockDeleteEnabled()) return Promise.resolve();
+    var client = db();
+    if (!client) return Promise.reject(new Error("Sign in to delete your account."));
+    return client.rpc("delete_my_account").then(function (res) {
+      if (res.error) throw res.error;
+      return res.data;
+    });
+  }
+
+  function renderMockAccount() {
+    panel.appendChild(titleBar("Your account", "mock-delete@localhost"));
+    var body = h("div", { class: "acct-body" });
+    panel.appendChild(body);
+    body.appendChild(h("p", { class: "acct-hint", text: "Local mock account for checking the delete flow. This does not call the live database." }));
+    body.appendChild(deleteSection());
+  }
+
+  function deleteSection() {
+    var status = h("p", { class: "acct-status", role: "status" });
+    if (deleteStep !== "confirm") {
+      return section("Delete account", "This removes your profile, saved places, vehicles, and club memberships. Ratings and suggested pins stay, without your name.", [
+        h("button", { type: "button", class: "btn alt", text: "Delete account", onclick: function () {
+          deleteStep = "confirm";
+          render();
+        } })
+      ]);
+    }
+    var typed = h("input", { id: "acct-delete-confirm", type: "text", autocomplete: "off", spellcheck: "false", placeholder: "DELETE" });
+    var go = h("button", { type: "button", class: "btn", text: "Permanently delete account", disabled: true });
+    typed.addEventListener("input", function () {
+      go.disabled = typed.value.trim() !== "DELETE";
+    });
+    go.addEventListener("click", function () {
+      if (typed.value.trim() !== "DELETE") {
+        setStatus(status, "Type DELETE to confirm.", "err");
+        typed.focus();
+        return;
+      }
+      go.disabled = true;
+      setStatus(status, "Deleting account\u2026");
+      deleteMyAccount().then(function () {
+        return finishDeleted();
+      }).catch(function (err) {
+        setStatus(status, errMsg(err), "err");
+        go.disabled = typed.value.trim() !== "DELETE";
+      });
+    });
+    return section("Confirm delete", "Type DELETE to permanently close this account. This cannot be undone.", [
+      h("label", { for: "acct-delete-confirm", text: "Type DELETE" }), typed,
+      h("div", { class: "acct-delete-actions" }, [
+        go,
+        h("button", { type: "button", class: "btn alt", text: "Cancel", onclick: function () {
+          deleteStep = "";
+          render();
+        } })
+      ]),
+      status
+    ]);
   }
 
   function section(title, hint, kids) {

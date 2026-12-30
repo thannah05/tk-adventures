@@ -49,7 +49,9 @@ The master account can add published pins from Master Admin → Places. Apply `s
 Signed-in users can suggest a US pin from the live map with **Suggest a pin**. Apply `supabase/place_suggestions.sql` after `custom_places.sql`. Suggestions stay pending until the master account approves them in Master Admin → Places. Submitters can see their own pending suggestions. The public map never shows pending rows.
 
 ## Accounts
-Apply `supabase/public_signup.sql` so new users get a Research profile. In Supabase Auth, enable sign-ups, keep Confirm email on, and allow redirects back to `https://tkadventureco.com`, `https://www.tkadventureco.com`, and `https://thannah05.github.io/tk-adventures/`.
+Apply `supabase/public_signup.sql` so new users get a Research profile. In Supabase Auth, enable sign-ups, keep Confirm email on, and allow redirects back to `https://tkadventureco.com`, `https://www.tkadventureco.com`, and `https://thannah05.github.io/tk-adventures/`. Sign-up requires the visitor to confirm they are 18 or older.
+
+Self-serve account deletion lives in `supabase/delete_account.sql`. Apply that file in the SQL editor after the other account tables. Do not apply it from the app. `public.delete_my_account()` deletes only the signed-in user. Ratings and suggested pins stay with the user reference cleared.
 
 ## Saved areas and premium
 Favorites live in **saved areas** (trip/area folders). Apply `supabase/saved_areas.sql` after `favorites.sql`, `account_types.sql`, and `master_admin.sql`. Until that file is applied, the site keeps the previous state-by-state favorites list.
