@@ -4,7 +4,12 @@
 -- trail_ratings.sql, and gpx_limits.sql. Safe to run more than once.
 -- Do not apply from the app. The site owner applies this file after review.
 --
--- public.delete_my_account() deletes only the signed-in user (auth.uid()).
+-- public.tk_account_delete_guard() checks that the signed-in user may delete
+-- their account. public.delete_my_account() then deletes only that user (auth.uid()).
+-- Avatar files are removed by the site through the Storage API first. This file
+-- never deletes storage.objects rows: live Supabase blocks that with
+-- storage.protect_objects_delete. Leftover avatar rows do not block deletion,
+-- and users who never uploaded an avatar can still delete their account.
 -- Private account data is removed. Trail, park, and restroom ratings and suggested
 -- pins stay, with the user reference and submitter username cleared.
 -- Vehicle snapshots on ratings stay: they store year/make/model/mods, not a name,
@@ -340,8 +345,8 @@ begin
 end;
 $$;
 
--- ---------------------------------------------------------------- delete the signed-in account
-create or replace function public.delete_my_account()
+-- ---------------------------------------------------------------- guard: last master cannot delete
+create or replace function public.tk_account_delete_guard()
 returns jsonb
 language plpgsql
 security definer
@@ -349,8 +354,6 @@ set search_path = ''
 as $$
 declare
   v_uid uuid := (select auth.uid());
-  v_club uuid;
-  v_next uuid;
   v_masters integer;
 begin
   if v_uid is null then
@@ -368,6 +371,27 @@ begin
       raise exception 'The last master account cannot be deleted from the site.' using errcode = '42501';
     end if;
   end if;
+
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+revoke all on function public.tk_account_delete_guard() from public, anon;
+grant execute on function public.tk_account_delete_guard() to authenticated;
+
+-- ---------------------------------------------------------------- delete the signed-in account
+create or replace function public.delete_my_account()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := (select auth.uid());
+  v_club uuid;
+  v_next uuid;
+begin
+  perform public.tk_account_delete_guard();
 
   -- If this user is a club's only president, promote another member when one exists.
   for v_club in
@@ -402,12 +426,9 @@ begin
          submitter_username = null
    where submitted_by = v_uid;
 
-  -- Private files for this account.
-  if to_regclass('storage.objects') is not null then
-    delete from storage.objects
-     where bucket_id = 'avatars'
-       and (storage.foldername(name))[1] = v_uid::text;
-  end if;
+  -- Avatar files are removed by the browser through the Storage API before this
+  -- function runs. Do not delete storage.objects here. Remaining avatar rows, or
+  -- users who never uploaded an avatar, must not block account deletion.
 
   -- Private rows cascade from auth.users: profile, rig, preferences, itineraries,
   -- favorites, saved areas, vehicles, club memberships, notifications, GPX usage.

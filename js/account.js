@@ -414,11 +414,56 @@
     });
   }
 
+  function storageError(err, fallback) {
+    var m = (err && (err.message || err.error || err.msg)) || fallback;
+    return new Error(m);
+  }
+
+  function removeOwnAvatars(client, userId) {
+    var bucket = client.storage.from("avatars");
+    return bucket.list(userId, { limit: 100 }).then(function (listed) {
+      if (listed.error) throw storageError(listed.error, "Could not list your profile picture. Account deletion stopped.");
+      var files = (listed.data || []).filter(function (f) { return f && f.name; });
+      if (!files.length) return null;
+      var paths = files.map(function (f) { return userId + "/" + f.name; });
+      return bucket.remove(paths).then(function (removed) {
+        if (removed.error) throw storageError(removed.error, "Could not remove your profile picture. Account deletion stopped.");
+      });
+    });
+  }
+
+  function mockStorageBucket() {
+    var store = window.__tkMockStorage || (window.__tkMockStorage = { listed: [], removed: [] });
+    return {
+      list: function (folder) {
+        store.listed.push(folder);
+        return Promise.resolve({ data: [{ name: "avatar-1.jpg" }], error: null });
+      },
+      remove: function (paths) {
+        if (/(?:^|[?&])mockAvatarFail=1(?:&|$)/.test(String(location.search || ""))) {
+          return Promise.resolve({ data: null, error: { message: "Could not remove your profile picture. Account deletion stopped." } });
+        }
+        store.removed = paths.slice();
+        return Promise.resolve({ data: paths, error: null });
+      }
+    };
+  }
+
   function deleteMyAccount() {
-    if (mockDeleteEnabled()) return Promise.resolve();
+    if (mockDeleteEnabled()) {
+      var mockUser = "mock-user";
+      return Promise.resolve()
+        .then(function () { return removeOwnAvatars({ storage: { from: function () { return mockStorageBucket(); } } }, mockUser); });
+    }
     var client = db();
-    if (!client) return Promise.reject(new Error("Sign in to delete your account."));
-    return client.rpc("delete_my_account").then(function (res) {
+    var userId = uid();
+    if (!client || !userId) return Promise.reject(new Error("Sign in to delete your account."));
+    return client.rpc("tk_account_delete_guard").then(function (res) {
+      if (res.error) throw res.error;
+      return removeOwnAvatars(client, userId);
+    }).then(function () {
+      return client.rpc("delete_my_account");
+    }).then(function (res) {
       if (res.error) throw res.error;
       return res.data;
     });
