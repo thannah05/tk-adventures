@@ -28,6 +28,8 @@ body.acct-open{overflow:hidden}
 .acct-sec{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
 .acct-sec h3{font-family:var(--display);font-size:18px;font-weight:600}
 .acct-hint,.acct-fine{font-size:12px;color:var(--ink-mute);margin-top:2px}
+.acct-legal{margin-top:10px;line-height:1.45}
+.acct-legal a{color:var(--t-link,#b00d28);font-weight:700;text-decoration:underline}
 .acct-fine{margin-top:12px}
 .acct-sec>.btn{margin-top:12px}
 .acct-row{display:flex;align-items:center;gap:14px;margin-top:10px}

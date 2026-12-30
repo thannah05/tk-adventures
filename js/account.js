@@ -284,6 +284,13 @@
     ]);
     panel.appendChild(titleBar("Create account", "New accounts start as a normal Research account. Club access still needs approval."));
     panel.appendChild(form);
+    panel.appendChild(h("p", { class: "acct-fine acct-legal" }, [
+      "By signing up you agree to the ",
+      h("a", { href: "terms.html", target: "_blank", rel: "noopener", text: "Terms" }),
+      " and ",
+      h("a", { href: "privacy.html", target: "_blank", rel: "noopener", text: "Privacy Policy" }),
+      "."
+    ]));
     panel.appendChild(authSwitch("Already have an account?", "Sign in", "signin"));
   }
 

@@ -4,7 +4,7 @@
    same worker works at /tk-adventures/ and at the custom-domain root. */
 "use strict";
 
-var CACHE_VERSION = "tk-shell-v6";
+var CACHE_VERSION = "tk-shell-v7";
 var SHELL_CACHE = CACHE_VERSION;
 var TILE_CACHE = "tk-offline-tiles-v1";
 var RUNTIME_CACHE = "tk-runtime-v1";
@@ -13,10 +13,13 @@ var SHELL_PATHS = [
   "./",
   "./index.html",
   "./404.html",
+  "./privacy.html",
+  "./terms.html",
   "./manifest.webmanifest",
   "./css/app.css",
   "./css/account.css",
   "./css/offline.css",
+  "./css/legal.css",
   "./js/config.js",
   "./js/auth.js",
   "./js/account.js",
@@ -84,7 +87,7 @@ function isShellRequest(url) {
   var scope = self.registration.scope;
   if (url.href.indexOf(scope) === 0) {
     var path = url.pathname.slice(new URL(scope).pathname.length);
-    if (!path || path === "index.html" || path === "404.html") return true;
+    if (!path || path === "index.html" || path === "404.html" || path === "privacy.html" || path === "terms.html") return true;
     if (/^(css|js|assets|data|samples)\//.test(path)) return true;
     if (path === "manifest.webmanifest") return true;
   }

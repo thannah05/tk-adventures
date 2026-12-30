@@ -20,6 +20,8 @@ Camp sites stay in the Camp sites overlay. Campgrounds, dispersed / backcountry 
 ## Public site files
 GitHub Pages currently deploys from the `main` branch root. `_config.yml` excludes `supabase/`, `tools/`, workflows, and other non-site files so they are not downloadable. `.github/workflows/pages.yml` publishes the same allowlist if Pages is switched to GitHub Actions. `tools/copy-site-files.sh` copies that allowlist for other hosts. `.htaccess` blocks those paths on the Apache custom-domain copy.
 
+The public allowlist includes `privacy.html`, `terms.html`, and `css/legal.css`. Those pages use relative links so they work at the custom-domain root and under `/tk-adventures/`.
+
 ## Map cell cache (Supabase)
 Fuel stops, restaurants, and repair shops still load from `POST /functions/v1/map-cells` on the TKA project. Source files:
 - `supabase/map_cells.sql` — `public.map_cells` table, RLS, and hit-counter RPC

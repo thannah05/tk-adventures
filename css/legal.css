@@ -1,0 +1,200 @@
+/* TK Adventure Co. — Privacy Policy and Terms of Use pages.
+   These pages scroll. The map app locks body overflow, so this file undoes that. */
+html, body.legal-page {
+  height: auto;
+  min-height: 100%;
+  overflow: auto;
+}
+body.legal-page {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.legal-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--header-h);
+  padding: 10px 16px;
+  background: var(--t-char);
+  color: var(--t-on-dark-hi);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.legal-header .brand img { height: 28px; width: auto; display: block; }
+.legal-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 14px;
+}
+.legal-nav a {
+  color: var(--t-on-dark-hi);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.legal-nav a:hover,
+.legal-nav a:focus-visible {
+  color: var(--t-red-light);
+  text-decoration: underline;
+}
+.legal-nav a[aria-current="page"] {
+  color: var(--t-red-light);
+}
+
+.legal-main {
+  flex: 1 0 auto;
+  width: min(760px, calc(100% - 32px));
+  margin: 24px auto 32px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-soft);
+  padding: 28px 28px 32px;
+}
+.legal-kicker {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.legal-main h1 {
+  margin: 0 0 8px;
+  font-family: var(--display);
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.legal-updated {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  color: var(--ink-mute);
+}
+.legal-lead {
+  margin: 0 0 18px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.legal-main h2 {
+  margin: 28px 0 8px;
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.legal-main h3 {
+  margin: 18px 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.legal-main p,
+.legal-main li {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.legal-main p { margin: 0 0 12px; }
+.legal-main ul,
+.legal-main ol {
+  margin: 0 0 14px;
+  padding-left: 1.25em;
+}
+.legal-main li { margin: 0 0 6px; }
+.legal-main a {
+  color: var(--t-link);
+  font-weight: 600;
+  text-decoration: none;
+}
+.legal-main a:hover,
+.legal-main a:focus-visible { text-decoration: underline; }
+.legal-main strong { color: var(--ink); font-weight: 700; }
+
+.legal-draft,
+.legal-placeholder {
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 0 0 16px;
+}
+.legal-draft {
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  color: #9a3412;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.legal-placeholder {
+  background: #fffbeb;
+  border: 1px dashed #d97706;
+  color: #92400e;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.legal-placeholder strong,
+.legal-draft strong { color: inherit; }
+
+.legal-toc {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 16px 8px;
+  margin: 0 0 8px;
+}
+.legal-toc p {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.legal-toc ol { margin-bottom: 8px; }
+.legal-toc a { font-weight: 600; }
+
+.legal-footer {
+  flex: none;
+  background: var(--t-char);
+  color: var(--t-on-dark-soft);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 12px 16px 16px;
+  text-align: center;
+}
+.legal-footer p {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 12px;
+  font-size: 13px;
+}
+.legal-footer a {
+  color: var(--t-on-dark-hi);
+  font-weight: 600;
+  text-decoration: none;
+}
+.legal-footer a:hover,
+.legal-footer a:focus-visible {
+  color: var(--t-red-light);
+  text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+  .legal-header { padding: 10px; }
+  .legal-header .brand img { height: 22px; }
+  .legal-main {
+    width: calc(100% - 20px);
+    margin: 12px auto 20px;
+    padding: 20px 16px 24px;
+    border-radius: 14px;
+  }
+  .legal-main h1 { font-size: 26px; }
+  .legal-main h2 { font-size: 20px; }
+}
