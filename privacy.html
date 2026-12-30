@@ -30,7 +30,7 @@
   <main class="legal-main">
     <p class="legal-kicker">TK Adventure Co.</p>
     <h1>Privacy Policy</h1>
-    <p class="legal-updated">Last updated December 29, 2026</p>
+    <p class="legal-updated">Last updated December 30, 2026</p>
 
     <p class="legal-lead">TK Adventure Co. runs a free US outdoor and off-road trip-planner map at <a href="https://tkadventureco.com">tkadventureco.com</a> and <a href="https://thannah05.github.io/tk-adventures/">thannah05.github.io/tk-adventures/</a>. You can browse the map without an account. If you create an account, we store the information needed to sign you in and to keep the things you save. Contact: <a href="mailto:contact@tkadventureco.com">contact@tkadventureco.com</a>.</p>
 
@@ -60,6 +60,7 @@
     <h2 id="collect">Information we collect</h2>
     <h3>If you browse without an account</h3>
     <p>You can pan the map, upload a GPX file, search places, and read public trail, park, and restroom averages without signing in. In that case we do not create a TK Adventure Co. account for you. Your browser still talks to the services listed later on this page so the map can load tiles, places, photos, and logos. Those services can see technical details of the request, such as your IP address and the map area being loaded.</p>
+    <p>Unless Do Not Track or Global Privacy Control is on, the site also adds one to that day’s anonymous page-view total, and may add one unique visitor for that UTC day. Those totals do not include your IP address or a visitor ID.</p>
     <p>A GPX file you open is read in your browser so the route can be drawn. The current site does not upload that GPX file to a TK Adventure Co. server. Pins you export as GPX are built in your browser and downloaded to your device.</p>
 
     <h3>If you create an account</h3>
@@ -99,6 +100,8 @@
       <li>Saved offline map areas and tiles</li>
       <li>Whether you dismissed the install hint</li>
       <li>Your signed-in session, so you stay logged in on that browser</li>
+      <li>A random visitor ID used only on this device to count one unique visit per UTC day. That ID is never sent to TK Adventure Co. or stored on the server</li>
+      <li>The UTC date of the last unique-visit count from this browser</li>
     </ul>
     <p>This device storage stays on that browser or installed app unless you clear site data. Safari may clear some of it after about a week of non-use. Installing the app can help saved offline areas last longer.</p>
 
@@ -111,16 +114,18 @@
       <li>To review suggested pins, ratings, clubs, and events</li>
       <li>To enforce free-account limits on saved areas and favorites</li>
       <li>To delete an account when you ask the site to do that</li>
+      <li>To keep anonymous daily traffic and event totals for the master account</li>
       <li>To respond to email you send to <a href="mailto:contact@tkadventureco.com">contact@tkadventureco.com</a></li>
     </ul>
-    <p>The site does not currently use analytics, ads, or marketing email. Hosting and map services may still keep their own technical logs. If analytics, ads, or marketing email are added later, this policy will be updated first.</p>
+    <p>The site keeps anonymous aggregate counts so the owner can share real traffic numbers with sponsors. For each UTC day and page (map, privacy, terms, or not-found), the database stores page views and unique visitors. It also stores daily totals for sign-ups, saved areas, ratings submitted, offline saves, and GPX exports. Those rows are counts only.</p>
+    <p>This counting does not use cookies, advertising trackers, or third-party analytics. The site does not store IP addresses, user agents, device fingerprints, or the random visitor ID from your browser. The browser uses that ID only to decide whether to send a once-per-day “new visitor today” flag. If your browser sends Do Not Track or Global Privacy Control, the site does not count the visit or those events. Only the master account can read the totals. The public map does not show a visitor counter. Hosting and map services may still keep their own technical logs. The site does not use ads or marketing email.</p>
 
     <h2 id="share">Who can see information</h2>
     <ul>
       <li><strong>You</strong> can see your own account details, saved items, ratings, and pending pin suggestions.</li>
       <li><strong>Other visitors</strong> can see public map data, published club pages and events, club officer display names, public club logos, and community rating averages. Rating notes, usernames, and vehicle details are not shown in those public averages.</li>
       <li><strong>Club members and officers</strong> can see membership and club tools that match their role.</li>
-      <li><strong>The master account</strong> can review accounts (including email, username, display name, and last sign-in), change account type or premium access, moderate clubs and events, review ratings, and approve or reject pin suggestions.</li>
+      <li><strong>The master account</strong> can review accounts (including email, username, display name, and last sign-in), change account type or premium access, moderate clubs and events, review ratings, approve or reject pin suggestions, and read the anonymous visitor and event totals.</li>
       <li><strong>Service providers</strong> that host the site or store account data, listed below.</li>
     </ul>
     <p>TK Adventure Co. does not sell personal information and does not share it for advertising. Information may be shared if required by law, or to protect the site, its users, or the public.</p>
@@ -143,13 +148,14 @@
     <p>A Google Maps key slot exists in the site config and is empty today, so the map does not load the Google Maps JavaScript API.</p>
 
     <h2 id="cookies">Cookies, local storage, and the installed app</h2>
-    <p>The site does not set advertising cookies. Sign-in uses the browser’s local storage to keep your session. Other features use local storage, session storage, IndexedDB, and the service-worker cache as described above. You can clear this in your browser settings. Clearing it signs you out and removes device-only pins and offline maps.</p>
+    <p>The site does not set advertising cookies. Sign-in uses the browser’s local storage to keep your session. The visitor counter also uses local storage for a random ID and the last counted UTC day. Other features use local storage, session storage, IndexedDB, and the service-worker cache as described above. You can clear this in your browser settings. Clearing it signs you out and removes device-only pins and offline maps. A later visit can then count as a new unique visitor for that day.</p>
 
     <h2 id="choices">Your choices</h2>
     <ul>
       <li>Browse without an account.</li>
       <li>Edit your display name, picture, rig, preferences, vehicles, favorites, and ratings while signed in.</li>
       <li>Refuse location permission.</li>
+      <li>Turn on Do Not Track or Global Privacy Control so visits and counted events are skipped.</li>
       <li>Clear site data on your device.</li>
       <li>Delete your account from the Account panel. You must type DELETE to confirm. Deletion removes your profile, picture, rig, preferences, favorites, saved areas, saved vehicles, club memberships, notifications, and sign-in record.</li>
       <li>Ask for a copy of your account data by emailing <a href="mailto:contact@tkadventureco.com">contact@tkadventureco.com</a> from the email address on the account.</li>
@@ -161,7 +167,7 @@
 
     <h2 id="retention">How long information is kept</h2>
     <p>Account data is kept until you delete the account. Deletion removes that account data from the live database right away. Routine Supabase backups can still hold a copy until those backups roll off on Supabase’s normal schedule.</p>
-    <p>Anonymous ratings and suggested pins stay after deletion so community scores and submitted places are not wiped. Device caches last until they expire or you clear them. Photo-cache entries on the device currently expire after 14 days for hits and 3 days for misses. Offline map areas stay until you delete them or the browser clears storage.</p>
+    <p>Anonymous ratings and suggested pins stay after deletion so community scores and submitted places are not wiped. Daily visitor and event totals are counts only and stay until the master account clears them. Device caches last until they expire or you clear them. Photo-cache entries on the device currently expire after 14 days for hits and 3 days for misses. Offline map areas stay until you delete them or the browser clears storage. The random visitor ID stays in local storage until you clear site data.</p>
 
     <h2 id="security">Security</h2>
     <p>Account tables use row-level security so a signed-in person can read and change their own private rows. Profile pictures are stored in a private bucket. No website can promise perfect security. Use a unique password and sign out on shared devices.</p>
@@ -181,6 +187,8 @@
       <a href="mailto:contact@tkadventureco.com">contact@tkadventureco.com</a>
     </p>
   </footer>
+  <script src="js/config.js"></script>
+  <script src="js/visitor-stats.js"></script>
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(function () {});

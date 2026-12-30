@@ -79,6 +79,9 @@ Satellite (Esri World Imagery) and 3D terrain stay online-only. The Street fallb
 
 Safari may clear script-written storage after about 7 days of non-use. Installing the app (or Add to Home Screen on iOS) keeps saved areas more reliably. The app also calls `navigator.storage.persist()`.
 
+## Visitor stats
+Anonymous daily traffic counts live in `supabase/visitor_stats.sql`. Apply that file in the SQL editor after `schema.sql` and `account_types.sql`. Do not apply it from the app. The browser calls `tk_record_visit` and `tk_record_event`. Only the master account can read totals, from Account → Visitor stats. The counter stores no cookies, IP addresses, or raw visitor IDs, and it skips counting when Do Not Track or Global Privacy Control is on.
+
 ## Local testing
 Serve the repo root with any static HTTP server:
 ```bash
