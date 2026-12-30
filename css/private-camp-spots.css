@@ -147,3 +147,60 @@
 @media (min-width: 761px) {
   .camp-spot-save-mobile { display: none; }
 }
+
+/* Tablet and narrow-map controls: separate rows keep every control reachable. */
+@media (min-width: 761px) and (max-width: 909px) {
+  .workspace:has(> .area-panel:not([hidden])) .add-control { left: 54px; right: 12px; width: auto; max-width: none; }
+  .workspace:has(> .area-panel:not([hidden])) .add-control .add-control-btn { white-space: nowrap; padding: 8px 8px; font-size: 12px; }
+  .workspace:has(> .area-panel:not([hidden])) .basemap-bar { top: 94px; right: 12px; }
+  .workspace:has(> .area-panel:not([hidden])) .live-pill { top: 136px; right: 12px; left: auto; max-width: calc(100% - 140px); }
+  .workspace:has(> .area-panel:not([hidden])) .offline-badge { top: 136px; left: 128px; }
+  .workspace:has(> .area-panel:not([hidden])) .offline-actions { top: 174px; right: 12px; max-width: calc(100% - 24px); }
+  .workspace:has(> .area-panel:not([hidden])) .offline-saved-panel { top: 214px; }
+  .workspace:has(> .area-panel:not([hidden])) .drop-hint { top: 214px; }
+  .workspace:has(> .area-panel:not([hidden])) .tk-near-me-msg { top: 214px; }
+}
+@media (min-width: 910px) and (max-width: 960px) {
+  .workspace:has(> .area-panel:not([hidden])) .add-control { left: 54px; right: 12px; width: auto; max-width: none; }
+  .workspace:has(> .area-panel:not([hidden])) .add-control .add-control-btn { white-space: nowrap; padding: 8px 10px; }
+  .workspace:has(> .area-panel:not([hidden])) .basemap-bar { top: 54px; right: 12px; }
+  .workspace:has(> .area-panel:not([hidden])) .live-pill { top: 56px; right: auto; left: 54px; max-width: calc(100% - 310px); }
+  .workspace:has(> .area-panel:not([hidden])) .offline-badge { top: 52px; left: 54px; }
+  .workspace:has(> .area-panel:not([hidden])) .offline-actions { top: 96px; }
+  .workspace:has(> .area-panel:not([hidden])) .offline-saved-panel { top: 138px; }
+  .workspace:has(> .area-panel:not([hidden])) .drop-hint { top: 138px; }
+  .workspace:has(> .area-panel:not([hidden])) .tk-near-me-msg { top: 138px; }
+}
+@media (min-width: 961px) and (max-width: 970px) {
+  .workspace:has(> .area-panel:not([hidden])) .add-control { left: 54px; right: 12px; width: auto; max-width: none; }
+  .workspace:has(> .area-panel:not([hidden])) .add-control .add-control-btn { white-space: nowrap; padding: 8px 8px; font-size: 12px; }
+  .workspace:has(> .area-panel:not([hidden])) .basemap-bar { top: 94px; right: 12px; }
+  .workspace:has(> .area-panel:not([hidden])) .live-pill { top: 136px; right: 12px; left: auto; max-width: calc(100% - 140px); }
+  .workspace:has(> .area-panel:not([hidden])) .offline-badge { top: 136px; left: 128px; }
+  .workspace:has(> .area-panel:not([hidden])) .offline-actions { top: 174px; right: 12px; max-width: calc(100% - 24px); }
+  .workspace:has(> .area-panel:not([hidden])) .offline-saved-panel { top: 214px; }
+  .workspace:has(> .area-panel:not([hidden])) .drop-hint { top: 214px; }
+  .workspace:has(> .area-panel:not([hidden])) .tk-near-me-msg { top: 214px; }
+}
+@media (min-width: 971px) and (max-width: 1280px) {
+  .workspace:has(> .area-panel:not([hidden])) .add-control { left: 54px; right: 12px; width: auto; max-width: none; }
+  .workspace:has(> .area-panel:not([hidden])) .add-control .add-control-btn { white-space: nowrap; padding: 8px 10px; }
+  .workspace:has(> .area-panel:not([hidden])) .basemap-bar { top: 54px; right: 12px; }
+  .workspace:has(> .area-panel:not([hidden])) .live-pill { top: 56px; right: auto; left: 54px; max-width: calc(100% - 310px); }
+  .workspace:has(> .area-panel:not([hidden])) .offline-badge { top: 52px; left: 54px; }
+  .workspace:has(> .area-panel:not([hidden])) .offline-actions { top: 96px; }
+  .workspace:has(> .area-panel:not([hidden])) .offline-saved-panel { top: 138px; }
+  .workspace:has(> .area-panel:not([hidden])) .drop-hint { top: 138px; }
+  .workspace:has(> .area-panel:not([hidden])) .tk-near-me-msg { top: 138px; }
+}
+@media (min-width: 761px) and (max-width: 880px) {
+  .workspace:not(:has(> .area-panel:not([hidden]))) .add-control { left: 54px; right: 12px; width: auto; max-width: none; }
+  .workspace:not(:has(> .area-panel:not([hidden]))) .add-control .add-control-btn { white-space: nowrap; padding: 8px 10px; }
+  .workspace:not(:has(> .area-panel:not([hidden]))) .basemap-bar { top: 54px; right: 12px; }
+  .workspace:not(:has(> .area-panel:not([hidden]))) .live-pill { top: 56px; right: auto; left: 54px; max-width: calc(100% - 310px); }
+  .workspace:not(:has(> .area-panel:not([hidden]))) .offline-badge { top: 52px; left: 54px; }
+  .workspace:not(:has(> .area-panel:not([hidden]))) .offline-actions { top: 96px; }
+  .workspace:not(:has(> .area-panel:not([hidden]))) .offline-saved-panel { top: 138px; }
+  .workspace:not(:has(> .area-panel:not([hidden]))) .drop-hint { top: 138px; }
+  .workspace:not(:has(> .area-panel:not([hidden]))) .tk-near-me-msg { top: 138px; }
+}
