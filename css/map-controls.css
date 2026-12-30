@@ -45,6 +45,217 @@
   -webkit-overflow-scrolling: touch;
 }
 
+/* Secondary actions live in one Tools menu at every screen size. */
+#workspace.tools-enabled #add-control,
+#workspace.tools-enabled #offline-actions,
+#workspace.tools-enabled #ep-launch,
+#workspace.tools-enabled #overlay-bar #btn-camp-spots-layer,
+#workspace.tools-enabled #overlay-bar #btn-save-camp-spot-mobile {
+  display: none !important;
+}
+
+#workspace .maplibregl-ctrl-top-left {
+  top: 8px;
+  left: 8px;
+}
+
+#workspace .map-tools {
+  position: absolute;
+  top: 8px;
+  left: 50px;
+  z-index: 900;
+}
+#workspace .map-tools-toggle,
+#workspace .map-style-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 10px;
+  background: rgba(23, 23, 23, .92);
+  color: #fff;
+  font: 700 13px/1 var(--font);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  white-space: nowrap;
+}
+#workspace .map-tools-toggle svg,
+#workspace .map-style-toggle svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+#workspace .map-tools-toggle[aria-expanded="true"],
+#workspace .map-style-toggle[aria-expanded="true"] {
+  background: var(--t-red);
+}
+#workspace .map-tools-menu,
+#workspace .map-style-menu {
+  position: absolute;
+  top: 50px;
+  left: 0;
+  width: 270px;
+  max-width: calc(100vw - 66px);
+  max-height: var(--map-menu-max-height, calc(100dvh - 160px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: #171717;
+  box-shadow: var(--shadow);
+}
+#workspace .map-tools-menu button,
+#workspace .map-style-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #171717;
+  font: 600 14px/1.2 var(--font);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#workspace .map-tools-menu button svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+#workspace .map-tools-menu button .menu-arrow {
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+}
+#workspace .map-tools-menu button .menu-placeholder {
+  width: 18px;
+  flex: none;
+}
+#workspace .map-tools-menu button .menu-status {
+  margin-left: auto;
+  padding-left: 6px;
+  font-size: 12px;
+  color: #166534;
+}
+#workspace .map-tools-menu button:hover,
+#workspace .map-style-menu button:hover,
+#workspace .map-style-menu button[aria-checked="true"] {
+  background: #f1f1f1;
+}
+#workspace .map-tools button:focus-visible,
+#workspace .map-style-control button:focus-visible,
+#workspace .overlay-collapse-toggle:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: -3px;
+}
+#workspace .map-tools-menu button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+#workspace .map-tools-divider {
+  height: 1px;
+  margin: 2px 6px;
+  background: #e5e5e5;
+}
+
+#workspace .basemap-bar {
+  top: 8px;
+  right: 8px;
+  left: auto;
+  min-height: 44px;
+  align-items: center;
+}
+#workspace .basemap-bar .bm-btn {
+  min-height: 36px;
+}
+
+#workspace .map-style-control {
+  display: none;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 900;
+}
+#workspace .map-style-menu {
+  left: auto;
+  right: 0;
+  width: 190px;
+}
+
+#workspace .live-pill {
+  top: 58px;
+  right: 8px;
+  left: auto;
+  max-width: calc(100% - 136px);
+  padding: 3px 7px;
+  gap: 4px;
+  font-size: 10.5px;
+  line-height: 1.2;
+  background: rgba(23, 23, 23, .76);
+  box-shadow: none;
+}
+#workspace .live-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+}
+#workspace .offline-badge {
+  top: 82px;
+  right: 8px;
+  left: auto;
+  max-width: calc(100% - 136px);
+  padding: 3px 7px;
+  font-size: 10.5px;
+  line-height: 1.2;
+  background: rgba(23, 23, 23, .76);
+}
+
+#workspace .offline-saved-panel {
+  top: 112px;
+  right: 8px;
+  left: auto;
+  width: min(340px, calc(100% - 134px));
+  max-height: calc(100% - 120px);
+  overflow-y: auto;
+}
+#workspace .drop-hint {
+  top: 112px;
+  bottom: auto;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  max-width: calc(100% - 16px);
+}
+#workspace .tk-near-me-msg {
+  top: 112px;
+}
+
+#workspace .overlay-content {
+  min-width: 0;
+}
+#workspace .overlay-collapse-toggle {
+  display: none;
+}
+
+@media (min-width: 761px) {
+  #workspace .map-tools {
+    left: 50px;
+  }
+  /* Keep the original full style switcher where there is room. */
+  #workspace .maplibregl-ctrl-top-left .tk-near-me-ctrl {
+    margin-top: 8px !important;
+  }
+}
+
 @media (max-width: 760px) {
   .app-header {
     gap: 6px;
@@ -72,32 +283,13 @@
     object-position: left center;
   }
 
-  #workspace .add-control {
-    top: 6px;
+  #workspace .map-tools {
     left: 8px;
-    right: 8px;
-    width: auto;
-    max-width: none;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    gap: 5px;
   }
-  #workspace .add-control > .add-control-btn {
-    flex: 1 1 auto;
-    min-width: 0;
-    height: 34px;
-    justify-content: center;
-    gap: 4px;
-    padding: 4px 5px;
-    font-size: 12px;
-    line-height: 1;
-    white-space: nowrap;
-  }
-  #workspace .add-control > .add-control-btn svg {
-    width: 13px;
-    height: 13px;
-    flex: none;
+  #workspace .map-tools-menu {
+    width: 286px;
+    max-width: calc(100vw - 16px);
+    max-height: var(--map-menu-max-height, calc(100dvh - 160px));
   }
 
   #workspace .maplibregl-ctrl-top-left {
@@ -105,139 +297,155 @@
     left: 0;
     width: 100%;
     height: 0;
+    pointer-events: none;
+  }
+  #workspace .maplibregl-ctrl-top-left .maplibregl-ctrl {
+    pointer-events: auto;
   }
   #workspace .maplibregl-ctrl-top-left .maplibregl-ctrl-group {
     position: absolute;
-    top: 46px;
+    top: 60px;
     left: 8px;
     display: flex;
     flex-direction: row;
-    height: 34px;
+    height: 44px;
     margin: 0 !important;
   }
-  #workspace .maplibregl-ctrl-top-left .maplibregl-ctrl-group button {
-    width: 32px !important;
-    height: 32px !important;
+  #workspace .maplibregl-ctrl-group button {
+    width: 38px !important;
+    height: 42px !important;
     border-right-width: 1px;
   }
-
-  #workspace .basemap-bar {
-    top: 46px;
-    right: 8px;
-    left: 110px;
-    height: 34px;
-    justify-content: space-between;
-    padding: 2px;
-  }
-  #workspace .basemap-bar .bm-btn {
-    flex: 1 1 auto;
-    padding: 4px 3px;
-    font-size: 12px;
-    white-space: nowrap;
-  }
-  #workspace .basemap-bar .bm-sep {
-    margin: 0;
-  }
-
   #workspace .maplibregl-ctrl-top-left .tk-near-me-ctrl {
     position: absolute;
-    top: 86px;
-    left: 8px;
-    width: calc((100% - 24px) * 0.32);
+    top: 60px;
+    left: 132px;
     margin: 0 !important;
   }
   #workspace .tk-near-me-btn {
-    width: 100%;
     min-width: 0;
-    min-height: 34px;
-    height: 34px;
-    padding: 0 5px;
-    gap: 4px;
-    font-size: 12px;
+    min-height: 44px;
+    height: 44px;
+    padding: 0 12px 0 10px;
+    font-size: 13px;
     white-space: nowrap;
-  }
-  #workspace .tk-near-me-btn svg {
-    width: 16px;
-    height: 16px;
-    flex: none;
-  }
-  #workspace .ep-launch {
-    top: 86px;
-    left: calc(12px + (100% - 24px) * 0.32);
-    width: calc((100% - 24px) * 0.34);
-  }
-  #workspace .ep-launch .btn {
-    width: 100%;
-    height: 34px;
-    padding: 4px 5px;
-    font-size: 12px;
   }
 
   #workspace .live-pill,
   #workspace .offline-badge {
-    top: 86px;
     right: 8px;
-    left: calc(16px + (100% - 24px) * 0.66);
+    left: auto;
+    max-width: calc(100% - 16px);
     width: auto;
-    max-width: none;
-    min-height: 34px;
-    justify-content: center;
-    gap: 4px;
-    padding: 3px 5px;
-    border-radius: 10px;
-    font-size: 10.5px;
-    line-height: 1.1;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
-
-  #workspace .offline-actions {
-    top: 126px;
-    left: 8px;
-    right: 8px;
-    width: auto;
-    max-width: none;
-    display: grid;
-    grid-template-columns: 1.08fr 1.08fr 0.94fr;
-    gap: 5px;
-  }
-  #workspace .offline-actions .btn {
-    min-width: 0;
-    height: 34px;
-    padding: 4px 3px;
-    font-size: 12px;
-    white-space: nowrap;
+    border-radius: 999px;
   }
 
   #workspace .offline-saved-panel {
-    top: 168px;
+    top: 110px;
     left: 8px;
     right: 8px;
     width: auto;
-    max-height: calc(100% - 176px);
+    max-height: calc(100% - 118px);
     overflow-y: auto;
+  }
+  #workspace .drop-hint {
+    top: 110px;
+    bottom: auto;
+    left: 8px;
+    right: 8px;
+    transform: none;
+    max-width: none;
+    white-space: normal;
   }
 
   #workspace .mobile-drawer-btn {
-    bottom: 6px;
-    padding: 7px 14px;
+    left: auto;
+    right: 8px;
+    bottom: 32px;
+    transform: none;
+    width: calc(43% - 16px);
+    min-height: 44px;
+    padding: 6px 8px;
+    font-size: 13px;
     line-height: 1.2;
+    white-space: nowrap;
+  }
+  #workspace .maplibregl-ctrl-bottom-right,
+  #workspace .maplibregl-ctrl-bottom-left {
+    bottom: 0;
+    z-index: 600;
+  }
+  #workspace .maplibregl-ctrl-bottom-right .maplibregl-ctrl {
+    margin-bottom: 4px;
   }
 
   #workspace .overlay-bar {
-    padding: 6px 8px;
+    padding: 3px;
+    border-radius: 12px;
+  }
+  #workspace .overlay-bar.is-collapsed {
+    right: auto;
+    width: calc(57% - 6px);
+    margin: 0;
+  }
+  #workspace .overlay-bar:not(.is-collapsed) {
+    padding: 3px 8px 8px;
   }
   #workspace .overlay-bar-head {
-    margin-bottom: 5px;
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap;
+  }
+  #workspace .overlay-bar-title {
+    display: none;
+  }
+  #workspace .overlay-collapse-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex: 1 1 100%;
+    width: 100%;
+    min-height: 44px;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #171717;
+    font: 700 13px/1.2 var(--font);
+    text-align: left;
+    cursor: pointer;
+  }
+  #workspace .overlay-collapse-toggle svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    transition: transform .15s;
+  }
+  #workspace .overlay-collapse-toggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  #workspace .overlay-bar-quick {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    height: 38px;
+    align-items: center;
+  }
+  #workspace .overlay-bar:not(.is-collapsed) .overlay-collapse-toggle {
+    width: calc(100% - 96px);
+    flex: 0 0 calc(100% - 96px);
+  }
+  #workspace .overlay-bar.is-collapsed .overlay-content,
+  #workspace .overlay-bar.is-collapsed .overlay-bar-quick {
+    display: none;
+  }
+  #workspace .overlay-bar:not(.is-collapsed) .overlay-collapse-toggle {
+    margin-bottom: 6px;
   }
   #workspace .camp-spot-layer-toggle {
     margin-top: 5px;
     padding: 5px 9px;
-  }
-
-  #workspace .drop-hint {
-    top: 168px;
-    bottom: auto;
   }
 }
 
@@ -254,36 +462,162 @@
   }
 }
 
+#workspace .map-stage.compact-style .basemap-bar {
+  display: none;
+}
+#workspace .map-stage.compact-style .map-style-control {
+  display: block;
+}
+#workspace .map-style-note {
+  margin: 4px 8px 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: #52525b;
+  font: 400 12px/1.35 var(--font);
+}
+#workspace .map-tools-menu .add-chip-ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 50%;
+}
+#workspace .map-tools-menu .add-chip-ico.address { background: #0f766e; }
+#workspace .map-tools-menu .add-chip-ico.pin { background: #c8102e; }
+#workspace .map-tools-menu .add-chip-ico.trailhead { background: #b45309; }
+
+#workspace .map-tools > button:focus-visible,
+#workspace .map-style-control > button:focus-visible {
+  outline-offset: 2px;
+}
+
 @media (max-width: 760px) {
-  #workspace .map-stage.has-offline-badge .offline-badge {
-    top: 126px;
-    left: 8px;
+  #workspace .map-stage.overlays-only .overlay-bar.is-collapsed {
+    right: 8px;
+    width: auto;
+  }
+  #workspace .tk-near-me-msg {
+    top: auto;
+    bottom: 96px;
+  }
+}
+@media (max-width: 359px) {
+  #workspace .mobile-drawer-btn,
+  #workspace .overlay-collapse-toggle {
+    font-size: 12px;
+  }
+}
+
+#workspace .pwa-install-hint[hidden],
+#workspace .map-tools[hidden] {
+  display: none !important;
+}
+
+/* Show connectivity guidance offline; the compact style menu always includes it. */
+#workspace.tools-enabled #offline-basemap-note {
+  display: none !important;
+}
+#workspace.tools-enabled .map-stage.is-offline #offline-basemap-note {
+  display: block !important;
+  top: auto;
+  bottom: auto;
+  left: auto;
+  right: 8px;
+  width: min(250px, calc(100% - 16px));
+  max-width: calc(100% - 16px);
+  font-size: 10.5px;
+}
+
+@media (max-width: 760px) {
+  #workspace .basemap-bar {
+    padding: 2px;
+    min-height: 44px;
+  }
+  #workspace .basemap-bar .bm-btn {
+    min-height: 38px;
+    min-width: 0;
+    padding: 4px 7px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  #workspace .basemap-bar .bm-sep {
+    margin: 0;
+  }
+  #workspace .mobile-drawer-btn {
+    min-height: 52px;
+  }
+}
+
+@media (min-width: 761px) {
+  #workspace .map-tools {
+    left: 54px;
+  }
+}
+
+@media (min-width: 761px) {
+  #workspace .overlay-bar {
+    position: absolute;
+  }
+  #workspace .overlay-bar-head {
+    position: relative;
+    min-height: 44px;
+    margin-bottom: 4px;
+  }
+  #workspace .overlay-bar-title {
+    display: none;
+  }
+  #workspace .overlay-collapse-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: calc(100% - 96px);
+    min-height: 44px;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ink, #171717);
+    font: 700 13px/1.2 var(--font);
+    text-align: left;
+    cursor: pointer;
+  }
+  #workspace .overlay-collapse-toggle svg {
+    width: 16px;
+    height: 16px;
+    transform: rotate(180deg);
+  }
+  #workspace .overlay-bar.is-collapsed {
     right: auto;
-    min-height: 22px;
-    height: 22px;
-    justify-content: flex-start;
-    font-size: 11px;
+    width: min(260px, calc(100% - 24px));
+    margin: 0;
+    padding: 3px;
   }
-  #workspace .map-stage.has-offline-badge .offline-actions {
-    top: 153px;
+  #workspace .overlay-bar.is-collapsed .overlay-bar-head {
+    margin-bottom: 0;
   }
-  #workspace .map-stage.has-offline-badge .offline-saved-panel,
-  #workspace .map-stage.has-offline-badge .drop-hint {
-    top: 195px;
+  #workspace .overlay-bar.is-collapsed .overlay-collapse-toggle {
+    width: 100%;
+  }
+  #workspace .overlay-bar.is-collapsed .overlay-collapse-toggle svg {
+    transform: none;
+  }
+  #workspace .overlay-bar.is-collapsed .overlay-content,
+  #workspace .overlay-bar.is-collapsed .overlay-bar-quick {
+    display: none;
+  }
+  #workspace .overlay-bar {
+    padding-top: 3px;
   }
 }
 
 @media (max-width: 760px) {
-  /* Keep Area Guide above the map attribution. */
+  #workspace .basemap-bar .bm-btn {
+    min-height: 38px;
+  }
+  #workspace .overlay-bar.is-collapsed {
+    padding: 0 3px;
+  }
   #workspace .mobile-drawer-btn {
-    bottom: 32px;
-  }
-  #workspace .maplibregl-ctrl-bottom-right,
-  #workspace .maplibregl-ctrl-bottom-left {
-    bottom: 0;
-    z-index: 600;
-  }
-  #workspace .maplibregl-ctrl-bottom-right .maplibregl-ctrl {
-    margin-bottom: 4px;
+    min-height: 46px;
   }
 }
