@@ -671,7 +671,6 @@ function overlapRect(a, b, gap) {
     if (!readOnly) {
       h += '<button type="button" class="btn gold sm" id="trip-share" aria-label="' + (trip.share_enabled ? "Copy share link" : "Share") + '">' + (trip.share_enabled ? "Copy link" : "Share") + "</button>";
     }
-    h += '<button type="button" class="btn alt sm" id="trip-gpx" aria-label="Export GPX"' + ((trip.stops || []).length ? "" : " disabled") + ">GPX</button>";
     if (!readOnly) {
       h += '<button type="button" class="btn alt sm" id="trip-edit" aria-expanded="' + (detailsOpen ? "true" : "false") + '" aria-controls="trip-details">Edit</button>';
     }
@@ -682,6 +681,8 @@ function overlapRect(a, b, gap) {
       h += '<button type="button" class="btn gold sm" id="trip-signin-btn">' + (user() ? "My trips" : "Sign in") + "</button>";
     }
     h += "</div>";
+    h += '<div class="trip-gpx-export"><button type="button" class="btn alt sm" id="trip-gpx" aria-describedby="trip-gpx-hint"' + ((trip.stops || []).length ? "" : " disabled") + '>Export GPX (onX, Trails Offroad, Gaia)</button>';
+    h += '<p class="trip-gpx-hint" id="trip-gpx-hint">Import this file into onX Offroad, Trails Offroad, or Gaia.</p></div>';
     summaryEl.innerHTML = h;
     summaryEl.hidden = false;
     panel.classList.add("trip-panel-detail");
@@ -979,15 +980,24 @@ function overlapRect(a, b, gap) {
     var trip = shared || current;
     if (!trip || !window.TK_GPX_EXPORT || !TK_GPX_EXPORT.buildGpx) return;
     var places = (trip.stops || []).map(function (s) {
-      return { name: s.name, lat: Number(s.lat), lon: Number(s.lon), category: s.category || "mustsee" };
+      var note = s.note || "";
+      if (!shared) {
+        detailView.querySelectorAll("[data-note]").forEach(function (input) {
+          if (input.getAttribute("data-note") === String(s.id) && document.activeElement === input) note = input.value.trim();
+        });
+      }
+      return {
+        name: s.name, lat: Number(s.lat), lon: Number(s.lon),
+        category: s.category || "mustsee", categoryLabel: categoryLabel(s), note: note
+      };
     });
     if (!places.length) return;
-    var xml = TK_GPX_EXPORT.buildGpx(places, trip.name || "Trip");
+    var xml = TK_GPX_EXPORT.buildGpx(places, trip.name || "Trip", { trip: true, notes: trip.notes || "" });
     var blob = new Blob([xml], { type: "application/gpx+xml" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
-    a.download = String(trip.name || "trip").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) + ".gpx";
+    a.download = TK_GPX_EXPORT.tripGpxFilename(trip.name);
     a.id = "trip-gpx-download";
     document.body.appendChild(a);
     a.click();
