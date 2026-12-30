@@ -35,7 +35,7 @@
     try {
       if (navigator.globalPrivacyControl === true) return true;
       var dnt = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
-      if (dnt === "1" || dnt === "yes" || dnt === true) return true;
+      if (dnt === "1" || dnt === "yes" || dnt === true || dnt === 1) return true;
     } catch (e) { /* ignore */ }
     return false;
   }
@@ -105,8 +105,17 @@
 
   function recordVisit() {
     if (privacyOptOut() || mockStatsEnabled()) return;
+    var path = currentPath();
+    /* First service-worker claim reloads the page. Skip a second count of the
+       same path within a couple of seconds so that reload is not a second view. */
+    try {
+      var prev = JSON.parse(sessionStorage.getItem("tk_visit_stamp") || "null");
+      var now = Date.now();
+      if (prev && prev.path === path && now - prev.t < 2500) return;
+      sessionStorage.setItem("tk_visit_stamp", JSON.stringify({ path: path, t: now }));
+    } catch (e) { /* ignore */ }
     rpc("tk_record_visit", {
-      p_path: currentPath(),
+      p_path: path,
       p_new_visitor: takeNewVisitorFlag()
     });
   }
@@ -532,6 +541,8 @@
   }
 
   function start() {
+    if (window.__tkVisitorStatsStarted) return;
+    window.__tkVisitorStatsStarted = true;
     watchNetwork();
     watchLocalActions();
     recordVisit();
