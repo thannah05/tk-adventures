@@ -63,6 +63,16 @@ Favorites live in **saved areas** (trip/area folders). Apply `supabase/saved_are
 
 Limits are enforced in the database with triggers, not only in the UI. Existing favorites are grouped into auto-named areas by city and state, or into **My favorites**.
 
+## Private camp spots
+Premium members can save private camp spots from **Save camp spot**, a long-press / right-click on the map, the Drop Pin dialog, or **Near me**. Apply `supabase/private_camp_spots.sql` after `saved_areas.sql`, `delete_account.sql`, `visitor_stats.sql`, and `event_planner.sql`. Do not apply it from the app.
+
+- Only the owner can read a spot. Other users, signed-out visitors, and the master moderation views never load this table.
+- Insert and edit require premium (`profiles.premium`, or master / club account type, matching saved-area plan rules).
+- If premium lapses, the owner can still read and delete their spots. They cannot add or edit until premium is restored.
+- Spots appear on a **My camp spots** map layer and in Account → My camp spots. They are included in Save for offline and in GPX export for the signed-in owner.
+- Free accounts see a Premium feature prompt. Payments are not live yet.
+- `delete_my_account()` removes the owner’s private camp spots. The live definition is the `event_planner.sql` body plus that extra delete.
+
 Test-user passwords are not stored in the repo. Seed them with `SEED_TEST_PASSWORD`. The sample club seed no longer recreates **TK Test Jeep Club**.
 
 ## Offline maps and installable app

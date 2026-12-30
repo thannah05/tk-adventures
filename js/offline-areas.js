@@ -407,6 +407,7 @@
             tileCount: plan.ofmTiles + plan.topo.length,
             ofmTiles: plan.ofmTiles,
             places: snapshotPlaces(),
+            campSpots: (window.TK_CAMP_SPOTS && TK_CAMP_SPOTS.snapshot) ? TK_CAMP_SPOTS.snapshot() : [],
             street: true,
             topo: true,
             satellite: false,
