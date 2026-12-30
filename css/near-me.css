@@ -1,0 +1,258 @@
+/* Near me control, you-are-here marker, closest summary, and location messages. */
+
+.tk-near-me-ctrl {
+  margin-top: 8px !important;
+}
+
+/* Keep Add to Map / Drop Pin clear of the wider Near me control. */
+.add-control {
+  left: 128px;
+}
+@media (max-width: 760px) {
+  .add-control {
+    left: 124px;
+  }
+}
+
+.maplibregl-ctrl .tk-near-me-btn,
+.tk-near-me-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 12px 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  background: rgba(23, 23, 23, 0.92) !important;
+  background-color: rgba(23, 23, 23, 0.92) !important;
+  color: #fff !important;
+  font: 700 13px/1 var(--font, "Outfit", sans-serif);
+  box-shadow: var(--shadow-soft, 0 1px 3px rgba(0, 0, 0, 0.08));
+  cursor: pointer;
+}
+
+.tk-near-me-btn svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.maplibregl-ctrl .tk-near-me-btn:hover,
+.maplibregl-ctrl .tk-near-me-btn:active,
+.maplibregl-ctrl .tk-near-me-btn:focus-visible,
+.tk-near-me-btn:hover,
+.tk-near-me-btn:focus-visible {
+  background: #000 !important;
+  background-color: #000 !important;
+}
+
+.tk-near-me-btn:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.tk-near-me-btn.is-busy,
+.tk-near-me-btn:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+.tk-you-are-here {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  z-index: 30;
+}
+
+.tk-you-are-here-dot {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #2563eb;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 1px rgba(29, 78, 216, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.tk-you-are-here-pulse {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: rgba(37, 99, 235, 0.28);
+  animation: tk-near-me-pulse 1.8s ease-out infinite;
+}
+
+.tk-you-are-here-label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 6px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: #1d4ed8;
+  color: #fff;
+  font: 700 11px/1 var(--font, "Outfit", sans-serif);
+  padding: 4px 7px;
+  border-radius: 999px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+}
+
+@keyframes tk-near-me-pulse {
+  0% { transform: scale(0.7); opacity: 0.8; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+
+.tk-near-me-summary {
+  flex: none;
+  margin: 0;
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid var(--line, #dfdfe4);
+  background: #f8fbff;
+}
+
+.tk-near-me-summary-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tk-near-me-summary-head b {
+  font-size: 13px;
+}
+
+.tk-near-me-summary-head span,
+.tk-near-me-summary-wait,
+.tk-near-me-none {
+  color: var(--ink-mute, #666670);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.tk-near-me-summary-wait {
+  margin: 0 0 4px;
+}
+
+.tk-near-me-summary-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tk-near-me-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "kind name dist"
+    "kind dirs dirs";
+  gap: 1px 8px;
+  padding: 7px 8px;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.tk-near-me-row.is-empty {
+  cursor: default;
+  grid-template-areas: "kind none none";
+}
+
+.tk-near-me-kind {
+  grid-area: kind;
+  align-self: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #1d4ed8;
+}
+
+.tk-near-me-name {
+  grid-area: name;
+  font-size: 12.5px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-near-me-dist {
+  grid-area: dist;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink, #121214);
+}
+
+.tk-near-me-dirs {
+  grid-area: dirs;
+  display: flex;
+  gap: 10px;
+}
+
+.tk-near-me-dirs a {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1d4ed8;
+}
+
+.tk-near-me-none { grid-area: none; }
+
+.tk-near-me-msg {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 72px;
+  z-index: 760;
+  max-width: 420px;
+  background: #fff;
+  color: var(--ink, #121214);
+  border: 1px solid var(--line, #dfdfe4);
+  border-left: 4px solid var(--t-red, #c8102e);
+  border-radius: 12px;
+  box-shadow: var(--shadow, 0 12px 32px rgba(0, 0, 0, 0.14));
+  padding: 12px 14px 12px;
+}
+
+.tk-near-me-msg[hidden] { display: none; }
+
+.tk-near-me-msg b {
+  display: block;
+  font-size: 14.5px;
+  margin-bottom: 6px;
+}
+
+.tk-near-me-msg p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-soft, #43434a);
+}
+
+@media (max-width: 760px) {
+  .tk-near-me-btn {
+    min-width: 52px;
+    min-height: 52px;
+    padding: 0 12px;
+  }
+
+  .tk-near-me-btn-label {
+    font-size: 13.5px;
+  }
+
+  .tk-near-me-msg {
+    top: auto;
+    bottom: 118px;
+    left: 10px;
+    right: 10px;
+    max-width: none;
+  }
+
+  .tk-near-me-row {
+    grid-template-columns: 84px minmax(0, 1fr) auto;
+  }
+}
