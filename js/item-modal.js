@@ -838,15 +838,23 @@
     return !!item && item.category === "poi" && item.poiKind === "restaurant";
   }
 
+  function isRepairItem(item) {
+    return !!item && item.category === "poi" && item.poiKind === "repair";
+  }
+
   function parkLogoUrl(item) {
     if (!item) return "";
     if (item.parkLogoUrl) return String(item.parkLogoUrl);
     if (item.restaurantLogoUrl) return String(item.restaurantLogoUrl);
+    if (item.repairLogoUrl) return String(item.repairLogoUrl);
     if (item.category === "ohv" && item.placeKind !== "boh" && item.ohvKind !== "trail" && window.TK_PARK_LOGOS) {
       return window.TK_PARK_LOGOS.logoUrl(item) || "";
     }
     if (isRestaurantItem(item) && window.TK_RESTAURANT_LOGOS) {
       return window.TK_RESTAURANT_LOGOS.logoUrl(item) || "";
+    }
+    if (isRepairItem(item) && window.TK_REPAIR_LOGOS) {
+      return window.TK_REPAIR_LOGOS.logoUrl(item) || "";
     }
     return "";
   }
@@ -855,8 +863,12 @@
     if (!item) return "dark";
     if (item.parkLogoTone) return item.parkLogoTone === "light" ? "light" : "dark";
     if (item.restaurantLogoTone) return item.restaurantLogoTone === "light" ? "light" : "dark";
+    if (item.repairLogoTone) return item.repairLogoTone === "light" ? "light" : "dark";
     if (isRestaurantItem(item) && window.TK_RESTAURANT_LOGOS && window.TK_RESTAURANT_LOGOS.logoTone) {
       return window.TK_RESTAURANT_LOGOS.logoTone(item) || "dark";
+    }
+    if (isRepairItem(item) && window.TK_REPAIR_LOGOS && window.TK_REPAIR_LOGOS.logoTone) {
+      return window.TK_REPAIR_LOGOS.logoTone(item) || "dark";
     }
     if (window.TK_PARK_LOGOS && window.TK_PARK_LOGOS.logoTone) {
       return window.TK_PARK_LOGOS.logoTone(item) || "dark";
@@ -919,6 +931,25 @@
         if (rec && rec.url) applyRestaurantLogo(item, rec);
       });
     }).catch(function () { /* keep the restaurant icon */ });
+  }
+
+  function maybeResolveRepairLogo(item, seq) {
+    if (!isRepairItem(item)) return;
+    if (!window.TK_REPAIR_LOGOS) return;
+    var start = window.TK_REPAIR_LOGOS.load
+      ? window.TK_REPAIR_LOGOS.load()
+      : Promise.resolve();
+    start.then(function () {
+      if (seq !== openSeq || !openItem || openItem.id !== item.id) return;
+      var curated = window.TK_REPAIR_LOGOS.logoUrl(item) || "";
+      if (!curated) return;
+      item.repairLogoUrl = curated;
+      item.repairLogoTone = window.TK_REPAIR_LOGOS.logoTone(item) || "dark";
+      applyRestaurantLogo(item, {
+        url: curated,
+        tone: item.repairLogoTone
+      });
+    }).catch(function () { /* keep the wrench icon */ });
   }
 
   function visualHeaderHtml(item, stateClass) {
@@ -1169,6 +1200,7 @@
     if (radio) return;
 
     maybeResolveRestaurantLogo(item, seq);
+    maybeResolveRepairLogo(item, seq);
 
     function showHeroPhoto(media) {
       var heroEl = document.getElementById("im-hero");
