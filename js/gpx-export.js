@@ -113,18 +113,62 @@
     });
   }
 
-  function buildGpx(places, areaName) {
+  function tripXmlEscape(s) {
+    // XML 1.0 cannot contain most control characters or unpaired surrogates.
+    var clean = Array.from(String(s == null ? "" : s)).filter(function (ch) {
+      var n = ch.codePointAt(0);
+      return n === 9 || n === 10 || n === 13 ||
+        (n >= 32 && n <= 0xD7FF) || (n >= 0xE000 && n <= 0xFFFD) ||
+        (n >= 0x10000 && n <= 0x10FFFF);
+    }).join("");
+    return xmlEscape(clean);
+  }
+
+  function tripGpxFilename(name) {
+    var safe = String(name || "")
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\.gpx\s*$/i, "")
+      .replace(/[^a-zA-Z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 60)
+      .replace(/-+$/g, "");
+    if (!safe) safe = "trip";
+    if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(safe)) safe = "trip-" + safe;
+    return safe + ".gpx";
+  }
+
+  function tripPoint(tag, p, i) {
+    var meta = categoryMeta(p);
+    var desc = p.categoryLabel || p.category || "Stop";
+    if (p.note) desc += " - " + p.note;
+    return [
+      '  <' + tag + ' lat="' + Number(p.lat).toFixed(6) + '" lon="' + Number(p.lon).toFixed(6) + '">',
+      "    <name>" + tripXmlEscape((i + 1) + ". " + (p.name || "Stop")) + "</name>",
+      "    <desc>" + tripXmlEscape(desc) + "</desc>",
+      "    <sym>" + tripXmlEscape(meta.sym) + "</sym>",
+      "    <type>" + tripXmlEscape(meta.type) + "</type>",
+      "  </" + tag + ">"
+    ].join("\n");
+  }
+
+  function buildGpx(places, areaName, opts) {
+    var trip = !!(opts && opts.trip);
     var now = new Date().toISOString();
     var parts = [];
     parts.push('<?xml version="1.0" encoding="UTF-8"?>');
     parts.push('<gpx version="1.1" creator="TK Adventure Co." xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">');
     parts.push("  <metadata>");
-    parts.push("    <name>" + xmlEscape(areaName) + "</name>");
-    parts.push("    <desc>Waypoints exported from TK Adventure Co. No tracks or map tiles.</desc>");
+    parts.push("    <name>" + (trip ? tripXmlEscape(areaName) : xmlEscape(areaName)) + "</name>");
+    parts.push("    <desc>" + (trip ? "Trip waypoints and route exported from TK Adventure Co. Route shows straight-line connections between stops." : "Waypoints exported from TK Adventure Co. No tracks or map tiles.") + "</desc>");
     parts.push("    <time>" + xmlEscape(now) + "</time>");
     parts.push("  </metadata>");
-    places.forEach(function (p) {
+    places.forEach(function (p, i) {
       var meta = categoryMeta(p);
+      if (trip) {
+        parts.push(tripPoint("wpt", p, i));
+        return;
+      }
       parts.push('  <wpt lat="' + Number(p.lat).toFixed(6) + '" lon="' + Number(p.lon).toFixed(6) + '">');
       parts.push("    <name>" + xmlEscape(p.name) + "</name>");
       parts.push("    <desc>" + xmlEscape(descFor(p)) + "</desc>");
@@ -132,6 +176,17 @@
       parts.push("    <type>" + xmlEscape(meta.type) + "</type>");
       parts.push("  </wpt>");
     });
+    if (trip) {
+      parts.push("  <rte>");
+      parts.push("    <name>" + tripXmlEscape(areaName) + "</name>");
+      var routeDesc = "Stops in trip order (straight-line connections, not driving directions).";
+      if (opts.notes) routeDesc += "\n" + opts.notes;
+      parts.push("    <desc>" + tripXmlEscape(routeDesc) + "</desc>");
+      places.forEach(function (p, i) {
+        parts.push(tripPoint("rtept", p, i).split("\n").map(function (line) { return "  " + line; }).join("\n"));
+      });
+      parts.push("  </rte>");
+    }
     parts.push("</gpx>");
     return parts.join("\n") + "\n";
   }
@@ -252,6 +307,7 @@
 
   window.TK_GPX_EXPORT = {
     buildGpx: buildGpx,
+    tripGpxFilename: tripGpxFilename,
     exportNow: exportNow,
     openDialog: openDialog,
     placesForExport: placesForExport,
