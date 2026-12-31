@@ -434,8 +434,12 @@
         copyIcon(source, def.item.button, def.item.label);
         if (def.toggle && source) {
           var on = source.getAttribute("aria-pressed") === "true";
-          def.item.button.setAttribute("aria-checked", on ? "true" : "false");
-          def.item.status.textContent = on ? "On" : "Off";
+          // Avoid rewriting unchanged DOM, which retriggers mutation observers.
+          if (def.item.button.getAttribute("aria-checked") !== (on ? "true" : "false")) {
+            def.item.button.setAttribute("aria-checked", on ? "true" : "false");
+          }
+          var statusText = on ? "On" : "Off";
+          if (def.item.status.textContent !== statusText) def.item.status.textContent = statusText;
         }
         if (def.premium) syncLock(def.item, show && !isPremium());
       });

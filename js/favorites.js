@@ -770,7 +770,7 @@
       var b = btns[i];
       var saved = isFavorite(b.getAttribute("data-fav-key"));
       b.classList.toggle("saved", saved);
-      b.setAttribute("aria-pressed", String(saved));
+      if (b.getAttribute("aria-pressed") !== String(saved)) b.setAttribute("aria-pressed", String(saved));
       var lbl = b.querySelector(".im-fav-label");
       if (lbl && lbl.textContent !== (saved ? "Saved" : "Save")) lbl.textContent = saved ? "Saved" : "Save";
       var ico = b.querySelector(".im-fav-ico");
