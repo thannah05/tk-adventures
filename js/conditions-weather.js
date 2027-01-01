@@ -416,12 +416,11 @@
       var sec = document.createElement("div");
       sec.className = "acct-sec cw-mod-sec";
       sec.innerHTML = '<h4>Condition reports (moderation)</h4><div class="cw-mod-host"><p class="cw-muted">Loading&hellip;</p></div>';
-      body.appendChild(sec);
       var host = sec.querySelector(".cw-mod-host");
       var sb = getClient();
       if (!sb) {
         host.innerHTML = '<p class="cw-muted">Not connected.</p>';
-        return;
+        return sec;
       }
       function loadMod() {
         sb.rpc("tk_admin_list_condition_reports").then(function (res) {
@@ -467,6 +466,7 @@
         });
       }
       loadMod();
+      return sec;
     });
     return true;
   }

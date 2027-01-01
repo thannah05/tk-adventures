@@ -81,13 +81,13 @@
           "</span>" +
           '<input type="checkbox" id="acct-sunlight-toggle"' + (on ? " checked" : "") + ">" +
         "</label>";
-      body.appendChild(sec);
       var cb = sec.querySelector("#acct-sunlight-toggle");
       if (cb) {
         cb.addEventListener("change", function () {
           setEnabled(cb.checked);
         });
       }
+      return sec;
     });
     return true;
   }
