@@ -4,7 +4,7 @@
    same worker works at /tk-adventures/ and at the custom-domain root. */
 "use strict";
 
-var CACHE_VERSION = "tk-shell-v23";
+var CACHE_VERSION = "tk-shell-v25";
 var SHELL_CACHE = CACHE_VERSION;
 var TILE_CACHE = "tk-offline-tiles-v1";
 var RUNTIME_CACHE = "tk-runtime-v1";
@@ -67,6 +67,8 @@ var SHELL_PATHS = [
   "./css/conditions-weather.css",
   "./js/first-visit-tour.js",
   "./css/first-visit-tour.css",
+  "./js/sunlight-mode.js",
+  "./css/sunlight-mode.css",
   "./js/visitor-stats.js",
   "./assets/favicon.ico",
   "./assets/favicon-32.png",

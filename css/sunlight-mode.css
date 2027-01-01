@@ -1,0 +1,191 @@
+/* #20 Glove-friendly / sunlight mode */
+.sm-menu-toggle {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+.sm-state-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+}
+.tk-sunlight-mode .sm-state-badge {
+  background: #000 !important;
+  color: #ffdf00 !important;
+}
+.sm-acct-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+}
+.sm-acct-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sm-acct-copy small {
+  opacity: 0.78;
+}
+#acct-sunlight-toggle {
+  width: 24px;
+  height: 24px;
+  accent-color: #000;
+}
+
+/* ==================== ACTIVE SUNLIGHT + GLOVE MODE ==================== */
+.tk-sunlight-mode {
+  --bg: #ffffff;
+  --text: #000000;
+  --muted: #111111;
+}
+
+/* 56px+ tap targets on icon-rail controls */
+.tk-sunlight-mode #map-icon-rail {
+  gap: 8px !important;
+}
+.tk-sunlight-mode #map-icon-rail button,
+.tk-sunlight-mode #map-icon-rail .maplibregl-ctrl-group button,
+.tk-sunlight-mode #btn-map-layers,
+.tk-sunlight-mode #btn-map-add,
+.tk-sunlight-mode #btn-map-more,
+.tk-sunlight-mode #near-me-btn {
+  min-width: 56px !important;
+  min-height: 56px !important;
+  width: 56px !important;
+  height: 56px !important;
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 2.5px solid #000000 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+}
+.tk-sunlight-mode #map-icon-rail button svg {
+  width: 24px !important;
+  height: 24px !important;
+  stroke: #000000 !important;
+}
+.tk-sunlight-mode #map-icon-rail .maplibregl-ctrl-group {
+  background: transparent !important;
+  box-shadow: none !important;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 56px+ tap targets on menus, drawer button, modal close & action buttons */
+.tk-sunlight-mode .map-menu-item,
+.tk-sunlight-mode #map-more-menu button,
+.tk-sunlight-mode #map-add-menu button {
+  min-height: 56px !important;
+  padding: 12px 16px !important;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-bottom: 1.5px solid #000000 !important;
+}
+.tk-sunlight-mode #map-more-menu,
+.tk-sunlight-mode #map-add-menu,
+.tk-sunlight-mode #map-layers-panel {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 2.5px solid #000000 !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4) !important;
+}
+.tk-sunlight-mode #mobile-drawer-btn {
+  min-height: 56px !important;
+  padding: 0 24px !important;
+  font-size: 1.02rem !important;
+  font-weight: 800 !important;
+  background: #ffdf00 !important;
+  color: #000000 !important;
+  border: 2.5px solid #000000 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+}
+.tk-sunlight-mode .im-close {
+  min-width: 56px !important;
+  min-height: 56px !important;
+  width: 56px !important;
+  height: 56px !important;
+  font-size: 1.6rem !important;
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 2.5px solid #000000 !important;
+}
+.tk-sunlight-mode .im-actions button,
+.tk-sunlight-mode .im-actions a {
+  min-height: 56px !important;
+  font-size: 0.96rem !important;
+  font-weight: 800 !important;
+  border: 2px solid #000000 !important;
+}
+
+/* High-contrast outdoor theme for header, area panel, place cards, popups */
+.tk-sunlight-mode header,
+.tk-sunlight-mode .top-bar {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-bottom: 2.5px solid #ffdf00 !important;
+}
+.tk-sunlight-mode #area-panel {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-left: 2.5px solid #000000 !important;
+}
+.tk-sunlight-mode #place-search,
+.tk-sunlight-mode #area-panel input[type="search"],
+.tk-sunlight-mode #area-panel input[type="text"] {
+  min-height: 56px !important;
+  font-size: 1rem !important;
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+}
+.tk-sunlight-mode .cat-pill,
+.tk-sunlight-mode .panel-tab {
+  min-height: 48px !important;
+  padding: 8px 14px !important;
+  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+}
+.tk-sunlight-mode .cat-pill.active,
+.tk-sunlight-mode .panel-tab.active {
+  background: #000000 !important;
+  color: #ffdf00 !important;
+}
+.tk-sunlight-mode .place-card {
+  min-height: 56px !important;
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+}
+.tk-sunlight-mode .place-card *,
+.tk-sunlight-mode .item-modal .im-body * {
+  color: #000000;
+}
+.tk-sunlight-mode .item-modal {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 2.5px solid #000000 !important;
+}
+
+/* Crisp jet-black MapLibre zoom/compass icons & Near Me button in sunlight mode */
+.tk-sunlight-mode #map-icon-rail .maplibregl-ctrl-icon {
+  filter: none !important;
+  opacity: 1 !important;
+}
+.tk-sunlight-mode #map-icon-rail .near-me-btn,
+.tk-sunlight-mode #map-icon-rail button.near-me-btn {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 2.5px solid #000000 !important;
+}
