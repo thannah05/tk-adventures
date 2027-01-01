@@ -878,6 +878,7 @@
     state.places.forEach(function (p) {
       if (p.category === "ohv" || p.category === "club") return;
       if (!isFinite(p.lat) || !isFinite(p.lon)) return;
+      if (window.TK_VD_FILTERS && !window.TK_VD_FILTERS.matches(p)) return;
       if (buckets[p.category]) {
         buckets[p.category].push(placeToGeoFeature(p));
       }
@@ -901,7 +902,7 @@
     var ohvIds = Object.keys(state.ohvAllById);
     for (var i = 0; i < ohvIds.length; i++) {
       var op = state.ohvAllById[ohvIds[i]];
-      if (op && isFinite(op.lat) && isFinite(op.lon)) {
+      if (op && isFinite(op.lat) && isFinite(op.lon) && (!window.TK_VD_FILTERS || window.TK_VD_FILTERS.matches(op))) {
         buckets.ohv.push(placeToGeoFeature(op));
       }
     }
@@ -996,6 +997,7 @@
       if (state.listFilter !== "all" && p.category !== state.listFilter) return false;
       if (state.listFilter === "all" && !state.activeOverlays[p.category]) return false;
       if (q && !matchesQuery(p, q)) return false;
+      if (window.TK_VD_FILTERS && !window.TK_VD_FILTERS.matches(p)) return false;
       return true;
     });
     if (q) {
@@ -1130,6 +1132,7 @@
         '<h3 class="pc-name">' + esc(p.name) + '</h3>' +
         (window.TT_STATUS ? window.TT_STATUS.badgeHtml(p) : "") +
         (window.TK_TRAIL_RATINGS && window.TK_TRAIL_RATINGS.listBadgeHtml ? window.TK_TRAIL_RATINGS.listBadgeHtml(p) : "") +
+        (window.TK_VD_FILTERS && window.TK_VD_FILTERS.unknownBadgeHtml ? window.TK_VD_FILTERS.unknownBadgeHtml(p) : "") +
         (metaLines.length ? '<div class="pc-meta">' + metaLines.join("") + '</div>' : "") +
         tagsHtml +
         '<div class="pc-links">' + links.join("") + '</div>';
@@ -1766,6 +1769,7 @@
       };
     },
     getVisiblePlaces: function () { return visiblePlaces().slice(); },
+    applyFilters: function () { drawPlaceOverlays(); renderFilterPills(); renderPlaceList(); },
     getAllPlaces: function () { return state.places.slice(); },
     getActiveOverlays: function () {
       var out = {};
