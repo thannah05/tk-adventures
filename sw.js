@@ -4,7 +4,7 @@
    same worker works at /tk-adventures/ and at the custom-domain root. */
 "use strict";
 
-var CACHE_VERSION = "tk-shell-v19";
+var CACHE_VERSION = "tk-shell-v23";
 var SHELL_CACHE = CACHE_VERSION;
 var TILE_CACHE = "tk-offline-tiles-v1";
 var RUNTIME_CACHE = "tk-runtime-v1";
@@ -61,6 +61,8 @@ var SHELL_PATHS = [
   "./js/gpx-export.js",
   "./js/map-controls.js",
   "./js/trip-builder.js",
+  "./js/first-visit-tour.js",
+  "./css/first-visit-tour.css",
   "./js/visitor-stats.js",
   "./assets/favicon.ico",
   "./assets/favicon-32.png",
@@ -198,64 +200,3 @@ function cacheFirst(request, cacheName) {
       });
     });
   });
-}
-
-function networkFirst(request, cacheName) {
-  return fetch(request).then(function (res) {
-    if (res && res.ok) {
-      var copy = res.clone();
-      caches.open(cacheName).then(function (cache) { cache.put(request, copy); });
-    }
-    return res;
-  }).catch(function () {
-    return caches.match(request).then(function (hit) {
-      return hit || caches.match(scopeUrl("./index.html"));
-    });
-  });
-}
-
-self.addEventListener("fetch", function (event) {
-  var req = event.request;
-  if (req.method !== "GET") return;
-  var url;
-  try { url = new URL(req.url); } catch (e) { return; }
-
-  if (req.mode === "navigate") {
-    event.respondWith(networkFirst(req, SHELL_CACHE));
-    return;
-  }
-
-  if (isOnlineOnlyHost(url)) {
-    event.respondWith(fetch(req).catch(function () {
-      return new Response("", { status: 504, statusText: "Online-only map layer" });
-    }));
-    return;
-  }
-
-  if (isOfflineTileHost(url)) {
-    event.respondWith(
-      caches.open(TILE_CACHE).then(function (cache) {
-        return cache.match(req).then(function (hit) {
-          if (hit) return hit;
-          return fetch(req).then(function (res) {
-            return res;
-          }).catch(function () {
-            return new Response("", { status: 504, statusText: "Tile not saved offline" });
-          });
-        });
-      })
-    );
-    return;
-  }
-
-  if (isFontOrCdn(url) || isShellRequest(url)) {
-    event.respondWith(
-      caches.match(req).then(function (hit) {
-        if (hit) return hit;
-        return cacheFirst(req, isShellRequest(url) ? SHELL_CACHE : RUNTIME_CACHE);
-      }).catch(function () {
-        return caches.match(req);
-      })
-    );
-  }
-});

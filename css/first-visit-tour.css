@@ -1,0 +1,121 @@
+/* #19 First-visit tour */
+.fvt-card {
+  position: fixed;
+  z-index: 1200;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1.5px solid #f4d35e;
+  border-radius: 14px;
+  padding: 14px 15px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  font-family: inherit;
+  box-sizing: border-box;
+}
+.fvt-card[data-arrow="right"]::after {
+  content: "";
+  position: absolute;
+  right: -8px;
+  top: var(--fvt-arrow-y, 50%);
+  transform: translateY(-50%) rotate(45deg);
+  width: 14px;
+  height: 14px;
+  background: #0f172a;
+  border-top: 1.5px solid #f4d35e;
+  border-right: 1.5px solid #f4d35e;
+}
+.fvt-card[data-arrow="left"]::after {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: var(--fvt-arrow-y, 50%);
+  transform: translateY(-50%) rotate(45deg);
+  width: 14px;
+  height: 14px;
+  background: #0f172a;
+  border-bottom: 1.5px solid #f4d35e;
+  border-left: 1.5px solid #f4d35e;
+}
+.fvt-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.fvt-step-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #f4d35e;
+}
+.fvt-dots {
+  display: flex;
+  gap: 4px;
+  margin-right: auto;
+}
+.fvt-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+}
+.fvt-dot.is-active {
+  background: #f4d35e;
+  width: 14px;
+}
+.fvt-skip {
+  background: none;
+  border: 0;
+  color: rgba(248, 250, 252, 0.72);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.fvt-skip:hover, .fvt-skip:focus-visible {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+.fvt-title {
+  margin: 0 0 5px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #fff;
+}
+.fvt-body {
+  margin: 0 0 12px;
+  font-size: 0.82rem;
+  line-height: 1.42;
+  color: rgba(248, 250, 252, 0.88);
+}
+.fvt-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fvt-btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fvt-back {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f8fafc;
+}
+.fvt-next {
+  background: #f4d35e;
+  border: 1px solid #f4d35e;
+  color: #0f172a;
+}
+.fvt-target-highlight {
+  outline: 3px solid #f4d35e !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgba(244, 211, 94, 0.35) !important;
+  position: relative;
+  z-index: 1190 !important;
+}
