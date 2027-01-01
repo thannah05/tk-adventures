@@ -177,3 +177,15 @@
   color: #000000 !important;
   border: 2.5px solid #000000 !important;
 }
+
+/* Crisp jet-black MapLibre zoom/compass icons & Near Me button in sunlight mode */
+.tk-sunlight-mode #map-icon-rail .maplibregl-ctrl-icon {
+  filter: none !important;
+  opacity: 1 !important;
+}
+.tk-sunlight-mode #map-icon-rail .near-me-btn,
+.tk-sunlight-mode #map-icon-rail button.near-me-btn {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 2.5px solid #000000 !important;
+}
