@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-29T16:19:15Z",
+  "generated": "2027-01-01T16:56:03Z",
   "source": "Displayed OHV/off-road parks from data/ohv-parks.json and live public.outdoor_places, trails excluded, duplicates merged",
   "park_count": 559,
-  "logo_count": 69,
+  "logo_count": 101,
   "byOsmKey": {
     "node/14459458895": {
       "path": "assets/park-logos/valdez-off-road-adventures-n14459458895.webp",
@@ -2157,6 +2157,756 @@
       "source": "https://katemcyrocks.com/wp-content/uploads/2016/02/katemcy_Rocks_Logo.png",
       "name": "Katemcy Rocks Off-Road Park",
       "tone": "light"
+    },
+    "relation/21188901": {
+      "path": "assets/park-logos/grand-river-motorsports-osmr21188901.webp",
+      "source": "https://www.facebook.com/GrandRiverMotorsports",
+      "name": "Grand River Motorsports",
+      "tone": "light"
+    },
+    "relation:21188901": {
+      "path": "assets/park-logos/grand-river-motorsports-osmr21188901.webp",
+      "source": "https://www.facebook.com/GrandRiverMotorsports",
+      "name": "Grand River Motorsports",
+      "tone": "light"
+    },
+    "osm-r21188901": {
+      "path": "assets/park-logos/grand-river-motorsports-osmr21188901.webp",
+      "source": "https://www.facebook.com/GrandRiverMotorsports",
+      "name": "Grand River Motorsports",
+      "tone": "light"
+    },
+    "ohv:osm-r21188901": {
+      "path": "assets/park-logos/grand-river-motorsports-osmr21188901.webp",
+      "source": "https://www.facebook.com/GrandRiverMotorsports",
+      "name": "Grand River Motorsports",
+      "tone": "light"
+    },
+    "ohv:relation:21188901": {
+      "path": "assets/park-logos/grand-river-motorsports-osmr21188901.webp",
+      "source": "https://www.facebook.com/GrandRiverMotorsports",
+      "name": "Grand River Motorsports",
+      "tone": "light"
+    },
+    "way/558600665": {
+      "path": "assets/park-logos/cal-city-mx-park-smw558600665.webp",
+      "source": "https://www.facebook.com/p/Cal-City-MX-Park-Inc-100063499153371",
+      "name": "Cal City MX Park",
+      "tone": "light"
+    },
+    "way:558600665": {
+      "path": "assets/park-logos/cal-city-mx-park-smw558600665.webp",
+      "source": "https://www.facebook.com/p/Cal-City-MX-Park-Inc-100063499153371",
+      "name": "Cal City MX Park",
+      "tone": "light"
+    },
+    "osm-w558600665": {
+      "path": "assets/park-logos/cal-city-mx-park-smw558600665.webp",
+      "source": "https://www.facebook.com/p/Cal-City-MX-Park-Inc-100063499153371",
+      "name": "Cal City MX Park",
+      "tone": "light"
+    },
+    "ohv:osm-w558600665": {
+      "path": "assets/park-logos/cal-city-mx-park-smw558600665.webp",
+      "source": "https://www.facebook.com/p/Cal-City-MX-Park-Inc-100063499153371",
+      "name": "Cal City MX Park",
+      "tone": "light"
+    },
+    "ohv:way:558600665": {
+      "path": "assets/park-logos/cal-city-mx-park-smw558600665.webp",
+      "source": "https://www.facebook.com/p/Cal-City-MX-Park-Inc-100063499153371",
+      "name": "Cal City MX Park",
+      "tone": "light"
+    },
+    "way/1391029833": {
+      "path": "assets/park-logos/carnegie-state-vehicular-recreation-area-mw1391029833.webp",
+      "source": "https://www.facebook.com/CarnegieSVRA",
+      "name": "Carnegie State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "way:1391029833": {
+      "path": "assets/park-logos/carnegie-state-vehicular-recreation-area-mw1391029833.webp",
+      "source": "https://www.facebook.com/CarnegieSVRA",
+      "name": "Carnegie State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "osm-w1391029833": {
+      "path": "assets/park-logos/carnegie-state-vehicular-recreation-area-mw1391029833.webp",
+      "source": "https://www.facebook.com/CarnegieSVRA",
+      "name": "Carnegie State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "ohv:osm-w1391029833": {
+      "path": "assets/park-logos/carnegie-state-vehicular-recreation-area-mw1391029833.webp",
+      "source": "https://www.facebook.com/CarnegieSVRA",
+      "name": "Carnegie State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "ohv:way:1391029833": {
+      "path": "assets/park-logos/carnegie-state-vehicular-recreation-area-mw1391029833.webp",
+      "source": "https://www.facebook.com/CarnegieSVRA",
+      "name": "Carnegie State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "way/40262300": {
+      "path": "assets/park-logos/clay-pit-state-vehicular-recreation-area-osmw40262300.webp",
+      "source": "https://www.facebook.com/ClayPitSVRA",
+      "name": "Clay Pit State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "way:40262300": {
+      "path": "assets/park-logos/clay-pit-state-vehicular-recreation-area-osmw40262300.webp",
+      "source": "https://www.facebook.com/ClayPitSVRA",
+      "name": "Clay Pit State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "osm-w40262300": {
+      "path": "assets/park-logos/clay-pit-state-vehicular-recreation-area-osmw40262300.webp",
+      "source": "https://www.facebook.com/ClayPitSVRA",
+      "name": "Clay Pit State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "ohv:osm-w40262300": {
+      "path": "assets/park-logos/clay-pit-state-vehicular-recreation-area-osmw40262300.webp",
+      "source": "https://www.facebook.com/ClayPitSVRA",
+      "name": "Clay Pit State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "ohv:way:40262300": {
+      "path": "assets/park-logos/clay-pit-state-vehicular-recreation-area-osmw40262300.webp",
+      "source": "https://www.facebook.com/ClayPitSVRA",
+      "name": "Clay Pit State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "node/358795950": {
+      "path": "assets/park-logos/hungry-valley-state-vehicular-recreation-area-smn358795950.webp",
+      "source": "https://www.facebook.com/hungryvalleysvra",
+      "name": "Hungry Valley State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "node:358795950": {
+      "path": "assets/park-logos/hungry-valley-state-vehicular-recreation-area-smn358795950.webp",
+      "source": "https://www.facebook.com/hungryvalleysvra",
+      "name": "Hungry Valley State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "osm-n358795950": {
+      "path": "assets/park-logos/hungry-valley-state-vehicular-recreation-area-smn358795950.webp",
+      "source": "https://www.facebook.com/hungryvalleysvra",
+      "name": "Hungry Valley State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "ohv:osm-n358795950": {
+      "path": "assets/park-logos/hungry-valley-state-vehicular-recreation-area-smn358795950.webp",
+      "source": "https://www.facebook.com/hungryvalleysvra",
+      "name": "Hungry Valley State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "ohv:node:358795950": {
+      "path": "assets/park-logos/hungry-valley-state-vehicular-recreation-area-smn358795950.webp",
+      "source": "https://www.facebook.com/hungryvalleysvra",
+      "name": "Hungry Valley State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "relation/15008969": {
+      "path": "assets/park-logos/jawbone-canyon-ohv-area-osmr15008969.webp",
+      "source": "https://www.facebook.com/FriendsOfJawbone",
+      "name": "Jawbone Canyon OHV Area",
+      "tone": "light"
+    },
+    "relation:15008969": {
+      "path": "assets/park-logos/jawbone-canyon-ohv-area-osmr15008969.webp",
+      "source": "https://www.facebook.com/FriendsOfJawbone",
+      "name": "Jawbone Canyon OHV Area",
+      "tone": "light"
+    },
+    "osm-r15008969": {
+      "path": "assets/park-logos/jawbone-canyon-ohv-area-osmr15008969.webp",
+      "source": "https://www.facebook.com/FriendsOfJawbone",
+      "name": "Jawbone Canyon OHV Area",
+      "tone": "light"
+    },
+    "ohv:osm-r15008969": {
+      "path": "assets/park-logos/jawbone-canyon-ohv-area-osmr15008969.webp",
+      "source": "https://www.facebook.com/FriendsOfJawbone",
+      "name": "Jawbone Canyon OHV Area",
+      "tone": "light"
+    },
+    "ohv:relation:15008969": {
+      "path": "assets/park-logos/jawbone-canyon-ohv-area-osmr15008969.webp",
+      "source": "https://www.facebook.com/FriendsOfJawbone",
+      "name": "Jawbone Canyon OHV Area",
+      "tone": "light"
+    },
+    "way/1042782606": {
+      "path": "assets/park-logos/ram-off-road-park-mw1042782606.webp",
+      "source": "https://www.facebook.com/ramoffroad",
+      "name": "RAM Off-Road Park",
+      "tone": "light"
+    },
+    "way:1042782606": {
+      "path": "assets/park-logos/ram-off-road-park-mw1042782606.webp",
+      "source": "https://www.facebook.com/ramoffroad",
+      "name": "RAM Off-Road Park",
+      "tone": "light"
+    },
+    "osm-w1042782606": {
+      "path": "assets/park-logos/ram-off-road-park-mw1042782606.webp",
+      "source": "https://www.facebook.com/ramoffroad",
+      "name": "RAM Off-Road Park",
+      "tone": "light"
+    },
+    "ohv:osm-w1042782606": {
+      "path": "assets/park-logos/ram-off-road-park-mw1042782606.webp",
+      "source": "https://www.facebook.com/ramoffroad",
+      "name": "RAM Off-Road Park",
+      "tone": "light"
+    },
+    "ohv:way:1042782606": {
+      "path": "assets/park-logos/ram-off-road-park-mw1042782606.webp",
+      "source": "https://www.facebook.com/ramoffroad",
+      "name": "RAM Off-Road Park",
+      "tone": "light"
+    },
+    "way/419981978": {
+      "path": "assets/park-logos/skyline-mx-park-events-center-smw419981978.webp",
+      "source": "https://www.facebook.com/SkylineParkIdaho",
+      "name": "Skyline MX Park & Events Center",
+      "tone": "light"
+    },
+    "way:419981978": {
+      "path": "assets/park-logos/skyline-mx-park-events-center-smw419981978.webp",
+      "source": "https://www.facebook.com/SkylineParkIdaho",
+      "name": "Skyline MX Park & Events Center",
+      "tone": "light"
+    },
+    "osm-w419981978": {
+      "path": "assets/park-logos/skyline-mx-park-events-center-smw419981978.webp",
+      "source": "https://www.facebook.com/SkylineParkIdaho",
+      "name": "Skyline MX Park & Events Center",
+      "tone": "light"
+    },
+    "ohv:osm-w419981978": {
+      "path": "assets/park-logos/skyline-mx-park-events-center-smw419981978.webp",
+      "source": "https://www.facebook.com/SkylineParkIdaho",
+      "name": "Skyline MX Park & Events Center",
+      "tone": "light"
+    },
+    "ohv:way:419981978": {
+      "path": "assets/park-logos/skyline-mx-park-events-center-smw419981978.webp",
+      "source": "https://www.facebook.com/SkylineParkIdaho",
+      "name": "Skyline MX Park & Events Center",
+      "tone": "light"
+    },
+    "way/543103566": {
+      "path": "assets/park-logos/b-52-hangar-mx-smw543103566.webp",
+      "source": "https://www.facebook.com/B52HangarMX",
+      "name": "B-52 Hangar MX",
+      "tone": "dark"
+    },
+    "way:543103566": {
+      "path": "assets/park-logos/b-52-hangar-mx-smw543103566.webp",
+      "source": "https://www.facebook.com/B52HangarMX",
+      "name": "B-52 Hangar MX",
+      "tone": "dark"
+    },
+    "osm-w543103566": {
+      "path": "assets/park-logos/b-52-hangar-mx-smw543103566.webp",
+      "source": "https://www.facebook.com/B52HangarMX",
+      "name": "B-52 Hangar MX",
+      "tone": "dark"
+    },
+    "ohv:osm-w543103566": {
+      "path": "assets/park-logos/b-52-hangar-mx-smw543103566.webp",
+      "source": "https://www.facebook.com/B52HangarMX",
+      "name": "B-52 Hangar MX",
+      "tone": "dark"
+    },
+    "ohv:way:543103566": {
+      "path": "assets/park-logos/b-52-hangar-mx-smw543103566.webp",
+      "source": "https://www.facebook.com/B52HangarMX",
+      "name": "B-52 Hangar MX",
+      "tone": "dark"
+    },
+    "way/1208189556": {
+      "path": "assets/park-logos/badlands-off-road-park-mw1208189556.webp",
+      "source": "https://www.facebook.com/BadlandsOffRoadPark",
+      "name": "Badlands Off Road Park",
+      "tone": "light"
+    },
+    "way:1208189556": {
+      "path": "assets/park-logos/badlands-off-road-park-mw1208189556.webp",
+      "source": "https://www.facebook.com/BadlandsOffRoadPark",
+      "name": "Badlands Off Road Park",
+      "tone": "light"
+    },
+    "osm-w1208189556": {
+      "path": "assets/park-logos/badlands-off-road-park-mw1208189556.webp",
+      "source": "https://www.facebook.com/BadlandsOffRoadPark",
+      "name": "Badlands Off Road Park",
+      "tone": "light"
+    },
+    "ohv:osm-w1208189556": {
+      "path": "assets/park-logos/badlands-off-road-park-mw1208189556.webp",
+      "source": "https://www.facebook.com/BadlandsOffRoadPark",
+      "name": "Badlands Off Road Park",
+      "tone": "light"
+    },
+    "ohv:way:1208189556": {
+      "path": "assets/park-logos/badlands-off-road-park-mw1208189556.webp",
+      "source": "https://www.facebook.com/BadlandsOffRoadPark",
+      "name": "Badlands Off Road Park",
+      "tone": "light"
+    },
+    "way/847932402": {
+      "path": "assets/park-logos/muddy-bottoms-atv-recreation-park-smw847932402.webp",
+      "source": "https://www.facebook.com/muddybottomsatv",
+      "name": "Muddy Bottoms ATV & Recreation Park",
+      "tone": "light"
+    },
+    "way:847932402": {
+      "path": "assets/park-logos/muddy-bottoms-atv-recreation-park-smw847932402.webp",
+      "source": "https://www.facebook.com/muddybottomsatv",
+      "name": "Muddy Bottoms ATV & Recreation Park",
+      "tone": "light"
+    },
+    "osm-w847932402": {
+      "path": "assets/park-logos/muddy-bottoms-atv-recreation-park-smw847932402.webp",
+      "source": "https://www.facebook.com/muddybottomsatv",
+      "name": "Muddy Bottoms ATV & Recreation Park",
+      "tone": "light"
+    },
+    "ohv:osm-w847932402": {
+      "path": "assets/park-logos/muddy-bottoms-atv-recreation-park-smw847932402.webp",
+      "source": "https://www.facebook.com/muddybottomsatv",
+      "name": "Muddy Bottoms ATV & Recreation Park",
+      "tone": "light"
+    },
+    "ohv:way:847932402": {
+      "path": "assets/park-logos/muddy-bottoms-atv-recreation-park-smw847932402.webp",
+      "source": "https://www.facebook.com/muddybottomsatv",
+      "name": "Muddy Bottoms ATV & Recreation Park",
+      "tone": "light"
+    },
+    "way/826560806": {
+      "path": "assets/park-logos/holly-oaks-orv-park-smw826560806.webp",
+      "source": "https://www.facebook.com/HollyOaksORVpark",
+      "name": "Holly Oaks ORV Park",
+      "tone": "light"
+    },
+    "way:826560806": {
+      "path": "assets/park-logos/holly-oaks-orv-park-smw826560806.webp",
+      "source": "https://www.facebook.com/HollyOaksORVpark",
+      "name": "Holly Oaks ORV Park",
+      "tone": "light"
+    },
+    "osm-w826560806": {
+      "path": "assets/park-logos/holly-oaks-orv-park-smw826560806.webp",
+      "source": "https://www.facebook.com/HollyOaksORVpark",
+      "name": "Holly Oaks ORV Park",
+      "tone": "light"
+    },
+    "ohv:osm-w826560806": {
+      "path": "assets/park-logos/holly-oaks-orv-park-smw826560806.webp",
+      "source": "https://www.facebook.com/HollyOaksORVpark",
+      "name": "Holly Oaks ORV Park",
+      "tone": "light"
+    },
+    "ohv:way:826560806": {
+      "path": "assets/park-logos/holly-oaks-orv-park-smw826560806.webp",
+      "source": "https://www.facebook.com/HollyOaksORVpark",
+      "name": "Holly Oaks ORV Park",
+      "tone": "light"
+    },
+    "way/954434106": {
+      "path": "assets/park-logos/meeker-county-ohv-park-smw954434106.webp",
+      "source": "https://www.facebook.com/crowriverwheelers.org",
+      "name": "Meeker County OHV Park",
+      "tone": "light"
+    },
+    "way:954434106": {
+      "path": "assets/park-logos/meeker-county-ohv-park-smw954434106.webp",
+      "source": "https://www.facebook.com/crowriverwheelers.org",
+      "name": "Meeker County OHV Park",
+      "tone": "light"
+    },
+    "osm-w954434106": {
+      "path": "assets/park-logos/meeker-county-ohv-park-smw954434106.webp",
+      "source": "https://www.facebook.com/crowriverwheelers.org",
+      "name": "Meeker County OHV Park",
+      "tone": "light"
+    },
+    "ohv:osm-w954434106": {
+      "path": "assets/park-logos/meeker-county-ohv-park-smw954434106.webp",
+      "source": "https://www.facebook.com/crowriverwheelers.org",
+      "name": "Meeker County OHV Park",
+      "tone": "light"
+    },
+    "ohv:way:954434106": {
+      "path": "assets/park-logos/meeker-county-ohv-park-smw954434106.webp",
+      "source": "https://www.facebook.com/crowriverwheelers.org",
+      "name": "Meeker County OHV Park",
+      "tone": "light"
+    },
+    "way/1387618370": {
+      "path": "assets/park-logos/niarada-raceway-mw1387618370.webp",
+      "source": "https://www.facebook.com/niaradaraceway",
+      "name": "Niarada Raceway",
+      "tone": "light"
+    },
+    "way:1387618370": {
+      "path": "assets/park-logos/niarada-raceway-mw1387618370.webp",
+      "source": "https://www.facebook.com/niaradaraceway",
+      "name": "Niarada Raceway",
+      "tone": "light"
+    },
+    "osm-w1387618370": {
+      "path": "assets/park-logos/niarada-raceway-mw1387618370.webp",
+      "source": "https://www.facebook.com/niaradaraceway",
+      "name": "Niarada Raceway",
+      "tone": "light"
+    },
+    "ohv:osm-w1387618370": {
+      "path": "assets/park-logos/niarada-raceway-mw1387618370.webp",
+      "source": "https://www.facebook.com/niaradaraceway",
+      "name": "Niarada Raceway",
+      "tone": "light"
+    },
+    "ohv:way:1387618370": {
+      "path": "assets/park-logos/niarada-raceway-mw1387618370.webp",
+      "source": "https://www.facebook.com/niaradaraceway",
+      "name": "Niarada Raceway",
+      "tone": "light"
+    },
+    "way/1056061580": {
+      "path": "assets/park-logos/moriarty-motocross-mw1056061580.webp",
+      "source": "https://www.facebook.com/sandiamxmoriarty",
+      "name": "Moriarty Motocross",
+      "tone": "light"
+    },
+    "way:1056061580": {
+      "path": "assets/park-logos/moriarty-motocross-mw1056061580.webp",
+      "source": "https://www.facebook.com/sandiamxmoriarty",
+      "name": "Moriarty Motocross",
+      "tone": "light"
+    },
+    "osm-w1056061580": {
+      "path": "assets/park-logos/moriarty-motocross-mw1056061580.webp",
+      "source": "https://www.facebook.com/sandiamxmoriarty",
+      "name": "Moriarty Motocross",
+      "tone": "light"
+    },
+    "ohv:osm-w1056061580": {
+      "path": "assets/park-logos/moriarty-motocross-mw1056061580.webp",
+      "source": "https://www.facebook.com/sandiamxmoriarty",
+      "name": "Moriarty Motocross",
+      "tone": "light"
+    },
+    "ohv:way:1056061580": {
+      "path": "assets/park-logos/moriarty-motocross-mw1056061580.webp",
+      "source": "https://www.facebook.com/sandiamxmoriarty",
+      "name": "Moriarty Motocross",
+      "tone": "light"
+    },
+    "way/1086108641": {
+      "path": "assets/park-logos/area-51-mw1086108641.webp",
+      "source": "https://www.facebook.com/MotocrossNewYork",
+      "name": "Area 51",
+      "tone": "dark"
+    },
+    "way:1086108641": {
+      "path": "assets/park-logos/area-51-mw1086108641.webp",
+      "source": "https://www.facebook.com/MotocrossNewYork",
+      "name": "Area 51",
+      "tone": "dark"
+    },
+    "osm-w1086108641": {
+      "path": "assets/park-logos/area-51-mw1086108641.webp",
+      "source": "https://www.facebook.com/MotocrossNewYork",
+      "name": "Area 51",
+      "tone": "dark"
+    },
+    "ohv:osm-w1086108641": {
+      "path": "assets/park-logos/area-51-mw1086108641.webp",
+      "source": "https://www.facebook.com/MotocrossNewYork",
+      "name": "Area 51",
+      "tone": "dark"
+    },
+    "ohv:way:1086108641": {
+      "path": "assets/park-logos/area-51-mw1086108641.webp",
+      "source": "https://www.facebook.com/MotocrossNewYork",
+      "name": "Area 51",
+      "tone": "dark"
+    },
+    "way/1088009656": {
+      "path": "assets/park-logos/the-compound-mx-facility-mw1088009656.webp",
+      "source": "https://www.facebook.com/p/The-Compound-100050593674858",
+      "name": "The Compound Mx Facility",
+      "tone": "dark"
+    },
+    "way:1088009656": {
+      "path": "assets/park-logos/the-compound-mx-facility-mw1088009656.webp",
+      "source": "https://www.facebook.com/p/The-Compound-100050593674858",
+      "name": "The Compound Mx Facility",
+      "tone": "dark"
+    },
+    "osm-w1088009656": {
+      "path": "assets/park-logos/the-compound-mx-facility-mw1088009656.webp",
+      "source": "https://www.facebook.com/p/The-Compound-100050593674858",
+      "name": "The Compound Mx Facility",
+      "tone": "dark"
+    },
+    "ohv:osm-w1088009656": {
+      "path": "assets/park-logos/the-compound-mx-facility-mw1088009656.webp",
+      "source": "https://www.facebook.com/p/The-Compound-100050593674858",
+      "name": "The Compound Mx Facility",
+      "tone": "dark"
+    },
+    "ohv:way:1088009656": {
+      "path": "assets/park-logos/the-compound-mx-facility-mw1088009656.webp",
+      "source": "https://www.facebook.com/p/The-Compound-100050593674858",
+      "name": "The Compound Mx Facility",
+      "tone": "dark"
+    },
+    "way/1424840858": {
+      "path": "assets/park-logos/ohio-international-raceway-mw1424840858.webp",
+      "source": "https://www.facebook.com/OIRohiointernationalraceway2",
+      "name": "Ohio International Raceway",
+      "tone": "light"
+    },
+    "way:1424840858": {
+      "path": "assets/park-logos/ohio-international-raceway-mw1424840858.webp",
+      "source": "https://www.facebook.com/OIRohiointernationalraceway2",
+      "name": "Ohio International Raceway",
+      "tone": "light"
+    },
+    "osm-w1424840858": {
+      "path": "assets/park-logos/ohio-international-raceway-mw1424840858.webp",
+      "source": "https://www.facebook.com/OIRohiointernationalraceway2",
+      "name": "Ohio International Raceway",
+      "tone": "light"
+    },
+    "ohv:osm-w1424840858": {
+      "path": "assets/park-logos/ohio-international-raceway-mw1424840858.webp",
+      "source": "https://www.facebook.com/OIRohiointernationalraceway2",
+      "name": "Ohio International Raceway",
+      "tone": "light"
+    },
+    "ohv:way:1424840858": {
+      "path": "assets/park-logos/ohio-international-raceway-mw1424840858.webp",
+      "source": "https://www.facebook.com/OIRohiointernationalraceway2",
+      "name": "Ohio International Raceway",
+      "tone": "light"
+    },
+    "way/209254194": {
+      "path": "assets/park-logos/gruber-off-road-vehicle-county-park-smw209254194.webp",
+      "source": "https://www.facebook.com/p/Gruber-ORV-Park-100064531608591",
+      "name": "Gruber Off-road Vehicle County Park",
+      "tone": "dark"
+    },
+    "way:209254194": {
+      "path": "assets/park-logos/gruber-off-road-vehicle-county-park-smw209254194.webp",
+      "source": "https://www.facebook.com/p/Gruber-ORV-Park-100064531608591",
+      "name": "Gruber Off-road Vehicle County Park",
+      "tone": "dark"
+    },
+    "osm-w209254194": {
+      "path": "assets/park-logos/gruber-off-road-vehicle-county-park-smw209254194.webp",
+      "source": "https://www.facebook.com/p/Gruber-ORV-Park-100064531608591",
+      "name": "Gruber Off-road Vehicle County Park",
+      "tone": "dark"
+    },
+    "ohv:osm-w209254194": {
+      "path": "assets/park-logos/gruber-off-road-vehicle-county-park-smw209254194.webp",
+      "source": "https://www.facebook.com/p/Gruber-ORV-Park-100064531608591",
+      "name": "Gruber Off-road Vehicle County Park",
+      "tone": "dark"
+    },
+    "ohv:way:209254194": {
+      "path": "assets/park-logos/gruber-off-road-vehicle-county-park-smw209254194.webp",
+      "source": "https://www.facebook.com/p/Gruber-ORV-Park-100064531608591",
+      "name": "Gruber Off-road Vehicle County Park",
+      "tone": "dark"
+    },
+    "way/1434929836": {
+      "path": "assets/park-logos/sweet-16-motocross-park-mw1434929836.webp",
+      "source": "https://www.facebook.com/sweet16mx",
+      "name": "Sweet 16 Motocross Park",
+      "tone": "light"
+    },
+    "way:1434929836": {
+      "path": "assets/park-logos/sweet-16-motocross-park-mw1434929836.webp",
+      "source": "https://www.facebook.com/sweet16mx",
+      "name": "Sweet 16 Motocross Park",
+      "tone": "light"
+    },
+    "osm-w1434929836": {
+      "path": "assets/park-logos/sweet-16-motocross-park-mw1434929836.webp",
+      "source": "https://www.facebook.com/sweet16mx",
+      "name": "Sweet 16 Motocross Park",
+      "tone": "light"
+    },
+    "ohv:osm-w1434929836": {
+      "path": "assets/park-logos/sweet-16-motocross-park-mw1434929836.webp",
+      "source": "https://www.facebook.com/sweet16mx",
+      "name": "Sweet 16 Motocross Park",
+      "tone": "light"
+    },
+    "ohv:way:1434929836": {
+      "path": "assets/park-logos/sweet-16-motocross-park-mw1434929836.webp",
+      "source": "https://www.facebook.com/sweet16mx",
+      "name": "Sweet 16 Motocross Park",
+      "tone": "light"
+    },
+    "way/1529700820": {
+      "path": "assets/park-logos/sabine-atv-park-mw1529700820.webp",
+      "source": "https://www.facebook.com/p/Sabine-ATV-Park-100064834294825",
+      "name": "Sabine ATV Park",
+      "tone": "light"
+    },
+    "way:1529700820": {
+      "path": "assets/park-logos/sabine-atv-park-mw1529700820.webp",
+      "source": "https://www.facebook.com/p/Sabine-ATV-Park-100064834294825",
+      "name": "Sabine ATV Park",
+      "tone": "light"
+    },
+    "osm-w1529700820": {
+      "path": "assets/park-logos/sabine-atv-park-mw1529700820.webp",
+      "source": "https://www.facebook.com/p/Sabine-ATV-Park-100064834294825",
+      "name": "Sabine ATV Park",
+      "tone": "light"
+    },
+    "ohv:osm-w1529700820": {
+      "path": "assets/park-logos/sabine-atv-park-mw1529700820.webp",
+      "source": "https://www.facebook.com/p/Sabine-ATV-Park-100064834294825",
+      "name": "Sabine ATV Park",
+      "tone": "light"
+    },
+    "ohv:way:1529700820": {
+      "path": "assets/park-logos/sabine-atv-park-mw1529700820.webp",
+      "source": "https://www.facebook.com/p/Sabine-ATV-Park-100064834294825",
+      "name": "Sabine ATV Park",
+      "tone": "light"
+    },
+    "way/1220668653": {
+      "path": "assets/park-logos/swan-mx-mw1220668653.webp",
+      "source": "https://www.facebook.com/swanmx",
+      "name": "Swan MX",
+      "tone": "dark"
+    },
+    "way:1220668653": {
+      "path": "assets/park-logos/swan-mx-mw1220668653.webp",
+      "source": "https://www.facebook.com/swanmx",
+      "name": "Swan MX",
+      "tone": "dark"
+    },
+    "osm-w1220668653": {
+      "path": "assets/park-logos/swan-mx-mw1220668653.webp",
+      "source": "https://www.facebook.com/swanmx",
+      "name": "Swan MX",
+      "tone": "dark"
+    },
+    "ohv:osm-w1220668653": {
+      "path": "assets/park-logos/swan-mx-mw1220668653.webp",
+      "source": "https://www.facebook.com/swanmx",
+      "name": "Swan MX",
+      "tone": "dark"
+    },
+    "ohv:way:1220668653": {
+      "path": "assets/park-logos/swan-mx-mw1220668653.webp",
+      "source": "https://www.facebook.com/swanmx",
+      "name": "Swan MX",
+      "tone": "dark"
+    },
+    "node/12150954062": {
+      "path": "assets/park-logos/mountain-west-motocross-park-n12150954062.webp",
+      "source": "https://www.facebook.com/p/Mountain-West-MX-Park-100063609158210",
+      "name": "Mountain West Motocross Park",
+      "tone": "dark"
+    },
+    "node:12150954062": {
+      "path": "assets/park-logos/mountain-west-motocross-park-n12150954062.webp",
+      "source": "https://www.facebook.com/p/Mountain-West-MX-Park-100063609158210",
+      "name": "Mountain West Motocross Park",
+      "tone": "dark"
+    },
+    "osm-n12150954062": {
+      "path": "assets/park-logos/mountain-west-motocross-park-n12150954062.webp",
+      "source": "https://www.facebook.com/p/Mountain-West-MX-Park-100063609158210",
+      "name": "Mountain West Motocross Park",
+      "tone": "dark"
+    },
+    "ohv:osm-n12150954062": {
+      "path": "assets/park-logos/mountain-west-motocross-park-n12150954062.webp",
+      "source": "https://www.facebook.com/p/Mountain-West-MX-Park-100063609158210",
+      "name": "Mountain West Motocross Park",
+      "tone": "dark"
+    },
+    "ohv:node:12150954062": {
+      "path": "assets/park-logos/mountain-west-motocross-park-n12150954062.webp",
+      "source": "https://www.facebook.com/p/Mountain-West-MX-Park-100063609158210",
+      "name": "Mountain West Motocross Park",
+      "tone": "dark"
+    },
+    "way/1291939827": {
+      "path": "assets/park-logos/offroad-rv-resort-mw1291939827.webp",
+      "source": "https://www.facebook.com/100077074982634",
+      "name": "Offroad RV Resort",
+      "tone": "light"
+    },
+    "way:1291939827": {
+      "path": "assets/park-logos/offroad-rv-resort-mw1291939827.webp",
+      "source": "https://www.facebook.com/100077074982634",
+      "name": "Offroad RV Resort",
+      "tone": "light"
+    },
+    "osm-w1291939827": {
+      "path": "assets/park-logos/offroad-rv-resort-mw1291939827.webp",
+      "source": "https://www.facebook.com/100077074982634",
+      "name": "Offroad RV Resort",
+      "tone": "light"
+    },
+    "ohv:osm-w1291939827": {
+      "path": "assets/park-logos/offroad-rv-resort-mw1291939827.webp",
+      "source": "https://www.facebook.com/100077074982634",
+      "name": "Offroad RV Resort",
+      "tone": "light"
+    },
+    "ohv:way:1291939827": {
+      "path": "assets/park-logos/offroad-rv-resort-mw1291939827.webp",
+      "source": "https://www.facebook.com/100077074982634",
+      "name": "Offroad RV Resort",
+      "tone": "light"
+    },
+    "way/365034302": {
+      "path": "assets/park-logos/woodland-motocross-park-smw365034302.webp",
+      "source": "https://www.facebook.com/woodlandmxpark",
+      "name": "Woodland Motocross Park",
+      "tone": "light"
+    },
+    "way:365034302": {
+      "path": "assets/park-logos/woodland-motocross-park-smw365034302.webp",
+      "source": "https://www.facebook.com/woodlandmxpark",
+      "name": "Woodland Motocross Park",
+      "tone": "light"
+    },
+    "osm-w365034302": {
+      "path": "assets/park-logos/woodland-motocross-park-smw365034302.webp",
+      "source": "https://www.facebook.com/woodlandmxpark",
+      "name": "Woodland Motocross Park",
+      "tone": "light"
+    },
+    "ohv:osm-w365034302": {
+      "path": "assets/park-logos/woodland-motocross-park-smw365034302.webp",
+      "source": "https://www.facebook.com/woodlandmxpark",
+      "name": "Woodland Motocross Park",
+      "tone": "light"
+    },
+    "ohv:way:365034302": {
+      "path": "assets/park-logos/woodland-motocross-park-smw365034302.webp",
+      "source": "https://www.facebook.com/woodlandmxpark",
+      "name": "Woodland Motocross Park",
+      "tone": "light"
     }
   },
   "byName": {
@@ -2650,6 +3400,216 @@
       "path": "assets/park-logos/katemcy-rocks-off-road-park-katemcyrocks.webp",
       "source": "https://katemcyrocks.com/wp-content/uploads/2016/02/katemcy_Rocks_Logo.png",
       "name": "Katemcy Rocks Off-Road Park",
+      "tone": "light"
+    },
+    "grand river motorsports": {
+      "path": "assets/park-logos/grand-river-motorsports-osmr21188901.webp",
+      "source": "https://www.facebook.com/GrandRiverMotorsports",
+      "name": "Grand River Motorsports",
+      "tone": "light"
+    },
+    "cal city mx park": {
+      "path": "assets/park-logos/cal-city-mx-park-smw558600665.webp",
+      "source": "https://www.facebook.com/p/Cal-City-MX-Park-Inc-100063499153371",
+      "name": "Cal City MX Park",
+      "tone": "light"
+    },
+    "carnegie state vehicular recreation area": {
+      "path": "assets/park-logos/carnegie-state-vehicular-recreation-area-mw1391029833.webp",
+      "source": "https://www.facebook.com/CarnegieSVRA",
+      "name": "Carnegie State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "clay pit state vehicular recreation area": {
+      "path": "assets/park-logos/clay-pit-state-vehicular-recreation-area-osmw40262300.webp",
+      "source": "https://www.facebook.com/ClayPitSVRA",
+      "name": "Clay Pit State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "hungry valley state vehicular recreation area": {
+      "path": "assets/park-logos/hungry-valley-state-vehicular-recreation-area-smn358795950.webp",
+      "source": "https://www.facebook.com/hungryvalleysvra",
+      "name": "Hungry Valley State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "hungry valley svra": {
+      "path": "assets/park-logos/hungry-valley-state-vehicular-recreation-area-smn358795950.webp",
+      "source": "https://www.facebook.com/hungryvalleysvra",
+      "name": "Hungry Valley State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "hungry valley svra entrance": {
+      "path": "assets/park-logos/hungry-valley-state-vehicular-recreation-area-smn358795950.webp",
+      "source": "https://www.facebook.com/hungryvalleysvra",
+      "name": "Hungry Valley State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "jawbone canyon ohv area": {
+      "path": "assets/park-logos/jawbone-canyon-ohv-area-osmr15008969.webp",
+      "source": "https://www.facebook.com/FriendsOfJawbone",
+      "name": "Jawbone Canyon OHV Area",
+      "tone": "light"
+    },
+    "jawbone butterbredt recreation management area": {
+      "path": "assets/park-logos/jawbone-canyon-ohv-area-osmr15008969.webp",
+      "source": "https://www.facebook.com/FriendsOfJawbone",
+      "name": "Jawbone/Butterbredt Recreation Management Area",
+      "tone": "light"
+    },
+    "prairie city state vehicular recreation area": {
+      "path": "assets/park-logos/prairie-city-state-vehicular-recreation-area-iriecitysvra.webp",
+      "source": "https://www.facebook.com/prairiecitysvra",
+      "name": "Prairie City State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "ram off road park": {
+      "path": "assets/park-logos/ram-off-road-park-mw1042782606.webp",
+      "source": "https://www.facebook.com/ramoffroad",
+      "name": "RAM Off-Road Park",
+      "tone": "light"
+    },
+    "skyline mx park and events center": {
+      "path": "assets/park-logos/skyline-mx-park-events-center-smw419981978.webp",
+      "source": "https://www.facebook.com/SkylineParkIdaho",
+      "name": "Skyline MX Park & Events Center",
+      "tone": "light"
+    },
+    "b 52 hangar mx": {
+      "path": "assets/park-logos/b-52-hangar-mx-smw543103566.webp",
+      "source": "https://www.facebook.com/B52HangarMX",
+      "name": "B-52 Hangar MX",
+      "tone": "dark"
+    },
+    "badlands off road park": {
+      "path": "assets/park-logos/badlands-off-road-park-mw1208189556.webp",
+      "source": "https://www.facebook.com/BadlandsOffRoadPark",
+      "name": "Badlands Off Road Park",
+      "tone": "light"
+    },
+    "muddy bottoms atv and recreation park": {
+      "path": "assets/park-logos/muddy-bottoms-atv-recreation-park-smw847932402.webp",
+      "source": "https://www.facebook.com/muddybottomsatv",
+      "name": "Muddy Bottoms ATV & Recreation Park",
+      "tone": "light"
+    },
+    "holly oaks orv park": {
+      "path": "assets/park-logos/holly-oaks-orv-park-smw826560806.webp",
+      "source": "https://www.facebook.com/HollyOaksORVpark",
+      "name": "Holly Oaks ORV Park",
+      "tone": "light"
+    },
+    "meeker county ohv park": {
+      "path": "assets/park-logos/meeker-county-ohv-park-smw954434106.webp",
+      "source": "https://www.facebook.com/crowriverwheelers.org",
+      "name": "Meeker County OHV Park",
+      "tone": "light"
+    },
+    "niarada raceway": {
+      "path": "assets/park-logos/niarada-raceway-mw1387618370.webp",
+      "source": "https://www.facebook.com/niaradaraceway",
+      "name": "Niarada Raceway",
+      "tone": "light"
+    },
+    "moriarty motocross": {
+      "path": "assets/park-logos/moriarty-motocross-mw1056061580.webp",
+      "source": "https://www.facebook.com/sandiamxmoriarty",
+      "name": "Moriarty Motocross",
+      "tone": "light"
+    },
+    "area 51": {
+      "path": "assets/park-logos/area-51-mw1086108641.webp",
+      "source": "https://www.facebook.com/MotocrossNewYork",
+      "name": "Area 51",
+      "tone": "dark"
+    },
+    "compound mx facility": {
+      "path": "assets/park-logos/the-compound-mx-facility-mw1088009656.webp",
+      "source": "https://www.facebook.com/p/The-Compound-100050593674858",
+      "name": "The Compound Mx Facility",
+      "tone": "dark"
+    },
+    "ohio international raceway": {
+      "path": "assets/park-logos/ohio-international-raceway-mw1424840858.webp",
+      "source": "https://www.facebook.com/OIRohiointernationalraceway2",
+      "name": "Ohio International Raceway",
+      "tone": "light"
+    },
+    "gruber off road vehicle county park": {
+      "path": "assets/park-logos/gruber-off-road-vehicle-county-park-smw209254194.webp",
+      "source": "https://www.facebook.com/p/Gruber-ORV-Park-100064531608591",
+      "name": "Gruber Off-road Vehicle County Park",
+      "tone": "dark"
+    },
+    "sweet 16 motocross park": {
+      "path": "assets/park-logos/sweet-16-motocross-park-mw1434929836.webp",
+      "source": "https://www.facebook.com/sweet16mx",
+      "name": "Sweet 16 Motocross Park",
+      "tone": "light"
+    },
+    "buffalo springs lake ohv area": {
+      "path": "assets/park-logos/buffalo-springs-lake-ohv-area-lospringsohv.webp",
+      "source": "https://www.facebook.com/buffalospringslake",
+      "name": "Buffalo Springs Lake OHV Area",
+      "tone": "light"
+    },
+    "cross bar management area blm ohv": {
+      "path": "assets/park-logos/cross-bar-management-area-blm-ohv-txcrossbar.webp",
+      "source": "https://www.facebook.com/opencrossbar",
+      "name": "Cross Bar Management Area (BLM OHV)",
+      "tone": "light"
+    },
+    "escondido draw recreational area": {
+      "path": "assets/park-logos/escondido-draw-recreational-area-scondidodraw.webp",
+      "source": "https://www.facebook.com/escondidodrawrecreationalarea",
+      "name": "Escondido Draw Recreational Area",
+      "tone": "dark"
+    },
+    "river run atv park": {
+      "path": "assets/park-logos/river-run-atv-park-xriverrunatv.webp",
+      "source": "https://www.facebook.com/River-Run-ATV-Park-219282464753020",
+      "name": "River Run ATV Park",
+      "tone": "dark"
+    },
+    "sabine atv park": {
+      "path": "assets/park-logos/sabine-atv-park-mw1529700820.webp",
+      "source": "https://www.facebook.com/p/Sabine-ATV-Park-100064834294825",
+      "name": "Sabine ATV Park",
+      "tone": "light"
+    },
+    "swan mx": {
+      "path": "assets/park-logos/swan-mx-mw1220668653.webp",
+      "source": "https://www.facebook.com/swanmx",
+      "name": "Swan MX",
+      "tone": "dark"
+    },
+    "trophy club park ohv area": {
+      "path": "assets/park-logos/trophy-club-park-ohv-area-rophyclubohv.webp",
+      "source": "https://www.facebook.com/trophyclubpark",
+      "name": "Trophy Club Park OHV Area",
+      "tone": "dark"
+    },
+    "mountain west motocross park": {
+      "path": "assets/park-logos/mountain-west-motocross-park-n12150954062.webp",
+      "source": "https://www.facebook.com/p/Mountain-West-MX-Park-100063609158210",
+      "name": "Mountain West Motocross Park",
+      "tone": "dark"
+    },
+    "offroad rv resort": {
+      "path": "assets/park-logos/offroad-rv-resort-mw1291939827.webp",
+      "source": "https://www.facebook.com/100077074982634",
+      "name": "Offroad RV Resort",
+      "tone": "light"
+    },
+    "sand flats recreation area": {
+      "path": "assets/park-logos/sand-flats-recreation-area-tksandflats.webp",
+      "source": "https://www.facebook.com/sandflats",
+      "name": "Sand Flats Recreation Area",
+      "tone": "dark"
+    },
+    "woodland motocross park": {
+      "path": "assets/park-logos/woodland-motocross-park-smw365034302.webp",
+      "source": "https://www.facebook.com/woodlandmxpark",
+      "name": "Woodland Motocross Park",
       "tone": "light"
     }
   },
@@ -3480,6 +4440,402 @@
       "path": "assets/park-logos/powder-basin-motocross-1255272357.webp",
       "source": "https://images.squarespace-cdn.com/content/v1/69b9f49f32c8814c50e92782/0994e20a-8a0c-48ec-b624-2db746c1fe63/Bazaart_7F86B8BE-6F54-4DBA-B48C-B547F31C6586.png",
       "name": "Powder Basin Motocross",
+      "tone": "light"
+    },
+    "osm-r21188901": {
+      "path": "assets/park-logos/grand-river-motorsports-osmr21188901.webp",
+      "source": "https://www.facebook.com/GrandRiverMotorsports",
+      "name": "Grand River Motorsports",
+      "tone": "light"
+    },
+    "ohv:osm-r21188901": {
+      "path": "assets/park-logos/grand-river-motorsports-osmr21188901.webp",
+      "source": "https://www.facebook.com/GrandRiverMotorsports",
+      "name": "Grand River Motorsports",
+      "tone": "light"
+    },
+    "osm-w558600665": {
+      "path": "assets/park-logos/cal-city-mx-park-smw558600665.webp",
+      "source": "https://www.facebook.com/p/Cal-City-MX-Park-Inc-100063499153371",
+      "name": "Cal City MX Park",
+      "tone": "light"
+    },
+    "ohv:osm-w558600665": {
+      "path": "assets/park-logos/cal-city-mx-park-smw558600665.webp",
+      "source": "https://www.facebook.com/p/Cal-City-MX-Park-Inc-100063499153371",
+      "name": "Cal City MX Park",
+      "tone": "light"
+    },
+    "osm-w1391029833": {
+      "path": "assets/park-logos/carnegie-state-vehicular-recreation-area-mw1391029833.webp",
+      "source": "https://www.facebook.com/CarnegieSVRA",
+      "name": "Carnegie State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "ohv:osm-w1391029833": {
+      "path": "assets/park-logos/carnegie-state-vehicular-recreation-area-mw1391029833.webp",
+      "source": "https://www.facebook.com/CarnegieSVRA",
+      "name": "Carnegie State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "osm-w40262300": {
+      "path": "assets/park-logos/clay-pit-state-vehicular-recreation-area-osmw40262300.webp",
+      "source": "https://www.facebook.com/ClayPitSVRA",
+      "name": "Clay Pit State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "ohv:osm-w40262300": {
+      "path": "assets/park-logos/clay-pit-state-vehicular-recreation-area-osmw40262300.webp",
+      "source": "https://www.facebook.com/ClayPitSVRA",
+      "name": "Clay Pit State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "osm-n358795950": {
+      "path": "assets/park-logos/hungry-valley-state-vehicular-recreation-area-smn358795950.webp",
+      "source": "https://www.facebook.com/hungryvalleysvra",
+      "name": "Hungry Valley State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "ohv:osm-n358795950": {
+      "path": "assets/park-logos/hungry-valley-state-vehicular-recreation-area-smn358795950.webp",
+      "source": "https://www.facebook.com/hungryvalleysvra",
+      "name": "Hungry Valley State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "osm-r15008969": {
+      "path": "assets/park-logos/jawbone-canyon-ohv-area-osmr15008969.webp",
+      "source": "https://www.facebook.com/FriendsOfJawbone",
+      "name": "Jawbone Canyon OHV Area",
+      "tone": "light"
+    },
+    "ohv:osm-r15008969": {
+      "path": "assets/park-logos/jawbone-canyon-ohv-area-osmr15008969.webp",
+      "source": "https://www.facebook.com/FriendsOfJawbone",
+      "name": "Jawbone Canyon OHV Area",
+      "tone": "light"
+    },
+    "blm-ridb-618": {
+      "path": "assets/park-logos/jawbone-canyon-ohv-area-osmr15008969.webp",
+      "source": "https://www.facebook.com/FriendsOfJawbone",
+      "name": "Jawbone/Butterbredt Recreation Management Area",
+      "tone": "light"
+    },
+    "ohv:blm-ridb-618": {
+      "path": "assets/park-logos/jawbone-canyon-ohv-area-osmr15008969.webp",
+      "source": "https://www.facebook.com/FriendsOfJawbone",
+      "name": "Jawbone/Butterbredt Recreation Management Area",
+      "tone": "light"
+    },
+    "ca-prairie-city-svra": {
+      "path": "assets/park-logos/prairie-city-state-vehicular-recreation-area-iriecitysvra.webp",
+      "source": "https://www.facebook.com/prairiecitysvra",
+      "name": "Prairie City State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "ohv:ca-prairie-city-svra": {
+      "path": "assets/park-logos/prairie-city-state-vehicular-recreation-area-iriecitysvra.webp",
+      "source": "https://www.facebook.com/prairiecitysvra",
+      "name": "Prairie City State Vehicular Recreation Area",
+      "tone": "light"
+    },
+    "osm-w1042782606": {
+      "path": "assets/park-logos/ram-off-road-park-mw1042782606.webp",
+      "source": "https://www.facebook.com/ramoffroad",
+      "name": "RAM Off-Road Park",
+      "tone": "light"
+    },
+    "ohv:osm-w1042782606": {
+      "path": "assets/park-logos/ram-off-road-park-mw1042782606.webp",
+      "source": "https://www.facebook.com/ramoffroad",
+      "name": "RAM Off-Road Park",
+      "tone": "light"
+    },
+    "osm-w419981978": {
+      "path": "assets/park-logos/skyline-mx-park-events-center-smw419981978.webp",
+      "source": "https://www.facebook.com/SkylineParkIdaho",
+      "name": "Skyline MX Park & Events Center",
+      "tone": "light"
+    },
+    "ohv:osm-w419981978": {
+      "path": "assets/park-logos/skyline-mx-park-events-center-smw419981978.webp",
+      "source": "https://www.facebook.com/SkylineParkIdaho",
+      "name": "Skyline MX Park & Events Center",
+      "tone": "light"
+    },
+    "osm-w543103566": {
+      "path": "assets/park-logos/b-52-hangar-mx-smw543103566.webp",
+      "source": "https://www.facebook.com/B52HangarMX",
+      "name": "B-52 Hangar MX",
+      "tone": "dark"
+    },
+    "ohv:osm-w543103566": {
+      "path": "assets/park-logos/b-52-hangar-mx-smw543103566.webp",
+      "source": "https://www.facebook.com/B52HangarMX",
+      "name": "B-52 Hangar MX",
+      "tone": "dark"
+    },
+    "osm-w1208189556": {
+      "path": "assets/park-logos/badlands-off-road-park-mw1208189556.webp",
+      "source": "https://www.facebook.com/BadlandsOffRoadPark",
+      "name": "Badlands Off Road Park",
+      "tone": "light"
+    },
+    "ohv:osm-w1208189556": {
+      "path": "assets/park-logos/badlands-off-road-park-mw1208189556.webp",
+      "source": "https://www.facebook.com/BadlandsOffRoadPark",
+      "name": "Badlands Off Road Park",
+      "tone": "light"
+    },
+    "osm-w847932402": {
+      "path": "assets/park-logos/muddy-bottoms-atv-recreation-park-smw847932402.webp",
+      "source": "https://www.facebook.com/muddybottomsatv",
+      "name": "Muddy Bottoms ATV & Recreation Park",
+      "tone": "light"
+    },
+    "ohv:osm-w847932402": {
+      "path": "assets/park-logos/muddy-bottoms-atv-recreation-park-smw847932402.webp",
+      "source": "https://www.facebook.com/muddybottomsatv",
+      "name": "Muddy Bottoms ATV & Recreation Park",
+      "tone": "light"
+    },
+    "osm-w826560806": {
+      "path": "assets/park-logos/holly-oaks-orv-park-smw826560806.webp",
+      "source": "https://www.facebook.com/HollyOaksORVpark",
+      "name": "Holly Oaks ORV Park",
+      "tone": "light"
+    },
+    "ohv:osm-w826560806": {
+      "path": "assets/park-logos/holly-oaks-orv-park-smw826560806.webp",
+      "source": "https://www.facebook.com/HollyOaksORVpark",
+      "name": "Holly Oaks ORV Park",
+      "tone": "light"
+    },
+    "osm-w954434106": {
+      "path": "assets/park-logos/meeker-county-ohv-park-smw954434106.webp",
+      "source": "https://www.facebook.com/crowriverwheelers.org",
+      "name": "Meeker County OHV Park",
+      "tone": "light"
+    },
+    "ohv:osm-w954434106": {
+      "path": "assets/park-logos/meeker-county-ohv-park-smw954434106.webp",
+      "source": "https://www.facebook.com/crowriverwheelers.org",
+      "name": "Meeker County OHV Park",
+      "tone": "light"
+    },
+    "osm-w1387618370": {
+      "path": "assets/park-logos/niarada-raceway-mw1387618370.webp",
+      "source": "https://www.facebook.com/niaradaraceway",
+      "name": "Niarada Raceway",
+      "tone": "light"
+    },
+    "ohv:osm-w1387618370": {
+      "path": "assets/park-logos/niarada-raceway-mw1387618370.webp",
+      "source": "https://www.facebook.com/niaradaraceway",
+      "name": "Niarada Raceway",
+      "tone": "light"
+    },
+    "osm-w1056061580": {
+      "path": "assets/park-logos/moriarty-motocross-mw1056061580.webp",
+      "source": "https://www.facebook.com/sandiamxmoriarty",
+      "name": "Moriarty Motocross",
+      "tone": "light"
+    },
+    "ohv:osm-w1056061580": {
+      "path": "assets/park-logos/moriarty-motocross-mw1056061580.webp",
+      "source": "https://www.facebook.com/sandiamxmoriarty",
+      "name": "Moriarty Motocross",
+      "tone": "light"
+    },
+    "osm-w1086108641": {
+      "path": "assets/park-logos/area-51-mw1086108641.webp",
+      "source": "https://www.facebook.com/MotocrossNewYork",
+      "name": "Area 51",
+      "tone": "dark"
+    },
+    "ohv:osm-w1086108641": {
+      "path": "assets/park-logos/area-51-mw1086108641.webp",
+      "source": "https://www.facebook.com/MotocrossNewYork",
+      "name": "Area 51",
+      "tone": "dark"
+    },
+    "osm-w1088009656": {
+      "path": "assets/park-logos/the-compound-mx-facility-mw1088009656.webp",
+      "source": "https://www.facebook.com/p/The-Compound-100050593674858",
+      "name": "The Compound Mx Facility",
+      "tone": "dark"
+    },
+    "ohv:osm-w1088009656": {
+      "path": "assets/park-logos/the-compound-mx-facility-mw1088009656.webp",
+      "source": "https://www.facebook.com/p/The-Compound-100050593674858",
+      "name": "The Compound Mx Facility",
+      "tone": "dark"
+    },
+    "osm-w1424840858": {
+      "path": "assets/park-logos/ohio-international-raceway-mw1424840858.webp",
+      "source": "https://www.facebook.com/OIRohiointernationalraceway2",
+      "name": "Ohio International Raceway",
+      "tone": "light"
+    },
+    "ohv:osm-w1424840858": {
+      "path": "assets/park-logos/ohio-international-raceway-mw1424840858.webp",
+      "source": "https://www.facebook.com/OIRohiointernationalraceway2",
+      "name": "Ohio International Raceway",
+      "tone": "light"
+    },
+    "osm-w209254194": {
+      "path": "assets/park-logos/gruber-off-road-vehicle-county-park-smw209254194.webp",
+      "source": "https://www.facebook.com/p/Gruber-ORV-Park-100064531608591",
+      "name": "Gruber Off-road Vehicle County Park",
+      "tone": "dark"
+    },
+    "ohv:osm-w209254194": {
+      "path": "assets/park-logos/gruber-off-road-vehicle-county-park-smw209254194.webp",
+      "source": "https://www.facebook.com/p/Gruber-ORV-Park-100064531608591",
+      "name": "Gruber Off-road Vehicle County Park",
+      "tone": "dark"
+    },
+    "osm-w1434929836": {
+      "path": "assets/park-logos/sweet-16-motocross-park-mw1434929836.webp",
+      "source": "https://www.facebook.com/sweet16mx",
+      "name": "Sweet 16 Motocross Park",
+      "tone": "light"
+    },
+    "ohv:osm-w1434929836": {
+      "path": "assets/park-logos/sweet-16-motocross-park-mw1434929836.webp",
+      "source": "https://www.facebook.com/sweet16mx",
+      "name": "Sweet 16 Motocross Park",
+      "tone": "light"
+    },
+    "tx-buffalo-springs-ohv": {
+      "path": "assets/park-logos/buffalo-springs-lake-ohv-area-lospringsohv.webp",
+      "source": "https://www.facebook.com/buffalospringslake",
+      "name": "Buffalo Springs Lake OHV Area",
+      "tone": "light"
+    },
+    "ohv:tx-buffalo-springs-ohv": {
+      "path": "assets/park-logos/buffalo-springs-lake-ohv-area-lospringsohv.webp",
+      "source": "https://www.facebook.com/buffalospringslake",
+      "name": "Buffalo Springs Lake OHV Area",
+      "tone": "light"
+    },
+    "tx-cross-bar": {
+      "path": "assets/park-logos/cross-bar-management-area-blm-ohv-txcrossbar.webp",
+      "source": "https://www.facebook.com/opencrossbar",
+      "name": "Cross Bar Management Area (BLM OHV)",
+      "tone": "light"
+    },
+    "ohv:tx-cross-bar": {
+      "path": "assets/park-logos/cross-bar-management-area-blm-ohv-txcrossbar.webp",
+      "source": "https://www.facebook.com/opencrossbar",
+      "name": "Cross Bar Management Area (BLM OHV)",
+      "tone": "light"
+    },
+    "tx-escondido-draw": {
+      "path": "assets/park-logos/escondido-draw-recreational-area-scondidodraw.webp",
+      "source": "https://www.facebook.com/escondidodrawrecreationalarea",
+      "name": "Escondido Draw Recreational Area",
+      "tone": "dark"
+    },
+    "ohv:tx-escondido-draw": {
+      "path": "assets/park-logos/escondido-draw-recreational-area-scondidodraw.webp",
+      "source": "https://www.facebook.com/escondidodrawrecreationalarea",
+      "name": "Escondido Draw Recreational Area",
+      "tone": "dark"
+    },
+    "tx-river-run-atv": {
+      "path": "assets/park-logos/river-run-atv-park-xriverrunatv.webp",
+      "source": "https://www.facebook.com/River-Run-ATV-Park-219282464753020",
+      "name": "River Run ATV Park",
+      "tone": "dark"
+    },
+    "ohv:tx-river-run-atv": {
+      "path": "assets/park-logos/river-run-atv-park-xriverrunatv.webp",
+      "source": "https://www.facebook.com/River-Run-ATV-Park-219282464753020",
+      "name": "River Run ATV Park",
+      "tone": "dark"
+    },
+    "osm-w1529700820": {
+      "path": "assets/park-logos/sabine-atv-park-mw1529700820.webp",
+      "source": "https://www.facebook.com/p/Sabine-ATV-Park-100064834294825",
+      "name": "Sabine ATV Park",
+      "tone": "light"
+    },
+    "ohv:osm-w1529700820": {
+      "path": "assets/park-logos/sabine-atv-park-mw1529700820.webp",
+      "source": "https://www.facebook.com/p/Sabine-ATV-Park-100064834294825",
+      "name": "Sabine ATV Park",
+      "tone": "light"
+    },
+    "osm-w1220668653": {
+      "path": "assets/park-logos/swan-mx-mw1220668653.webp",
+      "source": "https://www.facebook.com/swanmx",
+      "name": "Swan MX",
+      "tone": "dark"
+    },
+    "ohv:osm-w1220668653": {
+      "path": "assets/park-logos/swan-mx-mw1220668653.webp",
+      "source": "https://www.facebook.com/swanmx",
+      "name": "Swan MX",
+      "tone": "dark"
+    },
+    "tx-trophy-club-ohv": {
+      "path": "assets/park-logos/trophy-club-park-ohv-area-rophyclubohv.webp",
+      "source": "https://www.facebook.com/trophyclubpark",
+      "name": "Trophy Club Park OHV Area",
+      "tone": "dark"
+    },
+    "ohv:tx-trophy-club-ohv": {
+      "path": "assets/park-logos/trophy-club-park-ohv-area-rophyclubohv.webp",
+      "source": "https://www.facebook.com/trophyclubpark",
+      "name": "Trophy Club Park OHV Area",
+      "tone": "dark"
+    },
+    "osm-n12150954062": {
+      "path": "assets/park-logos/mountain-west-motocross-park-n12150954062.webp",
+      "source": "https://www.facebook.com/p/Mountain-West-MX-Park-100063609158210",
+      "name": "Mountain West Motocross Park",
+      "tone": "dark"
+    },
+    "ohv:osm-n12150954062": {
+      "path": "assets/park-logos/mountain-west-motocross-park-n12150954062.webp",
+      "source": "https://www.facebook.com/p/Mountain-West-MX-Park-100063609158210",
+      "name": "Mountain West Motocross Park",
+      "tone": "dark"
+    },
+    "osm-w1291939827": {
+      "path": "assets/park-logos/offroad-rv-resort-mw1291939827.webp",
+      "source": "https://www.facebook.com/100077074982634",
+      "name": "Offroad RV Resort",
+      "tone": "light"
+    },
+    "ohv:osm-w1291939827": {
+      "path": "assets/park-logos/offroad-rv-resort-mw1291939827.webp",
+      "source": "https://www.facebook.com/100077074982634",
+      "name": "Offroad RV Resort",
+      "tone": "light"
+    },
+    "tk-sandflats": {
+      "path": "assets/park-logos/sand-flats-recreation-area-tksandflats.webp",
+      "source": "https://www.facebook.com/sandflats",
+      "name": "Sand Flats Recreation Area",
+      "tone": "dark"
+    },
+    "ohv:tk-sandflats": {
+      "path": "assets/park-logos/sand-flats-recreation-area-tksandflats.webp",
+      "source": "https://www.facebook.com/sandflats",
+      "name": "Sand Flats Recreation Area",
+      "tone": "dark"
+    },
+    "osm-w365034302": {
+      "path": "assets/park-logos/woodland-motocross-park-smw365034302.webp",
+      "source": "https://www.facebook.com/woodlandmxpark",
+      "name": "Woodland Motocross Park",
+      "tone": "light"
+    },
+    "ohv:osm-w365034302": {
+      "path": "assets/park-logos/woodland-motocross-park-smw365034302.webp",
+      "source": "https://www.facebook.com/woodlandmxpark",
+      "name": "Woodland Motocross Park",
       "tone": "light"
     }
   }
