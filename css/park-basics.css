@@ -1,0 +1,37 @@
+/* #18 Park basics at a glance */
+.pb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 2px 0 4px;
+}
+.pb-cell {
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  min-width: 0;
+}
+.pb-cell.is-missing {
+  background: #f8fafc;
+  border-style: dashed;
+}
+.pb-label {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-bottom: 2px;
+}
+.pb-val {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.3;
+  word-break: break-word;
+}
+.pb-cell.is-missing .pb-val {
+  font-weight: 500;
+  color: #94a3b8;
+}
